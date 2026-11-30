@@ -142,6 +142,8 @@ if sys.platform == 'win32':
         extra_link_args.append('/debug')   # debugging info
     macros.insert(0, ('NDEBUG', '1'))  # prevents from being linked against python2x_d.lib
 
+elif sys.platform == 'darwin':
+    macros.insert(0, ('EBP_IS_RESERVED', '1'))
 
 CLASSIFIERS = [
     'Development Status :: 5 - Production/Stable',

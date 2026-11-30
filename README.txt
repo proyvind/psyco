@@ -53,10 +53,11 @@ The original 32-bit i386 Psyco backend belongs to the Python 2 version.
 SOURCE HISTORY
 --------------
 
-The unmodified master, devel, nfs and py27 branches and upstream release
-tags preserve the imported Psyco history. main adds the Linux 64-bit port
-for CPython 2.6.9. python3 builds on main and selects a backend using the
-running Python version. The upstream sources are archived at
+Development takes place on devel. It includes the history of the master,
+nfs and py27 branches and the two architecture ports. main is the initial
+64-bit port for CPython 2.6.9. python3 adds the Python 3 compiler.
+The setup script selects a backend using the running Python version.
+The upstream sources are archived at
 
    https://bitbucket-archive.softwareheritage.org/projects/ar/arigo/psyco.html
    https://github.com/Techcable/psyco

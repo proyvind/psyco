@@ -509,7 +509,8 @@ void psyco_virtualize_exception(PsycoObject* po)
 	extra_assert(exc != NULL);
 
 	vexc = vinfo_new(CompileTime_NewSk(sk_new((long) exc, SkFlagPyObj)));
-	vval = vinfo_new(CompileTime_NewSk(sk_new((long) val, SkFlagPyObj)));
+	vval = val == NULL ? NULL :
+	       vinfo_new(CompileTime_NewSk(sk_new((long) val, SkFlagPyObj)));
 	vtb  = tb == NULL ? NULL :
 	       vinfo_new(CompileTime_NewSk(sk_new((long) tb,  SkFlagPyObj)));
 	PycException_Restore(po, vexc, vval, vtb);
@@ -1288,6 +1289,23 @@ static bool psyco_assign_slice(PsycoObject* po, vinfo_t* u,
 	}
 }
 
+static int
+cimpl_pydict_setitem_new(PyObject *mp, PyObject *key, PyObject *item)
+{
+	if (PyDict_GetItem(mp, key) != NULL) {
+		char *argname;
+		if (PyString_Check(key))
+			argname = PyString_AS_STRING(key);
+		else
+			argname = "?";
+		PyErr_Format(PyExc_TypeError,
+			     "got multiple values for keyword argument '%s'",
+			     argname);
+		return -1;
+	}
+	return PyDict_SetItem(mp, key, item);
+}
+
 #define CALL_FLAG_VAR 1
 #define CALL_FLAG_KW 2
 static vinfo_t* psyco_ext_do_calls(PsycoObject* po, int opcode, int oparg,
@@ -1332,6 +1350,8 @@ static vinfo_t* psyco_ext_do_calls(PsycoObject* po, int opcode, int oparg,
 		wdict = psyco_vi_Zero();	/* no keyword arguments */
 	else {
 		int i;
+		int(*setter)(PyObject*, PyObject*, PyObject*);
+		setter = PyDict_SetItem;
 		if (flags & CALL_FLAG_KW) {   /*  '**kw' call syntax */
 			vinfo_t* w = args[--n];  /* pop keyword dictionary */
 			/* check that it is a dictionary */
@@ -1351,6 +1371,7 @@ static vinfo_t* psyco_ext_do_calls(PsycoObject* po, int opcode, int oparg,
 				/* make a copy of the dictionary;
 				   the original one must not be modified */
 				wdict = PsycoDict_Copy(po, w);
+				setter = cimpl_pydict_setitem_new;
 			}
 			else {
 				wdict = w;
@@ -1369,10 +1390,10 @@ static vinfo_t* psyco_ext_do_calls(PsycoObject* po, int opcode, int oparg,
 		   check for duplicate keywords */
 		for (i = na + 2*nk; i > na; ) {
 			i -= 2;
-			if (!psyco_generic_call(po, PyDict_SetItem,
+			if (!psyco_generic_call(po, setter,
 					CfStatusInt|CfPyErrIfNonNull,
 					"vvv", wdict, args[i], args[i+1]))
-				break;
+				goto fail;
 		}
 	}
 
@@ -1920,7 +1941,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
        PyFrameObject::f_exc_xxx fields. */
     psyco_emit_header(po, 3);
   }
-  
+
   while (po->pr.next_instr != -1)
     {
       /* 'co' is the code object we are interpreting/compiling */
@@ -1950,7 +1971,9 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 	SAVE_NEXT_INSTR(next_instr);  /* could be optimized, not needed in the
 					 case of an opcode that cannot set
 					 run-time conditions */
-	
+
+	/*fprintf(stderr, "%s: %d\n", PyString_AS_STRING(co->co_name),
+	  next_instr);*/
 	opcode = NEXTOP();
 	if (HAS_ARG(opcode))
 		oparg = NEXTARG();
@@ -2130,6 +2153,15 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
         BINARY_OPCODE(INPLACE_FLOOR_DIVIDE, PsycoNumber_InPlaceFloorDivide);
 
 #ifdef LIST_APPEND
+# if HAVE_PEEK_LIST_APPEND
+	case LIST_APPEND:
+		w = NTOP(1);
+		v = NTOP(oparg+1);
+		if (!PsycoList_Append(po, v, w))
+			break;
+		POP_DECREF();
+		goto fine;
+# else
 	case LIST_APPEND:
 		w = NTOP(1);
 		v = NTOP(2);
@@ -2138,6 +2170,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		POP_DECREF();
 		POP_DECREF();
 		goto fine;
+# endif
 #endif
 
 	case INPLACE_POWER:
@@ -2690,6 +2723,21 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		goto fine;
 #endif
 
+#ifdef MAP_ADD
+	case MAP_ADD:
+		w = NTOP(1);   /* key */
+		u = NTOP(2);   /* value */
+		v = NTOP(2+oparg);   /* dict */
+		if (!PsycoDict_SetItem(po, v, w, u))  /* v[w] = u */
+			break;
+		POP_DECREF();
+		POP_DECREF();
+		goto fine;
+#endif
+
+	/*MISSING_OPCODE(BUILD_SET);
+	  MISSING_OPCODE(SET_ADD);*/
+
 	case LOAD_ATTR:
 		w = vinfo_new(CompileTime_New(((long) GETNAMEV(oparg))));
 		x = PsycoObject_GetAttr(po, TOP(), w);  /* v.w */
@@ -2818,6 +2866,28 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		mp = psyco_next_merge_point(po->pr.merge_points, next_instr);
 		goto fine;
 
+#ifdef JUMP_IF_FALSE_OR_POP  /* Python 2.7 uses absolute targets. */
+	case JUMP_IF_TRUE_OR_POP:
+	case JUMP_IF_FALSE_OR_POP:
+	case POP_JUMP_IF_FALSE:
+	case POP_JUMP_IF_TRUE:
+		cc = integer_NON_NULL(po, PsycoObject_IsTrue(po, TOP()));
+		if (cc == CC_ERROR)
+			break;
+		if (opcode == JUMP_IF_FALSE_OR_POP || opcode == POP_JUMP_IF_FALSE)
+			cc = INVERT_CC(cc);
+		/* The guard runs before popping: the alternate path must see
+		   the original stack when Psyco specializes that path. */
+		if (runtime_condition_f(po, cc)) {
+			if (opcode == POP_JUMP_IF_FALSE || opcode == POP_JUMP_IF_TRUE)
+				POP_DECREF();
+			JUMPTO(oparg);
+			mp = psyco_next_merge_point(po->pr.merge_points, next_instr);
+		}
+		else
+			POP_DECREF();
+		goto fine;
+#else
 	case JUMP_IF_TRUE:
 	case JUMP_IF_FALSE:
 		/* This code is very different from the original
@@ -2849,6 +2919,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		else
 			;                  /* never jump */
 		goto fine;
+#endif
 
 	case JUMP_ABSOLUTE:
 		JUMPTO(oparg);
@@ -2894,6 +2965,8 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		block_setup(po, opcode, INSTR_OFFSET() + oparg,
 			    STACK_LEVEL());
 		goto fine;
+
+	/*MISSING_OPCODE(SETUP_WITH);*/
 
 #ifdef SET_LINENO
 	case SET_LINENO:

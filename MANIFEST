@@ -184,6 +184,7 @@ test/test3.py
 test/test5.py
 test/test_base.py
 test/test_compactobject.py
+test/test_legacy_builtins.py
 test/test_misc.py
 test/bench_native64.py
 test/test_native64.py

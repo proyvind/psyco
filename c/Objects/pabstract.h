@@ -17,6 +17,7 @@ EXTERNFN vinfo_t* PsycoEval_CallObjectWithKeywords(PsycoObject* po,
                                                    vinfo_t* callable_object,
 						   vinfo_t* args, vinfo_t* kw);
 
+EXTERNFN vinfo_t* PsycoObject_Hash(PsycoObject* po, vinfo_t* vi);
 EXTERNFN vinfo_t* PsycoObject_Size(PsycoObject* po, vinfo_t* vi);
 EXTERNFN vinfo_t* PsycoObject_GetItem(PsycoObject* po, vinfo_t* o, vinfo_t* key);
 EXTERNFN bool PsycoObject_SetItem(PsycoObject* po, vinfo_t* o, vinfo_t* key,
@@ -33,6 +34,9 @@ EXTERNFN bool     PsycoSequence_SetSlice(PsycoObject* po, vinfo_t* o,
 EXTERNFN vinfo_t* PsycoSequence_Contains(PsycoObject* po, vinfo_t* seq,
                                          vinfo_t* ob);
 EXTERNFN vinfo_t* PsycoSequence_Tuple(PsycoObject* po, vinfo_t* seq);
+
+EXTERNFN vinfo_t* PsycoMapping_Size(PsycoObject* po, vinfo_t* vi);
+
 
 EXTERNFN vinfo_t* PsycoNumber_Positive(PsycoObject* po, vinfo_t* vi);
 EXTERNFN vinfo_t* PsycoNumber_Negative(PsycoObject* po, vinfo_t* vi);
