@@ -204,7 +204,7 @@ static bool plist_ass_item(PsycoObject* po, vinfo_t* a, vinfo_t* i, vinfo_t* v)
 		/* XXX implement item deletion */
 		return psyco_generic_call(po, PyList_Type.tp_as_sequence->
 					  sq_ass_item,
-					  CfNoReturnValue|CfPyErrIfNonNull,
+					  CfStatusInt|CfPyErrIfNonNull,
 					  "vvl", a, i, (long) NULL) != NULL;
 	}
 
@@ -303,10 +303,22 @@ bool PsycoList_Append(PsycoObject* po, vinfo_t* v, vinfo_t* vitem)
 {
 	/* use the real PyList_Append */
 	return psyco_generic_call(po, PyList_Append,
-				  CfNoReturnValue|CfPyErrIfNonNull,
+				  CfStatusInt|CfPyErrIfNonNull,
 				  "vv", v, vitem) != NULL;
 }
 
+
+static vinfo_t* plist_getiter(PsycoObject* po, vinfo_t* seq)
+{
+	PyTypeObject* tp = Psyco_NeedType(po, seq);
+	if (!tp)
+		return NULL;
+	if (tp == &PyList_Type)
+		return PsycoSeqIter_New(po, seq);
+	/* Inherited list iteration bypasses a subclass's __getitem__. */
+	return psyco_generic_call(po, PyList_Type.tp_iter, CfReturnRef|CfPyErrIfNull,
+				  "v", seq);
+}
 
 INITIALIZATIONFN
 void psy_listobject_init(void)
@@ -331,7 +343,7 @@ void psy_listobject_init(void)
 	   Psyco. So we redirect list iterators to generic iterators.
 	   (thus in Psyco, iter(l) never returns a listiterator) */
 	if (PyList_Type.tp_iter != NULL)  /* Python >= 2.3 */
-		Psyco_DefineMeta(PyList_Type.tp_iter, &PsycoSeqIter_New);
+		Psyco_DefineMeta(PyList_Type.tp_iter, &plist_getiter);
 
         /* list object are mutable;
            they must be forced out of virtual-time across function calls */

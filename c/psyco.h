@@ -7,10 +7,14 @@
 
 
 #include <Python.h>
+#if PY_VERSION_HEX < 0x02050000
+typedef int Py_ssize_t;
+# define PY_SSIZE_T_MAX INT_MAX
+#endif
 #include <structmember.h>   /* for offsetof() */
 
-#if LONG_MAX != 2147483647
-# error "64-bit systems not supported at all.  See help on psyco.sf.net"
+#if SIZEOF_LONG == 8 && (SIZEOF_VOID_P != 8 || PY_VERSION_HEX < 0x02050000)
+# error "LP64 Psyco requires a pointer-sized long and Py_ssize_t"
 #endif
 
 

@@ -22,7 +22,7 @@ DEFINEFN
 void* psyco_call_code_builder(PsycoObject* po, void* fn, int restore,
 			      RunTimeSource extraarg)
 {
-	word_t* arg;
+	code_t* arg;
 	code_t* code = po->code;
 	/* the INSN_cbuildX() instructions call the given function
 	   and then jump to whatever address the function has returned. */
@@ -33,7 +33,7 @@ void* psyco_call_code_builder(PsycoObject* po, void* fn, int restore,
 	else {
 		INSN_cbuild1(&arg);
 	}
-	*arg = (word_t) fn;
+	vm_write_word(arg, (word_t) fn);
 #if PSYCO_DEBUG
         /* add a zero to seperate code from data for ivmextract.py */
         *code++ = 0;
@@ -48,7 +48,7 @@ vinfo_t* psyco_call_psyco(PsycoObject* po, CodeBufferObject* codebuf,
 			  Source argsources[], int argcount,
 			  struct stack_frame_info_s* finfo)
 {
-	word_t* arg;
+	code_t* arg;
 	int i, initial_depth;
 	Source* p;
 	BEGIN_CODE
@@ -63,7 +63,7 @@ vinfo_t* psyco_call_psyco(PsycoObject* po, CodeBufferObject* codebuf,
 		INSN_rt_push(*p); INSNPUSHED(1);
 	}
 	INSN_vmcall(&arg);
-	*arg = (word_t) codebuf->codestart;
+	vm_write_word(arg, (word_t) codebuf->codestart);
 	po->stack_depth = initial_depth;  /* callee removes arguments */
 	RETURNED_FROM_SUBFUNCTION();
 	INSN_pushretval(); INSNPUSHED(1);
@@ -104,6 +104,27 @@ static void mem_access(PsycoObject* po, vinfo_t* nv_ptr,
 	END_CODE
 }
 
+#if SIZEOF_LONG > SIZEOF_INT
+static long vm_load_int(long addr)
+{
+    int value;
+    memcpy(&value, (void *)addr, sizeof(value));
+    return value;
+}
+static long vm_load_uint(long addr)
+{
+    unsigned int value;
+    memcpy(&value, (void *)addr, sizeof(value));
+    return value;
+}
+static long vm_store_int(long value, long addr)
+{
+    unsigned int bits = (unsigned int)value;
+    memcpy((void *)addr, &bits, sizeof(bits));
+    return 0;
+}
+#endif
+
 DEFINEFN
 vinfo_t* psyco_memory_read(PsycoObject* po, vinfo_t* nv_ptr,
 			   long offset, vinfo_t* rt_vindex,
@@ -124,7 +145,15 @@ vinfo_t* psyco_memory_read(PsycoObject* po, vinfo_t* nv_ptr,
 		else
 			INSN_load2();
 		break;
-	default: /* load 4 bytes */
+#if SIZEOF_LONG > SIZEOF_INT
+	case 2: {
+		code_t *fn;
+		INSN_ccall1(&fn);
+		vm_write_word(fn, (long)(nonsigned ? vm_load_uint : vm_load_int));
+		break;
+	}
+#endif
+	default: /* machine word */
 		INSN_load4();
 	}
 	END_CODE
@@ -147,7 +176,16 @@ bool psyco_memory_write(PsycoObject* po, vinfo_t* nv_ptr,
 	case 1:  /* store 2 bytes */
 		INSN_store2();
 		break;
-	default: /* store 4 bytes */
+#if SIZEOF_LONG > SIZEOF_INT
+	case 2: {
+		code_t *fn;
+		INSN_ccall2(&fn);
+		vm_write_word(fn, (long)vm_store_int);
+		INSN_s_pop(0);
+		break;
+	}
+#endif
+	default: /* machine word */
 		INSN_store4();
 	}
 	INSNPOPPED(1);

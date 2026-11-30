@@ -64,7 +64,7 @@ vinfo_t* PsycoObject_IsTrue(PsycoObject* po, vinfo_t* vi)
 	else if (tp->tp_as_number != NULL &&
 		 tp->tp_as_number->nb_nonzero != NULL)
 		return Psyco_META1(po, tp->tp_as_number->nb_nonzero,
-				   CfReturnNormal|CfPyErrIfNeg, "v", vi);
+				   CfReturnInt|CfPyErrIfNeg, "v", vi);
 	else if (tp->tp_as_mapping != NULL &&
 		 tp->tp_as_mapping->mp_length != NULL)
 		return Psyco_META1(po, tp->tp_as_mapping->mp_length,
@@ -178,14 +178,14 @@ bool PsycoObject_SetAttr(PsycoObject* po, vinfo_t* o,
 	PyString_InternInPlace(&name);
 	if (tp->tp_setattro != NULL) {
 		vresult = Psyco_META3(po, tp->tp_setattro,
-				      CfNoReturnValue|CfPyErrIfNonNull,
+				      CfStatusInt|CfPyErrIfNonNull,
 				      v ? "vlv" : "vll", o, name, v);
 		Py_DECREF(name);
 		return vresult != NULL;
 	}
 	if (tp->tp_setattr != NULL) {
 		vresult = Psyco_META3(po, tp->tp_setattr,
-				      CfNoReturnValue|CfPyErrIfNonNull,
+				      CfStatusInt|CfPyErrIfNonNull,
 				      v ? "vlv" : "vll", o,
 				      (long)PyString_AS_STRING(name), v);
 		Py_DECREF(name);
@@ -196,7 +196,7 @@ bool PsycoObject_SetAttr(PsycoObject* po, vinfo_t* o,
    generic:
 	/* fall-back implementation */
 	return psyco_generic_call(po, PyObject_SetAttr,
-				  CfNoReturnValue|CfPyErrIfNonNull,
+				  CfStatusInt|CfPyErrIfNonNull,
 				  v ? "vvv" : "vvl", o, vattrname, v) != NULL;
 }
 
@@ -548,7 +548,7 @@ DEFINEFN vinfo_t* PsycoObject_RichCompare(PsycoObject* po, vinfo_t* v,
 				return res;
 			vinfo_decref(res, po);
 		}
-		c = Psyco_META2(po, f, CfReturnNormal|CfPyErrCheck,
+		c = Psyco_META2(po, f, CfReturnInt|CfPyErrCheck,
 				"vv", v, w);
 		if (c == NULL)
 			return NULL;

@@ -7,7 +7,7 @@
 #include <idispatcher.h>
 
 
-DEFINEVAR const long psyco_zero = 0;
+DEFINEVAR const vinfo_array_t psyco_empty_array = {0, {NULL}};
 DEFINEVAR source_virtual_t psyco_vsource_not_important;
 
 
@@ -24,9 +24,9 @@ vinfo_array_t* array_grow1(vinfo_array_t* array, int ncount)
   int i = array->count;
   extra_assert(ncount > i);
   if (i == 0)
-    array = PyMem_MALLOC(sizeof(int) + ncount * sizeof(vinfo_t*));
+    array = PyMem_MALLOC(offsetof(vinfo_array_t, items) + ncount * sizeof(vinfo_t*));
   else
-    array = PyMem_REALLOC(array, sizeof(int) + ncount * sizeof(vinfo_t*));
+    array = PyMem_REALLOC(array, offsetof(vinfo_array_t, items) + ncount * sizeof(vinfo_t*));
   if (array == NULL)
     OUT_OF_MEMORY();
   array->count = ncount;
@@ -53,10 +53,13 @@ void vinfo_array_shrink(PsycoObject* po, vinfo_t* vi, int ncount)
         }
     }
   if (ncount == 0)
-    array = NullArray;
+    {
+      array_release(array);
+      array = NullArray;
+    }
   else
     {
-      array = PyMem_REALLOC(array, sizeof(int) + ncount * sizeof(vinfo_t*));
+      array = PyMem_REALLOC(array, offsetof(vinfo_array_t, items) + ncount * sizeof(vinfo_t*));
       if (array == NULL)
         OUT_OF_MEMORY();
       array->count = ncount;
@@ -340,17 +343,16 @@ static vinfo_t* nonnull_refcount(vinfo_array_t* source)
 DEFINEFN
 void psyco_assert_coherent1(PsycoObject* po, bool full)
 {
-  vinfo_array_t debug_extra_refs;
+  vinfo_array_t* debug_extra_refs = array_new(2);
   int found[REG_TOTAL+HAVE_CCREG];
   int i;
   vinfo_t* err;
   for (i=0; i<REG_TOTAL+HAVE_CCREG; i++)
     found[i] = 0;
-  debug_extra_refs.count = 2;
-  debug_extra_refs.items[0] = po->pr.exc;  /* normally private to pycompiler.c,*/
-  debug_extra_refs.items[1] = po->pr.val;  /* but this is for debugging only */
+  debug_extra_refs->items[0] = po->pr.exc;  /* normally private to pycompiler.c,*/
+  debug_extra_refs->items[1] = po->pr.val;  /* but this is for debugging only */
   coherent_array(&po->vlocals, po, found, true);
-  coherent_array(&debug_extra_refs, po, found, true);
+  coherent_array(debug_extra_refs, po, found, true);
   if (full)
     {
       RTVINFO_CHECKED(po, found);
@@ -360,12 +362,13 @@ void psyco_assert_coherent1(PsycoObject* po, bool full)
           extra_assert(po->ccregs[i] == NULL);
 #endif
       hack_refcounts(&po->vlocals, -1, 0);
-      hack_refcounts(&debug_extra_refs, -1, 0);
+      hack_refcounts(debug_extra_refs, -1, 0);
       err = nonnull_refcount(&po->vlocals);
-      hack_refcounts(&debug_extra_refs, +1, 0x10000);
+      hack_refcounts(debug_extra_refs, +1, 0x10000);
       hack_refcounts(&po->vlocals, +1, 0x10000);
       extra_assert(!err);  /* see nonnull_refcounts() */
     }
+  array_release(debug_extra_refs);
 }
 #endif  /* ALL_CHECKS */
 
@@ -581,14 +584,22 @@ vinfo_t* psyco_internal_getfld(PsycoObject* po, int findex, defield_t df,
 			else
 				result = *((signed char*) ptr);
 			break;
-		case 1:
-			if ((long)df & FIELD_UNSIGNED)
-				result = *((unsigned short*) ptr);
-			else
-				result = *((signed short*) ptr);
-			break;
-		default:
-			result = *((long*) ptr);
+        case 1: {
+            unsigned short bits;
+            memcpy(&bits, ptr, sizeof(bits));
+            result = ((long)df & FIELD_UNSIGNED) ? (long)bits : (short)bits;
+            break;
+        }
+#if SIZEOF_LONG > SIZEOF_INT
+        case 2: {
+            unsigned int bits;
+            memcpy(&bits, ptr, sizeof(bits));
+            result = ((long)df & FIELD_UNSIGNED) ? (long)bits : (int)bits;
+            break;
+        }
+#endif
+        default:
+            memcpy(&result, ptr, sizeof(result));
 			if ((long)df & FIELD_PYOBJ_REF) {
 				extra_assert(result);
 				extra_assert(newref);

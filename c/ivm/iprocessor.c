@@ -62,6 +62,7 @@ PSY_INLINE PyVMStack* vm_get_stack(PyObject* tdict)
 		st->topframe = NULL;
 		if (PyDict_SetItem(tdict, Py_None, (PyObject*) st))
 			OUT_OF_MEMORY();
+		Py_DECREF(st);
 	}
 	RECLIMIT_SAFE_LEAVE();
 	return st;
@@ -73,11 +74,29 @@ PSY_INLINE PyVMStack* vm_get_stack(PyObject* tdict)
 
 #define bytecode_nextopcode()   (*nextip++)
 #define bytecode_nx_code_t()    (*nextip++)
-#define bytecode_nx_word_t()    (tmp = *(word_t*) nextip,	\
+#define bytecode_nx_word_t()    (tmp = vm_read_word(nextip),	\
 				 nextip += sizeof(word_t),	\
 				 tmp)
-#define bytecode_nx_char()      ((char)(*nextip++))
+#define bytecode_nx_char()      ((signed char)(*nextip++))
 #define bytecode_next(T)        (bytecode_nx_##T())
+
+/* A string slice may start at any byte offset. */
+PSY_INLINE long vm_load_s16(long addr) {
+    short value;
+    memcpy(&value, (void *)addr, sizeof(value));
+    return value;
+}
+PSY_INLINE long vm_load_u16(long addr) {
+    unsigned short value;
+    memcpy(&value, (void *)addr, sizeof(value));
+    return value;
+}
+PSY_INLINE void vm_store_16(long addr, long value) {
+    unsigned short bits = (unsigned short)value;
+    memcpy((void *)addr, &bits, sizeof(bits));
+}
+#define vm_load_long(addr) vm_read_word((void *)(addr))
+#define vm_store_long(addr, value) vm_write_word((void *)(addr), value)
 
 #define stack_nth(N)            sp[N]
 #define stack_shift(N)          (sp += (N),                     \
@@ -150,10 +169,10 @@ typedef word_t (*ccalled_fn_t_7) (word_t,word_t,word_t,word_t,word_t,word_t,word
 #define impl_ccall(nbargs, fn, args)  (stack_savesp(),				\
                                        (((ccalled_fn_t_##nbargs)(fn)) args))
 #define impl_checkdict(dict, key, result, index)    (				\
-	(unsigned)((PyDictObject*)dict)->ma_mask < (unsigned)index ||		\
+	(unsigned long)((PyDictObject*)dict)->ma_mask < (unsigned long)index ||		\
 	((PyDictObject*)dict)->ma_table[index].me_key != (PyObject*)key ||	\
 	((PyDictObject*)dict)->ma_table[index].me_value != (PyObject*)result)
-#define impl_dynamicfreq        (((word_t*) nextip)[-1] ++)
+#define impl_dynamicfreq        vm_write_word(nextip-sizeof(word_t), vm_read_word(nextip-sizeof(word_t))+1)
 #if PSYCO_DEBUG
 # define impl_debug_check_flag(x)   extra_assert(x == 0 || x == 1)
 # define impl_debug_forget_flag(x)  x = 0xABABABAB
@@ -269,7 +288,10 @@ static word_t* vm_stackgrow(vmstackframe_t* frame, word_t* currentsp)
 
 #define retval  flag   /* same ivm register */
 
-static word_t vm_interpreter_main_loop(PyVMStack* vmst)
+#ifdef PSYCO_NATIVE64
+# include "native64.h"
+#else
+static word_t vm_interpreter_main_loop(PyVMStack* vmst, code_t *entry)
 {
 	/* virtual machine "registers" */
 	register word_t accum F_ACCUMREG; /* 1st stack item, for optimization */
@@ -280,9 +302,9 @@ static word_t vm_interpreter_main_loop(PyVMStack* vmst)
 	vmstackframe_t* frame = vmst->topframe;
 
 	/* initialization */
-	nextip    = (code_t*) frame->limit; /* hack from psyco_processor_run() */
+	nextip    = entry;
 	sp        = (word_t*) frame->sp;
-	accum     = 0xCDCDCDCD;  /* unused */
+	accum     = 0;  /* outermost return address */
 	flag      = 0xCDCDCDCD;  /* unused */
 
 	/* Let's loop! */
@@ -305,15 +327,13 @@ static word_t vm_interpreter_main_loop(PyVMStack* vmst)
 #	endif
 }
 
+#endif  /* PSYCO_NATIVE64 */
+
 #undef retval
 
 
 /***************************************************************/
  /***  Virtual machine entry point                            ***/
-
-#define VM_ENOUGH_STACK                                                 \
-	    (top->origin - top->limit >= (int)(4*sizeof(long)*argc +    \
-	     VM_INITIAL_MINIMAL_STACK_SIZE + VM_STACK_SIZE_MARGIN))
 
 DEFINEFN
 PyObject* psyco_processor_run(CodeBufferObject* codebuf,
@@ -339,38 +359,28 @@ PyObject* psyco_processor_run(CodeBufferObject* codebuf,
 		top->origin = NULL;
 	}
 
-	/* to store the incoming arguments on the stack,
-	   the "cleanest" solution seems to be to build a temporary
-	   pseudo-code. The not-so-clean hack is to abuse the stack
-	   to write this code. */
-	{
-		int argc = RUN_ARGC(codebuf);
-		word_t* arg;
-		code_t* code;
-
-		if (!VM_ENOUGH_STACK) {
-			top->limit = PyMem_Malloc(VM_STACK_BLOCK);
-			if (!top->limit)
-				OUT_OF_MEMORY();
-			top->origin = top->limit + VM_STACK_BLOCK;
-			extra_assert(VM_ENOUGH_STACK);
-		}
-		top->sp = top->origin;
-
-		code = (code_t*) top->limit;
-		INIT_CODE_EMISSION(code);
-		while (argc) {   /* incoming arguments */
-			long argvalue = initial_stack[--argc];
-			INSN_immed(argvalue);
-		}
-		INSN_immed(0);   /* return address. Special value 0 means
-				    "leave the interpreter main loop" */
-		INSN_jumpfar(&arg);
-		*arg = (word_t) codebuf->codestart;
-	}
+    {
+        int argc = RUN_ARGC(codebuf);
+        size_t used = ((size_t)argc + 1) * sizeof(word_t);
+        size_t needed = used + VM_INITIAL_MINIMAL_STACK_SIZE + VM_STACK_SIZE_MARGIN;
+        word_t *sp;
+        if (top->limit == NULL || (size_t)(top->origin - top->limit) < needed) {
+            size_t size = needed > VM_STACK_BLOCK ? needed : VM_STACK_BLOCK;
+            top->limit = PyMem_Malloc(size);
+            if (top->limit == NULL)
+                OUT_OF_MEMORY();
+            top->origin = top->limit + size;
+        }
+        /* The top (return address zero) starts in the accumulator. */
+        sp = (word_t *)top->origin;
+        *--sp = 0;
+        while (argc > 0)
+            *--sp = initial_stack[--argc];
+        top->sp = (char *)sp;
+    }
 
 	vmst->topframe = top;
-	result = (PyObject*) vm_interpreter_main_loop(vmst);
+	result = (PyObject*) vm_interpreter_main_loop(vmst, (code_t *)codebuf->codestart);
 	vmst->topframe = prevtop;
 
 	/* restore the stack */
@@ -399,6 +409,13 @@ psyco_next_stack_frame(struct stack_frame_info_s** finfo)
 }
 
 /* check for signed integer multiplication overflow */
+#ifdef PSYCO_NATIVE64
+static char python_style_mul_ovf(long a, long b)
+{
+    long product;
+    return __builtin_mul_overflow(a, b, &product);
+}
+#else
 /* code shamelessly ripped off Python's intobject.c */
 static char python_style_mul_ovf(long a, long b)
 {
@@ -430,6 +447,8 @@ static char python_style_mul_ovf(long a, long b)
 		return !(32.0 * absdiff <= absprod);
 	}
 }
+
+#endif
 
 DEFINEVAR char (*psyco_int_mul_ovf) (long a, long b) = &python_style_mul_ovf;
 

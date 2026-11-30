@@ -1,5 +1,6 @@
 COPYING.txt
 MANIFEST
+MANIFEST.in
 README.txt
 c/Makefile
 c/Modules/parray.c
@@ -76,6 +77,7 @@ c/i386/iprocessor.c
 c/i386/ipyencoding.c
 c/i386/ipyencoding.h
 c/initialize.h
+c/ivm/asm-fragment.h
 c/ivm/idispatcher.c
 c/ivm/idispatcher.h
 c/ivm/iencoding.c
@@ -87,6 +89,9 @@ c/ivm/ipyencoding.h
 c/ivm/ivm-insns.c
 c/ivm/ivm-insns.h
 c/ivm/localsetup.py
+c/ivm/native64-asm.h
+c/ivm/native64.h
+c/ivm/nativeops.py
 c/ivm/prolog/Makefile
 c/ivm/prolog/ccode.pl
 c/ivm/prolog/detcheck.pl
@@ -119,6 +124,14 @@ c/psyco.c
 c/psyco.h
 c/psyfunc.c
 c/psyfunc.h
+c/py3/asm.h
+c/py3/compat.h
+c/py3/cpu.h
+c/py3/module.c
+c/py3/native.h
+c/py3/portable-asm.h
+c/py3/portable.h
+c/py3/public.c
 c/pycodegen.h
 c/stats.c
 c/stats.h
@@ -148,7 +161,12 @@ py-utils/vinfo_dump.py
 py-utils/win32/README.TXT
 py-utils/xam.py
 py-utils/xamsupport.c
+python3/psyco/__init__.py
+python3/psyco/compiler.py
+python3/psyco/frame.py
+python3/psyco/portable_api.py
 setup.py
+setup_legacy.py
 test/bpnn.py
 test/btrun.py
 test/classicregrtest.py
@@ -166,4 +184,8 @@ test/test3.py
 test/test5.py
 test/test_base.py
 test/test_compactobject.py
+test/test_legacy_builtins.py
 test/test_misc.py
+test/bench_native64.py
+test/test_native64.py
+tests3/test_port.py

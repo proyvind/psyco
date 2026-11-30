@@ -13,13 +13,13 @@
 PSY_INLINE void* dictitem_check_change(PsycoObject* po,
                                    PyDictObject* dict, PyDictEntry* ep)
 {
-	int index        = ep - dict->ma_table;
+	Py_ssize_t index = ep - dict->ma_table;
 	PyObject* key    = ep->me_key;
 	PyObject* result = ep->me_value;
-	word_t* arg1;
-	word_t* arg2;
-	word_t* arg3;
-	word_t* arg4;
+	code_t* arg1;
+	code_t* arg2;
+	code_t* arg3;
+	code_t* arg4;
 	
 	Py_INCREF(key);    /* XXX these become immortal */
 	Py_INCREF(result); /* XXX                       */
@@ -28,10 +28,10 @@ PSY_INLINE void* dictitem_check_change(PsycoObject* po,
 	/* this special instruction quickly checks that the same
 	   object is still in place in the dictionary */
 	INSN_checkdict(&arg1, &arg2, &arg3, &arg4);
-	*arg1 = (word_t) dict;
-	*arg2 = (word_t) key;
-	*arg3 = (word_t) result;
-	*arg4 = index;
+	vm_write_word(arg1, (word_t) dict);
+	vm_write_word(arg2, (word_t) key);
+	vm_write_word(arg3, (word_t) result);
+	vm_write_word(arg4, index);
 	END_CODE
 	return arg4;
 }
@@ -41,9 +41,9 @@ PSY_INLINE void* dictitem_check_change(PsycoObject* po,
 PSY_INLINE void dictitem_update_nochange(void* originalmacrocode,
 				     PyDictObject* dict, PyDictEntry* new_ep)
 {
-	int index = new_ep - dict->ma_table;
-	word_t* arg5 = (word_t*) originalmacrocode;
-	*arg5 = index;
+	Py_ssize_t index = new_ep - dict->ma_table;
+	code_t* arg5 = (code_t*) originalmacrocode;
+	vm_write_word(arg5, index);
 }
 
 PSY_INLINE void psyco_incref_nv(PsycoObject* po, vinfo_t* v)
@@ -72,10 +72,10 @@ PSY_INLINE void psyco_decref_rt(PsycoObject* po, vinfo_t* v)
 
 PSY_INLINE void psyco_decref_c(PsycoObject* po, PyObject* o)
 {
-	word_t* arg;
+	code_t* arg;
 	BEGIN_CODE
 	INSN_decrefnz(&arg);
-	*arg = (word_t) o;
+	vm_write_word(arg, (word_t) o);
 	END_CODE
 }
 

@@ -130,7 +130,9 @@ int PsycoTuple_Load(vinfo_t* tuple)
 		int i;
 		PyObject* o = (PyObject*)(CompileTime_Get(tuple->source)->value);
 		extra_assert(PyTuple_Check(o));
-		size = PyTuple_GET_SIZE(o);
+		if (PyTuple_GET_SIZE(o) > INT_MAX - iTUPLE_OB_ITEM)
+			return -1;
+		size = (int)PyTuple_GET_SIZE(o);
 		if (tuple->array->count < iTUPLE_OB_ITEM + size) {
 			if (/*not_too_much &&*/ size > CT_TUPLE_LOAD_SIZE_LIMIT)
 				return -1;

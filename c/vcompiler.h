@@ -18,7 +18,7 @@
 /* A "source" defines the stage of the variable (run-time,
    compile-time or virtual-time), and gives information about
    the value of the variable */
-typedef long Source;   /* Implemented as a bitfield 32-bit integer. */
+typedef long Source;   /* Tagged pointer or packed run-time stack source. */
 
 /* the next typedefs are for documentation purposes only, as the C compiler
    will not make any difference between them all */
@@ -292,15 +292,15 @@ EXTERNVAR source_virtual_t psyco_vsource_not_important;
  * Invariant: the array is dynamically allocated if and only if 'array->count'
  * is greater than 0.
  */
-EXTERNVAR const long psyco_zero;
 #define NullArrayAt(zero_variable)  ((vinfo_array_t*)(&(zero_variable)))
-#define NullArray                   NullArrayAt(psyco_zero)
-
 
 struct vinfo_array_s {
 	int count;
-	vinfo_t* items[7];  /* always variable-sized */
+	vinfo_t* items[1];  /* variable-sized tail, also used for a single local item */
 };
+
+EXTERNVAR const vinfo_array_t psyco_empty_array;
+#define NullArray ((vinfo_array_t *)&psyco_empty_array)
 
 /* construction */
 EXTERNFN vinfo_array_t* array_grow1(vinfo_array_t* array, int ncount);
@@ -482,7 +482,7 @@ EXTERNFN bool psyco_internal_putfld(PsycoObject* po, int findex, defield_t df,
 		      field_next_index(prevf, true) |			\
 		      flags))
 #define ARRAY_FIELD_BUILD(ctype, baseofs, flags)			\
-	((defield_t) (((baseofs) << FIELD_OFS_SHIFT) | 			\
+	((defield_t) (((long)(baseofs) << FIELD_OFS_SHIFT) | 			\
 		      (SIZE2_FROM_CTYPE(ctype) << FIELD_SIZE2_SHIFT) | 	\
 		      FIELD_RESERVED_INDEX | FIELD_ARRAY |		\
 		      flags))
@@ -549,10 +549,18 @@ PSY_INLINE vinfo_t* psyco_get_field(PsycoObject* po, vinfo_t* vi, defield_t df) 
 	return psyco_internal_getfld(po, FIELD_INDEX(df), df,
 				     vi, FIELD_C_OFFSET(df));
 }
+/* Metadata arrays use int indices. A larger physical index can still be
+ * addressed at run time, but has no virtual field to cache or update. */
+PSY_INLINE int field_array_slot(defield_t df, long index) {
+    if (index < 0 || index >= INT_MAX - FIELD_INDEX(df))
+        return -1;
+    return (int)(FIELD_INDEX(df) + index);
+}
 PSY_INLINE vinfo_t* psyco_get_nth_field(PsycoObject* po, vinfo_t* vi, defield_t df,
-				    int index) {
-	long ofs = index << FIELD_SIZE2(df);
-	return psyco_internal_getfld(po, FIELD_INDEX(df) + index, df,
+				    long index) {
+	long ofs = (long)((unsigned long)index << FIELD_SIZE2(df));
+	int slot = field_array_slot(df, index);
+	return psyco_internal_getfld(po, slot, df,
 				     vi, FIELD_C_OFFSET(df) + ofs);
 }
 PSY_INLINE vinfo_t* psyco_get_field_offset(PsycoObject* po, vinfo_t* vi,
@@ -569,9 +577,10 @@ PSY_INLINE bool psyco_put_field(PsycoObject* po, vinfo_t* vi, defield_t df,
 				     vi, FIELD_C_OFFSET(df), value);
 }
 PSY_INLINE bool psyco_put_nth_field(PsycoObject* po, vinfo_t* vi, defield_t df, 
-				int index, vinfo_t* value) {
-	long ofs = index << FIELD_SIZE2(df);
-	return psyco_internal_putfld(po, FIELD_INDEX(df) + index, df,
+				long index, vinfo_t* value) {
+	long ofs = (long)((unsigned long)index << FIELD_SIZE2(df));
+	int slot = field_array_slot(df, index);
+	return psyco_internal_putfld(po, slot, df,
 				     vi, FIELD_C_OFFSET(df) + ofs, value);
 }
 EXTERNFN bool psyco_put_field_array(PsycoObject* po, vinfo_t* vi, defield_t df,
@@ -592,7 +601,7 @@ PSY_INLINE vinfo_t* psyco_get_const(PsycoObject* po, vinfo_t* vi, defield_t df) 
 }
 PSY_INLINE vinfo_t* psyco_get_nth_const(PsycoObject* po, vinfo_t* vi, defield_t df,
 				    int index) {
-	long ofs = index << FIELD_SIZE2(df);
+	long ofs = (long)((unsigned long)index << FIELD_SIZE2(df));
 	return psyco_internal_getfld(po, FIELD_INDEX(df) + index,
                                      (defield_t) ((long)df | FIELD_INTL_NOREF),
 				     vi, FIELD_C_OFFSET(df) + ofs);
@@ -671,7 +680,7 @@ struct PsycoObject_s {
 };
 
 #define PSYCOOBJECT_SIZE(arraycnt)                                      \
-	(sizeof(PsycoObject)-sizeof(vinfo_array_t) + sizeof(int) +      \
+	(offsetof(PsycoObject, vlocals.items) +      \
          (arraycnt)*sizeof(vinfo_t*))
 
 /* move 'vsource->source' into 'vtarget->source'. Must be the last reference

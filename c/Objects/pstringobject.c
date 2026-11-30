@@ -201,7 +201,7 @@ static source_virtual_t psyco_computed_catstr;
    NB: compute_catstr is not too smart with lists of length 1, and
        does not work at all with empty lists. */
 
-static PyObject* cimpl_concatenate(int totallen, PyObject* lst)
+static PyObject* cimpl_concatenate(Py_ssize_t totallen, PyObject* lst)
 {
 	/* C implementation -- equivalent of ''.join(lst),
 	   optimized to skip checks and with a known total length */
@@ -211,7 +211,7 @@ static PyObject* cimpl_concatenate(int totallen, PyObject* lst)
 	result = PyString_FromStringAndSize(NULL, totallen);
 	if (result != NULL) {
 		char* dest = PyString_AS_STRING(result);
-		int i, slen, count = PyList_GET_SIZE(lst);
+		Py_ssize_t i, slen, count = PyList_GET_SIZE(lst);
 		PyObject* s;
 		
 		for (i=0; i<count; i++) {
@@ -294,8 +294,8 @@ static bool compute_catstr(PsycoObject* po, vinfo_t* v)
 			goto fail;
 		release_me = s = pstr_memory_source(po, s);
 		if (is_compiletime(slen->source)) {
-			int l = CompileTime_Get(slen->source)->value;
-			if (1 <= l && l <= sizeof(long)) {
+			long l = CompileTime_Get(slen->source)->value;
+			if (l == 1 || l == 2 || l == 4) {
 				/* special-case 1-4 characters */
 				bool ok;
 				defield_t rdf, wdf;
@@ -310,7 +310,7 @@ static bool compute_catstr(PsycoObject* po, vinfo_t* v)
 					break;
 				default:
 					rdf = STR_sval4;
-					wdf = FMUT(DEF_ARRAY(long, 0));
+					wdf = FMUT(DEF_ARRAY(int, 0));
 					break;
 					/* for 3 chars, we copy a whole word,
 					   but it does not matter */
@@ -782,7 +782,7 @@ PSY_INLINE int psyco_richmemcmp(PsycoObject* po, vinfo_t* v, vinfo_t* w,
 		if (vtest == NULL || wtest == NULL)
 			goto fail2;
 		/* variable-sized memcmp */
-		vresult = psyco_generic_call(po, memcmp, CfReturnNormal,
+		vresult = psyco_generic_call(po, memcmp, CfReturnInt,
 					     "vvv", vtest, wtest, minlen);
 		cc = integer_cmp_i(po, vresult, 0, op);
 	}
@@ -915,7 +915,7 @@ static PyTypeObject PsycoBufStr_Type = {
 
 
 #if PSYCO_DEBUG
-static void assert_bufstr_invariants(stringlike_t* a, int a_size)
+static void assert_bufstr_invariants(stringlike_t* a, Py_ssize_t a_size)
 {
 	if (PyString_Check(a)) {
 		extra_assert(a_size <= a->ob_size);
@@ -932,10 +932,12 @@ static void assert_bufstr_invariants(stringlike_t* a, int a_size)
 
 
 static stringlike_t* cimpl_cb_new(stringlike_t* a, stringlike_t* b,
-				  int a_size, int b_size, int size)
+				  Py_ssize_t a_size, Py_ssize_t b_size, Py_ssize_t size)
 {
 	stringlike_t *op;
-	assert_bufstr_invariants(a, a_size);
+    if (size < 0 || (size_t)size > (size_t)PY_SSIZE_T_MAX - sizeof(*op))
+        return (stringlike_t*)PyErr_NoMemory();
+    assert_bufstr_invariants(a, a_size);
 	
 	/* Inline PyObject_NewVar */
 	op = (stringlike_t *)
@@ -950,12 +952,14 @@ static stringlike_t* cimpl_cb_new(stringlike_t* a, stringlike_t* b,
 }
 
 static stringlike_t* cimpl_cb_grow(stringlike_t* a, stringlike_t* b,
-				   int a_size, int b_size, int size)
+				   Py_ssize_t a_size, Py_ssize_t b_size, Py_ssize_t size)
 {
 	assert_bufstr_invariants(a, a_size);
 	
 	/* check if the result would fit in the existing buffer
 	   and if we can write there without overwriting anything. */
+	if (size < 0)
+		return (stringlike_t*)PyErr_NoMemory();
 	if (size <= a->ob_size && a_size == a->ob_shash &&
 	    a->ob_type == &PsycoBufStr_Type) {
 		/* yes -> fast case */
@@ -966,14 +970,15 @@ static stringlike_t* cimpl_cb_grow(stringlike_t* a, stringlike_t* b,
 	}
 	else {
 		/* no -> make a new buffer, overallocating by some
-		   hopefully typical value derived from b_size.
-		   XXX catch integer overflows here */
-		size = (size + (size+b_size)/2) | BUFSTR_OVERALLOCATION_MASK;
+		   typical value derived from b_size. */
+        Py_ssize_t extra = size/2 + b_size/2 + (size & b_size & 1);
+        if (size <= PY_SSIZE_T_MAX - extra - BUFSTR_OVERALLOCATION_MASK)
+            size = (size + extra) | BUFSTR_OVERALLOCATION_MASK;
 		return cimpl_cb_new(a, b, a_size, b_size, size);
 	}
 }
 
-static PyStringObject* cimpl_cb_normalize(stringlike_t* a, int a_size)
+static PyStringObject* cimpl_cb_normalize(stringlike_t* a, Py_ssize_t a_size)
 {
 	assert_bufstr_invariants(a, a_size);
 
@@ -1149,6 +1154,41 @@ static vinfo_t* pstring_concat(PsycoObject* po, vinfo_t* a, vinfo_t* b)
 #endif  /* USE_BUFSTR */
 
 
+#define STR_ob_shash   FMUT(DEF_FIELD(PyStringObject, long, ob_shash, FIX_size))
+
+
+static vinfo_t* pstring_hash(PsycoObject* po, vinfo_t* vi)
+{
+	condition_code_t cc;
+	vinfo_t* x;
+
+	/* Virtual strings use their own slot layout. Materialize them through
+	   CPython before asking for the cached string hash. */
+	if (is_virtualtime(vi->source))
+		return psyco_generic_call(po, PyString_Type.tp_hash, CfReturnNormal, "v", vi);
+	x = psyco_get_field(po, vi, STR_ob_shash);
+	if (x == NULL) {
+	    return NULL;
+	}
+
+	cc = integer_cmp_i(po, x, -1, Py_EQ);
+	if (cc == CC_ERROR) {
+	    // XXX: What to do here?
+	    vinfo_decref(x, po);
+		return NULL;
+	}
+
+	if (runtime_condition_t(po, cc)) {
+		vinfo_decref(x, po);
+		/* fallback */
+		return psyco_generic_call(po, PyString_Type.tp_hash,
+				  CfReturnNormal, "v", vi);
+	}
+
+	return x;
+}
+
+
 /***************************************************************/
 
 
@@ -1188,7 +1228,8 @@ void psy_stringobject_init(void)
 #if USE_CATSTR || USE_BUFSTR
 	Psyco_DefineMeta(m->sq_concat, pstring_concat);
 #endif
-        Psyco_DefineMeta(PyString_Type.tp_richcompare, pstring_richcompare);
+	Psyco_DefineMeta(PyString_Type.tp_richcompare, pstring_richcompare);
+	Psyco_DefineMeta(PyString_Type.tp_hash, pstring_hash);
 
 	mm = PyString_Type.tp_as_mapping;
 	if (mm) {  /* Python >= 2.3 */

@@ -154,7 +154,7 @@ bool PsycoObject_SetItem(PsycoObject* po, vinfo_t* o, vinfo_t* key,
 	if (m && m->mp_ass_subscript) {
 		char* vargs = (value!=NULL) ? "vvv" : "vvl";
 		return Psyco_META3(po, m->mp_ass_subscript,
-				   CfNoReturnValue|CfPyErrIfNonNull,
+				   CfStatusInt|CfPyErrIfNonNull,
 				   vargs, o, key, value) != NULL;
 	}
 
@@ -202,6 +202,17 @@ bool PsycoObject_SetItem(PsycoObject* po, vinfo_t* o, vinfo_t* key,
 		   "object does not support item assignment" :
 		   "object does not support item deletion");
 	return false;
+}
+
+DEFINEFN
+vinfo_t* PsycoObject_Hash(PsycoObject* po, vinfo_t* vi)
+{
+	PyTypeObject* tp = Psyco_NeedType(po, vi);
+	if (tp == NULL)
+		return NULL;
+	if (tp->tp_hash)
+		return Psyco_META1(po, tp->tp_hash, CfReturnNormal|CfPyErrIfMinus1, "v", vi);
+	return psyco_generic_call(po, PyObject_Hash, CfReturnNormal|CfPyErrIfMinus1, "v", vi);
 }
 
 DEFINEFN
@@ -312,7 +323,7 @@ bool PsycoSequence_SetItem(PsycoObject* po, vinfo_t* o, vinfo_t* i,
 		}
 		vargs = (value!=NULL) ? "vvv" : "vvl";
 		result = Psyco_META3(po, m->sq_ass_item,
-				     CfNoReturnValue|CfPyErrIfNonNull,
+				     CfStatusInt|CfPyErrIfNonNull,
 				     vargs, o, i, value) != NULL;
 		vinfo_xdecref(release_me, po);
 		return result;
@@ -402,11 +413,11 @@ bool PsycoSequence_SetSlice(PsycoObject* po, vinfo_t* o,
 	/* XXX implement me */
 	if (value != NULL)
 		return psyco_generic_call(po, PySequence_SetSlice,
-                                          CfNoReturnValue|CfPyErrIfNonNull,
+                                          CfStatusInt|CfPyErrIfNonNull,
                                           "vvvv", o, ilow, ihigh, value)!=NULL;
 	else
 		return psyco_generic_call(po, PySequence_DelSlice,
-                                          CfNoReturnValue|CfPyErrIfNonNull,
+                                          CfStatusInt|CfPyErrIfNonNull,
                                           "vvv", o, ilow, ihigh) != NULL;
 }
 
@@ -421,7 +432,7 @@ vinfo_t* PsycoSequence_Contains(PsycoObject* po, vinfo_t* seq, vinfo_t* ob)
 		PySequenceMethods *sqm = tp->tp_as_sequence;
 	        if (sqm != NULL && sqm->sq_contains != NULL)
 			return Psyco_META2(po, sqm->sq_contains,
-					   CfReturnNormal|CfPyErrIfNeg,
+					   CfReturnInt|CfPyErrIfNeg,
 					   "vv", seq, ob);
 	}
 
@@ -444,6 +455,25 @@ vinfo_t* PsycoSequence_Tuple(PsycoObject* po, vinfo_t* seq)
 	/* the result is a tuple */
 	Psyco_AssertType(po, v, &PyTuple_Type);
 	return v;
+}
+
+
+DEFINEFN
+vinfo_t* PsycoMapping_Size(PsycoObject* po, vinfo_t* vi)
+{
+	PyMappingMethods *mm;
+	void* f;
+	PyTypeObject* tp = Psyco_NeedType(po, vi);
+	if (tp == NULL)
+		return NULL;
+
+	mm = tp->tp_as_mapping;
+	if (mm && mm->mp_length)
+		f = mm->mp_length;
+	else
+		return type_error(po, "len() of unsized object");
+
+	return Psyco_META1(po, f, CfReturnNormal|CfPyErrIfNeg, "v", vi);
 }
 
 
@@ -719,7 +749,7 @@ static vinfo_t* psequence_repeat(PsycoObject* po, void *repeatfunc,
 	if (vcount == NULL)
 		return NULL;
 
-#if LONG_MAX != INT_MAX
+#if LONG_MAX != INT_MAX && PY_VERSION_HEX < 0x02050000
 # error "omitted code from Python 2.3 here"
 #endif
 	result = Psyco_META2(po, repeatfunc, CfReturnRef|CfPyErrIfNull,
@@ -1087,7 +1117,7 @@ bool psyco_generic_ass_subscript(PsycoObject* po, vinfo_t* o,
 		extra_assert(tp->tp_as_mapping->mp_ass_subscript != NULL);
 		return psyco_generic_call(po,
 					  tp->tp_as_mapping->mp_ass_subscript,
-					  CfNoReturnValue|CfPyErrIfNonNull,
+					  CfStatusInt|CfPyErrIfNonNull,
 					  vargs, o, key, value) != NULL;
 	}
 }

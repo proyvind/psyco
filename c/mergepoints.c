@@ -545,8 +545,9 @@ PyObject* psyco_build_merge_points(PyCodeObject* co, int module)
   if (co->co_flags & CO_GENERATOR)
     {
       debug_printf(1 + (strcmp(PyCodeObject_NAME(co), "?")==0),
-                   ("unsupported generator at %s\n",
-                    PyCodeObject_NAME(co)));
+                   ("unsupported generator at %s (%s:%d)\n",
+                    PyCodeObject_NAME(co), PyString_AS_STRING(co->co_filename),
+                    co->co_firstlineno));
       Py_INCREF(Py_None);
       return Py_None;
     }
@@ -908,11 +909,11 @@ PyObject* psyco_build_merge_points(PyCodeObject* co, int module)
   
   /* allocate the string buffer, one mergepoint_t per merge point plus
      the room for a final negative bitfield flags. */
-  ibytes = count * sizeof(mergepoint_t) + sizeof(int);
+  ibytes = MP_PADDING + count * sizeof(mergepoint_t) + sizeof(int);
   s = PyString_FromStringAndSize(NULL, ibytes);
   if (s == NULL)
     OUT_OF_MEMORY();
-  mp = (mergepoint_t*) PyString_AS_STRING(s);
+  mp = psyco_first_merge_point(s);
 
   for (i=0; i<length; i++)
     {
@@ -926,7 +927,7 @@ PyObject* psyco_build_merge_points(PyCodeObject* co, int module)
           mp++;
         }
     }
-  extra_assert(mp - (mergepoint_t*) PyString_AS_STRING(s) == count);
+  extra_assert(mp - psyco_first_merge_point(s) == count);
   mp->bytecode_position = mp_flags;
 #if FULL_CONTROL_FLOW
   if (valid_controlflow)
@@ -943,8 +944,9 @@ PyObject* psyco_build_merge_points(PyCodeObject* co, int module)
 
  unsupported_instruction:
   debug_printf(1 + (strcmp(PyCodeObject_NAME(co), "?")==0),
-               ("unsupported opcode %d at %s:%d\n",
-                op1, PyCodeObject_NAME(co), i));
+               ("unsupported opcode %d at %s:%d (%s:%d)\n",
+                op1, PyCodeObject_NAME(co), i,
+                PyString_AS_STRING(co->co_filename), co->co_firstlineno));
   psyco_assert(op1 != 0);
   s = Py_None;
   Py_INCREF(s);
@@ -958,8 +960,8 @@ mergepoint_t* psyco_next_merge_point(PyObject* mergepoints,
   mergepoint_t* array;
   int bufsize;
   extra_assert(PyString_Check(mergepoints));
-  array = (mergepoint_t*) PyString_AS_STRING(mergepoints);
-  bufsize = PyString_GET_SIZE(mergepoints);
+  array = psyco_first_merge_point(mergepoints);
+  bufsize = PyString_GET_SIZE(mergepoints) - MP_PADDING;
   extra_assert((bufsize % sizeof(mergepoint_t)) == sizeof(int));
   bufsize /= sizeof(mergepoint_t);
   extra_assert(bufsize > 0);

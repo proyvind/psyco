@@ -464,7 +464,7 @@ insn_inputargname((_, Index), Name) :-
         atom_concat(arg, Suffix, Name).
 
 insn_inputargtype(s, 'int') :- !.
-insn_inputargtype(l, 'word_t**') :- !.
+insn_inputargtype(l, 'code_t**') :- !.
 insn_inputargtype(b, 'code_t**') :- !.
 insn_inputargtype(_, 'word_t').
 

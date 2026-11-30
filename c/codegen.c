@@ -17,7 +17,7 @@ void psyco_emit_header(PsycoObject* po, int nframelocal)
 
   BEGIN_CODE
   INITIALIZE_FRAME_LOCALS(nframelocal);
-  po->stack_depth += 4*nframelocal;
+  po->stack_depth += sizeof(long)*nframelocal;
   END_CODE
 
   array = LOC_CONTINUATION->array = array_new(nframelocal);
@@ -309,6 +309,8 @@ vinfo_t* psyco_generic_call(PsycoObject* po, void* c_function,
                     }
                 }
                 result = psyco_call_var(c_function, count, args);
+                if (flags & CfSignedInt)
+                    result = (int)result;
                 if (PyErr_Occurred()) {
                     if (has_refs)
                         for (i = 0; i < count; i++) 
@@ -421,6 +423,14 @@ vinfo_t* psyco_generic_call(PsycoObject* po, void* c_function,
 		}
 	}
 	CALL_C_FUNCTION                      (c_function, count);
+#if SIZEOF_LONG > SIZEOF_INT
+    if (flags & CfSignedInt) {
+        INSN_immed(LONG_BIT - sizeof(int)*CHAR_BIT);
+        INSN_lshift();
+        INSN_immed(LONG_BIT - sizeof(int)*CHAR_BIT);
+        INSN_rshift();
+    }
+#endif
 	END_CODE
 
 	switch (flags & CfReturnMask) {

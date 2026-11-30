@@ -1,0 +1,266 @@
+/* The eval-frame ABI is deliberately pinned to the CPython 3.15 series. */
+#define Py_BUILD_CORE_MODULE
+#include <Python.h>
+#include "internal/pycore_ceval.h"
+#include "internal/pycore_interpframe.h"
+#include "internal/pycore_interp_structs.h"
+#include "native.h"
+#if PY_MAJOR_VERSION != 3 || PY_MINOR_VERSION != 15 || defined(Py_GIL_DISABLED)
+#error "Psyco requires the standard GIL build of CPython 3.15"
+#endif
+
+typedef struct {
+    int selected, attempted;
+    unsigned calls;
+    Program *program;
+} CodeState;
+typedef struct {
+    Py_ssize_t index;
+    PyObject *compiler;
+    unsigned threshold, compiling;
+    unsigned long long compiled, entered, deoptimized;
+} State;
+#define STATE_KEY "psyco._psyco.frame_module"
+
+static void free_code(void *ptr)
+{
+    CodeState *cached = ptr;
+    free_program(cached->program);
+    PyMem_Free(cached);
+}
+
+static CodeState *new_code(State *s, PyCodeObject *code)
+{
+    CodeState *cached = PyMem_Calloc(1, sizeof(*cached));
+    if (!cached) {
+        PyErr_NoMemory();
+        return NULL;
+    }
+    if (PyUnstable_Code_SetExtra((PyObject *)code, s->index, cached) < 0) {
+        PyMem_Free(cached);
+        return NULL;
+    }
+    return cached;
+}
+
+static int monitored(PyThreadState *ts, PyCodeObject *code)
+{
+    static const _Py_GlobalMonitors empty = {0};
+    return ts->c_tracefunc || ts->c_profilefunc ||
+           memcmp(&ts->interp->monitors, &empty, sizeof(empty)) ||
+           (code->_co_monitoring &&
+            memcmp(&code->_co_monitoring->local_monitors, &empty, sizeof(empty)));
+}
+
+static int try_native(Program *p, PyThreadState *ts, _PyInterpreterFrame *frame, PyCodeObject *code,
+                      PyObject **result)
+{
+    if (p->uses_marker && (PyDict_GetItemString(frame->f_globals, "__in_psyco__") ||
+                           PyDict_GetItemString(frame->f_builtins, "__in_psyco__") != Py_False))
+        return 0;
+    /* The frontend caps the combined locals and operand stack. */
+    int locals = code->co_nlocals, count = locals + code->co_stacksize + 1;
+    Slot small[48], *slots = count <= 48 ? small : PyMem_Malloc(count * sizeof(Slot));
+    if (!slots) {
+        PyErr_NoMemory();
+        return -1;
+    }
+    int status = 0;
+    int nargs = code->co_argcount + code->co_kwonlyargcount;
+    for (int i = 0; i < nargs; i++) {
+        _PyStackRef ref = frame->localsplus[i];
+        if (PyStackRef_IsNullOrInt(ref))
+            goto done;
+        PyObject *o = PyStackRef_AsPyObjectBorrow(ref);
+        if (i == 0)
+            p = variant_for(p, o);
+        int ok = unbox(p, o, &slots[i]);
+        if (ok != 1) {
+            status = ok;
+            goto done;
+        }
+    }
+    for (int i = nargs; i < locals; i++)
+        slots[i] = (Slot){0, UINTPTR_MAX};
+    PollState poll = {&ts->eval_breaker, UINT32_MAX};
+    if (!run_program(p, slots, slots + locals, &poll))
+        goto done;
+    *result = box(p, slots[0]);
+    status = *result ? 1 : -1;
+done:
+    if (slots != small)
+        PyMem_Free(slots);
+    return status;
+}
+
+static PyObject *evaluate(PyThreadState *ts, _PyInterpreterFrame *frame, int throwing)
+{
+    PyObject *dict = PyInterpreterState_GetDict(ts->interp);
+    PyObject *m = dict ? PyDict_GetItemString(dict, STATE_KEY) : NULL;
+    State *s = m ? PyModule_GetState(m) : NULL;
+    if (!s || !s->compiler || s->compiling || throwing || frame->owner != FRAME_OWNED_BY_THREAD ||
+        frame->frame_obj || ts->py_recursion_remaining <= 1 ||
+        (ts->eval_breaker & _PY_EVAL_EVENTS_MASK))
+        goto fallback;
+    PyCodeObject *code = _PyFrame_GetCode(frame);
+    if (frame->instr_ptr != _PyCode_CODE(code) || monitored(ts, code))
+        goto fallback;
+    CodeState *cached = NULL;
+    if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cached) < 0)
+        goto error;
+    if (!cached) {
+        if (!s->threshold)
+            goto fallback;
+        cached = new_code(s, code);
+        if (!cached)
+            goto error;
+    }
+    if (cached->selected < 0 || (!cached->selected && !s->threshold))
+        goto fallback;
+    if (!cached->attempted) {
+        if (!cached->selected && ++cached->calls < s->threshold)
+            goto fallback;
+        cached->attempted = 1;
+        s->compiling++;
+        PyObject *plan = PyObject_CallOneArg(s->compiler, (PyObject *)code);
+        if (plan && plan != Py_None)
+            cached->program = assemble(code, plan);
+        Py_XDECREF(plan);
+        s->compiling--;
+        if (PyErr_Occurred()) {
+            if (!PyErr_ExceptionMatches(PyExc_Exception) ||
+                PyErr_ExceptionMatches(PyExc_MemoryError))
+                goto error;
+            PyErr_Clear();
+        }
+        if (cached->program)
+            s->compiled++;
+        if (monitored(ts, code) || (ts->eval_breaker & _PY_EVAL_EVENTS_MASK))
+            goto fallback;
+    }
+    if (cached->program) {
+        PyObject *result = NULL;
+        int status = try_native(cached->program, ts, frame, code, &result);
+        if (status) {
+            if (status > 0)
+                s->entered++;
+            _PyEval_FrameClearAndPop(ts, frame);
+            return result;
+        }
+        s->deoptimized++;
+    }
+fallback:
+    return _PyEval_EvalFrameDefault(ts, frame, throwing);
+error:
+    _PyEval_FrameClearAndPop(ts, frame);
+    return NULL;
+}
+
+static int install_hook(void)
+{
+    PyInterpreterState *interp = PyInterpreterState_Get();
+    _PyFrameEvalFunction previous = _PyInterpreterState_GetEvalFrameFunc(interp);
+    if (previous == evaluate)
+        return 0;
+    if (previous != _PyEval_EvalFrameDefault) {
+        PyErr_SetString(PyExc_RuntimeError, "another frame evaluator is already installed");
+        return -1;
+    }
+    _PyInterpreterState_SetEvalFrameFunc(interp, evaluate);
+    return 0;
+}
+
+static PyObject *set_compiler(PyObject *m, PyObject *fn)
+{
+    State *s = PyModule_GetState(m);
+    if (!PyCallable_Check(fn)) {
+        PyErr_SetString(PyExc_TypeError, "expected compiler");
+        return NULL;
+    }
+    Py_XSETREF(s->compiler, Py_NewRef(fn));
+    Py_RETURN_NONE;
+}
+
+static PyObject *select_code(PyObject *m, PyObject *args)
+{
+    PyCodeObject *code;
+    int flag;
+    if (!PyArg_ParseTuple(args, "O!i", &PyCode_Type, &code, &flag))
+        return NULL;
+    if (flag < -1 || flag > 1) {
+        PyErr_SetString(PyExc_ValueError, "invalid binding");
+        return NULL;
+    }
+    State *s = PyModule_GetState(m);
+    CodeState *c = NULL;
+    if (flag == 1 && install_hook() < 0)
+        return NULL;
+    if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&c) < 0)
+        return NULL;
+    if (!c && !(c = new_code(s, code)))
+        return NULL;
+    c->selected = flag;
+    Py_RETURN_NONE;
+}
+
+static PyObject *set_mode(PyObject *m, PyObject *threshold)
+{
+    State *s = PyModule_GetState(m);
+    unsigned long n = PyLong_AsUnsignedLong(threshold);
+    if (PyErr_Occurred())
+        return NULL;
+    if (n > UINT_MAX) {
+        PyErr_SetString(PyExc_ValueError, "threshold is too large");
+        return NULL;
+    }
+    if (n && install_hook() < 0)
+        return NULL;
+    s->threshold = (unsigned)n;
+    Py_RETURN_NONE;
+}
+
+static PyObject *stats(PyObject *m, PyObject *ignored)
+{
+    State *s = PyModule_GetState(m);
+    return Py_BuildValue("(KK)", s->compiled, s->entered);
+}
+static PyMethodDef methods[] = {{"_set_compiler", set_compiler, METH_O, NULL},
+                                {"_select", select_code, METH_VARARGS, NULL},
+                                {"_mode", set_mode, METH_O, NULL},
+                                {"native_stats", stats, METH_NOARGS, NULL},
+                                {NULL}};
+static int traverse(PyObject *m, visitproc visit, void *arg)
+{
+    State *s = PyModule_GetState(m);
+    Py_VISIT(s->compiler);
+    return 0;
+}
+static int clear(PyObject *m)
+{
+    State *s = PyModule_GetState(m);
+    Py_CLEAR(s->compiler);
+    PyThreadState *ts = PyThreadState_GetUnchecked();
+    if (ts && _PyInterpreterState_GetEvalFrameFunc(ts->interp) == evaluate)
+        _PyInterpreterState_SetEvalFrameFunc(ts->interp, _PyEval_EvalFrameDefault);
+    return 0;
+}
+static int exec_module(PyObject *m)
+{
+    State *s = PyModule_GetState(m);
+    s->index = PyUnstable_Eval_RequestCodeExtraIndex(free_code);
+    if (s->index < 0) {
+        PyErr_SetString(PyExc_RuntimeError, "no CPython code-extra slots available");
+        return -1;
+    }
+    if (PyModule_AddStringConstant(m, "PROCESSOR", PSYCO_CPU) < 0)
+        return -1;
+    PyObject *dict = PyInterpreterState_GetDict(PyInterpreterState_Get());
+    return dict ? PyDict_SetItemString(dict, STATE_KEY, m) : -1;
+}
+static PyModuleDef_Slot slots[] = {
+    {Py_mod_exec, exec_module},
+    {Py_mod_multiple_interpreters, Py_MOD_PER_INTERPRETER_GIL_SUPPORTED},
+    {0, NULL}};
+static struct PyModuleDef module = {
+    PyModuleDef_HEAD_INIT, "_psyco", NULL, sizeof(State), methods, slots, traverse, clear, NULL};
+PyMODINIT_FUNC PyInit__psyco(void) { return PyModuleDef_Init(&module); }

@@ -43,10 +43,11 @@ EXTERNFN mergepoint_t* psyco_next_merge_point(PyObject* mergepoints,
 					      int position);
 
 /* Get a pointer to the very first mergepoint_t structure in the array */
+#define MP_PADDING ((sizeof(void *) - offsetof(PyStringObject, ob_sval) % sizeof(void *)) % sizeof(void *))
 PSY_INLINE mergepoint_t* psyco_first_merge_point(PyObject* mergepoints)
 {
   extra_assert(PyString_Check(mergepoints));
-  return (mergepoint_t*) PyString_AS_STRING(mergepoints);
+  return (mergepoint_t*)(PyString_AS_STRING(mergepoints) + MP_PADDING);
 }
 
 /* Same as psyco_next_merge_point() but returns NULL if bytecode_ptr!=position */

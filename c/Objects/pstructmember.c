@@ -33,10 +33,14 @@ vinfo_t* PsycoMember_GetOne(PsycoObject* po, vinfo_t* addr, PyMemberDef* l)
 		rdf = FMUT(UNSIGNED_ARRAY(unsigned short, 0));
 		break;
 	case T_INT:
-	case T_UINT:
+        rdf = FMUT(DEF_ARRAY(int, 0));
+        break;
+    case T_UINT:
+        rdf = T_UINT_READS_AS_SIGNED ? FMUT(DEF_ARRAY(int, 0)) :
+                                      FMUT(UNSIGNED_ARRAY(unsigned int, 0));
+        break;
 	case T_LONG:
 	case T_ULONG:  /* read a long */
-		/* XXX assumes sizeof(int) == sizeof(long) */
 		rdf = FMUT(DEF_ARRAY(long, 0));
 		break;
 #if HAVE_FP_FN_CALLS

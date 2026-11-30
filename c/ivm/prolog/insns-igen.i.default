@@ -193,7 +193,7 @@ return NULL;
 }
 }
 
-DEFINEFN code_t* psyco_insn_dynamicfreq(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_dynamicfreq(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(42);
 INSN_EMIT_placeholder_long(arg1);
@@ -215,7 +215,7 @@ setlatestopcode(45);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_jcondfar(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_jcondfar(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(46);
 INSN_EMIT_placeholder_long(arg1);
@@ -223,7 +223,7 @@ setlatestopcode(46);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_jumpfar(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_jumpfar(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(47);
 INSN_EMIT_placeholder_long(arg1);
@@ -231,7 +231,7 @@ setlatestopcode(47);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_cbuild1(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_cbuild1(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(48);
 INSN_EMIT_placeholder_long(arg1);
@@ -239,7 +239,7 @@ setlatestopcode(48);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_cbuild2(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_cbuild2(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(49);
 INSN_EMIT_placeholder_long(arg1);
@@ -247,7 +247,7 @@ setlatestopcode(49);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_decrefnz(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_decrefnz(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(55);
 INSN_EMIT_placeholder_long(arg1);
@@ -285,7 +285,7 @@ return NULL;
 }
 }
 
-DEFINEFN code_t* psyco_insn_pyenter(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_pyenter(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(62);
 INSN_EMIT_placeholder_long(arg1);
@@ -293,7 +293,7 @@ setlatestopcode(62);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_vmcall(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_vmcall(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(64);
 INSN_EMIT_placeholder_long(arg1);
@@ -301,7 +301,7 @@ setlatestopcode(64);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_ccall0(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_ccall0(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(65);
 INSN_EMIT_placeholder_long(arg1);
@@ -309,7 +309,7 @@ setlatestopcode(65);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_ccall1(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_ccall1(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(66);
 INSN_EMIT_placeholder_long(arg1);
@@ -317,7 +317,7 @@ setlatestopcode(66);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_ccall2(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_ccall2(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(67);
 INSN_EMIT_placeholder_long(arg1);
@@ -325,7 +325,7 @@ setlatestopcode(67);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_ccall3(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_ccall3(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(68);
 INSN_EMIT_placeholder_long(arg1);
@@ -333,7 +333,7 @@ setlatestopcode(68);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_ccall4(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_ccall4(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(69);
 INSN_EMIT_placeholder_long(arg1);
@@ -341,7 +341,7 @@ setlatestopcode(69);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_ccall5(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_ccall5(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(70);
 INSN_EMIT_placeholder_long(arg1);
@@ -349,7 +349,7 @@ setlatestopcode(70);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_ccall6(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_ccall6(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(71);
 INSN_EMIT_placeholder_long(arg1);
@@ -357,7 +357,7 @@ setlatestopcode(71);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_ccall7(code_t* code, word_t** arg1)
+DEFINEFN code_t* psyco_insn_ccall7(code_t* code, code_t** arg1)
 {
 INSN_EMIT_opcode(72);
 INSN_EMIT_placeholder_long(arg1);
@@ -365,7 +365,7 @@ setlatestopcode(72);
 return(code);
 }
 
-DEFINEFN code_t* psyco_insn_checkdict(code_t* code, word_t** arg1, word_t** arg2, word_t** arg3, word_t** arg4)
+DEFINEFN code_t* psyco_insn_checkdict(code_t* code, code_t** arg1, code_t** arg2, code_t** arg3, code_t** arg4)
 {
 INSN_EMIT_opcode(73);
 INSN_EMIT_placeholder_long(arg1);

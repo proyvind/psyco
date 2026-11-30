@@ -1,7 +1,7 @@
 #include "pdictobject.h"
 
 
-#define DICT_ma_used   FMUT(DEF_FIELD(PyDictObject, int, ma_used, OB_type))
+#define DICT_ma_used   FMUT(DEF_FIELD(PyDictObject, Py_ssize_t, ma_used, OB_type))
 #define iDICT_MA_USED  FIELD_INDEX(DICT_ma_used)
 
 DEFINEFN
@@ -56,7 +56,7 @@ bool PsycoDict_SetItem(PsycoObject* po, vinfo_t* vdict,
 		       vinfo_t* key, vinfo_t* vvalue)
 {
 	return psyco_generic_call(po, PyDict_SetItem,
-				  CfNoReturnValue|CfPyErrIfNeg,
+				  CfStatusInt|CfPyErrIfNeg,
 				  "vvv", vdict, key, vvalue) != NULL;
 }
 
@@ -65,7 +65,7 @@ bool PsycoDict_SetItemC(PsycoObject* po, vinfo_t* vdict,
 			PyObject* key, vinfo_t* vvalue)
 {
 	return psyco_generic_call(po, PyDict_SetItem,
-				  CfNoReturnValue|CfPyErrIfNeg,
+				  CfStatusInt|CfPyErrIfNeg,
 				  "vlv", vdict, (long) key, vvalue) != NULL;
 }
 

@@ -54,12 +54,12 @@ insn(cbuild2, [l], [impl_cbuild2(arg(0), in(0))],
 
 unary_insn(load1,  mem1).
 unary_insn(load1u, mem1u).
-unary_insn(load2,  mem2).
-unary_insn(load2u, mem2u).
-unary_insn(load4,  mem4).
+unary_insn(load2,  vm_load_s16).
+unary_insn(load2u, vm_load_u16).
+unary_insn(load4,  vm_load_long).
 insn(store1, [], [mem1(in(1)) = cast1(in(0))], [stack(2->0)]).
-insn(store2, [], [mem2(in(1)) = cast2(in(0))], [stack(2->0)]).
-insn(store4, [], [mem4(in(1)) = in(0)], [stack(2->0)]).
+insn(store2, [], [vm_store_16(in(1), in(0))], [stack(2->0)]).
+insn(store4, [], [vm_store_long(in(1), in(0))], [stack(2->0)]).
 
 insn(incref,   [],  [impl_incref(in(0))],  [stack(1->0)]).
 insn(decref,   [],  [impl_decref(in(0))],  [stack(1->0)]).
