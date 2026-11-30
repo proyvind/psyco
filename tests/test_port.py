@@ -79,6 +79,29 @@ def test_wide_integers_across_jumps():
 
 
 @verify
+def test_numeric_plans():
+    from psyco.compiler import lower
+
+    for fn, integer_op, float_op in (
+        (lambda x, y: x - y, "sub", "fsub"),
+        (lambda x: x + 1, "add", None),
+        (lambda x: x + 1.0, None, "fadd"),
+        (lambda x, y: x / y, None, "fdiv"),
+        (lambda x, y: x ^ y, "bitxor", None),
+    ):
+        plans = lower(fn.__code__)
+        assert plans is not None
+        for plan, op in zip(plans, (integer_op, float_op)):
+            if op is None:
+                assert plan is None
+            else:
+                assert (op, 0) in plan[0]
+
+    for fn in (lambda x: (x + 1) + 0.5, lambda x: (x + 0.5) + 1, lambda x: x / 2):
+        assert lower(fn.__code__) is None
+
+
+@verify
 def test_local_update_fusion():
     from psyco.compiler import lower
 
