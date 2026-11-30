@@ -31,7 +31,7 @@ static PyObject *invoke(Compiled *self, PyObject *args, PyObject *kwargs)
     if (self->program->reduction) {
         PyObject *result = NULL;
         PyObject *values = PyTuple_GET_ITEM(args, self->program->iterable);
-        int status = run_tuple_reduction(self->program, values, &poll, &result);
+        int status = run_reduction(self->program, values, &poll, &result);
         if (!status)
             Py_RETURN_NOTIMPLEMENTED;
         if (status > 0)
@@ -111,10 +111,13 @@ static PyObject *stats(PyObject *m, PyObject *ignored)
 static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, NULL},
                                 {"_compile", compile_plan, METH_VARARGS, NULL},
                                 {"native_stats", stats, METH_NOARGS, NULL},
+                                {"cpu_features", simd_info, METH_VARARGS,
+                                 "Return usable dispatch features and kernels for an input length."},
                                 {NULL}};
 static struct PyModuleDef module = {PyModuleDef_HEAD_INIT, "_psyco", NULL, -1, methods};
 PyMODINIT_FUNC PyInit__psyco(void)
 {
+    pthread_once(&simd_once, init_simd);
     if (PyType_Ready(&CompiledType) < 0)
         return NULL;
     PyObject *m = PyModule_Create(&module);

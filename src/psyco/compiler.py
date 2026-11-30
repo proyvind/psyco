@@ -98,28 +98,31 @@ def _store_local(ops, constants, index, block_start):
     ops.append(("store", index))
 
 
-def _tuple_reduction(ops, constants, nargs):
+def _reduction(ops, constants, nargs):
     # Match the entire control-flow graph, including both loop targets.
     # CPython 3.12+ adds iterator cleanup at the exit.
-    if len(ops) not in (14, 15, 16) or len(constants) != 1 or type(constants[0]) is not int:
+    transform = [("bit_count", 0)] if ops[8:9] == [("bit_count", 0)] else []
+    if len(ops) - len(transform) not in (14, 15, 16) or len(constants) != 1 or type(constants[0]) is not int:
         return None
     accumulator, iterable, item = ops[1][1], ops[2][1], ops[5][1]
     if iterable >= nargs or min(accumulator, item) < nargs or accumulator == item:
         return None
-    operation = ops[8][0]
+    operation = ops[8 + len(transform)][0]
     if operation not in ("add", "sub"):
         return None
-    if ops[:12] != [
+    exit_index = 12 + len(transform)
+    if ops[:exit_index] != [
         ("constant", 0), ("store", accumulator), ("load", iterable), ("iter", 0),
-        ("for_next", 12), ("store", item), ("load", accumulator), ("load", item),
+        ("for_next", exit_index), ("store", item), ("load", accumulator), ("load", item), *transform,
         (operation, 0), ("store", accumulator), ("poll", 0), ("jump", 4),
     ]:
         return None
-    if ops[12:-2] not in ([], [("end_for", 0)], [("end_for", 0), ("drop", 0)]):
+    if ops[exit_index:-2] not in ([], [("end_for", 0)], [("end_for", 0), ("drop", 0)]):
         return None
     if ops[-2:] != [("load", accumulator), ("ret", 0)]:
         return None
-    return "tuple_reduction", iterable, constants[0], 1 if operation == "add" else -1
+    mode = 2 if transform else 1
+    return "reduction", iterable, constants[0], mode if operation == "add" else -mode
 
 
 def lower(code):
@@ -209,6 +212,14 @@ def lower(code):
                     return None
                 allow_int = False
             ops.append((binary, 0))
+        elif iterates and value == "bit_count" and (
+            op == "LOAD_METHOD" or (op == "LOAD_ATTR" and arg & 1)
+        ):
+            ops.append(("bit_count_method", 0))
+        elif iterates and op == "PRECALL" and arg == 0 and ops[-1] == ("bit_count_method", 0):
+            continue
+        elif iterates and op in ("CALL", "CALL_METHOD") and arg == 0 and ops[-1] == ("bit_count_method", 0):
+            ops[-1] = ("bit_count", 0)
         elif op == "GET_ITER":
             if iterates or len(ops) != 3:
                 return None
@@ -239,7 +250,7 @@ def lower(code):
             return None
         ops[idx] = (ops[idx][0], offsets[dest])
     if iterates:
-        return _tuple_reduction(ops, constants, code.co_argcount + code.co_kwonlyargcount)
+        return _reduction(ops, constants, code.co_argcount + code.co_kwonlyargcount)
     constants = tuple(constants)
     integers = (ops, constants) if allow_int else None
     floats = _float_plan(ops, constants) if allow_float else None

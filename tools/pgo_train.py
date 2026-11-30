@@ -148,6 +148,25 @@ def fold(seq):
     return total
 
 
+def count_bits(seq):
+    total = 0
+    for item in seq:
+        total += item.bit_count()
+    return total
+
+
+def train_reductions():
+    add, bits = psyco.proxy(fold), psyco.proxy(count_bits)
+    for n in (9, 30, 81, 207, 469, 790, 3201, 8192):
+        data = bytes((37 * i + 3) & 255 for i in range(n))
+        numbers = tuple(data)
+        expected = sum(data)
+        population = sum(item.bit_count() for item in data)
+        for _ in range(80):
+            assert add(data) == expected and add(numbers) == expected
+            assert bits(data) == population
+
+
 def segment(n):
     total = 0
     while n > 0:

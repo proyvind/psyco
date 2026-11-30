@@ -41,13 +41,15 @@ class BuildExt(build_ext):
             and "#define __clang__ " not in macros
         )
         if supported:
-            self.build_profiled()
+            gcc_major = next(int(line.split()[-1]) for line in macros.splitlines()
+                             if line.startswith("#define __GNUC__ "))
+            self.build_profiled(gcc_major)
         elif mode == "1":
             raise RuntimeError("PSYCO_PGO=1 requires native GCC on x86-64 or AArch64 with CPython 3.15 GIL")
         else:
             super().build_extensions()
 
-    def build_profiled(self):
+    def build_profiled(self, gcc_major):
         root = Path(__file__).resolve().parent
         extension, = self.extensions
         compile_args = extension.extra_compile_args
@@ -72,9 +74,21 @@ class BuildExt(build_ext):
                 for script in ("tests/test_port.py", "tools/pgo_train.py"):
                     subprocess.run([sys.executable, "-I", "-S", "-c", run, str(stage),
                                     str(root / script)], check=True)
+                # Exercise narrower tiers on a wide build host too. Keep the
+                # import path isolated, but allow the width ceiling through.
+                env = {key: value for key, value in os.environ.items()
+                       if not key.startswith("PYTHON") and key != "PSYCO_SIMD_MAX_BITS"}
+                train = ("import runpy, sys; sys.path.insert(0, sys.argv[1]); "
+                         "runpy.run_path(sys.argv[2])['train_reductions']()")
+                for cap in ("0", "128", "256", None):
+                    run_env = env if cap is None else dict(env, PSYCO_SIMD_MAX_BITS=cap)
+                    subprocess.run([sys.executable, "-P", "-S", "-c", train, str(stage),
+                                    str(root / "tools/pgo_train.py")], env=run_env, check=True)
                 self.build_lib = lib
                 extension.extra_compile_args = [*compile_args, "-fprofile-use", "-fprofile-correction",
                                                 "-Werror=missing-profile"]
+                if gcc_major >= 11:
+                    extension.extra_compile_args.append("-fprofile-partial-training")
                 extension.extra_link_args = link_args
                 super().build_extensions()
             finally:
@@ -88,7 +102,7 @@ frame_backend = sys.version_info[:2] == (3, 15) and not sysconfig.get_config_var
 )
 source = "c/py3/module.c" if frame_backend else "c/py3/public.c"
 headers = sorted(str(path) for path in Path("c/py3").glob("*.h"))
-compile_args = ["-std=gnu11"]
+compile_args = ["-std=gnu11", "-pthread"]
 machine = sysconfig.get_platform().split("-")[-1]
 if machine.startswith("arm") and machine != "arm64":
     compile_args.append("-marm")
@@ -100,6 +114,7 @@ setup(
             [source],
             depends=headers + ["c/ivm/asm-fragment.h"],
             extra_compile_args=compile_args,
+            extra_link_args=["-pthread"],
         )
     ],
     cmdclass={"build_ext": BuildExt},

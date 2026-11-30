@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include "cpu.h"
+#include "simd.h"
 #include <sys/mman.h>
 
 typedef struct {
@@ -560,11 +561,44 @@ static int unbox(Program *p, PyObject *o, Slot *slot)
 }
 
 
-/* Exact tuples are immutable. No iterator or Python arithmetic method can
- * have run if a type, overflow or polling guard sends the loop to CPython. */
-static int run_tuple_reduction(Program *p, PyObject *values, PollState *poll, PyObject **result)
+static int reduce_bytes(Program *p, PyObject *values, PollState *poll, PyObject **result)
 {
-    if (!PyTuple_CheckExact(values))
+    size_t left = (size_t)PyBytes_GET_SIZE(values);
+    if (!left) {
+        *result = Py_NewRef(p->owners);
+        return 1;
+    }
+    /* Bound public-ABI work in 64-byte units. On the frame ABI poll for
+     * pending events between chunks. All input is immutable and replayable. */
+    if (left / 64 >= poll->remaining)
+        return 0;
+    const unsigned char *data = (const unsigned char *)PyBytes_AS_STRING(values);
+    int64_t total = p->constants[0].value;
+    while (left) {
+        if (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255)
+            return 0;
+        size_t n = left > 4096 ? 4096 : left;
+        const ByteKernels *kernels = &byte_kernels[byte_tier(n)];
+        unsigned sum = (p->reduction == 2 || p->reduction == -2) ? kernels->bits(data, n)
+                                                                 : kernels->sum(data, n);
+        /* Every term is nonnegative, so checking each chunk also covers all
+         * intermediate Python sums, including subtraction from INT64_MIN. */
+        if (p->reduction > 0 ? __builtin_add_overflow(total, sum, &total)
+                             : __builtin_sub_overflow(total, sum, &total))
+            return 0;
+        data += n;
+        left -= n;
+    }
+    *result = PyLong_FromLongLong(total);
+    return *result ? 1 : -1;
+}
+
+/* A failed guard must precede any Python-visible iterator or method call. */
+static int run_reduction(Program *p, PyObject *values, PollState *poll, PyObject **result)
+{
+    if (PyBytes_CheckExact(values))
+        return reduce_bytes(p, values, poll, result);
+    if (!PyTuple_CheckExact(values) || (p->reduction != 1 && p->reduction != -1))
         return 0;
     Py_ssize_t count = PyTuple_GET_SIZE(values);
     if (count == 0) {
@@ -574,7 +608,29 @@ static int run_tuple_reduction(Program *p, PyObject *values, PollState *poll, Py
     if ((size_t)count >= poll->remaining)
         return 0;
     int64_t total = p->constants[0].value;
-    for (Py_ssize_t i = 0; i < count; i++) {
+    Py_ssize_t i = 0;
+#ifdef PSYCO_CACHED_TUPLE
+    if (count >= 32 && cached_tuple_kernel) {
+        /* Bound every prefix, since a chunk may contain both signs. */
+        int64_t margin = (int64_t)count * (_PY_NSMALLPOSINTS + _PY_NSMALLNEGINTS);
+        if (total >= INT64_MIN + margin && total <= INT64_MAX - margin) {
+            uintptr_t zero = (uintptr_t)Py_GetConstantBorrowed(Py_CONSTANT_ZERO);
+            uintptr_t base = zero - _PY_NSMALLNEGINTS * sizeof(PyLongObject);
+            PyObject *const *items = ((PyTupleObject *)values)->ob_item;
+            while (count - i >= 8) {
+                if (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255)
+                    return 0;
+                size_t n = count - i > 512 ? 512 : (size_t)(count - i) & ~(size_t)7;
+                int64_t sum;
+                if (!cached_tuple_kernel(items + i, n, base, &sum))
+                    break;
+                total += p->reduction > 0 ? sum : -sum;
+                i += (Py_ssize_t)n;
+            }
+        }
+    }
+#endif
+    for (; i < count; i++) {
         if ((i & 63) == 0 && (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255))
             return 0;
         PyObject *item = PyTuple_GET_ITEM(values, i);
@@ -600,9 +656,9 @@ static Program *assemble(PyCodeObject *code, PyObject *plans)
         int iterable, reduction;
         if (!PyArg_ParseTuple(plans, "siO!i", &kind, &iterable, &PyLong_Type, &initial, &reduction))
             return NULL;
-        if (strcmp(kind, "tuple_reduction") || !PyLong_CheckExact(initial) ||
+        if ((strcmp(kind, "reduction") && strcmp(kind, "tuple_reduction")) || !PyLong_CheckExact(initial) ||
             iterable < 0 || iterable >= code->co_argcount + code->co_kwonlyargcount ||
-            (reduction != 1 && reduction != -1))
+            (reduction == 0 || reduction < -2 || reduction > 2))
             return NULL;
         Slot start;
         if (read_slot(0, initial, &start) != 1)
