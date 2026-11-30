@@ -69,7 +69,8 @@ def micro(psyco, jit, engine, index):
         samples = [t * 1e9 / calls for t in timer.repeat(3, calls)]
         entries = psyco._psyco.native_stats()[1] - before if psyco else None
         if psyco:
-            specializes = fn is not sum_items or engine == "new"
+            from psyco.compiler import lower
+            specializes = fn is not sum_items or engine == "new" or lower(fn.__code__) is not None
             assert (entries >= 0.98 * 3 * calls if specializes else entries == 0)
         if jit:
             assert jit.is_jit_compiled(fn) and not jit.is_jit_compiled(timer.inner)
@@ -90,13 +91,15 @@ def richards(psyco, jit):
         psyco.full()
     if jit:
         jit.auto()
-    samples, entries = [], []
+    method_count = getattr(psyco._psyco, "_method_entries", None) if psyco else None
+    samples, entries, method_entries = [], [], []
     for i in range(6):
         mod.taskWorkArea = mod.TaskWorkArea()
         gc.collect()
         if jit:
             jit.wait_for_background_compiles()
         before = psyco._psyco.native_stats()[1] if psyco else None
+        methods_before = method_count() if method_count else 0
         start = time.perf_counter_ns()
         ok = runner.run(1)
         delta = time.perf_counter_ns() - start
@@ -106,14 +109,18 @@ def richards(psyco, jit):
             samples.append(delta)
             if psyco:
                 entries.append(after - before)
+            if method_count:
+                method_entries.append(method_count() - methods_before)
     if psyco:
         psyco.stop()
+    if method_count:
+        assert min(entries) > 0, "no complete native Richards calls"
     compiled = []
     if jit:
         jit.wait_for_background_compiles()
         compiled = sorted(f.__qualname__ for f in jit.get_compiled_functions() if f.__module__ == spec.name)
         assert compiled
-    return {"richards": dict(samples_ns=samples, calls=1, native_entries=entries, compiled=compiled)}
+    return {"richards": dict(samples_ns=samples, calls=1, native_entries=entries, method_prefixes=method_entries, compiled=compiled)}
 
 
 def worker(engine, group, index):
