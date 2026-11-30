@@ -1,9 +1,21 @@
-/* Copy-and-patch call sequences. The two retained registers hold the
- * Machine and OpCall array. Each site calls its own arithmetic helper.
+/* Copy-and-patch call sequences. Each site calls its arithmetic helper
+ * with the Machine and the corresponding OpCall.
  * Conditional transfers use the destination stored in the OpCall; this
  * works for all code sizes and requires no runtime symbol lookup. */
 #include "../ivm/asm-fragment.h"
-#if defined(__arm__) && __ARM_ARCH >= 6
+#if defined(__i386__)
+/* SysV i386 cdecl. Saving EDI and reserving the two outgoing arguments
+ * aligns ESP to 16 bytes before CALL. A helper may overwrite its arguments,
+ * so reload Machine from the incoming stack slot on every call. */
+#define I386_LEAVE "addl $8,%esp\npopl %edi\nret"
+VM_ASM_FRAGMENT(entry, "endbr32\npushl %edi\nsubl $8,%esp\nmovl 20(%esp),%edi");
+VM_ASM_FRAGMENT(site, "endbr32\nleal 0x12345678(%edi),%eax\nmovl %eax,4(%esp)\n"
+                      "movl 16(%esp),%edx\nmovl %edx,(%esp)\ncall *(%eax)");
+VM_ASM_FRAGMENT(guard, "testl %eax,%eax\njnz 1f\n" I386_LEAVE "\n1:");
+VM_ASM_FRAGMENT(transfer, "cmpl $1,%eax\nje 1f\njmp *%eax\n1:");
+VM_ASM_FRAGMENT(complete, "movl $1,%eax\n" I386_LEAVE);
+#undef I386_LEAVE
+#elif defined(__arm__) && __ARM_ARCH >= 6
 #define ASM32(s) ".arm\n" s
 VM_ASM_FRAGMENT(entry,ASM32("push {r4,r5,r6,lr}\nmov r4,r0\nmov r5,r1"));
 VM_ASM_FRAGMENT(site,ASM32("ldr r1,[pc,#0]\nb 1f\n.word 0\n1:\nadd r1,r5,r1\nldr r12,[r1]\nmov r0,r4\nblx r12"));

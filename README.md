@@ -24,9 +24,10 @@ A compatible wheel includes the compiled extension. Building from source
 requires the matching CPython development headers and a GNU C11 compiler with
 GCC-style assembler and integer-overflow builtins.
 
-The Linux backends target x86-64, little-endian AArch64, ARMv6, ARMv7,
-SPARC32plus, SPARC64, big-endian MIPS o32 and big-endian MIPS64 n64. The
-original 32-bit x86 backend belongs to the historical Python 2 port.
+The Linux backends target 32-bit x86 (i686), x86-64, little-endian AArch64,
+ARMv6, ARMv7, SPARC32plus, SPARC64, big-endian MIPS o32 and big-endian
+MIPS64 n64. On x86, pip selects a wheel for the running interpreter's word
+size. A 32-bit CPython uses the i686 wheel even on a 64-bit kernel.
 
 ## Use
 
