@@ -19,15 +19,15 @@ struct arrayobject; /* Forward */
 struct arraydescr {
 	int typecode;
 	int itemsize;
-	PyObject * (*getitem)(struct arrayobject *, int);
-	int (*setitem)(struct arrayobject *, int, PyObject *);
+	PyObject * (*getitem)(struct arrayobject *, Py_ssize_t);
+	int (*setitem)(struct arrayobject *, Py_ssize_t, PyObject *);
 };
 typedef struct arrayobject {
 	PyObject_HEAD
-	int ob_size;
+	Py_ssize_t ob_size;
 	char *ob_item;
 #if HAVE_arrayobject_allocated
-	int allocated;
+	Py_ssize_t allocated;
 #endif
 	struct arraydescr *ob_descr;
 } arrayobject;
@@ -366,7 +366,7 @@ static bool parray_ass_item(PsycoObject* po, vinfo_t* ap, vinfo_t* vi,vinfo_t* v
 		/* XXX implement item deletion */
 		return psyco_generic_call(po, arraytype->tp_as_sequence->
 					  sq_ass_item,
-					  CfNoReturnValue|CfPyErrIfNonNull,
+					  CfStatusInt|CfPyErrIfNonNull,
 					  "vvl", ap, vi, (long) NULL) != NULL;
 	}
 	
@@ -399,7 +399,7 @@ static bool parray_ass_item(PsycoObject* po, vinfo_t* ap, vinfo_t* vi,vinfo_t* v
 	}
 
 	/* call the item setter or its meta-implementation */
-	return Psyco_META3(po, d->setitem, CfNoReturnValue|CfPyErrIfNonNull,
+	return Psyco_META3(po, d->setitem, CfStatusInt|CfPyErrIfNonNull,
 			   "vvv", ap, vi, v) != NULL;
 }
 

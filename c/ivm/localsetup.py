@@ -18,3 +18,7 @@ for filename in os.listdir(dir):
                 print '(OVERRIDING the older file)'
             import shutil
             shutil.copy(filename, basename)
+
+if globals().get('native64', False):
+    execfile(os.path.join(os.path.dirname(__file__), 'nativeops.py'))
+    generate_native_ops(dir)

@@ -158,7 +158,7 @@ int psyco_fatal_error(char* msg, char* filename, int lineno)
 {
   fprintf(stderr, "\n%s:%d: %s\n", filename, lineno, msg);
   Py_FatalError("Psyco assertion failed");
-  return 0;
+  abort();
 }
 
 #if CODE_DUMP
@@ -976,7 +976,14 @@ Set a global filter function: func(co) will be called once per code object\n\
 'co' considered by Psyco.  If it returns False, the code object will not\n\
 be compiled.";
 
+#ifdef PSYCO_NATIVE64
+EXTERNFN PyObject *psyco_native_stats(PyObject *, PyObject *);
+#endif
 static PyMethodDef PsycoMethods[] = {
+#ifdef PSYCO_NATIVE64
+    {"native_stats", psyco_native_stats, METH_NOARGS,
+     "Number of native blocks compiled and entered, respectively."},
+#endif
 	{"proxycode",	&Psyco_proxycode,	METH_VARARGS,	proxycode_doc},
 	{"unproxycode",	&Psyco_unproxycode,	METH_VARARGS,	unproxycode_doc},
 	{"getframe",	&Psyco_getframe,	METH_VARARGS,	getframe_doc},

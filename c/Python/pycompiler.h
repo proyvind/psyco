@@ -235,11 +235,11 @@ PSY_INLINE vinfo_t* psyco_PyErr_Occurred(PsycoObject* po) {
 		vinfo_t* vcurexc;
 		vaddr = vinfo_new(CompileTime_New(
 					(long)(&_PyThreadState_Current)));
-		vtstate = psyco_memory_read(po, vaddr, 0, NULL, 2, false);
+		vtstate = psyco_memory_read(po, vaddr, 0, NULL, SIZE_OF_LONG_BITS, false);
 		vinfo_decref(vaddr, po);
 		vcurexc = psyco_memory_read(po, vtstate,
 					    offsetof(PyThreadState, curexc_type),
-					    NULL, 2, false);
+					    NULL, SIZE_OF_LONG_BITS, false);
 		vinfo_decref(vtstate, po);
 		return vcurexc;
 	}

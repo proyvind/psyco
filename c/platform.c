@@ -47,7 +47,11 @@ long psyco_allocate_executable_buffer(long basicsize, char **result)
    signals the OUT_OF_MEMORY. */
   long bigsize = basicsize * 32;    /* allocate 32 blocks at a time */
   char *p = (char*) mmap(NULL, bigsize,
+                         #ifdef PSYCO_NATIVE64
+                         PROT_READ|PROT_WRITE, /* mutable IVM instructions */
+#else
                          PROT_EXEC|PROT_READ|PROT_WRITE,
+#endif
                          MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
   if (p == MAP_FAILED || p == NULL)
     return 0;

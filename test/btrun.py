@@ -1,7 +1,7 @@
 
 ##### Prelude #####
 
->>> import sys, uu, psyco
+>>> import sys, uu, binascii, psyco
 >>> psyco.full()
 >>> import test1, test3, test5
 >>> import test_compactobject as compactobject
@@ -379,10 +379,10 @@ the caller of g() is: test_whoIsCaller
                              ####   TEST5   ####
                              ###################
 
->>> print hash(test5.f('file1-basetests'))
-33961417
->>> prep(); print hash(test5.f('file2-basetests', 'rb'))
-2034921519
+>>> print binascii.crc32(test5.f('file1-basetests')) & 0xffffffffL
+1436157662
+>>> prep(); print binascii.crc32(test5.f('file2-basetests', 'rb')) & 0xffffffffL
+3483514779
 
 >>> print test5.f2(4,5,6)
 (6, 5, 4)
@@ -438,7 +438,7 @@ Ok
 abcsome-string
 
 >>> print test5.overflowtest()
--3851407362L
+${repr(-1925703681 * 2)}
 
 >>> test5.booltest()
 ${False}
@@ -528,7 +528,7 @@ TypeError
 >>> print test5.f9(10)
 (4, 11)
 
->>> assert_true(PY21 or test5.f9(sys.maxint) == (4, 2147483648L))
+>>> assert_true(PY21 or test5.f9(sys.maxint) == (4, sys.maxint + 1L))
 Ok
 
 >>> test5.teststrings()
@@ -621,7 +621,7 @@ xrange
 15 14 13 12 11
 
 >>> test5.longrangetest()
-[1234567890123456789L, 1234567890123456790L]
+${sys.maxint > 2147483647 and "[1234567890123456789, 1234567890123456790]" or "[1234567890123456789L, 1234567890123456790L]"}
 
 >>> print list(xrange(10))
 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -702,7 +702,7 @@ slice(None, 7, None)
 slice(9, 'hello', None)
 slice('world', None, None)
 slice(1, 10, 'hello')
-4 2147483647
+${"4 %d" % sys.maxint}
 0 7
 slice(9, 'hello', None)
 slice('world', None, None)

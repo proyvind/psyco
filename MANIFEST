@@ -87,6 +87,9 @@ c/ivm/ipyencoding.h
 c/ivm/ivm-insns.c
 c/ivm/ivm-insns.h
 c/ivm/localsetup.py
+c/ivm/native64-asm.h
+c/ivm/native64.h
+c/ivm/nativeops.py
 c/ivm/prolog/Makefile
 c/ivm/prolog/ccode.pl
 c/ivm/prolog/detcheck.pl
@@ -167,3 +170,4 @@ test/test5.py
 test/test_base.py
 test/test_compactobject.py
 test/test_misc.py
+test/test_native64.py

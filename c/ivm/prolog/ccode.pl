@@ -6,8 +6,8 @@ unary_prolog_to_C(not,    '!').
 unary_prolog_to_C(inv,    '~').
 unary_prolog_to_C('-',    '-').
 unary_prolog_to_C(addr,   '(word_t) &').
-unary_prolog_to_C(unsigned, '(unsigned)').
-unary_prolog_to_C(mem1,  '*(char*)').
+unary_prolog_to_C(unsigned, '(unsigned long)').
+unary_prolog_to_C(mem1,  '*(signed char*)').
 unary_prolog_to_C(mem1u, '*(unsigned char*)').
 unary_prolog_to_C(mem2,  '*(short*)').
 unary_prolog_to_C(mem2u, '*(unsigned short*)').

@@ -6,36 +6,41 @@
                              VERSION 1.6
                              -----------
 
-Psyco is a Python extension module which can massively speed up the
-execution of any Python code.
+Psyco specializes Python bytecode at run time. This source distribution
+ports Psyco 1.6 to Linux x86-64 (System V AMD64) and little-endian
+AArch64 (AAPCS64). The reference interpreter for this port is CPython
+2.6.9. The upstream source revision is
+91daebe5735a31a050ef14564bcc9eb03f80935b (Techcable/psyco on GitHub).
 
 
-DEPRECATION WARNING
--------------------
+64-BIT BUILD AND TEST
+---------------------
 
-**This is old code!  It only works with Python <= 2.6 on 32-bit Intel x86.  Please see PyPy as a modern alternative.**
+Build with CPython 2.6.9, its development headers and GCC on the target
+architecture. The setup script detects the architecture. To install
+into that interpreter's per-user package directory, run
 
+   python2.6 setup.py install --user
+   python2.6 -c 'import psyco; print psyco._psyco.PROCESSOR'
+   python2.6 test/test_native64.py
+   (cd test && python2.6 test_base.py)
 
-REQUIREMENTS
-------------
+The processor string is x86_64 or aarch64. native_stats() on
+psyco._psyco returns the number of native blocks compiled and the number
+of times native blocks were entered. psyco.proxy(), psyco.bind() and
+psyco.full() use the same compiler.
 
-Psyco works on almost any version of Python (currently 2.2.2
-to 2.5).  At present it *requires* a *32-bit* architecture,
-but it is OS-independant.  It can only generate machine code
-for 386-compatible processors, although it includes a slower
-emulation mode for other (32-bit!) processors.
+The specialization engine emits its stack instructions into writable
+data. The 64-bit backend translates these into bounded, cached blocks
+of native machine code. Common arithmetic, comparisons, stack operations
+and branches run directly on the CPU. Other instructions call compiled
+C helpers. The backend flushes the instruction cache and publishes each
+code page as read/execute. If executable pages are denied, the same
+operation helpers can run the program in the interpreter loop.
 
-This program is still and will always be incomplete, but it
-has been stable for a long time and can give good results.
-
-There are no plans to port Psyco to 64-bit architectures.
-This would be rather involved.  Psyco is only being
-maintained, not further developed.  The development efforts of
-the author are now focused on PyPy, which includes
-Psyco-like techniques.  (http://codespeak.net/pypy)
-
-Psyco requires Python >= 2.2.2.  Support for older versions
-has been dropped after Psyco 1.5.2.
+Floating-point operations use CPython's C implementation on these
+backends. Performance depends on the workload and how often a function
+runs. The original i386 backend remains available in this distribution.
 
 
 QUICK INTRODUCTION

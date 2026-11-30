@@ -73,7 +73,7 @@
 #elif PY_VERSION_HEX < 0x02050000
 #  define LARGE_NEG_LONG_AS_SLICE_INDEX		(-INT_MAX)	/* 2.3, 2.4 */
 #else
-#  define LARGE_NEG_LONG_AS_SLICE_INDEX		(-INT_MAX-1)	/* 2.5 */
+#  define LARGE_NEG_LONG_AS_SLICE_INDEX		LONG_MIN	/* 2.5 */
 #endif
 
 #define HAVE_NEGATIVE_IDS   (PY_VERSION_HEX < 0x02050000)   /* Python < 2.5 */

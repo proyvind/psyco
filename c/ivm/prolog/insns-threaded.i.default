@@ -303,7 +303,7 @@ lblopcode4:  /* [load1] */
 {
 word_t local1;
 word_t local2;
-local1 = *(char*)accum;
+local1 = *(signed char*)accum;
 local2 = local1;
 accum = local2;
 }
@@ -323,7 +323,7 @@ lblopcode6:  /* [load2] */
 {
 word_t local1;
 word_t local2;
-local1 = *(short*)accum;
+local1 = vm_load_s16(accum);
 local2 = local1;
 accum = local2;
 }
@@ -333,7 +333,7 @@ lblopcode7:  /* [load2u] */
 {
 word_t local1;
 word_t local2;
-local1 = *(unsigned short*)accum;
+local1 = vm_load_u16(accum);
 local2 = local1;
 accum = local2;
 }
@@ -343,7 +343,7 @@ lblopcode8:  /* [load4] */
 {
 word_t local1;
 word_t local2;
-local1 = *(long*)accum;
+local1 = vm_load_long(accum);
 local2 = local1;
 accum = local2;
 }
@@ -461,7 +461,7 @@ lblopcode18:  /* [urshift] */
 {
 word_t local1;
 word_t local2;
-local1 = ((unsigned)stack_nth(0)) >> accum;
+local1 = ((unsigned long)stack_nth(0)) >> accum;
 local2 = local1;
 accum = local2;
 stack_shift_pos(1);
@@ -496,7 +496,7 @@ lblopcode21:  /* [cmpltu] */
 {
 word_t local1;
 word_t local2;
-local1 = ((unsigned)stack_nth(0)) < ((unsigned)accum);
+local1 = ((unsigned long)stack_nth(0)) < ((unsigned long)accum);
 local2 = stack_nth(1);
 accum = local2;
 stack_shift_pos(2);
@@ -842,7 +842,7 @@ goto *opcodetable[bytecode_nextopcode()];
 lblopcode50:  /* [store1] */
 {
 word_t local1;
-*(char*)stack_nth(0) = (char)accum;
+*(signed char*)stack_nth(0) = (char)accum;
 local1 = stack_nth(1);
 accum = local1;
 stack_shift_pos(2);
@@ -852,7 +852,7 @@ goto *opcodetable[bytecode_nextopcode()];
 lblopcode51:  /* [store2] */
 {
 word_t local1;
-*(short*)stack_nth(0) = (short)accum;
+vm_store_16(stack_nth(0), accum);
 local1 = stack_nth(1);
 accum = local1;
 stack_shift_pos(2);
@@ -862,7 +862,7 @@ goto *opcodetable[bytecode_nextopcode()];
 lblopcode52:  /* [store4] */
 {
 word_t local1;
-*(long*)stack_nth(0) = accum;
+vm_store_long(stack_nth(0), accum);
 local1 = stack_nth(1);
 accum = local1;
 stack_shift_pos(2);

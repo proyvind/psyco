@@ -193,7 +193,7 @@ static void fz_compress(vinfo_array_t* aa, bool nolinks)
         fz_putopc(FZ_OPC_NULL);   /* emit FZ_OPC_NULL */
       }
       else if (a->tmp != NULL) {
-        int prevcounter = (int) a->tmp;   /* already seen, emit a link */
+        int prevcounter = (int)(long) a->tmp;   /* already seen, emit a link */
         fz_putopc(FZ_OPC_LINK - (cmpinternal.tmp_counter-prevcounter));
       }
       else {
@@ -207,7 +207,7 @@ static void fz_compress(vinfo_array_t* aa, bool nolinks)
           }
         ++cmpinternal.tmp_counter;
         if (!nolinks)
-          a->tmp = (vinfo_t*) cmpinternal.tmp_counter;
+          a->tmp = (vinfo_t*)(long) cmpinternal.tmp_counter;
         length = a->array->count;
         if (length)    /* avoid recursive call if unneeded */
           fz_compress(a->array, nosublinks);  /* store the subarray */
@@ -230,13 +230,13 @@ static void fz_compress(vinfo_array_t* aa)
         fz_putopc(FZ_OPC_NULL);   /* emit FZ_OPC_NULL */
       }
       else if (a->tmp != NULL) {
-        int prevcounter = (int) a->tmp;   /* already seen, emit a link */
+        int prevcounter = (int)(long) a->tmp;   /* already seen, emit a link */
         fz_putopc(FZ_OPC_LINK - (cmpinternal.tmp_counter-prevcounter));
       }
       else {
         int length;
         Source arg;
-        a->tmp = (vinfo_t*) (++cmpinternal.tmp_counter);
+        a->tmp = (vinfo_t*)(long) (++cmpinternal.tmp_counter);
         arg = a->source;
         if (is_compiletime(arg))
           {

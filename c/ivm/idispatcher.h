@@ -54,15 +54,15 @@ PSY_INLINE void* conditional_jump_to(PsycoObject* po, code_t* target,
 	if (condition == CC_ALWAYS_FALSE)
 		return NULL;            /* never jumps */
 	else if (condition == CC_ALWAYS_TRUE) {
-		word_t* arg;
+		code_t* arg;
 		BEGIN_CODE
 		INSN_jumpfar(&arg);            /* always jumps */
 		END_CODE
-		*arg = (word_t) target;
+		vm_write_word(arg, (word_t) target);
 		return arg;
 	}
 	else {
-		word_t* arg;
+		code_t* arg;
                 /* the condition code should be resolved by the caller */
                 extra_assert(!HAS_CCREG(po));
 		BEGIN_CODE
@@ -70,21 +70,21 @@ PSY_INLINE void* conditional_jump_to(PsycoObject* po, code_t* target,
 		INSN_jcondfar(&arg);
 		code = META_dynamicfreq2(code);
 		END_CODE
-		*arg = (word_t) target;
+		vm_write_word(arg, (word_t) target);
 		return arg;
 	}
 }
 
 PSY_INLINE void change_cond_jump_target(void* tag, code_t* newtarget)
 {
-	word_t* arg = (word_t*)tag;
-	*arg = (word_t) newtarget;
+	code_t* arg = (code_t*)tag;
+	vm_write_word(arg, (word_t) newtarget);
 }
 
 PSY_INLINE code_t* resume_after_cond_jump(void* tag)
 {
-	word_t* arg = (word_t*)tag;
-	return (code_t*) (arg+1);
+	code_t* arg = (code_t*)tag;
+	return arg + sizeof(word_t);
 }
 
 

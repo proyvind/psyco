@@ -47,13 +47,34 @@
    the number of arguments.)
 */
 
+/* Only opcode layout is baked into the native block. Operands are read
+ * from the original stream so branch and dictionary fixups remain live. */
+#ifdef PSYCO_NATIVE64
+EXTERNVAR unsigned long vm_layout_generation;
+# define VM_EDIT_OPCODE() (++vm_layout_generation)
+#else
+# define VM_EDIT_OPCODE() ((void)0)
+#endif
+
 #define LATEST_OPCODE      (extra_assert(*code <= LAST_DEFINED_OPCODE), *code)
-#define INIT_CODE_EMISSION(code)         (*(code) = 0)
+#define INIT_CODE_EMISSION(code)         (VM_EDIT_OPCODE(), *(code) = 0)
 #define POST_CODEBUFFER_SIZE             1  /* byte for the LATEST_OPCODE */
-#define INSN_EMIT_macro_opcode(opcode)   (*code++ = (opcode),           \
+#define INSN_EMIT_macro_opcode(opcode)   (VM_EDIT_OPCODE(), *code++ = (opcode),           \
                                           *code = (opcode))
 
 typedef long word_t;
+
+/* Operands follow a one-byte opcode and have no alignment guarantee. */
+PSY_INLINE long vm_read_word(const void *src)
+{
+    long value;
+    memcpy(&value, src, sizeof(value));
+    return value;
+}
+PSY_INLINE void vm_write_word(void *dst, long value)
+{
+    memcpy(dst, &value, sizeof(value));
+}
 
 #include "prolog/insns-igen-h.i"
 
@@ -65,9 +86,9 @@ typedef long word_t;
 /* meta-instructions */
 #if CODE_DUMP
 PSY_INLINE code_t* META_dynamicfreq2(code_t* code) {
-  word_t* arg;
+  code_t* arg;
   INSN_dynamicfreq(&arg);
-  *arg = 0;
+  vm_write_word(arg, 0);
   return code;
 }
 # define INSN_label_marker()      (code = META_dynamicfreq2(code))

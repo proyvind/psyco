@@ -457,13 +457,13 @@ vinfo_t* PycException_Matches(PsycoObject* po, PyObject* e)
 		/* Exception raised by Python, emit a call to
 		   PyErr_ExceptionMatches() */
 		result = psyco_generic_call(po, PyErr_ExceptionMatches,
-					    CfReturnNormal, "l", (long) e);
+					    CfReturnInt, "l", (long) e);
 	}
 	else if (PycException_IsPython(po)) {
 		/* Exception virtually set, that is, present in the PsycoObject
 		   but not actually set at run-time by Python's PyErr_SetXxx */
 		result = psyco_generic_call(po, PyErr_GivenExceptionMatches,
-					    CfPure | CfReturnNormal,
+					    CfPure | CfReturnInt,
 					    "vl", po->pr.exc, (long) e);
 	}
 	else {   /* pseudo exceptions don't match real Python ones */
@@ -1120,7 +1120,7 @@ static vinfo_t* _PsycoEval_SliceIndex(PsycoObject* po, vinfo_t* v)
 
 			/* It's an overflow error, so we need to
 			   check the sign of the long integer,
-			   set the value to INT_MAX or 0, and clear
+			   clamp the value to a valid slice endpoint, and clear
 			   the error. */
 			PycException_Clear(po);
 
@@ -1134,7 +1134,7 @@ static vinfo_t* _PsycoEval_SliceIndex(PsycoObject* po, vinfo_t* v)
 			vinfo_decref(vi_zero, po);
 		        switch (runtime_NON_NULL_t(po, result)) {
 			case true:
-				x = INT_MAX;
+				x = LONG_MAX;
 				break;
 			case false:
 				x = LARGE_NEG_LONG_AS_SLICE_INDEX;
@@ -1185,7 +1185,7 @@ static vinfo_t* psyco_apply_slice(PsycoObject* po, vinfo_t* u,
 			}
 		}
 		if (w == NULL)
-			ihigh = vinfo_new(CompileTime_New(INT_MAX));
+			ihigh = vinfo_new(CompileTime_New(LONG_MAX));
 		else {
 			ihigh = _PsycoEval_SliceIndex(po, w);
 			if (ihigh == NULL) {
@@ -1250,7 +1250,7 @@ static bool psyco_assign_slice(PsycoObject* po, vinfo_t* u,
 			}
 		}
 		if (w == NULL)
-			ihigh = vinfo_new(CompileTime_New(INT_MAX));
+			ihigh = vinfo_new(CompileTime_New(LONG_MAX));
 		else {
 			ihigh = _PsycoEval_SliceIndex(po, w);
 			if (ihigh == NULL) {
@@ -1370,7 +1370,7 @@ static vinfo_t* psyco_ext_do_calls(PsycoObject* po, int opcode, int oparg,
 		for (i = na + 2*nk; i > na; ) {
 			i -= 2;
 			if (!psyco_generic_call(po, PyDict_SetItem,
-					CfNoReturnValue|CfPyErrIfNonNull,
+					CfStatusInt|CfPyErrIfNonNull,
 					"vvv", wdict, args[i], args[i+1]))
 				break;
 		}
@@ -2269,7 +2269,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 
 	case PRINT_EXPR:
 		if (!psyco_generic_call(po, cimpl_print_expr,
-					CfNoReturnValue|CfPyErrIfNonNull,
+					CfStatusInt|CfPyErrIfNonNull,
 					"v", TOP()))
 			break;
 		POP_DECREF();
@@ -2277,7 +2277,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 
 	case PRINT_ITEM:
 		if (!psyco_generic_call(po, cimpl_print_item_to,
-					CfNoReturnValue|CfPyErrIfNonNull,
+					CfStatusInt|CfPyErrIfNonNull,
 					"vl", TOP(), 0))
 			break;
 		POP_DECREF();
@@ -2285,7 +2285,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		
 	case PRINT_ITEM_TO:
 		if (!psyco_generic_call(po, cimpl_print_item_to,
-					CfNoReturnValue|CfPyErrIfNonNull,
+					CfStatusInt|CfPyErrIfNonNull,
 					"vv", NTOP(2), TOP()))
 			break;
 		POP_DECREF();
@@ -2294,14 +2294,14 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		
 	case PRINT_NEWLINE:
 		if (!psyco_generic_call(po, cimpl_print_newline_to,
-					CfNoReturnValue|CfPyErrIfNonNull,
+					CfStatusInt|CfPyErrIfNonNull,
 					"l", 0))
 			break;
 		goto fine;
 		
 	case PRINT_NEWLINE_TO:
 		if (!psyco_generic_call(po, cimpl_print_newline_to,
-					CfNoReturnValue|CfPyErrIfNonNull,
+					CfStatusInt|CfPyErrIfNonNull,
 					"v", TOP()))
 			break;
 		POP_DECREF();
@@ -2499,7 +2499,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		{
 			vinfo_array_t* array = array_new(oparg);
 			if (!psyco_generic_call(po, cimpl_unpack,
-					      CfNoReturnValue|CfPyErrIfNonNull,
+					      CfStatusInt|CfPyErrIfNonNull,
 						"vlA", v, oparg, array)) {
 				array_release(array);
 				break;
@@ -2547,7 +2547,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		PyObject* w = GETNAMEV(oparg);
 		mark_varying(po, w);
 		if (!psyco_generic_call(po, PyDict_SetItem,
-					CfNoReturnValue|CfPyErrIfNonNull,
+					CfStatusInt|CfPyErrIfNonNull,
 					"vlv", LOC_GLOBALS, w, TOP()))
 			break;
 		POP_DECREF();
@@ -2564,7 +2564,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		PyObject* w = GETNAMEV(oparg);
 		mark_varying(po, w);
 		if (runtime_NON_NULL_f(po, psyco_generic_call(po, PyDict_DelItem,
-					CfReturnNormal, "vl", LOC_GLOBALS, w))) {
+					CfReturnInt, "vl", LOC_GLOBALS, w))) {
 			PycException_SetFormat(po, PyExc_NameError,
 					       GLOBAL_NAME_ERROR_MSG,
 					       PyString_AsString(w));
@@ -2725,7 +2725,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 
 		case PyCmp_EXC_MATCH:
 			x = psyco_generic_call(po, PyErr_GivenExceptionMatches,
-					       CfPure|CfReturnNormal,
+					       CfPure|CfReturnInt,
 					       "vv", v, w);
 			cc = integer_NON_NULL(po, x);
 			break;
@@ -2781,7 +2781,7 @@ code_t* psyco_pycompiler_mainloop(PsycoObject* po)
 		   for code objects compiled from frames where
 		   f_locals == f_globals */
 		x = psyco_generic_call(po, cimpl_import_all_from,
-				       CfReturnNormal|CfPyErrIfNonNull,
+				       CfReturnInt|CfPyErrIfNonNull,
 				       "vv", LOC_GLOBALS, TOP());
 		if (x == NULL)
 			break;

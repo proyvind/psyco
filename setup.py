@@ -65,8 +65,11 @@ def autodetect():
     platform = sys.platform.lower()
     if platform.startswith('win'):   # assume an Intel Windows
         return 'i386'
-    # assume we have 'uname'
-    mach = os.popen('uname -m', 'r').read().strip()
+    # Kernel machine, adjusted below for a 32-bit Python on x86-64.
+    mach = os.uname()[4]
+    if platform.startswith('linux') and sys.maxint > 2147483647:
+        if mach in ('x86_64', 'aarch64'):
+            return mach
     if not mach:
         raise ProcessorAutodetectError, "cannot run 'uname -m'"
     if mach == 'x86_64' and sys.maxint == 2147483647:
@@ -107,7 +110,12 @@ if PROCESSOR is None:
     except ProcessorAutodetectError:
         PROCESSOR = 'ivm'  # fall back to the generic virtual machine
     print "PROCESSOR = %r" % PROCESSOR
-processor_dir = os.path.join('c', PROCESSOR)
+native64 = PROCESSOR in ('x86_64', 'aarch64')
+if native64:
+    macros.append(('PSYCO_NATIVE64', '1'))
+    processor_dir = os.path.join('c', 'ivm')
+else:
+    processor_dir = os.path.join('c', PROCESSOR)
 localsetup = os.path.join(processor_dir, 'localsetup.py')
 if os.path.isfile(localsetup):
     d = globals().copy()
@@ -121,6 +129,8 @@ else:
     sources = [SOURCEDIR + '/' + s.filename for s in SRC]
 
 extra_compile_args = []
+if native64:
+    extra_compile_args.extend(["-fno-strict-aliasing", "-fwrapv"])
 extra_link_args = []
 if sys.platform == 'win32':
     if globals().get('PSYCO_DEBUG'):
@@ -169,7 +179,7 @@ setup (	name             = "psyco",
         download_url     = "http://wyvern.cs.uni-duesseldorf.de/psyco/psyco-snapshot.tar.gz",
         license          = "MIT License",
         long_description = __doc__,
-        platforms        = ["i386"],
+        platforms        = ["i386", "Linux x86_64", "Linux AArch64"],
         py_modules       = py_modules,
         package_dir      = {'psyco': 'py-support'},
       	ext_modules=[Extension(name = 'psyco._psyco',

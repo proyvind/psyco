@@ -8,7 +8,17 @@
 
 
 #include "../psyco.h"
-#define MACHINE_CODE_FORMAT    "ivm"
+#ifdef PSYCO_NATIVE64
+# if defined(__x86_64__) && defined(__LP64__)
+#  define MACHINE_CODE_FORMAT "x86_64"
+# elif defined(__aarch64__) && defined(__LP64__) && !defined(__AARCH64EB__)
+#  define MACHINE_CODE_FORMAT "aarch64"
+# else
+#  error "native64 requires an LP64 x86-64 or little-endian AArch64 target"
+# endif
+#else
+# define MACHINE_CODE_FORMAT "ivm"
+#endif
 #define HAVE_FP_FN_CALLS       0
 
 
@@ -52,7 +62,7 @@ struct cc_s;
 	unsigned short minimal_extra_stack_words;   /* ~= minimal_stack_size */
 #define SAVE_PROCESSOR_FROZENOBJECT(fpo, po)     do {			\
 	int extra_stack_words = ((po)->minimal_stack_size -		\
-				 (po)->stack_depth) / sizeof(long);	\
+				 (po)->stack_depth) / (int)sizeof(long);	\
 	if (extra_stack_words < 0)					\
 		extra_stack_words = 0;					\
 	else if (extra_stack_words > 0xFFFF)				\
@@ -111,9 +121,9 @@ struct cc_s;
 #define RTVINFO_CHECKED(po, found)        do { /*nothing*/ } while (0)
 
 #define ABOUT_TO_CALL_SUBFUNCTION(finfo)  do {  \
-  word_t* _arg;                                 \
+  code_t* _arg;                                 \
   INSN_pyenter(&_arg);                          \
-  *_arg = (word_t)(finfo);                      \
+  vm_write_word(_arg, (word_t)(finfo));                      \
 } while (0)
 #define RETURNED_FROM_SUBFUNCTION()       do {  \
   INSN_pyleave();                               \
@@ -203,9 +213,9 @@ EXTERNFN void psyco_inverted_cc(PsycoObject* po);
 #define TEMP_RESTORE_REGS_FN_CALLS    do { /* nothing */ } while (0)
 
 #define JUMP_TO(target)               do {      \
-  word_t* _arg;                                 \
+  code_t* _arg;                                 \
   INSN_jumpfar(&_arg);                          \
-  *_arg = (word_t) target;                      \
+  vm_write_word(_arg, (word_t) target);                      \
 } while (0)
 
 #define MAXIMUM_SIZE_OF_FAR_JUMP  (sizeof(code_t)+sizeof(word_t)+sizeof(code_t))
@@ -224,7 +234,7 @@ EXTERNFN void psyco_inverted_cc(PsycoObject* po);
   INSNPUSHED(1);                                                \
 } while (0)
 #define CALL_C_FUNCTION(target, nb_args)   do {                         \
-  word_t* _arg;                                                         \
+  code_t* _arg;                                                         \
   switch (nb_args) {                                                    \
   case 0: INSN_ccall0(&_arg); break;                                    \
   case 1: INSN_ccall1(&_arg); break;                                    \
@@ -236,7 +246,7 @@ EXTERNFN void psyco_inverted_cc(PsycoObject* po);
   case 7: INSN_ccall7(&_arg); break;                                    \
   default: psyco_fatal_msg("too many arguments to C function call");    \
   }                                                                     \
-  *_arg = (word_t)(target);                                             \
+  vm_write_word(_arg, (word_t)(target));                                             \
   INSNPOPPED((nb_args)-1);  /* can be -1, if nb_args is 0 */            \
 } while (0)
 

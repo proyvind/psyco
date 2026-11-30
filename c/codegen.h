@@ -11,17 +11,10 @@
 
 #if SIZEOF_LONG == 4
 # define SIZE_OF_LONG_BITS   2
+#elif SIZEOF_LONG == 8 && REG_TOTAL == 0
+# define SIZE_OF_LONG_BITS   3
 #else
-# error "-----------------------------------------------------"
-# error "Sorry, non-32-bit platforms are not supported at all."
-# error "You may try with a Python compiled in 32-bit         "
-# error "compatibility mode.  Note that Psyco will probably   "
-# error "never support non-32-bit platforms, as it is no      "
-# error "longer actively developed.  Instead, the PyPy group  "
-# error "plans to replace it with a more flexible and easily  "
-# error "retargettable Psyco-for-PyPy during the year 2006.   "
-# error "See http://codespeak.net/pypy/                       "
-# error "-----------------------------------------------------"
+# error "unsupported machine word size for this backend"
 #endif
 
 #if SIZEOF_LONG != SIZEOF_VOID_P
@@ -29,7 +22,7 @@
 # error "Psyco currently requires sizeof(long)==sizeof(void*)."
 #endif
 
-#define INITIAL_STACK_DEPTH  4 /* anything >0 and a multiple of 4 */
+#define INITIAL_STACK_DEPTH  ((int)sizeof(long))
 
 
 /***************************************************************/
@@ -137,6 +130,11 @@ EXTERNFN vinfo_t* psyco_generic_call(PsycoObject* po, void* c_function,
    in this case. */
 #define CfNoReturnValue  0x03
 
+/* The C ABI leaves the upper half of an int return register unspecified. */
+#define CfSignedInt      0x20
+#define CfReturnInt      (CfReturnNormal | CfSignedInt)
+#define CfStatusInt      (CfNoReturnValue | CfSignedInt)
+
 #define CfReturnMask     0x0F
 /* See also the Python-specific flags CfPyErrXxx defined in pycheader.h. */
 
@@ -234,7 +232,7 @@ EXTERNFN vinfo_t* make_runtime_copy(PsycoObject* po, vinfo_t* v);
 
 PSY_INLINE int intlog2(long value) {
   int counter = 0;
-  while ((1<<counter) < value)
+  while ((1UL << counter) < (unsigned long)value)
     counter++;
   return counter;
 }
