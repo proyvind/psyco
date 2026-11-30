@@ -49,6 +49,8 @@ ORDER = ((0, 1, 3, 2), (1, 2, 0, 3), (2, 3, 1, 0), (3, 0, 2, 1))
 
 
 def micro(psyco, jit, engine, index):
+    if jit:
+        jit.auto()
     rows = {}
     work = list(WORK)
     random.Random(5299 + index).shuffle(work)
@@ -86,6 +88,8 @@ def richards(psyco, jit):
     runner = mod.Richards()
     if psyco:
         psyco.full()
+    if jit:
+        jit.auto()
     samples, entries = [], []
     for i in range(6):
         mod.taskWorkArea = mod.TaskWorkArea()
@@ -123,7 +127,6 @@ def worker(engine, group, index):
         import cinderx.jit as jit
         assert importlib.metadata.version("cinderx") == "2026.11.23.0"
         assert cinderx.is_initialized() and jit.is_enabled()
-        jit.auto()
     assert not sys._jit.is_enabled() and sys._is_gil_enabled()
     rows = micro(psyco, jit, engine, index) if group == "micro" else richards(psyco, jit)
     assert ("psyco" in sys.modules) == (psyco is not None)
@@ -151,8 +154,14 @@ def run(rounds, output):
         writer = csv.writer(stream)
         writer.writerow(("workload", *(engine + "_ns" for engine in ENGINES)))
         for name in [fn.__name__ for fn, *_ in WORK] + ["richards"]:
-            values = [statistics.median(statistics.median(r["rows"][name]["samples_ns"])
-                      for r in records if r["engine"] == e and name in r["rows"]) for e in ENGINES]
+            values = []
+            for engine in ENGINES:
+                process_medians = [
+                    statistics.median(record["rows"][name]["samples_ns"])
+                    for record in records
+                    if record["engine"] == engine and name in record["rows"]
+                ]
+                values.append(statistics.median(process_medians))
             writer.writerow((name, *values))
 
 
