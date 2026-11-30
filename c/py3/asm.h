@@ -24,7 +24,24 @@ UPDATE_LOCAL(inc_local,"incq");
 UPDATE_LOCAL(dec_local,"decq");
 #undef UPDATE_LOCAL
 FRAG(copy,INDEX "mov %rsi,%r10\nsub %r8,%r10\nmov (%r10),%rax\nmov 8(%r10),%r9\n" PUSH);
-FRAG(swap,INDEX "mov %rsi,%r10\nsub %r8,%r10\nmov -16(%rsi),%rax\nmov -8(%rsi),%r9\nxchg %rax,(%r10)\nxchg %r9,8(%r10)\nmov %rax,-16(%rsi)\nmov %r9,-8(%rsi)");
+/* Each stack slot belongs to this call. Unaligned SSE2 moves exchange
+ * both its value and owner without an implicitly locked memory xchg. */
+FRAG(swap,INDEX "neg %r8\nmovdqu (%rsi,%r8),%xmm0\nmovdqu -16(%rsi),%xmm1\n"
+                "movdqu %xmm1,(%rsi,%r8)\nmovdqu %xmm0,-16(%rsi)");
+/* The register loop uses rax for the counter, r11 for its signed step,
+ * rdx for the event word's address, and r10d for the per-call budget. */
+FRAG(counter_slot,INDEX "cmpq $-1,8(%rdi,%r8)\n" GUARD("jne")
+                  "mov (%rdi,%r8),%rax\nmov (%rcx),%rdx\nmov 8(%rcx),%r10d");
+FRAG(counter_step,"movq $0x12345678,%r11");
+#define COUNTER_POLL "testb $255,(%rdx)\n" GUARD("jz") "dec %r10d\n" GUARD("jnz")
+#define COUNTER_LOOP(name, back_edge) \
+    FRAG(name,"test %rax,%rax\njz 2f\n3: add %r11,%rax\n" GUARD("jno") back_edge \
+              "4: xor %r9d,%r9d\njmp 5f\n2: mov 8(%rdi,%r8),%r9\n" \
+              "5: mov %rax,(%rdi)\nmov %r9,8(%rdi)\nmov $1,%eax\nret")
+COUNTER_LOOP(counter_poll_first,COUNTER_POLL "test %rax,%rax\njnz 3b\n");
+COUNTER_LOOP(counter_test_first,"test %rax,%rax\njz 4f\n" COUNTER_POLL "jmp 3b\n");
+#undef COUNTER_LOOP
+#undef COUNTER_POLL
 FRAG(drop,"sub $16,%rsi");
 FRAG(add,BINARY("add") GUARD("jno") INTEGER);
 FRAG(sub,BINARY("sub") GUARD("jno") INTEGER);
