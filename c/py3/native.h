@@ -315,111 +315,97 @@ static size_t fuse_compare_branches(Instruction *ins, int count, int *targets, s
 }
 #endif
 
-static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floating)
+static size_t decode_instructions(PyCodeObject *code, PyObject *seq, int count, int nconstants,
+                                  Instruction *ins, int *worklist)
 {
-    if (!PyTuple_Check(plan) || PyTuple_GET_SIZE(plan) != 2)
-        return NULL;
-    PyObject *seq = PyTuple_GET_ITEM(plan, 0), *constants = PyTuple_GET_ITEM(plan, 1);
-    if (!PyList_Check(seq) || !PyTuple_Check(constants))
-        return NULL;
-    Py_ssize_t count = PyList_GET_SIZE(seq), nc = PyTuple_GET_SIZE(constants);
-    if (count < 1 || count > 8192 || nc > 4095)
-        return NULL;
-    Instruction *ins = PyMem_Calloc(count, sizeof(*ins));
-    int *todo = PyMem_Malloc(count * sizeof(*todo));
-    Program *p = NULL;
-    if (!ins || !todo) {
-        PyErr_NoMemory();
-        goto done;
-    }
-    size_t bytes = (uintptr_t)vm_entry_end - (uintptr_t)vm_entry_start;
+    size_t bytes = FRAGMENT_SIZE(entry);
     for (int i = 0; i < count; i++) {
         const char *name;
         int arg;
         if (!PyArg_ParseTuple(PyList_GET_ITEM(seq, i), "si", &name, &arg))
-            goto done;
+            return 0;
         const Op *op = NULL;
-        for (size_t j = 0; j < sizeof(ops) / sizeof(ops[0]); j++)
+        for (size_t j = 0; j < Py_ARRAY_LENGTH(ops); j++)
             if (!strcmp(name, ops[j].name)) {
                 op = &ops[j];
                 break;
             }
         if (!op || arg < 0 || (op->operand == LOCAL && arg >= code->co_nlocals) ||
-            (op->operand == CONST_SLOT && arg >= nc) ||
+            (op->operand == CONST_SLOT && arg >= nconstants) ||
             (op->operand == STACK_SLOT && (arg < 1 || arg > code->co_stacksize)) ||
             (op->operand == BRANCH && arg >= count))
-            goto done;
+            return 0;
         ins[i] = (Instruction){op, arg, -1, bytes};
         bytes += site_size(op);
     }
     /* AArch64 conditional branches reach +/- 1 MiB. */
-    if (bytes >= 1024 * 1024 || !valid_graph(ins, count, code->co_stacksize, todo))
-        goto done;
-#if INLINE_NATIVE
-    CounterLoop loop = {0};
-    if (!floating)
-        loop = match_counter_loop(ins, (int)count, constants);
-    if (loop.body)
-        bytes = FRAGMENT_SIZE(entry) + FRAGMENT_SIZE(counter_slot) +
-                FRAGMENT_SIZE(counter_step) + loop.size;
-#ifdef __aarch64__
-    else if (!floating)
-        bytes = fuse_compare_branches(ins, (int)count, todo, bytes);
-#endif
-#endif
-    p = PyMem_Calloc(1, sizeof(*p) + nc * sizeof(Slot));
+    if (bytes >= 1024 * 1024 || !valid_graph(ins, count, code->co_stacksize, worklist))
+        return 0;
+    return bytes;
+}
+
+/* Return 1 for a native value, 0 for an unsupported type, -1 on conversion error. */
+static int read_slot(int floating, PyObject *o, Slot *slot)
+{
+    if (floating) {
+        if (!PyFloat_CheckExact(o))
+            return 0;
+        double v = PyFloat_AS_DOUBLE(o);
+        memcpy(&slot->value, &v, sizeof(v));
+        slot->owner = (uintptr_t)o;
+        return 1;
+    }
+    if (!PyLong_CheckExact(o) && !PyBool_Check(o))
+        return 0;
+    long long n = PyLong_AsLongLong(o);
+    if (n == -1 && PyErr_Occurred())
+        return -1;
+    *slot = (Slot){n, PyBool_Check(o) ? 1 : (uintptr_t)o};
+    return 1;
+}
+
+static Program *new_program(PyCodeObject *code, PyObject *constants, int floating, int count)
+{
+    Py_ssize_t nc = PyTuple_GET_SIZE(constants);
+    Program *p = PyMem_Calloc(1, sizeof(*p) + nc * sizeof(Slot));
     if (!p) {
         PyErr_NoMemory();
-        goto done;
+        return NULL;
     }
 #if !INLINE_NATIVE
     p->calls = PyMem_Calloc(count, sizeof(OpCall));
     if (!p->calls) {
         PyErr_NoMemory();
-        goto fail;
+        free_program(p);
+        return NULL;
     }
 #endif
     p->floating = floating;
     p->owners = Py_NewRef(constants);
     for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(code->co_names); i++) {
         PyObject *name = PyTuple_GET_ITEM(code->co_names, i);
-        if (PyUnicode_Check(name) && PyUnicode_CompareWithASCIIString(name, "__in_psyco__") == 0)
+        if (PyUnicode_Check(name) && PyUnicode_CompareWithASCIIString(name, "__in_psyco__") == 0) {
             p->uses_marker = 1;
-    }
-    for (int i = 0; i < nc; i++) {
-        PyObject *o = PyTuple_GET_ITEM(constants, i);
-        if (floating) {
-            if (!PyFloat_CheckExact(o))
-                goto fail;
-            double number = PyFloat_AS_DOUBLE(o);
-            memcpy(&p->constants[i].value, &number, sizeof(number));
-            p->constants[i].owner = (uintptr_t)o;
-            continue;
+            break;
         }
-        if (!PyLong_CheckExact(o) && !PyBool_Check(o))
-            goto fail;
-        p->constants[i] = (Slot){PyLong_AsLongLong(o), PyBool_Check(o) ? 1 : (uintptr_t)o};
-        if (PyErr_Occurred())
-            goto fail;
     }
-    unsigned char *base =
-        mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    if (base == MAP_FAILED)
-        goto fail;
-    p->page = base;
-    p->bytes = bytes;
-    memcpy(base, vm_entry_start, FRAGMENT_SIZE(entry));
-#if INLINE_NATIVE
-    if (loop.body) {
-        emit_counter_loop(base + FRAGMENT_SIZE(entry), ins[0].arg, loop);
-        goto seal;
+    for (Py_ssize_t i = 0; i < nc; i++) {
+        if (read_slot(floating, PyTuple_GET_ITEM(constants, i), &p->constants[i]) != 1) {
+            free_program(p);
+            return NULL;
+        }
     }
-#endif
+    return p;
+}
+
+static void emit_instructions(Program *p, const Instruction *ins, int count)
+{
+    unsigned char *base = p->page;
     for (int i = 0; i < count; i++) {
         const Op *op = ins[i].op;
         unsigned char *out = base + ins[i].offset;
 #if INLINE_NATIVE
-        size_t size = (uintptr_t)op->end - (uintptr_t)op->begin;
+        size_t size = site_size(op);
         memcpy(out, op->begin, size);
         if (op->operand == BRANCH)
             patch_branch(out + size, base + ins[ins[i].arg].offset, op->flow);
@@ -439,19 +425,67 @@ static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floatin
             memcpy(out, vm_guard_start, FRAGMENT_SIZE(guard));
 #endif
     }
+}
+
+static int emit_program(Program *p, Instruction *ins, int count, size_t bytes, int *worklist)
+{
 #if INLINE_NATIVE
-seal:
+    CounterLoop loop = {0};
+    if (!p->floating)
+        loop = match_counter_loop(ins, count, p->owners);
+    if (loop.body)
+        bytes = FRAGMENT_SIZE(entry) + FRAGMENT_SIZE(counter_slot) +
+                FRAGMENT_SIZE(counter_step) + loop.size;
+#ifdef __aarch64__
+    else if (!p->floating)
+        bytes = fuse_compare_branches(ins, count, worklist, bytes);
 #endif
+#endif
+    unsigned char *base =
+        mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (base == MAP_FAILED)
+        return 0;
+    p->page = base;
+    p->bytes = bytes;
+    memcpy(base, vm_entry_start, FRAGMENT_SIZE(entry));
+#if INLINE_NATIVE
+    if (loop.body)
+        emit_counter_loop(base + FRAGMENT_SIZE(entry), ins[0].arg, loop);
+    else
+#endif
+        emit_instructions(p, ins, count);
     __builtin___clear_cache((char *)base, (char *)base + bytes);
-    if (mprotect(base, bytes, PROT_READ | PROT_EXEC))
-        goto fail;
-    goto done;
-fail:
-    free_program(p);
-    p = NULL;
+    return mprotect(base, bytes, PROT_READ | PROT_EXEC) == 0;
+}
+
+static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floating)
+{
+    if (!PyTuple_Check(plan) || PyTuple_GET_SIZE(plan) != 2)
+        return NULL;
+    PyObject *seq = PyTuple_GET_ITEM(plan, 0), *constants = PyTuple_GET_ITEM(plan, 1);
+    if (!PyList_Check(seq) || !PyTuple_Check(constants))
+        return NULL;
+    Py_ssize_t count = PyList_GET_SIZE(seq), nc = PyTuple_GET_SIZE(constants);
+    if (count < 1 || count > 8192 || nc > 4095)
+        return NULL;
+    Instruction *ins = PyMem_Calloc(count, sizeof(*ins));
+    int *worklist = PyMem_Malloc(count * sizeof(*worklist));
+    Program *p = NULL;
+    if (!ins || !worklist) {
+        PyErr_NoMemory();
+        goto done;
+    }
+    size_t bytes = decode_instructions(code, seq, (int)count, (int)nc, ins, worklist);
+    if (!bytes)
+        goto done;
+    p = new_program(code, constants, floating, (int)count);
+    if (p && !emit_program(p, ins, (int)count, bytes, worklist)) {
+        free_program(p);
+        p = NULL;
+    }
 done:
+    PyMem_Free(worklist);
     PyMem_Free(ins);
-    PyMem_Free(todo);
     return p;
 }
 
@@ -492,25 +526,12 @@ static Program *variant_for(Program *p, PyObject *first)
 
 static int unbox(Program *p, PyObject *o, Slot *slot)
 {
-    if (p->floating) {
-        if (!PyFloat_CheckExact(o))
-            return 0;
-        double v = PyFloat_AS_DOUBLE(o);
-        memcpy(&slot->value, &v, sizeof(v));
-        slot->owner = (uintptr_t)o;
-        return 1;
-    }
-    if (!PyLong_CheckExact(o) && !PyBool_Check(o))
-        return 0;
-    long long n = PyLong_AsLongLong(o);
-    if (n == -1 && PyErr_Occurred()) {
-        if (!PyErr_ExceptionMatches(PyExc_OverflowError))
-            return -1;
+    int status = read_slot(p->floating, o, slot);
+    if (status < 0 && PyErr_ExceptionMatches(PyExc_OverflowError)) {
         PyErr_Clear();
         return 0;
     }
-    *slot = (Slot){n, PyBool_Check(o) ? 1 : (uintptr_t)o};
-    return 1;
+    return status;
 }
 
 static PyObject *box(Program *p, Slot value)
