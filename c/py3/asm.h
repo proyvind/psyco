@@ -57,6 +57,17 @@ FRAG(neg,"negq -16(%rsi)\n" GUARD("jno") INTEGER);
 FRAG(inv,"cmpq $1,-8(%rsi)\n" GUARD("jne") "notq -16(%rsi)\n" INTEGER);
 #define COMP(name,cc) FRAG(name,BINARY("cmp") TRUTH(cc))
 COMP(eq,"sete"); COMP(ne,"setne"); COMP(lt,"setl"); COMP(le,"setle"); COMP(gt,"setg"); COMP(ge,"setge");
+/* The consuming branch reads the flags from the comparison directly. */
+FRAG(test_local,INDEX "cmpq $-1,8(%rdi,%r8)\n" GUARD("jne") "cmpq $0,(%rdi,%r8)");
+FRAG(compare_constant,INDEX "sub $16,%rsi\nmov (%rdx,%r8),%rax\ncmp %rax,(%rsi)");
+/* [left, right] -> [right], leaving flags for left compared to right. */
+FRAG(compare_keep_right,"sub $16,%rsi\nmov -16(%rsi),%rax\nmov (%rsi),%r10\n"
+                        "mov 8(%rsi),%r9\nmov %r10,-16(%rsi)\nmov %r9,-8(%rsi)\ncmp %r10,%rax");
+FRAG(compare_flags,"mov -16(%rsi),%rax\nsub $32,%rsi\ncmp %rax,(%rsi)");
+#define FLAG_BRANCH(name, opcode) FRAG(branch_##name,".byte 0x0f," opcode "\n.long 0")
+FLAG_BRANCH(eq,"0x84"); FLAG_BRANCH(ne,"0x85"); FLAG_BRANCH(lt,"0x8c");
+FLAG_BRANCH(le,"0x8e"); FLAG_BRANCH(gt,"0x8f"); FLAG_BRANCH(ge,"0x8d");
+#undef FLAG_BRANCH
 FRAG(truth,"cmpq $0,-16(%rsi)\n" TRUTH("setne"));
 FRAG(lnot,"cmpq $0,-16(%rsi)\n" TRUTH("sete"));
 FRAG(poll,"mov (%rcx),%r8\ntestb $255,(%r8)\n" GUARD("jz") "subl $1,8(%rcx)\n" GUARD("jnz"));
@@ -113,6 +124,10 @@ FRAG(inv,"ldp x9,x14,[x1,#-16]\ncmp x14,#1\n" GUARD("ne") "mvn x10,x9\n" INTEGER
 #define COMP(name,cc) FRAG(name,BINARY "cmp x10,x9\ncset x10," cc "\n" BOOLTAG)
 COMP(eq,"eq"); COMP(ne,"ne"); COMP(lt,"lt"); COMP(le,"le"); COMP(gt,"gt"); COMP(ge,"ge");
 /* Branch on NZCV directly when the boolean result is consumed immediately. */
+FRAG(test_local,INDEX "add x8,x0,x8\nldp x9,x14,[x8]\ncmn x14,#1\n" GUARD("ne") "cmp x9,#0");
+FRAG(compare_constant,INDEX "ldr x9,[x2,x8]\nldr x10,[x1,#-16]!\ncmp x10,x9");
+FRAG(compare_keep_right,"ldp x9,x14,[x1,#-16]!\nldr x10,[x1,#-16]\n"
+                        "stp x9,x14,[x1,#-16]\ncmp x10,x9");
 FRAG(compare_flags,"ldr x9,[x1,#-16]\nldr x10,[x1,#-32]\nsub x1,x1,#32\ncmp x10,x9");
 #define FLAG_BRANCH(cc) FRAG(branch_##cc,"b." #cc " .")
 FLAG_BRANCH(eq); FLAG_BRANCH(ne); FLAG_BRANCH(lt);

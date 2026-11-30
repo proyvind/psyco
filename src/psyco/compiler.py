@@ -98,6 +98,30 @@ def _store_local(ops, constants, index, block_start):
     ops.append(("store", index))
 
 
+def _tuple_reduction(ops, constants, nargs):
+    # Match the entire control-flow graph, including both loop targets.
+    # CPython 3.12+ adds iterator cleanup at the exit.
+    if len(ops) not in (14, 15, 16) or len(constants) != 1 or type(constants[0]) is not int:
+        return None
+    accumulator, iterable, item = ops[1][1], ops[2][1], ops[5][1]
+    if iterable >= nargs or min(accumulator, item) < nargs or accumulator == item:
+        return None
+    operation = ops[8][0]
+    if operation not in ("add", "sub"):
+        return None
+    if ops[:12] != [
+        ("constant", 0), ("store", accumulator), ("load", iterable), ("iter", 0),
+        ("for_next", 12), ("store", item), ("load", accumulator), ("load", item),
+        (operation, 0), ("store", accumulator), ("poll", 0), ("jump", 4),
+    ]:
+        return None
+    if ops[12:-2] not in ([], [("end_for", 0)], [("end_for", 0), ("drop", 0)]):
+        return None
+    if ops[-2:] != [("load", accumulator), ("ret", 0)]:
+        return None
+    return "tuple_reduction", iterable, constants[0], 1 if operation == "add" else -1
+
+
 def lower(code):
     """Decode bytecode once and return the supported integer and float plans."""
     if (
@@ -113,6 +137,7 @@ def lower(code):
     ops, constants, offsets, fixups = [], [], {}, []
     allow_int = allow_float = True
     block_start = 0
+    iterates = False
     for instr in dis.get_instructions(code):
         if instr.is_jump_target:
             block_start = len(ops)
@@ -184,6 +209,16 @@ def lower(code):
                     return None
                 allow_int = False
             ops.append((binary, 0))
+        elif op == "GET_ITER":
+            if iterates or len(ops) != 3:
+                return None
+            iterates = True
+            ops.append(("iter", 0))
+        elif op == "FOR_ITER" and iterates:
+            fixups.append((len(ops), value))
+            ops.append(("for_next", 0))
+        elif op in ("END_FOR", "POP_ITER") and iterates:
+            ops.append(("end_for" if op == "END_FOR" else "drop", 0))
         elif op in _SIMPLE:
             ops.append((_SIMPLE[op], 0))
         elif op in _JUMPS:
@@ -203,6 +238,8 @@ def lower(code):
         if dest not in offsets:
             return None
         ops[idx] = (ops[idx][0], offsets[dest])
+    if iterates:
+        return _tuple_reduction(ops, constants, code.co_argcount + code.co_kwonlyargcount)
     constants = tuple(constants)
     integers = (ops, constants) if allow_int else None
     floats = _float_plan(ops, constants) if allow_float else None

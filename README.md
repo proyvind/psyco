@@ -62,7 +62,9 @@ automatic selection and `psyco.profile(threshold=8)` waits for repeated calls.
 `psyco._psyco.native_stats()` reports native compilations and calls.
 
 Psyco handles selected integer operations, comparisons, branches, loops and
-straight-line floating-point arithmetic. Other bytecode, unsupported operand
+straight-line floating-point arithmetic. A loop that adds or subtracts each
+item of an exact tuple of integers can run in a checked native loop when the
+accumulator starts at an integer literal. Other bytecode, unsupported operand
 types and integer overflow fall back to CPython. On regular CPython 3.15,
 Psyco hooks the frame evaluator. On earlier supported versions and on
 free-threaded builds it uses a function-call adapter. Automatic discovery in

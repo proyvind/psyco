@@ -29,6 +29,7 @@ typedef struct Program {
     void *page;
     size_t bytes;
     int uses_marker;
+    int reduction, iterable;
     PyObject *owners;
     Slot constants[];
 } Program;
@@ -51,9 +52,13 @@ typedef struct {
 #else
 #define OP(n, a, r, d, f) {#n, h_##n, a, r, d, f}
 #endif
-#ifdef __aarch64__
+#if INLINE_NATIVE
+static const Op test_local = OP(test_local, LOCAL, 0, 0, NEXT);
+static const Op compare_constant = OP(compare_constant, CONST_SLOT, 1, -1, NEXT);
+static const Op compare_keep_right = OP(compare_keep_right, NONE, 2, -1, NEXT);
 static const Op compare_flags = OP(compare_flags, NONE, 2, -2, NEXT);
 #define FLAG_BRANCH(cc) OP(branch_##cc, BRANCH, 0, 0, CONDITIONAL)
+static const Op if_zero = FLAG_BRANCH(eq), if_nonzero = FLAG_BRANCH(ne);
 #define COMPARE_BRANCH(cc, inverse) {vm_##cc##_start, FLAG_BRANCH(cc), FLAG_BRANCH(inverse)}
 static const struct {
     const unsigned char *compare;
@@ -282,36 +287,52 @@ static void emit_counter_loop(unsigned char *out, int local, CounterLoop loop)
 }
 #endif
 
-#ifdef __aarch64__
-/* Only fuse when the consuming branch has no other entry, so its flags
- * always come from this compare. Reuse graph-verification scratch space. */
-static size_t fuse_compare_branches(Instruction *ins, int count, int *targets, size_t bytes)
+#if INLINE_NATIVE
+/* Fold only single-entry instruction sequences, after graph verification.
+ * Removed instructions keep their indices until branch offsets are recomputed. */
+static size_t fuse_compare_branches(Instruction *ins, int count, int *targets)
 {
     memset(targets, 0, count * sizeof(*targets));
     for (int i = 0; i < count; i++)
         if (ins[i].op->operand == BRANCH)
             targets[ins[i].arg] = 1;
-    size_t saved = 0;
-    for (int i = 0; i < count; i++) {
-        ins[i].offset -= saved;
-        if (i + 1 == count || targets[i + 1] || ins[i + 1].op->flow != CONDITIONAL)
+    for (int i = 1; i < count; i++) {
+        const Op *branch = ins[i].op;
+        if (targets[i] || branch->flow != CONDITIONAL)
             continue;
+        int when_true = branch->begin == vm_jtrue_start;
+        Instruction *prev = &ins[i - 1];
+        if (prev->op->begin == vm_load_start) {
+            prev->op = &test_local;
+            ins[i].op = when_true ? &if_nonzero : &if_zero;
+            continue;
+        }
         for (size_t k = 0; k < Py_ARRAY_LENGTH(compare_branches); k++) {
-            if (ins[i].op->begin != compare_branches[k].compare)
+            if (prev->op->begin != compare_branches[k].compare)
                 continue;
-            const Op *branch = ins[i + 1].op;
-            const Op *replacement = branch->begin == vm_jtrue_start
-                                      ? &compare_branches[k].if_true
-                                      : &compare_branches[k].if_false;
-            saved += site_size(ins[i].op) - site_size(&compare_flags);
-            ins[i].op = &compare_flags;
-            ins[i + 1].offset -= saved;
-            saved += site_size(branch) - site_size(replacement);
-            ins[++i].op = replacement;
+            if (i >= 2 && !targets[i - 1] && ins[i - 2].op &&
+                ins[i - 2].op->begin == vm_constant_start) {
+                ins[i - 2].op = &compare_constant;
+                prev->op = NULL;
+            } else if (i >= 3 && !targets[i - 1] && !targets[i - 2] &&
+                       ins[i - 2].op && ins[i - 2].op->begin == vm_copy_start && ins[i - 2].arg == 2 &&
+                       ins[i - 3].op && ins[i - 3].op->begin == vm_swap_start && ins[i - 3].arg == 2) {
+                ins[i - 3].op = &compare_keep_right;
+                ins[i - 2].op = prev->op = NULL;
+            } else {
+                prev->op = &compare_flags;
+            }
+            ins[i].op = when_true ? &compare_branches[k].if_true : &compare_branches[k].if_false;
             break;
         }
     }
-    return bytes - saved;
+    size_t bytes = FRAGMENT_SIZE(entry);
+    for (int i = 0; i < count; i++) {
+        ins[i].offset = bytes;
+        if (ins[i].op)
+            bytes += site_size(ins[i].op);
+    }
+    return bytes;
 }
 #endif
 
@@ -357,6 +378,13 @@ static int read_slot(int floating, PyObject *o, Slot *slot)
     }
     if (!PyLong_CheckExact(o) && !PyBool_Check(o))
         return 0;
+#if PY_VERSION_HEX >= 0x030C0000
+    if (PyUnstable_Long_IsCompact((PyLongObject *)o)) {
+        *slot = (Slot){PyUnstable_Long_CompactValue((PyLongObject *)o),
+                       PyBool_Check(o) ? 1 : (uintptr_t)o};
+        return 1;
+    }
+#endif
     long long n = PyLong_AsLongLong(o);
     if (n == -1 && PyErr_Occurred())
         return -1;
@@ -405,6 +433,8 @@ static void emit_instructions(Program *p, const Instruction *ins, int count)
         const Op *op = ins[i].op;
         unsigned char *out = base + ins[i].offset;
 #if INLINE_NATIVE
+        if (!op)
+            continue;
         size_t size = site_size(op);
         memcpy(out, op->begin, size);
         if (op->operand == BRANCH)
@@ -436,10 +466,8 @@ static int emit_program(Program *p, Instruction *ins, int count, size_t bytes, i
     if (loop.body)
         bytes = FRAGMENT_SIZE(entry) + FRAGMENT_SIZE(counter_slot) +
                 FRAGMENT_SIZE(counter_step) + loop.size;
-#ifdef __aarch64__
     else if (!p->floating)
-        bytes = fuse_compare_branches(ins, count, worklist, bytes);
-#endif
+        bytes = fuse_compare_branches(ins, count, worklist);
 #endif
     unsigned char *base =
         mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -499,8 +527,75 @@ static int run_program(Program *p, Slot *locals, Slot *stack, PollState *poll)
 #endif
 }
 
+static int unbox(Program *p, PyObject *o, Slot *slot)
+{
+    int status = read_slot(p->floating, o, slot);
+    if (status < 0 && PyErr_ExceptionMatches(PyExc_OverflowError)) {
+        PyErr_Clear();
+        return 0;
+    }
+    return status;
+}
+
+
+/* Exact tuples are immutable. No iterator or Python arithmetic method can
+ * have run if a type, overflow or polling guard sends the loop to CPython. */
+static int run_tuple_reduction(Program *p, PyObject *values, PollState *poll, PyObject **result)
+{
+    if (!PyTuple_CheckExact(values))
+        return 0;
+    Py_ssize_t count = PyTuple_GET_SIZE(values);
+    if (count == 0) {
+        *result = Py_NewRef(p->owners);
+        return 1;
+    }
+    if ((size_t)count >= poll->remaining)
+        return 0;
+    int64_t total = p->constants[0].value;
+    for (Py_ssize_t i = 0; i < count; i++) {
+        if ((i & 63) == 0 && (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255))
+            return 0;
+        PyObject *item = PyTuple_GET_ITEM(values, i);
+        if (!PyLong_CheckExact(item))
+            return 0;
+        Slot value;
+        int ok = unbox(p, item, &value);
+        if (ok != 1)
+            return ok;
+        if (p->reduction > 0 ? __builtin_add_overflow(total, value.value, &total)
+                             : __builtin_sub_overflow(total, value.value, &total))
+            return 0;
+    }
+    *result = PyLong_FromLongLong(total);
+    return *result ? 1 : -1;
+}
+
 static Program *assemble(PyCodeObject *code, PyObject *plans)
 {
+    if (PyTuple_Check(plans) && PyTuple_GET_SIZE(plans) == 4) {
+        const char *kind;
+        PyObject *initial;
+        int iterable, reduction;
+        if (!PyArg_ParseTuple(plans, "siO!i", &kind, &iterable, &PyLong_Type, &initial, &reduction))
+            return NULL;
+        if (strcmp(kind, "tuple_reduction") || !PyLong_CheckExact(initial) ||
+            iterable < 0 || iterable >= code->co_argcount + code->co_kwonlyargcount ||
+            (reduction != 1 && reduction != -1))
+            return NULL;
+        Slot start;
+        if (read_slot(0, initial, &start) != 1)
+            return NULL;
+        Program *p = PyMem_Calloc(1, sizeof(*p) + sizeof(Slot));
+        if (!p) {
+            PyErr_NoMemory();
+            return NULL;
+        }
+        p->reduction = reduction;
+        p->iterable = iterable;
+        p->owners = Py_NewRef(initial);
+        p->constants[0] = start;
+        return p;
+    }
     if (!PyTuple_Check(plans) || PyTuple_GET_SIZE(plans) != 2)
         return NULL;
     Program *ints = assemble_variant(code, PyTuple_GET_ITEM(plans, 0), 0);
@@ -522,16 +617,6 @@ static Program *variant_for(Program *p, PyObject *first)
     if (p->alternative && first && PyFloat_CheckExact(first))
         return p->alternative;
     return p;
-}
-
-static int unbox(Program *p, PyObject *o, Slot *slot)
-{
-    int status = read_slot(p->floating, o, slot);
-    if (status < 0 && PyErr_ExceptionMatches(PyExc_OverflowError)) {
-        PyErr_Clear();
-        return 0;
-    }
-    return status;
 }
 
 static PyObject *box(Program *p, Slot value)
