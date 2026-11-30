@@ -51,6 +51,20 @@ typedef struct {
 #else
 #define OP(n, a, r, d, f) {#n, h_##n, a, r, d, f}
 #endif
+#ifdef __aarch64__
+static const Op compare_flags = OP(compare_flags, NONE, 2, -2, NEXT);
+#define FLAG_BRANCH(cc) OP(branch_##cc, BRANCH, 0, 0, CONDITIONAL)
+#define COMPARE_BRANCH(cc, inverse) {vm_##cc##_start, FLAG_BRANCH(cc), FLAG_BRANCH(inverse)}
+static const struct {
+    const unsigned char *compare;
+    Op if_true, if_false;
+} compare_branches[] = {
+    COMPARE_BRANCH(eq, ne), COMPARE_BRANCH(ne, eq), COMPARE_BRANCH(lt, ge),
+    COMPARE_BRANCH(ge, lt), COMPARE_BRANCH(le, gt), COMPARE_BRANCH(gt, le),
+};
+#undef COMPARE_BRANCH
+#undef FLAG_BRANCH
+#endif
 #define B(n) OP(n, NONE, 2, -1, NEXT)
 #define U(n) OP(n, NONE, 1, 0, NEXT)
 static const Op ops[] = {OP(load, LOCAL, 0, 1, NEXT),
@@ -147,16 +161,23 @@ static int valid_graph(Instruction *ins, int count, int maxstack, int *todo)
 }
 
 #if INLINE_NATIVE
+#ifdef __aarch64__
+static void patch_mov16(unsigned char *out, uint32_t value)
+{
+    uint32_t word;
+    memcpy(&word, out, sizeof(word));
+    word |= (value & 0xffff) << 5; /* imm16 in MOVZ/MOVK, initially zero */
+    memcpy(out, &word, sizeof(word));
+}
+#endif
+
 static void patch_index(unsigned char *out, int index)
 {
     uint32_t imm = (uint32_t)index * sizeof(Slot);
 #ifdef __x86_64__
     memcpy(out + 2, &imm, 4); /* mov imm32,r8d */
 #else
-    uint32_t word;
-    memcpy(&word, out, 4);
-    word |= imm << 5; /* movz w8,imm16 */
-    memcpy(out, &word, 4);
+    patch_mov16(out, imm);
 #endif
 }
 
@@ -187,7 +208,7 @@ static size_t site_size(const Op *op)
 #endif
 }
 
-#ifdef __x86_64__
+#if INLINE_NATIVE
 typedef struct {
     int step;
     const unsigned char *body;
@@ -249,9 +270,48 @@ static void emit_counter_loop(unsigned char *out, int local, CounterLoop loop)
     patch_index(out, local);
     out += FRAGMENT_SIZE(counter_slot);
     memcpy(out, vm_counter_step_start, FRAGMENT_SIZE(counter_step));
+#ifdef __aarch64__
+    uint32_t step = (uint32_t)loop.step;
+    patch_mov16(out, step);
+    patch_mov16(out + 4, step >> 16);
+#else
+    memcpy(out + FRAGMENT_SIZE(counter_step) - 4, &loop.step, 4); /* movq imm32,r11 */
+#endif
     out += FRAGMENT_SIZE(counter_step);
-    memcpy(out - 4, &loop.step, 4); /* sign-extended imm32 in movq imm32,r11 */
     memcpy(out, loop.body, loop.size);
+}
+#endif
+
+#ifdef __aarch64__
+/* Only fuse when the consuming branch has no other entry, so its flags
+ * always come from this compare. Reuse graph-verification scratch space. */
+static size_t fuse_compare_branches(Instruction *ins, int count, int *targets, size_t bytes)
+{
+    memset(targets, 0, count * sizeof(*targets));
+    for (int i = 0; i < count; i++)
+        if (ins[i].op->operand == BRANCH)
+            targets[ins[i].arg] = 1;
+    size_t saved = 0;
+    for (int i = 0; i < count; i++) {
+        ins[i].offset -= saved;
+        if (i + 1 == count || targets[i + 1] || ins[i + 1].op->flow != CONDITIONAL)
+            continue;
+        for (size_t k = 0; k < Py_ARRAY_LENGTH(compare_branches); k++) {
+            if (ins[i].op->begin != compare_branches[k].compare)
+                continue;
+            const Op *branch = ins[i + 1].op;
+            const Op *replacement = branch->begin == vm_jtrue_start
+                                      ? &compare_branches[k].if_true
+                                      : &compare_branches[k].if_false;
+            saved += site_size(ins[i].op) - site_size(&compare_flags);
+            ins[i].op = &compare_flags;
+            ins[i + 1].offset -= saved;
+            saved += site_size(branch) - site_size(replacement);
+            ins[++i].op = replacement;
+            break;
+        }
+    }
+    return bytes - saved;
 }
 #endif
 
@@ -295,13 +355,17 @@ static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floatin
     /* AArch64 conditional branches reach +/- 1 MiB. */
     if (bytes >= 1024 * 1024 || !valid_graph(ins, count, code->co_stacksize, todo))
         goto done;
-#ifdef __x86_64__
+#if INLINE_NATIVE
     CounterLoop loop = {0};
     if (!floating)
         loop = match_counter_loop(ins, (int)count, constants);
     if (loop.body)
         bytes = FRAGMENT_SIZE(entry) + FRAGMENT_SIZE(counter_slot) +
                 FRAGMENT_SIZE(counter_step) + loop.size;
+#ifdef __aarch64__
+    else if (!floating)
+        bytes = fuse_compare_branches(ins, (int)count, todo, bytes);
+#endif
 #endif
     p = PyMem_Calloc(1, sizeof(*p) + nc * sizeof(Slot));
     if (!p) {
@@ -345,7 +409,7 @@ static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floatin
     p->page = base;
     p->bytes = bytes;
     memcpy(base, vm_entry_start, FRAGMENT_SIZE(entry));
-#ifdef __x86_64__
+#if INLINE_NATIVE
     if (loop.body) {
         emit_counter_loop(base + FRAGMENT_SIZE(entry), ins[0].arg, loop);
         goto seal;
@@ -375,7 +439,7 @@ static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floatin
             memcpy(out, vm_guard_start, FRAGMENT_SIZE(guard));
 #endif
     }
-#ifdef __x86_64__
+#if INLINE_NATIVE
 seal:
 #endif
     __builtin___clear_cache((char *)base, (char *)base + bytes);

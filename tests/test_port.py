@@ -204,6 +204,69 @@ def test_chained_integer_comparisons():
 
 
 @verify
+def test_signed_compare_branches():
+    inputs = (-(1 << 63), -1, 0, 1, (1 << 63) - 1)
+    for operator in ("==", "!=", "<", "<=", ">", ">="):
+        for condition in (f"x {operator} y", f"not (x {operator} y)"):
+            fn = eval(f"lambda x, y: 7 if {condition} else 13")
+            fast = psyco.proxy(fn)
+            before = psyco._psyco.native_stats()[1]
+            for x in inputs:
+                for y in inputs:
+                    assert fast(x, y) == fn(x, y)
+            assert psyco._psyco.native_stats()[1] >= before + len(inputs) ** 2
+
+
+@verify
+def test_compare_with_shared_branch_target():
+    # The conditional branch is also reachable without executing the compare.
+    # Use the assembler entry point to exercise this specific graph on every
+    # minor version using the public backend, independent of bytecode layout.
+    if not hasattr(psyco._psyco, "_compile"):
+        return
+
+    def choose(flag, x, y):
+        return x if flag and x < y else y
+
+    operations = [
+        ("load", 0),
+        ("jfalse", 4),
+        ("load", 1),
+        ("jump", 7),
+        ("load", 1),
+        ("load", 2),
+        ("lt", 0),
+        ("jfalse", 10),
+        ("constant", 0),
+        ("ret", 0),
+        ("constant", 1),
+        ("ret", 0),
+    ]
+    fast = psyco._psyco._compile(choose.__code__, ((operations, (7, 13)), None))
+    assert fast is not None
+    for flag in (False, True):
+        for x in (-1, 0, 1):
+            for y in (-1, 0, 1):
+                assert fast(flag, x, y) == (7 if (x if flag else x < y) else 13)
+
+
+@verify
+def test_counter_step_encoding():
+    # Cover both 16-bit halves of an AArch64 signed counter increment.
+    for step in (1, -2, 65536, -65537, 0x1234567, -0x1234567, (1 << 31) - 1):
+        namespace = {}
+        exec(
+            f"def advance(n):\n    while n:\n        n += {step}\n    return n",
+            namespace,
+        )
+        fast = psyco.proxy(namespace["advance"])
+        before = psyco._psyco.native_stats()[1]
+        assert fast(-3 * step) == 0
+        assert fast(False) is False
+        assert psyco._psyco.native_stats()[1] >= before + 2
+
+
+@verify
 def test_integer_truth_branches():
     def choose(x, y):
         if x:
@@ -564,8 +627,8 @@ def test_threads_and_interrupts():
     previous = signal.signal(signal.SIGALRM, interrupt)
     try:
         for target, arg in ((f, 1), (loop, 1), (loop, (1 << 63) - 1)):
-            signal.setitimer(signal.ITIMER_REAL, 0.05)
             try:
+                signal.setitimer(signal.ITIMER_REAL, 0.05)
                 target(arg)
             except Interrupted:
                 pass

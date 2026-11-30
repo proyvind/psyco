@@ -84,6 +84,19 @@ FRAG(store,INDEX "add x8,x0,x8\n" POP "stp x9,x14,[x8]");
 UPDATE_LOCAL(inc_local,"adds");
 UPDATE_LOCAL(dec_local,"subs");
 #undef UPDATE_LOCAL
+/* x9 holds the signed counter, x12 the step, x10 the address of the event
+ * word and w11 the poll budget. Keep the incoming owner for zero trips. */
+FRAG(counter_slot,INDEX "add x8,x0,x8\nldp x9,x14,[x8]\ncmn x14,#1\n" GUARD("ne")
+                  "ldr x10,[x3]\nldr w11,[x3,#8]");
+FRAG(counter_step,"movz w12,#0\nmovk w12,#0,lsl #16\nsxtw x12,w12");
+#define COUNTER_POLL "ldarb w13,[x10]\ncbnz w13,5f\nsubs w11,w11,#1\nb.eq 5f\n"
+#define COUNTER_LOOP(name, back_edge) \
+    FRAG(name,"cbz x9,4f\n2: adds x9,x9,x12\nb.vs 5f\n" back_edge \
+              "3: mov x14,xzr\n4: stp x9,x14,[x0]\nmov w0,#1\nret\n5: mov w0,wzr\nret")
+COUNTER_LOOP(counter_poll_first,COUNTER_POLL "cbnz x9,2b\n");
+COUNTER_LOOP(counter_test_first,"cbz x9,3f\n" COUNTER_POLL "b 2b\n");
+#undef COUNTER_LOOP
+#undef COUNTER_POLL
 FRAG(copy,INDEX "sub x8,x1,x8\nldp x9,x14,[x8]\n" PUSH);
 FRAG(swap,INDEX "sub x8,x1,x8\nldp x9,x14,[x8]\nldp x10,x15,[x1,#-16]\nstp x9,x14,[x1,#-16]\nstp x10,x15,[x8]");
 FRAG(drop,"sub x1,x1,#16");
@@ -99,6 +112,12 @@ FRAG(neg,"ldr x9,[x1,#-16]\nnegs x10,x9\n" GUARD("vc") INTEGER);
 FRAG(inv,"ldp x9,x14,[x1,#-16]\ncmp x14,#1\n" GUARD("ne") "mvn x10,x9\n" INTEGER);
 #define COMP(name,cc) FRAG(name,BINARY "cmp x10,x9\ncset x10," cc "\n" BOOLTAG)
 COMP(eq,"eq"); COMP(ne,"ne"); COMP(lt,"lt"); COMP(le,"le"); COMP(gt,"gt"); COMP(ge,"ge");
+/* Branch on NZCV directly when the boolean result is consumed immediately. */
+FRAG(compare_flags,"ldr x9,[x1,#-16]\nldr x10,[x1,#-32]\nsub x1,x1,#32\ncmp x10,x9");
+#define FLAG_BRANCH(cc) FRAG(branch_##cc,"b." #cc " .")
+FLAG_BRANCH(eq); FLAG_BRANCH(ne); FLAG_BRANCH(lt);
+FLAG_BRANCH(le); FLAG_BRANCH(gt); FLAG_BRANCH(ge);
+#undef FLAG_BRANCH
 FRAG(truth,"ldr x9,[x1,#-16]\ncmp x9,#0\ncset x10,ne\n" BOOLTAG);
 FRAG(lnot,"ldr x9,[x1,#-16]\ncmp x9,#0\ncset x10,eq\n" BOOLTAG);
 FRAG(poll,"ldr x8,[x3]\nldarb w8,[x8]\ncmp w8,#0\n" GUARD("eq") "ldr w8,[x3,#8]\nsubs w8,w8,#1\nstr w8,[x3,#8]\n" GUARD("ne"));
