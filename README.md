@@ -25,9 +25,13 @@ requires the matching CPython development headers and a GNU C11 compiler with
 GCC-style assembler and integer-overflow builtins.
 
 The Linux backends target 32-bit x86 (i686), x86-64, little-endian AArch64,
-ARMv6, ARMv7, SPARC32plus, SPARC64, big-endian MIPS o32 and big-endian
-MIPS64 n64. On x86, pip selects a wheel for the running interpreter's word
-size. A 32-bit CPython uses the i686 wheel even on a 64-bit kernel.
+ARMv6, ARMv7, SPARC32plus, SPARC64, MIPS o32 and MIPS64 n64. Both MIPS
+ABIs support little-endian (`mipsel`, `mips64el`) and big-endian (`mips`,
+`mips64`) systems. On MIPS, install the source distribution with
+`python -m pip install --no-binary=psyco3 --pre psyco3` after publication,
+or pass the local source archive to pip. The compiler uses the ABI and byte
+order of the running CPython. On x86, a 32-bit CPython uses the i686 wheel
+even on a 64-bit kernel.
 
 ## Use
 
