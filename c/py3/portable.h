@@ -164,7 +164,10 @@ HELPER(ret)
 
 static void patch_site(unsigned char *out, uint32_t offset)
 {
-#if defined(__arm__)
+#if defined(__i386__)
+    /* ENDBR32 (4 bytes), then the opcode and ModR/M of LEA disp32(%edi),%eax. */
+    memcpy(out + 6, &offset, sizeof(offset));
+#elif defined(__arm__)
     memcpy(out + 8, &offset, 4);
 #else
     uint32_t a, b;

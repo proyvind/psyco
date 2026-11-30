@@ -30,6 +30,29 @@ def test_native_execution():
 
 
 @verify
+def test_wide_integers_across_jumps():
+    def step(value, n):
+        while n > 0:
+            if n & 1:
+                value += 0x100000001
+            else:
+                value -= 0x100000000
+            n -= 1
+        return value
+
+    fast = psyco.proxy(step)
+    before = psyco._psyco.native_stats()[1]
+    for start in (1 << 40, -(1 << 40)):
+        assert fast(start, 19) == step(start, 19)
+    assert psyco._psyco.native_stats()[1] >= before + 2
+
+    # Overflow in a helper must return through the same stack frame as success.
+    start = (1 << 63) - 1
+    assert fast(start, 1) == step(start, 1)
+    assert fast(0, 2) == 1
+
+
+@verify
 def test_integers_and_operators():
     values = [
         -(1 << 63),
