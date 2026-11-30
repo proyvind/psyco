@@ -1,3 +1,6 @@
+Archived build notes for the Python 2 and early Python 3 ports. Paths and
+commands below refer to the source tree at revision c7db25b.
+
 ======================================================================
                Psyco, the Python Specializing Compiler
 ======================================================================
