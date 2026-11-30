@@ -4,8 +4,8 @@
 
 typedef unsigned (*ByteKernel)(const unsigned char *, size_t);
 typedef struct {
-    ByteKernel sum, bits;
-    const char *sum_name, *bits_name;
+    ByteKernel sum, bits, xor_bytes;
+    const char *sum_name, *bits_name, *xor_name;
 } ByteKernels;
 
 static unsigned sum_base(const unsigned char *p, size_t n)

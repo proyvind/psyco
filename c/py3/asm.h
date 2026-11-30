@@ -141,4 +141,5 @@ FRAG(jfalse,POP "cbz x9,.");
 FRAG(jtrue,POP "cbnz x9,.");
 FRAG(ret,POP "stp x9,x14,[x0]\nmov w0,#1\nret");
 #endif
+#include "word-asm.h"
 #undef VM_ASM_FRAGMENT

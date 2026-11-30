@@ -29,6 +29,7 @@ typedef struct Program {
 #endif
 #if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
     int (*scalar)(int64_t, const Slot *, int64_t *);
+    int (*shift_pair)(int64_t, int64_t, int64_t *);
 #endif
     void *page;
     size_t bytes;
@@ -76,6 +77,13 @@ static const struct {
 #endif
 #define B(n) OP(n, NONE, 2, -1, NEXT)
 #define U(n) OP(n, NONE, 1, 0, NEXT)
+#if INLINE_NATIVE
+static const Op popcnt_op = U(popcnt);
+#ifdef __x86_64__
+static const Op lzcnt_op = U(lzcnt), blsr_op = U(blsr), blsi_op = U(blsi);
+static const Op sarx_op = B(sarx), shlx_op = B(shlx);
+#endif
+#endif
 static const Op ops[] = {OP(load, LOCAL, 0, 1, NEXT),
                          OP(store, LOCAL, 1, -1, NEXT),
                          OP(inc_local, LOCAL, 0, 0, NEXT),
@@ -90,6 +98,8 @@ static const Op ops[] = {OP(load, LOCAL, 0, 1, NEXT),
                          B(bitand),
                          B(bitor),
                          B(bitxor),
+                         B(rshift), B(lshift),
+                         U(bit_count), U(bit_length), U(clear_low), U(isolate_low),
                          B(fadd),
                          B(fsub),
                          B(fmul),
@@ -360,6 +370,16 @@ static size_t decode_instructions(PyCodeObject *code, PyObject *seq, int count, 
             (op->operand == STACK_SLOT && (arg < 1 || arg > code->co_stacksize)) ||
             (op->operand == BRANCH && arg >= count))
             return 0;
+#ifdef __x86_64__
+        if (op->begin == vm_bit_count_start && word_popcnt) op = &popcnt_op;
+        else if (op->begin == vm_bit_length_start && word_lzcnt) op = &lzcnt_op;
+        else if (op->begin == vm_clear_low_start && word_bmi1) op = &blsr_op;
+        else if (op->begin == vm_isolate_low_start && word_bmi1) op = &blsi_op;
+        else if (op->begin == vm_rshift_start && word_bmi2) op = &sarx_op;
+        else if (op->begin == vm_lshift_start && word_bmi2) op = &shlx_op;
+#elif defined(__aarch64__)
+        if (op->begin == vm_bit_count_start && word_asimd) op = &popcnt_op;
+#endif
         ins[i] = (Instruction){op, arg, -1, bytes};
         bytes += site_size(op);
     }
@@ -469,7 +489,8 @@ static int emit_program(Program *p, Instruction *ins, int count, size_t bytes, i
 {
 #if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
     unsigned char scalar[SCALAR_BYTES];
-    size_t leaf = scalar_code(scalar, ins, count, p->floating);
+    int pair = 0;
+    size_t leaf = scalar_code(scalar, ins, count, p->floating, &pair);
 #endif
 #if INLINE_NATIVE
     CounterLoop loop = {0};
@@ -493,7 +514,10 @@ static int emit_program(Program *p, Instruction *ins, int count, size_t bytes, i
 #if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
     if (leaf) {
         memcpy(base + leaf_offset, scalar, leaf);
-        p->scalar = (int (*)(int64_t, const Slot *, int64_t *))(base + leaf_offset);
+        if (pair)
+            p->shift_pair = (int (*)(int64_t, int64_t, int64_t *))(base + leaf_offset);
+        else
+            p->scalar = (int (*)(int64_t, const Slot *, int64_t *))(base + leaf_offset);
     }
 #endif
     p->page = base;
@@ -561,31 +585,34 @@ static int unbox(Program *p, PyObject *o, Slot *slot)
 }
 
 
-static int reduce_bytes(Program *p, PyObject *values, PollState *poll, PyObject **result)
+static int reduce_bytes(Program *p, const unsigned char *data, size_t left, PollState *poll,
+                        PyObject **result)
 {
-    size_t left = (size_t)PyBytes_GET_SIZE(values);
     if (!left) {
         *result = Py_NewRef(p->owners);
         return 1;
     }
-    /* Bound public-ABI work in 64-byte units. On the frame ABI poll for
-     * pending events between chunks. All input is immutable and replayable. */
+    /* Bound public-ABI work in 64-byte units and poll between chunks on the
+     * frame ABI. No Python callback runs during a speculative reduction. */
     if (left / 64 >= poll->remaining)
         return 0;
-    const unsigned char *data = (const unsigned char *)PyBytes_AS_STRING(values);
     int64_t total = p->constants[0].value;
     while (left) {
         if (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255)
             return 0;
         size_t n = left > 4096 ? 4096 : left;
         const ByteKernels *kernels = &byte_kernels[byte_tier(n)];
-        unsigned sum = (p->reduction == 2 || p->reduction == -2) ? kernels->bits(data, n)
-                                                                 : kernels->sum(data, n);
-        /* Every term is nonnegative, so checking each chunk also covers all
-         * intermediate Python sums, including subtraction from INT64_MIN. */
-        if (p->reduction > 0 ? __builtin_add_overflow(total, sum, &total)
-                             : __builtin_sub_overflow(total, sum, &total))
-            return 0;
+        if (p->reduction == 3) {
+            total ^= kernels->xor_bytes(data, n);
+        } else {
+            unsigned sum = (p->reduction == 2 || p->reduction == -2) ? kernels->bits(data, n)
+                                                                     : kernels->sum(data, n);
+            /* Every term is nonnegative, so checking each chunk also covers all
+             * intermediate Python sums, including subtraction from INT64_MIN. */
+            if (p->reduction > 0 ? __builtin_add_overflow(total, sum, &total)
+                                 : __builtin_sub_overflow(total, sum, &total))
+                return 0;
+        }
         data += n;
         left -= n;
     }
@@ -593,11 +620,55 @@ static int reduce_bytes(Program *p, PyObject *values, PollState *poll, PyObject 
     return *result ? 1 : -1;
 }
 
+static int reduce_view_buffer(Program *p, PyObject *view, const Py_buffer *buf, PollState *poll,
+                              PyObject **result)
+{
+    PyObject *base = PyMemoryView_GET_BASE(view);
+    int supported = base && PyBytes_CheckExact(base);
+#ifndef Py_GIL_DISABLED
+    supported = supported || (base && PyByteArray_CheckExact(base));
+#endif
+    if (supported && buf->ndim == 1 && buf->itemsize == 1 && buf->strides && buf->strides[0] == 1 &&
+        !buf->suboffsets && buf->format && (!strcmp(buf->format, "B") || !strcmp(buf->format, "@B")))
+        return reduce_bytes(p, buf->buf, (size_t)buf->len, poll, result);
+    return 0;
+}
+
+static int reduce_view(Program *p, PyObject *view, PollState *poll, PyObject **result)
+{
+#ifdef Py_GIL_DISABLED
+    /* A sibling view pins the managed buffer without blocking another
+     * thread from releasing the original view. Only bytes-backed data can
+     * be read here: a read-only view can still alias mutable storage. */
+    PyObject *snapshot = PyMemoryView_FromObject(view);
+    if (snapshot) {
+        int status = reduce_view_buffer(p, snapshot, PyMemoryView_GET_BUFFER(snapshot), poll, result);
+        Py_DECREF(snapshot);
+        return status;
+    }
+#else
+    Py_buffer buf;
+    if (PyObject_GetBuffer(view, &buf, PyBUF_FULL_RO) == 0) {
+        int status = reduce_view_buffer(p, view, &buf, poll, result);
+        PyBuffer_Release(&buf);
+        return status;
+    }
+#endif
+    /* Replay a released or restricted view at the original bytecode. */
+    if (!PyErr_ExceptionMatches(PyExc_BufferError) && !PyErr_ExceptionMatches(PyExc_ValueError))
+        return -1;
+    PyErr_Clear();
+    return 0;
+}
+
 /* A failed guard must precede any Python-visible iterator or method call. */
 static int run_reduction(Program *p, PyObject *values, PollState *poll, PyObject **result)
 {
     if (PyBytes_CheckExact(values))
-        return reduce_bytes(p, values, poll, result);
+        return reduce_bytes(p, (const unsigned char *)PyBytes_AS_STRING(values),
+                            (size_t)PyBytes_GET_SIZE(values), poll, result);
+    if (PyMemoryView_Check(values))
+        return reduce_view(p, values, poll, result);
     if (!PyTuple_CheckExact(values) || (p->reduction != 1 && p->reduction != -1))
         return 0;
     Py_ssize_t count = PyTuple_GET_SIZE(values);
@@ -658,7 +729,7 @@ static Program *assemble(PyCodeObject *code, PyObject *plans)
             return NULL;
         if ((strcmp(kind, "reduction") && strcmp(kind, "tuple_reduction")) || !PyLong_CheckExact(initial) ||
             iterable < 0 || iterable >= code->co_argcount + code->co_kwonlyargcount ||
-            (reduction == 0 || reduction < -2 || reduction > 2))
+            (reduction == 0 || reduction < -2 || reduction > 3))
             return NULL;
         Slot start;
         if (read_slot(0, initial, &start) != 1)

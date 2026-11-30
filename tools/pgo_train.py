@@ -155,16 +155,25 @@ def count_bits(seq):
     return total
 
 
+def xor_items(seq):
+    result = 0
+    for item in seq:
+        result ^= item
+    return result
+
+
 def train_reductions():
-    add, bits = psyco.proxy(fold), psyco.proxy(count_bits)
+    add, bits, xor = psyco.proxy(fold), psyco.proxy(count_bits), psyco.proxy(xor_items)
     for n in (9, 30, 81, 207, 469, 790, 3201, 8192):
         data = bytes((37 * i + 3) & 255 for i in range(n))
         numbers = tuple(data)
         expected = sum(data)
         population = sum(item.bit_count() for item in data)
+        view = memoryview(data)[1:]
+        parity = xor_items(view)
         for _ in range(80):
             assert add(data) == expected and add(numbers) == expected
-            assert bits(data) == population
+            assert bits(data) == population and xor(view) == parity
 
 
 def segment(n):

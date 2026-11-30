@@ -9,8 +9,38 @@ static void scalar_word(unsigned char **out, uint32_t word)
     *out += sizeof(word);
 }
 
-static size_t scalar_code(unsigned char *buf, const Instruction *ins, int count, int floating)
+static size_t scalar_code(unsigned char *buf, const Instruction *ins, int count, int floating, int *pair)
 {
+#define COPY_LEAF(index, opcode, leaf) \
+    if (ins[index].op->begin == vm_##opcode##_start) { \
+        memcpy(buf, vm_##leaf##_start, FRAGMENT_SIZE(leaf)); \
+        return FRAGMENT_SIZE(leaf); \
+    }
+    if (!floating && count == 3 && ins[0].op->begin == vm_load_start && ins[0].arg == 0 &&
+        ins[2].op->begin == vm_ret_start) {
+        COPY_LEAF(1, bit_count, leaf_bit_count)
+        COPY_LEAF(1, popcnt, leaf_popcnt)
+        COPY_LEAF(1, bit_length, leaf_bit_length)
+        COPY_LEAF(1, clear_low, leaf_clear_low)
+        COPY_LEAF(1, isolate_low, leaf_isolate_low)
+#ifdef __x86_64__
+        COPY_LEAF(1, lzcnt, leaf_lzcnt)
+        COPY_LEAF(1, blsr, leaf_blsr)
+        COPY_LEAF(1, blsi, leaf_blsi)
+#endif
+    }
+    if (!floating && count == 4 && ins[0].op->begin == vm_load_start && ins[0].arg == 0 &&
+        ins[1].op->begin == vm_load_start && ins[1].arg == 1 && ins[3].op->begin == vm_ret_start) {
+        *pair = 1;
+        COPY_LEAF(2, rshift, pair_rshift)
+        COPY_LEAF(2, lshift, pair_lshift)
+#ifdef __x86_64__
+        COPY_LEAF(2, sarx, pair_sarx)
+        COPY_LEAF(2, shlx, pair_shlx)
+#endif
+        *pair = 0;
+    }
+#undef COPY_LEAF
     if (count < 4 || count > SCALAR_OPS || strcmp(ins[count - 1].op->name, "ret"))
         return 0;
     unsigned char *out = buf;

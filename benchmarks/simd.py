@@ -22,47 +22,112 @@ def byte_bits(data):
     return total
 
 
+def xor_items(data):
+    total = 0
+    for item in data:
+        total ^= item
+    return total
+
+
+def count_word(x):
+    return x.bit_count()
+
+
+def length_word(x):
+    return x.bit_length()
+
+
+def clear_low(x):
+    return x & (x - 1)
+
+
+def isolate_low(x):
+    return x & -x
+
+
+def left_shift(x, n):
+    return x << n
+
+
+def right_shift(x, n):
+    return x >> n
+
+
+def count_fields(x):
+    return (x & 4095).bit_count() + x.bit_length()
+
+
+def workloads(group, sizes):
+    if group == "bitops":
+        word = -((1 << 49) + 37)
+        for name, kernel, fn, args in (
+            ("int_bit_count", "int_bit_count", count_word, (23987,)),
+            ("int_bit_count_wide", "int_bit_count", count_word, (word,)),
+            ("int_bit_length", "int_bit_length", length_word, (word,)),
+            ("clear_low", "low_bit_mask", clear_low, (23987,)),
+            ("isolate_low", "low_bit_mask", isolate_low, (23987,)),
+            ("left_shift", "variable_shift", left_shift, (23987, 7)),
+            ("right_shift", "variable_shift", right_shift, (word, 11)),
+            ("count_fields", None, count_fields, (word,)),
+        ):
+            yield name, kernel, fn, args, args, 1, 250000
+    for size in sizes:
+        data = (bytes(range(256)) * ((size + 255) // 256))[:size]
+        calls = max(16, min(100000, 2**20 // size))
+        if group == "bitops":
+            # Keep the slice misaligned and break cancellation of repeated blocks.
+            view = memoryview(b"!" + data[:-1] + bytes([data[-1] ^ 0xa5]))[1:]
+            yield "byte_xor", "byte_xor", xor_items, (view,), (view[:1],), size, calls
+        else:
+            for name, fn, values in (("byte_sum", byte_sum, data), ("byte_bit_count", byte_bits, data),
+                                     ("small_int_tuple", byte_sum, tuple(data))):
+                yield name, name, fn, (values,), (values[:1],), size, calls
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--engine", choices=("psyco", "python", "cinderx"), default="psyco")
+    parser.add_argument("--engine", choices=("psyco", "previous", "python", "cinderx"), default="psyco")
+    parser.add_argument("--group", choices=("reductions", "bitops"), default="reductions")
     parser.add_argument("--sizes", type=int, nargs="+", default=(32, 128, 512, 4096, 65535))
     parser.add_argument("--repeat", type=int, default=7)
     args = parser.parse_args()
     if args.repeat < 1 or min(args.sizes) < 1:
         parser.error("sizes and repeat must be positive")
-    if args.engine == "psyco":
+    if args.engine in ("psyco", "previous"):
         import psyco
     elif args.engine == "cinderx":
         import cinderx.jit as jit
         jit.auto()
         assert jit.is_enabled()
     report = dict(engine=args.engine, python=platform.python_version(), machine=platform.machine(),
-                  cap=os.environ.get("PSYCO_SIMD_MAX_BITS"), rows=[])
-    for size in args.sizes:
-        data = (bytes(range(256)) * ((size + 255) // 256))[:size]
-        for operation, fn, values in (("byte_sum", byte_sum, data), ("byte_bit_count", byte_bits, data),
-                                      ("small_int_tuple", byte_sum, tuple(data))):
-            expected = fn(values)
-            target = psyco.proxy(fn) if args.engine == "psyco" else fn
-            timer = timeit.Timer("target(values)", globals={"target": target, "values": values})
-            if args.engine == "cinderx":
-                jit.jit_suppress(timer.inner)
-                for _ in range(2048):
-                    target(values[:1])
-                jit.wait_for_background_compiles()
-            for _ in range(12):
-                assert target(values) == expected
-            if args.engine == "cinderx":
-                jit.wait_for_background_compiles()
-                assert jit.is_jit_compiled(fn)
-            isa = psyco.cpu_features(size)[operation] if args.engine == "psyco" else None
-            calls = max(16, min(100000, 2**20 // size))
-            before = psyco._psyco.native_stats()[1] if args.engine == "psyco" else None
-            times = [s * 1e9 / calls for s in timer.repeat(args.repeat, calls)]
-            if args.engine == "psyco":
-                assert psyco._psyco.native_stats()[1] >= before + args.repeat * calls
-            report["rows"].append(dict(operation=operation, size=size, kernel=isa, calls=calls,
-                                       median_ns=statistics.median(times), samples_ns=times))
+                  cap=os.environ.get("PSYCO_SIMD_MAX_BITS"),
+                  disable_word_isa=os.environ.get("PSYCO_DISABLE_WORD_ISA"), rows=[])
+    for name, key, fn, operands, warm, size, calls in workloads(args.group, args.sizes):
+        expected = fn(*operands)
+        target = psyco.proxy(fn) if args.engine in ("psyco", "previous") else fn
+        scope = {"target": target, "a": operands[0]}
+        statement = "target(a)"
+        if len(operands) == 2:
+            scope["b"] = operands[1]
+            statement = "target(a, b)"
+        timer = timeit.Timer(statement, globals=scope)
+        if args.engine == "cinderx":
+            jit.jit_suppress(timer.inner)
+            for _ in range(2048):
+                target(*warm)
+            jit.wait_for_background_compiles()
+            assert jit.is_jit_compiled(fn)
+        for _ in range(12):
+            result = target(*operands)
+            assert type(result) is type(expected) and result == expected
+        native = args.engine == "psyco"
+        before = psyco._psyco.native_stats()[1] if native else None
+        times = [s * 1e9 / calls for s in timer.repeat(args.repeat, calls)]
+        if native:
+            assert psyco._psyco.native_stats()[1] >= before + args.repeat * calls
+        isa = psyco.cpu_features(size)[key] if native and key else None
+        report["rows"].append(dict(operation=name, size=size, kernel=isa, calls=calls,
+                                   median_ns=statistics.median(times), samples_ns=times))
     print(json.dumps(report))
 
 
