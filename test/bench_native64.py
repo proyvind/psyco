@@ -1,6 +1,7 @@
 """Compare the CPython 2.6 interpreter and a Psyco proxy after warm-up."""
 from time import time
 
+import struct
 import psyco
 
 
@@ -13,6 +14,11 @@ def xor_loop(n):
 
 
 def main():
+    def compilation_marker():
+        return __in_psyco__
+
+    assert not compilation_marker() and psyco.proxy(compilation_marker)()
+    print "CPython %d-bit, Psyco backend %s" % (8 * struct.calcsize("P"), psyco._psyco.PROCESSOR)
     paths = [xor_loop, psyco.proxy(xor_loop)]
     samples = dict((fn, []) for fn in paths)
     for fn in paths:
@@ -25,7 +31,8 @@ def main():
             assert result == 2000000
     baseline, compiled = [sorted(samples[fn])[4] for fn in paths]
     print "CPython %.4f s, Psyco %.4f s, %.2fx" % (baseline, compiled, baseline / compiled)
-    print "Native blocks compiled and entered:", psyco._psyco.native_stats()
+    if hasattr(psyco._psyco, 'native_stats'):
+        print "Native blocks compiled and entered:", psyco._psyco.native_stats()
 
 
 if __name__ == '__main__':
