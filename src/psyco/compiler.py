@@ -10,6 +10,8 @@ _BINARY = {
     "&": "bitand",
     "|": "bitor",
     "^": "bitxor",
+    "<<": "lshift",
+    ">>": "rshift",
 }
 _COMPARE = {"==": "eq", "!=": "ne", "<": "lt", "<=": "le", ">": "gt", ">=": "ge"}
 _SIMPLE = {
@@ -53,6 +55,8 @@ for _name, _op in (
     ("AND", "bitand"),
     ("OR", "bitor"),
     ("XOR", "bitxor"),
+    ("LSHIFT", "lshift"),
+    ("RSHIFT", "rshift"),
 ):
     for _prefix in ("BINARY_", "INPLACE_"):
         _OLD_BINARY[_prefix + _name] = _op
@@ -108,7 +112,7 @@ def _reduction(ops, constants, nargs):
     if iterable >= nargs or min(accumulator, item) < nargs or accumulator == item:
         return None
     operation = ops[8 + len(transform)][0]
-    if operation not in ("add", "sub"):
+    if operation not in ("add", "sub") and not (operation == "bitxor" and not transform):
         return None
     exit_index = 12 + len(transform)
     if ops[:exit_index] != [
@@ -121,6 +125,8 @@ def _reduction(ops, constants, nargs):
         return None
     if ops[-2:] != [("load", accumulator), ("ret", 0)]:
         return None
+    if operation == "bitxor":
+        return "reduction", iterable, constants[0], 3
     mode = 2 if transform else 1
     return "reduction", iterable, constants[0], mode if operation == "add" else -mode
 
@@ -141,6 +147,7 @@ def lower(code):
     allow_int = allow_float = True
     block_start = 0
     iterates = False
+    pending_method = None
     for instr in dis.get_instructions(code):
         if instr.is_jump_target:
             block_start = len(ops)
@@ -148,6 +155,16 @@ def lower(code):
         start = getattr(instr, "start_offset", instr.offset)
         offsets[start] = offsets[instr.offset] = len(ops)
         if op in _SKIP:
+            continue
+        if pending_method:
+            if instr.is_jump_target or arg != 0:
+                return None
+            if op == "PRECALL":
+                continue
+            if op not in ("CALL", "CALL_METHOD"):
+                return None
+            ops.append((pending_method, 0))
+            pending_method = None
             continue
         if op == "LOAD_GLOBAL" and value == "__in_psyco__":
             ops.append(("constant", len(constants)))
@@ -211,15 +228,24 @@ def lower(code):
                 if not allow_float:
                     return None
                 allow_int = False
+            if binary == "bitand" and len(ops) - block_start >= 3:
+                # Fuse only within one basic block and only repeated loads
+                # of the very same local, whose type the native entry guards.
+                if ops[-1] == ("neg", 0) and ops[-3] == ops[-2] and ops[-2][0] == "load":
+                    ops[-2:] = [("isolate_low", 0)]
+                    continue
+                if (len(ops) - block_start >= 4 and ops[-1] == ("sub", 0)
+                        and ops[-2][0] == "constant" and ops[-4] == ops[-3]
+                        and ops[-3][0] == "load" and type(constants[ops[-2][1]]) is int
+                        and constants[ops[-2][1]] == 1):
+                    ops[-3:] = [("clear_low", 0)]
+                    continue
             ops.append((binary, 0))
-        elif iterates and value == "bit_count" and (
-            op == "LOAD_METHOD" or (op == "LOAD_ATTR" and arg & 1)
-        ):
-            ops.append(("bit_count_method", 0))
-        elif iterates and op == "PRECALL" and arg == 0 and ops[-1] == ("bit_count_method", 0):
-            continue
-        elif iterates and op in ("CALL", "CALL_METHOD") and arg == 0 and ops[-1] == ("bit_count_method", 0):
-            ops[-1] = ("bit_count", 0)
+        elif op in ("LOAD_METHOD", "LOAD_ATTR") and value in ("bit_count", "bit_length"):
+            if not allow_int or (op == "LOAD_ATTR" and not arg & 1):
+                return None
+            allow_float = False
+            pending_method = value
         elif op == "GET_ITER":
             if iterates or len(ops) != 3:
                 return None
@@ -245,6 +271,8 @@ def lower(code):
             ops.append((jump, 0))
         else:
             return None
+    if pending_method:
+        return None
     for idx, dest in fixups:
         if dest not in offsets:
             return None

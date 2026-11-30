@@ -123,6 +123,82 @@ HELPER(fneg)
     a->owner = 0;
     return 1;
 }
+static uint64_t word_magnitude(int64_t n)
+{
+    return n < 0 ? 0 - (uint64_t)n : (uint64_t)n;
+}
+#if defined(__i386__)
+static __attribute__((target("popcnt"), noinline)) unsigned popcnt_word(uint64_t n)
+{
+    return __builtin_popcountll(n);
+}
+static __attribute__((target("lzcnt"), noinline)) unsigned length_word(uint64_t n)
+{
+    return n ? 64 - __builtin_clzll(n) : 0;
+}
+#endif
+HELPER(bit_count)
+{
+    Slot *a = m->top - 1;
+    uint64_t n = word_magnitude(a->value);
+#ifdef __i386__
+    a->value = word_popcnt ? popcnt_word(n) : __builtin_popcountll(n);
+#else
+    a->value = __builtin_popcountll(n);
+#endif
+    a->owner = 0;
+    return 1;
+}
+HELPER(bit_length)
+{
+    Slot *a = m->top - 1;
+    uint64_t n = word_magnitude(a->value);
+#ifdef __i386__
+    if (word_lzcnt)
+        a->value = length_word(n);
+    else
+#endif
+        a->value = n ? 64 - __builtin_clzll(n) : 0;
+    a->owner = 0;
+    return 1;
+}
+HELPER(clear_low)
+{
+    Slot *a = m->top - 1;
+    if (a->value == INT64_MIN)
+        return 0;
+    a->value &= a->value - 1;
+    a->owner = 0;
+    return 1;
+}
+HELPER(isolate_low)
+{
+    Slot *a = m->top - 1;
+    if (a->value == INT64_MIN)
+        return 0;
+    a->value &= -a->value;
+    a->owner = 0;
+    return 1;
+}
+HELPER(lshift)
+{
+    Slot count = *--m->top, *a = m->top - 1;
+    if ((uint64_t)count.value >= 64)
+        return 0;
+    int64_t value = (int64_t)((uint64_t)a->value << count.value);
+    if ((value >> count.value) != a->value)
+        return 0;
+    *a = (Slot){value, 0};
+    return 1;
+}
+HELPER(rshift)
+{
+    Slot count = *--m->top, *a = m->top - 1;
+    if ((uint64_t)count.value >= 64)
+        return 0;
+    *a = (Slot){a->value >> count.value, 0};
+    return 1;
+}
 HELPER(neg)
 {
     Slot *a = m->top - 1;

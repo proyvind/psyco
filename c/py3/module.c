@@ -3,6 +3,7 @@
 #include <Python.h>
 #include "internal/pycore_ceval.h"
 #include "internal/pycore_object.h"
+#include "internal/pycore_long.h"
 #include "internal/pycore_interpframe.h"
 #include "internal/pycore_interp_structs.h"
 #define PSYCO_SCALAR_ENTRY 1
@@ -232,6 +233,30 @@ static PyObject *evaluate(PyThreadState *ts, _PyInterpreterFrame *frame, int thr
     return evaluate_state(interpreter_state(ts->interp), ts, frame, throwing);
 }
 
+#if INLINE_NATIVE
+/* The frame evaluator is pinned to CPython 3.15. Two base-2**PyLong_SHIFT
+ * digits fit in a signed machine word for either supported digit size. */
+static inline int word_argument(PyObject *arg, int64_t *out)
+{
+    if (!PyLong_CheckExact(arg))
+        return 0;
+    PyLongObject *n = (PyLongObject *)arg;
+    if (PyUnstable_Long_IsCompact(n)) {
+        *out = PyUnstable_Long_CompactValue(n);
+        return 1;
+    }
+    if (_PyLong_DigitCount(n) == 2) {
+        const digit *d = n->long_value.ob_digit;
+        int64_t magnitude = ((int64_t)d[1] << PyLong_SHIFT) | d[0];
+        *out = _PyLong_IsNegative(n) ? -magnitude : magnitude;
+        return 1;
+    }
+    int overflow;
+    *out = PyLong_AsLongLongAndOverflow(arg, &overflow);
+    return !overflow;
+}
+#endif
+
 /* The first ordinary call compiles through PEP 523. Subsequent positional
  * calls can enter a pure numeric program without creating a Python frame. */
 static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, size_t nargsf,
@@ -274,14 +299,22 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
             p->scalar(bits, p->constants, &out);
             memcpy(&x, &out, sizeof(x));
             result = PyFloat_FromDouble(x);
-        } else if (!p->floating && PyLong_CheckExact(args[0]) &&
-                   PyUnstable_Long_IsCompact((PyLongObject *)args[0])) {
-            bits = PyUnstable_Long_CompactValue((PyLongObject *)args[0]);
+        } else if (!p->floating && word_argument(args[0], &bits)) {
             if (!p->scalar(bits, p->constants, &out))
                 goto fallback;
             result = PyLong_FromLongLong(out);
         } else
             goto fallback;
+        if (result)
+            s->entered++;
+        return result;
+    }
+    if (p->shift_pair && nargs == 2) {
+        int64_t value, shift, out;
+        if (!word_argument(args[0], &value) || !word_argument(args[1], &shift) ||
+            !p->shift_pair(value, shift, &out))
+            goto fallback;
+        result = PyLong_FromLongLong(out);
         if (result)
             s->entered++;
         return result;

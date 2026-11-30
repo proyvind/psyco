@@ -3,13 +3,19 @@
 #include <limits.h>
 #include "byte-kernels.h"
 #include "cached-tuple.h"
+#include "xor-kernels.h"
 #undef BYTE_TARGET
 
 /* Index by input length. A narrower kernel can win on small inputs. */
 static ByteKernels byte_kernels[4];
 static pthread_once_t simd_once = PTHREAD_ONCE_INIT;
-static const char *simd_features[10];
+static const char *simd_features[16];
 static unsigned simd_feature_count;
+#if defined(__x86_64__) || defined(__i386__)
+static int word_popcnt, word_lzcnt, word_bmi1, word_bmi2;
+#elif defined(__aarch64__)
+static int word_asimd;
+#endif
 
 static unsigned byte_tier(size_t n)
 {
@@ -19,6 +25,10 @@ static unsigned byte_tier(size_t n)
 static void init_simd(void)
 {
     const char *cap = Py_GETENV("PSYCO_SIMD_MAX_BITS");
+#if defined(__i386__) || defined(__x86_64__) || defined(__aarch64__)
+    const char *disable_word_isa = Py_GETENV("PSYCO_DISABLE_WORD_ISA");
+    int use_word_isa = !disable_word_isa || strcmp(disable_word_isa, "1");
+#endif
     unsigned limit = UINT_MAX;
     if (cap) {
         if (!strcmp(cap, "0")) limit = 0;
@@ -26,7 +36,7 @@ static void init_simd(void)
         else if (!strcmp(cap, "256")) limit = 256;
         else if (!strcmp(cap, "512")) limit = 512;
     }
-    ByteKernels k = {sum_base, bits_base, "baseline", "baseline"};
+    ByteKernels k = {sum_base, bits_base, xor_base, "baseline", "baseline", "baseline"};
     for (unsigned i = 0; i < 4; i++)
         byte_kernels[i] = k;
 #if defined(__i386__) || defined(__x86_64__)
@@ -35,6 +45,7 @@ static void init_simd(void)
         return;
     if (c & bit_POPCNT) {
         simd_features[simd_feature_count++] = "popcnt";
+        word_popcnt = use_word_isa;
         k.bits = bits_popcnt;
         k.bits_name = "popcnt";
     }
@@ -42,19 +53,35 @@ static void init_simd(void)
         simd_features[simd_feature_count++] = "sse2";
         if (limit >= 128) {
             k.sum = sum_sse2;
-            k.sum_name = "sse2";
+            k.sum_name = k.xor_name = "sse2";
+            k.xor_bytes = xor_sse2;
         }
     }
     byte_kernels[1] = byte_kernels[2] = byte_kernels[3] = k;
+    unsigned ext_a, ext_b, ext_c, ext_d;
+    if (__get_cpuid(0x80000001u, &ext_a, &ext_b, &ext_c, &ext_d) && (ext_c & bit_LZCNT)) {
+        word_lzcnt = use_word_isa;
+        simd_features[simd_feature_count++] = "lzcnt";
+    }
+    if (!__get_cpuid_count(7, 0, &a, &b, &ext_c, &d))
+        return;
+    if (b & bit_BMI) {
+        word_bmi1 = use_word_isa;
+        simd_features[simd_feature_count++] = "bmi1";
+    }
+    if (b & bit_BMI2) {
+        word_bmi2 = use_word_isa;
+        simd_features[simd_feature_count++] = "bmi2";
+    }
     if ((c & (bit_XSAVE | bit_OSXSAVE | bit_AVX)) != (bit_XSAVE | bit_OSXSAVE | bit_AVX))
         return;
     unsigned xcr0, high;
     __asm__ ("xgetbv" : "=a"(xcr0), "=d"(high) : "c"(0));
-    if ((xcr0 & 6) != 6 || !__get_cpuid_count(7, 0, &a, &b, &c, &d) || !(b & bit_AVX2))
+    if ((xcr0 & 6) != 6 || !(b & bit_AVX2))
         return;
     simd_features[simd_feature_count++] = "avx2";
     if (limit >= 256)
-        k = (ByteKernels){sum_avx2, bits_avx2, "avx2", "avx2"};
+        k = (ByteKernels){sum_avx2, bits_avx2, xor_avx2, "avx2", "avx2", "avx2"};
 #ifdef PSYCO_CACHED_TUPLE
     if (limit >= 256 && !(sizeof(PyLongObject) & SMALL_ALIGN_MASK)) {
         cached_tuple_kernel = tuple_avx2;
@@ -72,6 +99,10 @@ static void init_simd(void)
         cached_tuple_name = "avx512f";
     }
 #endif
+    if (limit >= 512) {
+        k.xor_bytes = xor_avx512;
+        k.xor_name = "avx512f";
+    }
     if (b & bit_AVX512BW) {
         simd_features[simd_feature_count++] = "avx512bw";
         if (limit >= 512) {
@@ -80,7 +111,7 @@ static void init_simd(void)
         }
     }
 #ifdef bit_AVX512VPOPCNTDQ
-    if (c & bit_AVX512VPOPCNTDQ) {
+    if (ext_c & bit_AVX512VPOPCNTDQ) {
         simd_features[simd_feature_count++] = "avx512vpopcntdq";
         if (limit >= 512) {
             k.bits = bits_avx512;
@@ -92,6 +123,7 @@ static void init_simd(void)
 #elif defined(__aarch64__)
     unsigned long hw = getauxval(AT_HWCAP);
     if (hw & HWCAP_ASIMD) {
+        word_asimd = use_word_isa && limit >= 128;
         simd_features[simd_feature_count++] = "asimd";
 #ifdef PSYCO_CACHED_TUPLE
         if (limit >= 128 && !(sizeof(PyLongObject) & SMALL_ALIGN_MASK)) {
@@ -100,7 +132,7 @@ static void init_simd(void)
         }
 #endif
         if (limit >= 128)
-            k = (ByteKernels){sum_neon, bits_neon, "asimd", "asimd"};
+            k = (ByteKernels){sum_neon, bits_neon, xor_neon, "asimd", "asimd", "asimd"};
     }
     byte_kernels[1] = byte_kernels[2] = byte_kernels[3] = k;
 #ifdef PSYCO_HAVE_SVE
@@ -108,7 +140,7 @@ static void init_simd(void)
         simd_features[simd_feature_count++] = "sve";
         /* SVE's vector length is per-thread and can change after import. */
         if (limit == UINT_MAX)
-            byte_kernels[3] = (ByteKernels){sum_sve, bits_sve, "sve", "sve"};
+            byte_kernels[3] = (ByteKernels){sum_sve, bits_sve, xor_sve, "sve", "sve", "sve"};
     }
 #endif
 #else
@@ -142,6 +174,21 @@ static PyObject *simd_info(PyObject *module, PyObject *args)
     if (length >= 32)
         tuple_isa = cached_tuple_name;
 #endif
-    return Py_BuildValue("{s:s,s:N,s:s,s:s,s:s}", "processor", PSYCO_CPU, "features", features,
-                         "byte_sum", k->sum_name, "byte_bit_count", k->bits_name, "small_int_tuple", tuple_isa);
+    const char *count = "baseline", *length_isa = "baseline", *mask = "baseline", *shift = "baseline";
+#if defined(__x86_64__) || defined(__i386__)
+    if (word_popcnt) count = "popcnt";
+    if (word_lzcnt) length_isa = "lzcnt";
+#ifdef __x86_64__
+    if (word_bmi1) mask = "bmi1";
+    if (word_bmi2) shift = "bmi2";
+#endif
+#elif defined(__aarch64__)
+    if (word_asimd) count = "asimd";
+    length_isa = "clz";
+#endif
+    return Py_BuildValue("{s:s,s:N,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:s}",
+                         "processor", PSYCO_CPU, "features", features,
+                         "byte_sum", k->sum_name, "byte_bit_count", k->bits_name, "byte_xor", k->xor_name,
+                         "small_int_tuple", tuple_isa, "int_bit_count", count, "int_bit_length", length_isa,
+                         "low_bit_mask", mask, "variable_shift", shift);
 }

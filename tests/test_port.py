@@ -273,6 +273,131 @@ def test_byte_kernels():
 
 
 @verify
+def test_word_bit_operations():
+    import operator
+
+    def bit_count(x):
+        return x.bit_count()
+
+    def bit_length(x):
+        return x.bit_length()
+
+    def clear(x):
+        return x & (x - 1)
+
+    def isolate(x):
+        return x & -x
+
+    def fields(x):
+        return ((x & 1023).bit_count() + 1) * x.bit_length()
+
+    for fn in (bit_count, bit_length, clear, isolate, fields):
+        fast = psyco.proxy(fn)
+        for n in (0, 1, -1, 23, -57, True, False, 2**31 + 4, -(2**63), 2**63 - 1, 2**63, -(1 << 253)):
+            before = psyco._psyco.native_stats()[1]
+            actual = fast(n)
+            if n == 23:
+                assert psyco._psyco.native_stats()[1] > before
+            expected = fn(n)
+            assert type(actual) is type(expected) and actual == expected
+
+    for fn, op in ((lambda a, n: a << n, operator.lshift), (lambda a, n: a >> n, operator.rshift)):
+        fast = psyco.proxy(fn)
+        for n in (0, 1, 7, 31, 32, 63, 64, 199, -1, True):
+            for value in (0, 1, -1, True, 153, -123456, 2**63 - 1, -(2**63), 2**81):
+                try:
+                    expected = op(value, n)
+                except ValueError:
+                    try:
+                        fast(value, n)
+                    except ValueError as exc:
+                        assert "negative shift count" in str(exc)
+                    else:
+                        raise AssertionError("negative shift succeeded")
+                else:
+                    actual = fast(value, n)
+                    assert type(actual) is int and actual == expected
+
+    calls = []
+
+    class Override(int):
+        def bit_count(self):
+            calls.append(self)
+            return "overridden"
+
+    assert psyco.proxy(bit_count)(Override(5)) == "overridden" and calls == [5]
+
+    def attr_only(x):
+        return x.bit_count
+
+    assert psyco.proxy(attr_only)(19)() == 3
+
+
+@verify
+def test_memoryview_reductions():
+    from array import array
+
+    def xor(data):
+        total = -513
+        for b in data:
+            total ^= b
+        return total
+
+    def add(data):
+        total = 47
+        for b in data:
+            total += b
+        return total
+
+    def pop(data):
+        n = 13
+        for b in data:
+            n -= b.bit_count()
+        return n
+
+    buf = bytes((i * 19 + i // 13) & 255 for i in range(9000))
+    for fn in (xor, add, pop):
+        fast = psyco.proxy(fn)
+        for offset in (0, 1, 11):
+            for n in (0, 1, 7, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 511, 512,
+                      513, 4095, 4096, 4097, 8137):
+                view = memoryview(buf)[offset:offset + n]
+                before = psyco._psyco.native_stats()[1]
+                actual = fast(view)
+                assert psyco._psyco.native_stats()[1] > before
+                assert actual == fn(view)
+                if not len(view):
+                    assert actual is fn(view)
+                view.release()
+        assert fast(buf) == fn(buf)
+        mutable = bytearray(buf[:100])
+        view = memoryview(mutable)
+        import sysconfig
+        readonly = view.toreadonly()
+        before = psyco._psyco.native_stats()[1]
+        actual = fast(readonly)
+        ran_natively = psyco._psyco.native_stats()[1] > before
+        assert ran_natively == (not sysconfig.get_config_var("Py_GIL_DISABLED"))
+        assert actual == fn(readonly)
+        for data in (view, readonly, memoryview(buf)[::-1], view[::3], view.cast("b"),
+                     memoryview(array("H", [0, 256, 1023])), memoryview(buf).cast("@B")):
+            assert fast(data) == fn(data)
+        mutable[0] = 77
+        assert fast(view) == fn(view)
+        view.release()
+        for invalid in (view, memoryview(buf[:8]).cast("B", (2, 4)), memoryview(buf[:1]).cast("B", ())):
+            try:
+                fn(invalid)
+            except (ValueError, NotImplementedError, TypeError) as expected:
+                try:
+                    fast(invalid)
+                except type(expected) as actual:
+                    assert str(expected) == str(actual)
+                else:
+                    raise AssertionError("invalid view accepted")
+
+
+@verify
 def test_local_update_fusion():
     from psyco.compiler import lower
 

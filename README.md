@@ -120,6 +120,23 @@ AArch64, since a thread's SVE vector length can change. Leave the variable
 unset for automatic dispatch. Run `python benchmarks/simd.py` to compare
 input sizes and record the selected kernels and timings.
 
+The byte kernels also handle unsigned, one-dimensional contiguous memoryviews
+over `bytes`, including misaligned slices. GIL builds additionally handle
+views over `bytearray`. A loop of the form `for b in view: total ^= b` uses
+SSE2, AVX2, AVX-512F, NEON or SVE when available. Strided views, other
+formats and mutable backing on free-threaded Python retain Python iteration.
+
+Integer code specializes `x.bit_count()`, `x.bit_length()`, the masks
+`x & (x - 1)` and `x & -x`, and variable left and right shifts. On x86-64
+the compiler can emit POPCNT, LZCNT, BMI1 BLSR/BLSI and BMI2 SHLX/SARX
+independently. On AArch64 it uses CLZ and, where available, NEON CNT for
+population count. Signed word overflow, negative or oversized shift counts,
+large Python integers and custom methods can return to CPython.
+Run `python benchmarks/simd.py --group bitops` to time these workloads.
+For a same-wheel comparison, set `PSYCO_DISABLE_WORD_ISA=1` before starting
+Python to use the baseline scalar instructions. Byte-kernel selection remains
+controlled by `PSYCO_SIMD_MAX_BITS`.
+
 ## Building distributions
 
 From a clean checkout with a supported Linux interpreter:
