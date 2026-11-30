@@ -162,6 +162,117 @@ def test_tuple_reductions():
 
 
 @verify
+def test_cached_tuple_lanes():
+    def add(data):
+        n = 13
+        for item in data:
+            n += item
+        return n
+
+    def sub(data):
+        n = -17
+        for item in data:
+            n -= item
+        return n
+
+    class Logged(int):
+        def __radd__(self, other):
+            seen.append(other)
+            return other + int(self)
+
+    seen = []
+    for fn in (add, sub):
+        fast = psyco.proxy(fn)
+        for size in (7, 31, 32, 33, 511, 512, 513, 1031):
+            values = tuple((-5, 0, 256, 1024)[i % 4] for i in range(size))
+            assert fast(values) == fn(values)
+            for index in (0, size // 2, size - 1):
+                for item in (-6, 1025, 10**30, True, 3.5):
+                    changed = values[:index] + (item,) + values[index + 1:]
+                    assert fast(changed) == fn(changed)
+    assert psyco.proxy(add)((1,) * 523 + (Logged(5),)) == 541 and seen == [536]
+
+
+@verify
+def test_byte_kernels():
+    def add(data):
+        total = -17
+        for value in data:
+            total += value
+        return total
+
+    def bits(data):
+        total = 11
+        for value in data:
+            total += value.bit_count()
+        return total
+
+    def sub_bits(data):
+        total = -3
+        for value in data:
+            total -= value.bit_count()
+        return total
+
+    def sub(data):
+        total = 9223372036854775807
+        for value in data:
+            total -= value
+        return total
+
+    def overflow(data):
+        total = 9223372036854775807
+        for value in data:
+            total += value
+        return total
+
+    def underflow(data):
+        total = -9223372036854775808
+        for value in data:
+            total -= value.bit_count()
+        return total
+
+    data = bytes(range(256)) * 34
+    for fn in (add, bits, sub_bits, sub):
+        fast = psyco.proxy(fn)
+        for size in (0, 1, 7, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129,
+                     255, 256, 511, 512, 513, 1023, 4095, 4096, 4097, 8191):
+            buf = data[1:1 + size]
+            before = psyco._psyco.native_stats()[1]
+            result = fast(buf)
+            assert psyco._psyco.native_stats()[1] > before
+            assert result == fn(buf)
+            if not buf:
+                assert result is fn(buf)
+    for fn in (overflow, underflow):
+        fast = psyco.proxy(fn)
+        buf = bytes(4096) + bytes([255])
+        assert fast(buf) == fn(buf)
+
+    class Item:
+        def bit_count(self):
+            calls.append("bits")
+            return 43
+
+    class Subclass(bytes):
+        def __iter__(self):
+            calls.append("iter")
+            return iter((Item(),))
+
+    calls = []
+    fast = psyco.proxy(bits)
+    assert fast(Subclass(b"abc")) == 54 and calls == ["iter", "bits"]
+    for obj in ((Item(),), [Item()]):
+        assert fast(obj) == 54
+    assert calls == ["iter", "bits", "bits", "bits"]
+    for obj in (bytearray(data), memoryview(data)):
+        assert fast(obj) == bits(obj)
+    info = psyco.cpu_features(512)
+    assert info["processor"] == psyco._psyco.PROCESSOR
+    for op in ("byte_sum", "byte_bit_count"):
+        assert info[op] == "baseline" or info[op] in info["features"]
+
+
+@verify
 def test_local_update_fusion():
     from psyco.compiler import lower
 

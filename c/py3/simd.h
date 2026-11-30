@@ -1,0 +1,147 @@
+/* Shared by the public-ABI adapter and the frame evaluator. Initialization
+ * publishes a process-wide, read-only dispatch table to all interpreters. */
+#include <limits.h>
+#include "byte-kernels.h"
+#include "cached-tuple.h"
+#undef BYTE_TARGET
+
+/* Index by input length. A narrower kernel can win on small inputs. */
+static ByteKernels byte_kernels[4];
+static pthread_once_t simd_once = PTHREAD_ONCE_INIT;
+static const char *simd_features[10];
+static unsigned simd_feature_count;
+
+static unsigned byte_tier(size_t n)
+{
+    return n < 16 ? 0 : n < 128 ? 1 : n < 512 ? 2 : 3;
+}
+
+static void init_simd(void)
+{
+    const char *cap = Py_GETENV("PSYCO_SIMD_MAX_BITS");
+    unsigned limit = UINT_MAX;
+    if (cap) {
+        if (!strcmp(cap, "0")) limit = 0;
+        else if (!strcmp(cap, "128")) limit = 128;
+        else if (!strcmp(cap, "256")) limit = 256;
+        else if (!strcmp(cap, "512")) limit = 512;
+    }
+    ByteKernels k = {sum_base, bits_base, "baseline", "baseline"};
+    for (unsigned i = 0; i < 4; i++)
+        byte_kernels[i] = k;
+#if defined(__i386__) || defined(__x86_64__)
+    unsigned a, b, c, d;
+    if (!__get_cpuid(1, &a, &b, &c, &d))
+        return;
+    if (c & bit_POPCNT) {
+        simd_features[simd_feature_count++] = "popcnt";
+        k.bits = bits_popcnt;
+        k.bits_name = "popcnt";
+    }
+    if ((d & bit_SSE2) && (d & bit_FXSAVE)) {
+        simd_features[simd_feature_count++] = "sse2";
+        if (limit >= 128) {
+            k.sum = sum_sse2;
+            k.sum_name = "sse2";
+        }
+    }
+    byte_kernels[1] = byte_kernels[2] = byte_kernels[3] = k;
+    if ((c & (bit_XSAVE | bit_OSXSAVE | bit_AVX)) != (bit_XSAVE | bit_OSXSAVE | bit_AVX))
+        return;
+    unsigned xcr0, high;
+    __asm__ ("xgetbv" : "=a"(xcr0), "=d"(high) : "c"(0));
+    if ((xcr0 & 6) != 6 || !__get_cpuid_count(7, 0, &a, &b, &c, &d) || !(b & bit_AVX2))
+        return;
+    simd_features[simd_feature_count++] = "avx2";
+    if (limit >= 256)
+        k = (ByteKernels){sum_avx2, bits_avx2, "avx2", "avx2"};
+#ifdef PSYCO_CACHED_TUPLE
+    if (limit >= 256 && !(sizeof(PyLongObject) & SMALL_ALIGN_MASK)) {
+        cached_tuple_kernel = tuple_avx2;
+        cached_tuple_name = "avx2";
+    }
+#endif
+    byte_kernels[2] = byte_kernels[3] = k;
+    /* XMM, YMM, opmask, ZMM_Hi256 and Hi16_ZMM must all be saved by the OS. */
+    if ((xcr0 & 0xe6) != 0xe6 || !(b & bit_AVX512F))
+        return;
+    simd_features[simd_feature_count++] = "avx512f";
+#ifdef PSYCO_CACHED_TUPLE
+    if (limit >= 512 && !(sizeof(PyLongObject) & SMALL_ALIGN_MASK)) {
+        cached_tuple_kernel = tuple_avx512;
+        cached_tuple_name = "avx512f";
+    }
+#endif
+    if (b & bit_AVX512BW) {
+        simd_features[simd_feature_count++] = "avx512bw";
+        if (limit >= 512) {
+            k.sum = sum_avx512;
+            k.sum_name = "avx512bw";
+        }
+    }
+#ifdef bit_AVX512VPOPCNTDQ
+    if (c & bit_AVX512VPOPCNTDQ) {
+        simd_features[simd_feature_count++] = "avx512vpopcntdq";
+        if (limit >= 512) {
+            k.bits = bits_avx512;
+            k.bits_name = "avx512vpopcntdq";
+        }
+    }
+#endif
+    byte_kernels[3] = k;
+#elif defined(__aarch64__)
+    unsigned long hw = getauxval(AT_HWCAP);
+    if (hw & HWCAP_ASIMD) {
+        simd_features[simd_feature_count++] = "asimd";
+#ifdef PSYCO_CACHED_TUPLE
+        if (limit >= 128 && !(sizeof(PyLongObject) & SMALL_ALIGN_MASK)) {
+            cached_tuple_kernel = tuple_neon;
+            cached_tuple_name = "asimd";
+        }
+#endif
+        if (limit >= 128)
+            k = (ByteKernels){sum_neon, bits_neon, "asimd", "asimd"};
+    }
+    byte_kernels[1] = byte_kernels[2] = byte_kernels[3] = k;
+#ifdef PSYCO_HAVE_SVE
+    if (hw & HWCAP_SVE) {
+        simd_features[simd_feature_count++] = "sve";
+        /* SVE's vector length is per-thread and can change after import. */
+        if (limit == UINT_MAX)
+            byte_kernels[3] = (ByteKernels){sum_sve, bits_sve, "sve", "sve"};
+    }
+#endif
+#else
+    (void)limit;
+#endif
+}
+
+static PyObject *simd_info(PyObject *module, PyObject *args)
+{
+    Py_ssize_t length = 4096;
+    if (!PyArg_ParseTuple(args, "|n:cpu_features", &length))
+        return NULL;
+    if (length < 0) {
+        PyErr_SetString(PyExc_ValueError, "length must be nonnegative");
+        return NULL;
+    }
+    PyObject *features = PyTuple_New(simd_feature_count);
+    if (!features)
+        return NULL;
+    for (unsigned i = 0; i < simd_feature_count; i++) {
+        PyObject *name = PyUnicode_FromString(simd_features[i]);
+        if (!name) {
+            Py_DECREF(features);
+            return NULL;
+        }
+        PyTuple_SET_ITEM(features, i, name);
+    }
+    const ByteKernels *k = &byte_kernels[byte_tier((size_t)length)];
+    const char *tuple_isa = "baseline";
+#ifdef PSYCO_CACHED_TUPLE
+    if (length >= 32)
+        tuple_isa = cached_tuple_name;
+#endif
+    return Py_BuildValue("{s:s,s:N,s:s,s:s,s:s}", "processor", PSYCO_CPU, "features", features,
+                         "byte_sum", k->sum_name, "byte_bit_count", k->bits_name, "small_int_tuple", tuple_isa);
+}

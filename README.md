@@ -26,7 +26,8 @@ GCC-style assembler and integer-overflow builtins.
 
 On standard CPython 3.15, native GCC builds for x86-64 and AArch64 use
 profile-guided optimization. The build runs the correctness suite and a small
-tree traversal and instruction interpreter on an instrumented copy of the extension, then builds the
+tree traversal, instruction interpreter and byte reductions at several vector
+widths on an instrumented copy of the extension, then builds the
 wheel with the collected profile. Set `PSYCO_PGO=0` for a single-pass build
 or `PSYCO_PGO=1` to require the profiled build on these targets.
 
@@ -88,6 +89,36 @@ free-threaded builds it uses a function-call adapter. Automatic discovery in
 the adapter sees module-level functions on the thread that enabled profiling.
 Recursive specialization depth, compact object layouts and historical
 profiler tuning options are unavailable in this port.
+
+## Runtime CPU dispatch
+
+For an exact `bytes` object, Psyco specializes loops of the form
+`for value in data: total += value` or `total += value.bit_count()`. Both
+also support subtraction and an integer literal as the initial accumulator.
+Short inputs and the final partial vector use bounded loads. Integer overflow,
+custom iterators and overridden methods retain ordinary Python behavior.
+
+| Target | Byte sum | Byte population count |
+| --- | --- | --- |
+| i686 and x86-64 | SSE2, AVX2, AVX-512F + BW | POPCNT, AVX2, AVX-512F + VPOPCNTDQ |
+| AArch64 | Advanced SIMD (NEON), SVE | Advanced SIMD (NEON), SVE |
+| Other supported Linux targets | Baseline | Baseline |
+
+The extension selects kernels using x86 CPUID and the OS-enabled register
+state in XCR0, or Linux hardware capabilities on AArch64. The same wheel runs
+on older CPUs of its ABI. Standard CPython 3.15 also sums tuples of cached
+small integers using AVX2, AVX-512F or AArch64 NEON. Other tuple entries use
+the existing checked path.
+
+`psyco.cpu_features(4096)` reports the usable features relevant to these
+operations and the kernels selected for that many bytes or tuple elements.
+To benchmark narrower implementations, set `PSYCO_SIMD_MAX_BITS` to
+`0`, `128`, `256` or `512` before starting Python. The ceiling applies
+to explicitly dispatched vectors. Baseline compiler instructions and scalar
+POPCNT remain available. An explicit ceiling selects fixed-width kernels on
+AArch64, since a thread's SVE vector length can change. Leave the variable
+unset for automatic dispatch. Run `python benchmarks/simd.py` to compare
+input sizes and record the selected kernels and timings.
 
 ## Building distributions
 

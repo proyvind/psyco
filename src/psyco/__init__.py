@@ -2,6 +2,7 @@
 
 import builtins
 from . import _psyco
+from ._psyco import cpu_features
 
 if not hasattr(builtins, "__in_psyco__"):
     builtins.__in_psyco__ = False

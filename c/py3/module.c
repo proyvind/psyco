@@ -80,7 +80,7 @@ static int try_native(Program *p, PyThreadState *ts, _PyInterpreterFrame *frame,
         _PyStackRef ref = frame->localsplus[p->iterable];
         if (PyStackRef_IsNullOrInt(ref))
             return 0;
-        return run_tuple_reduction(p, PyStackRef_AsPyObjectBorrow(ref), &poll, result);
+        return run_reduction(p, PyStackRef_AsPyObjectBorrow(ref), &poll, result);
     }
     /* The frontend caps the combined locals and operand stack. */
     int locals = code->co_nlocals, count = locals + code->co_stacksize + 1;
@@ -288,7 +288,7 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
     }
 #endif
     if (p->reduction) {
-        int status = run_tuple_reduction(p, args[p->iterable], &poll, &result);
+        int status = run_reduction(p, args[p->iterable], &poll, &result);
         if (status < 0)
             return NULL;
         if (!status)
@@ -424,6 +424,8 @@ static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, 
                                 {"_select", select_code, METH_VARARGS, NULL},
                                 {"_mode", set_mode, METH_O, NULL},
                                 {"native_stats", stats, METH_NOARGS, NULL},
+                                {"cpu_features", simd_info, METH_VARARGS,
+                                 "Return usable dispatch features and kernels for an input length."},
                                 {"_method_entries", method_entries, METH_NOARGS, NULL},
                                 {"_code_backend", code_backend, METH_O, NULL},
                                 {NULL}};
@@ -461,6 +463,7 @@ static void free_module(void *m) { clear(m); }
 
 static int exec_module(PyObject *m)
 {
+    pthread_once(&simd_once, init_simd);
     State *s = PyModule_GetState(m);
     s->index = PyUnstable_Eval_RequestCodeExtraIndex(free_code);
     if (s->index < 0) {
