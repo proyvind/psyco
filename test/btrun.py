@@ -372,6 +372,9 @@ ${True}
 >>> print test3.f38(12)
 [234, 234, 234, 234, 234, 234, 234, 234, 234, 234, 234, 234, 234, 234, 234, 234, 234, 234, 234]
 
+>>> test3.test_whoIsCaller()
+the caller of g() is: test_whoIsCaller
+
                              ###################
                              ####   TEST5   ####
                              ###################
@@ -712,6 +715,9 @@ Ok
 >>> test5.negintpow(8)
 0.015625
 
+>>> test5.duplicatekwarg()
+correctly detected
+
                          ###########################
                          ####   COMPACTOBJECT   ####
                          ###########################
@@ -738,7 +744,7 @@ Ok
 hello
 None
 
->>> compactobject.pcompact_creat('hel' + 'lo')
+>>> x='hel'; compactobject.pcompact_creat(x + 'lo')
 (0, 0, 0) 3 None hello
 (0, 1, 2) 4 None hello
 (0, 2, 4) 5 None hello
@@ -753,7 +759,7 @@ None
 11
 0
 
->>> compactobject.pcompact_modif('hel' + 'lo')
+>>> x='hel'; compactobject.pcompact_modif(x + 'lo')
 hello 1 0 1
 hello 1 0 2
 hello 1 0 3

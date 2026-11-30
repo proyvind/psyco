@@ -51,7 +51,7 @@ C_FLAGS_OO= -DNDEBUG -O3 -Wall -fomit-frame-pointer -mcpu=pentium4 -march=pentiu
 
 
 OPTS     = ${OPTS_${mode}}
-C_FLAGS  = -I${processor} -DNDEBUG ${C_FLAGS_${mode}} -Wall -Wstrict-prototypes -fPIC -fno-strict-aliasing ${OPTS} ${incl} -ansi -Wdeclaration-after-statement -Wundef
+C_FLAGS  = -I${processor} -DNDEBUG ${C_FLAGS_${mode}} -Wall -Wstrict-prototypes -fPIC -fno-strict-aliasing ${OPTS} ${incl} -Wdeclaration-after-statement -Wundef
 LD_FLAGS = -shared
 BUILDDIR = ../build
 LIBDIR   = lib.linux-i686-${PY_VER}
@@ -82,7 +82,7 @@ build_ext: build_py
 	@echo -------------------------------------------
 	gcc ${LD_FLAGS} ${C_FLAGS} -DALL_STATIC=1 psyco.c platform.c -o ${OUTPUT}
 	echo ${BUILD_VERSION} > ${OUTDIR}/build-version
-	cd ..; $(python) setup.py install
+	cd ..; $(python) setup.py install -f --install-lib=test/tmp
 
 build_py:
 	cd ..; $(python) setup.py build_py

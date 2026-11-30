@@ -1,4 +1,5 @@
 import py, sys, psyco
+import math
 
 
 def test_index():
@@ -100,3 +101,48 @@ def test_math_module():
             return _operation(*a)
         res = psyco.proxy(tester)((0.71, 0.2643))
         assert abs(res - _operation(0.71, 0.2643)) < 1e6
+
+def test_circular_list():
+    def f():
+        l = [None]
+        l[0] = l
+        return l
+    lst = psyco.proxy(f)()
+    assert type(lst) is list
+    assert len(lst) == 1
+    assert lst[0] is lst
+
+    def g():
+        a = [None]
+        b = [None]
+        a[0] = b
+        b[0] = a
+        return b
+    lst = psyco.proxy(g)()
+    assert type(lst) is list
+    assert len(lst) == 1
+    assert lst[0] is not lst
+    assert type(lst[0]) is list
+    assert len(lst[0]) == 1
+    assert lst[0][0] is lst
+
+def test_big_dict_constructor():
+    def f(x):
+        return {1: 2, 3: 4, x: 6, 7: 8, 9: x,
+                'a': 'a', 'b': 'c', 'd': 'e', 'f': 'g'}
+    assert psyco.proxy(f)(5) == f(5)
+    assert psyco.proxy(f)('b') == f('b')
+
+def test_nonfloat_in_math():
+    class X(object):
+        def __float__(self):
+            return -123.45
+    def f(x):
+        return math.ceil(x), math.floor(x)
+    assert psyco.proxy(f)(X()) == (-123.0, -124.0)
+
+def test_power_error_case():
+    def f(x, y):
+        return x ** y
+    py.test.raises(ValueError, f, -4.5, 0.9)
+    py.test.raises(ValueError, psyco.proxy(f), -4.5, 0.9)
