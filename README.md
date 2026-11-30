@@ -24,6 +24,12 @@ A compatible wheel includes the compiled extension. Building from source
 requires the matching CPython development headers and a GNU C11 compiler with
 GCC-style assembler and integer-overflow builtins.
 
+On standard CPython 3.15, native GCC builds for x86-64 and AArch64 use
+profile-guided optimization. The build runs the correctness suite and a small
+tree traversal and instruction interpreter on an instrumented copy of the extension, then builds the
+wheel with the collected profile. Set `PSYCO_PGO=0` for a single-pass build
+or `PSYCO_PGO=1` to require the profiled build on these targets.
+
 The Linux backends target 32-bit x86 (i686), x86-64, little-endian AArch64,
 ARMv6, ARMv7, SPARC32plus, SPARC64, MIPS o32 and MIPS64 n64. Both MIPS
 ABIs support little-endian (`mipsel`, `mips64el`) and big-endian (`mips`,
@@ -66,7 +72,9 @@ straight-line floating-point arithmetic. A loop that adds or subtracts each
 item of an exact tuple of integers can run in a checked native loop when the
 accumulator starts at an integer literal. Other bytecode, unsupported operand
 types and integer overflow fall back to CPython. On regular CPython 3.15,
-Psyco hooks the frame evaluator. It specializes reads of plain instance fields,
+Psyco hooks the frame evaluator. Repeated positional calls can enter numeric
+programs directly. On x86-64 and AArch64, short unary arithmetic expressions
+keep intermediate integers or doubles in registers. It specializes reads of plain instance fields,
 short-circuit boolean field expressions, simple flag assignments and indexed
 lookups in lists or tuples held by a global object's field. For methods that
 combine calls, field updates, integer arithmetic, indexing and branches, the

@@ -5,6 +5,7 @@
 #include "internal/pycore_object.h"
 #include "internal/pycore_interpframe.h"
 #include "internal/pycore_interp_structs.h"
+#define PSYCO_SCALAR_ENTRY 1
 #include "native.h"
 #include "function.h"
 #include "fields.h"
@@ -27,6 +28,8 @@ typedef struct {
     Py_ssize_t index;
     PyObject *compiler, *isinstance_builtin;
     unsigned threshold, compiling;
+    uint32_t last_numeric_version;
+    CodeState *last_numeric;
     unsigned long long compiled, entered, deoptimized, method_entries;
 } State;
 /* Each interpreter dictionary owns its module under the same immortal key. */
@@ -115,6 +118,8 @@ done:
 
 #include "object-exec.h"
 
+static PyObject *numeric_vectorcall(PyObject *, PyObject *const *, size_t, PyObject *);
+
 static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame *frame, int throwing)
 {
     if (!s || frame->owner != FRAME_OWNED_BY_THREAD)
@@ -164,6 +169,13 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         }
         if (cached->program || cached->fields || cached->objects)
             s->compiled++;
+        if (cached->program && !cached->program->uses_marker && code->co_argcount &&
+            !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) && !code->co_kwonlyargcount &&
+            code->co_nlocals + code->co_stacksize < 48) {
+            PyFunctionObject *fn = _PyFrame_GetFunction(frame);
+            if (fn->vectorcall == _PyFunction_Vectorcall)
+                PyFunction_SetVectorcall(fn, numeric_vectorcall);
+        }
         if (monitored(ts, code) || (ts->eval_breaker & _PY_EVAL_EVENTS_MASK))
             goto fallback;
     }
@@ -172,7 +184,7 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         if (try_native(cached->program, ts, frame, code, &result) < 0)
             goto error;
     } else if (cached->fields) {
-        result = run_fields(cached->fields, frame->f_globals, frame->localsplus);
+        result = Py_XNewRef(run_fields(cached->fields, frame->f_globals, frame->localsplus));
         if (!result && PyErr_Occurred())
             goto error;
     } else if (cached->objects) {
@@ -218,6 +230,91 @@ static State *interpreter_state(PyInterpreterState *interp)
 static PyObject *evaluate(PyThreadState *ts, _PyInterpreterFrame *frame, int throwing)
 {
     return evaluate_state(interpreter_state(ts->interp), ts, frame, throwing);
+}
+
+/* The first ordinary call compiles through PEP 523. Subsequent positional
+ * calls can enter a pure numeric program without creating a Python frame. */
+static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, size_t nargsf,
+                                    PyObject *keywords)
+{
+    PyThreadState *ts = PyThreadState_Get();
+    PyFunctionObject *fn = (PyFunctionObject *)callable;
+    PyCodeObject *code = (PyCodeObject *)fn->func_code;
+    Py_ssize_t nargs = PyVectorcall_NARGS(nargsf);
+    if (keywords || nargs != code->co_argcount || ts->py_recursion_remaining <= 1 ||
+        (_Py_atomic_load_uintptr_relaxed(&ts->eval_breaker) & _PY_EVAL_EVENTS_MASK) || monitored(ts, code))
+        goto fallback;
+    State *s = ts->interp->eval_frame == evaluate_main ? main_state
+               : ts->interp->eval_frame == evaluate    ? interpreter_state(ts->interp)
+                                                       : NULL;
+    if (!s || s->compiling)
+        goto fallback;
+    CodeState *cs = s->last_numeric;
+    if (!code->co_version || s->last_numeric_version != code->co_version) {
+        if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cs) < 0)
+            return NULL;
+        if (!cs || !cs->program || !nargs || cs->program->uses_marker ||
+            code->co_flags & (CO_VARARGS | CO_VARKEYWORDS) || code->co_kwonlyargcount ||
+            code->co_nlocals + code->co_stacksize >= 48)
+            goto fallback;
+        s->last_numeric = cs;
+        s->last_numeric_version = code->co_version;
+    }
+    if (cs->selected < 0 || (!cs->selected && !s->threshold))
+        goto fallback;
+    PollState poll = {&ts->eval_breaker, UINT32_MAX};
+    Program *p = variant_for(cs->program, args[0]);
+    PyObject *result = NULL;
+#if INLINE_NATIVE
+    if (p->scalar && nargs == 1) {
+        int64_t bits, out;
+        if (p->floating && PyFloat_CheckExact(args[0])) {
+            double x = PyFloat_AS_DOUBLE(args[0]);
+            memcpy(&bits, &x, sizeof(bits));
+            p->scalar(bits, p->constants, &out);
+            memcpy(&x, &out, sizeof(x));
+            result = PyFloat_FromDouble(x);
+        } else if (!p->floating && PyLong_CheckExact(args[0]) &&
+                   PyUnstable_Long_IsCompact((PyLongObject *)args[0])) {
+            bits = PyUnstable_Long_CompactValue((PyLongObject *)args[0]);
+            if (!p->scalar(bits, p->constants, &out))
+                goto fallback;
+            result = PyLong_FromLongLong(out);
+        } else
+            goto fallback;
+        if (result)
+            s->entered++;
+        return result;
+    }
+#endif
+    if (p->reduction) {
+        int status = run_tuple_reduction(p, args[p->iterable], &poll, &result);
+        if (status < 0)
+            return NULL;
+        if (!status)
+            goto fallback;
+    } else {
+        Slot slots[48];
+        for (int i = 0; i < nargs; i++) {
+            int ok = unbox(p, args[i], &slots[i]);
+            if (ok < 0)
+                return NULL;
+            if (!ok)
+                goto fallback;
+        }
+        for (int i = (int)nargs; i < code->co_nlocals; i++)
+            slots[i] = (Slot){0, UINTPTR_MAX};
+        if (!run_program(p, slots, slots + code->co_nlocals, &poll))
+            goto fallback;
+        result = box(p, slots[0]);
+    }
+    if (result)
+        s->entered++;
+    return result;
+fallback:
+    if (PyErr_Occurred())
+        return NULL;
+    return _PyFunction_Vectorcall(callable, args, nargsf, keywords);
 }
 
 static int install_hook(void)

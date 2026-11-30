@@ -867,6 +867,100 @@ def test_stop_and_restart_profiling():
 if hasattr(psyco._psyco, "_set_compiler"):
 
     @verify
+    def test_scalar_calls_and_guards():
+        import math
+
+        # Four simultaneous register values, wide immediates and overflow in
+        # an intermediate whose final mathematical result fits a machine word.
+        def expression(x):
+            return (x - 0x100000007) * (x * (x + 23))
+
+        def cancel(x):
+            return (x * 0x7000000000000000) - (x * 0x7000000000000000)
+
+        for fn in (expression, cancel):
+            fast = psyco.proxy(fn)
+            for x in (3, -3, 0, 1, 0x100000007, -(1 << 62), 1 << 100, True):
+                assert fast(x) == fn(x)
+            assert fast(x=-7) == fn(-7)
+
+        def real(x):
+            return (x + 0.0) * (0.0 - x)
+
+        fast = psyco.proxy(real)
+        for x in (0.0, -0.0, -1.5, 1.5, float("inf"), float("-inf"), float("nan")):
+            expected, got = real(x), fast(x)
+            assert (math.isnan(got) and math.isnan(expected)) or (
+                got == expected and math.copysign(1, got) == math.copysign(1, expected)
+            )
+        large = psyco.proxy(lambda x: x + 17)
+        assert large(90000) is not large(90000)
+
+        class Number(int):
+            def __add__(self, other):
+                return ("custom", other)
+
+        assert large(Number(1)) == ("custom", 17)
+        calls = []
+        def observe(frame, event, arg):
+            if event == "call" and frame.f_code is large.__code__:
+                calls.append(event)
+        sys.setprofile(observe)
+        try:
+            assert large(300) == 317
+        finally:
+            sys.setprofile(None)
+        assert calls == ["call"]
+        def replacement(x=5, *, factor=4):
+            return x * factor
+        large.__code__ = replacement.__code__
+        large.__defaults__ = replacement.__defaults__
+        large.__kwdefaults__ = replacement.__kwdefaults__
+        assert large() == 20 and large(7, factor=3) == 21
+
+    @verify
+    def test_fused_field_updates_and_method_arguments():
+        class Box:
+            def __init__(self, x):
+                self.x = x
+            def pair(self, a, b):
+                return a, b
+            def echo(self, a):
+                return a
+
+        def update(left, right, value):
+            left.x += 3
+            right.x = left.x
+            return right.pair(value, left.x)
+
+        def relay(left, right):
+            return right.echo(left.x)
+
+        a, b = Box(5), Box(0)
+        fast, echo = psyco.proxy(update), psyco.proxy(relay)
+        assert fast(a, b, 9) == (9, 8)
+        assert echo(a, b) == 8
+        a.x = 1 << 100
+        assert fast(a, b, 1) == (1, (1 << 100) + 3)
+        b.pair = lambda x, y: (y, x)
+        assert fast(a, b, 7) == ((1 << 100) + 6, 7)
+
+        events = []
+        class Descriptor:
+            def __get__(self, obj, kind):
+                events.append("read")
+                return obj._x
+            def __set__(self, obj, value):
+                events.append("write")
+                obj._x = value
+
+        Box.x = Descriptor()
+        a._x, b._x = 10, 0
+        assert fast(a, b, 2) == (13, 2)
+        assert events == ["read", "write", "read", "write", "read"]
+        assert echo(a, b) == 13
+
+    @verify
     def test_object_field_plans():
         class State:
             pass
@@ -944,6 +1038,39 @@ if hasattr(psyco._psyco, "_set_compiler"):
 
         state.a, state.b = False, Previous()
         assert change(state) is state and seen[-1] is True
+
+    @verify
+    def test_polymorphic_predicate_sites():
+        class Base:
+            def ready(self):
+                return self.active and not self.closed
+
+        def select(item):
+            if item.ready():
+                return item.value
+            return None
+
+        instances = []
+        for i in range(8):
+            obj = type("Entry" + str(i), (Base,), {})()
+            for j in range(i):
+                setattr(obj, "padding" + str(j), j)
+            obj.active, obj.closed, obj.value = True, False, i
+            instances.append(obj)
+        psyco.bind(Base.ready)
+        try:
+            fast = psyco.proxy(select)
+            for i in range(32):
+                for obj in instances:
+                    obj.closed = (i + obj.value) % 3 == 0
+                    assert fast(obj) == (None if obj.closed else obj.value)
+            instances[2].ready = lambda: False
+            assert fast(instances[2]) is None
+            type(instances[3]).ready = lambda self: True
+            instances[3].closed = True
+            assert fast(instances[3]) == 3
+        finally:
+            psyco.unbind(Base.ready)
 
     @verify
     def test_guarded_global_index():

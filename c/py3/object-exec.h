@@ -3,7 +3,7 @@
  * miss the default evaluator resumes at the current instruction, so writes
  * and calls from earlier blocks are never repeated. */
 
-static PyObject *object_global(ObjectSite *site, _PyInterpreterFrame *f, PyObject *name)
+static PyObject *resolve_global(ObjectSite *site, _PyInterpreterFrame *f, PyObject *name)
 {
     PyObject *globals = f->f_globals;
     if (!PyDict_CheckExact(globals) || !PyUnicode_CheckExact(name))
@@ -15,68 +15,126 @@ static PyObject *object_global(ObjectSite *site, _PyInterpreterFrame *f, PyObjec
         uint32_t version = 0;
         site->global.index = _PyDictKeys_StringLookupAndVersion(d->ma_keys, name, &version);
         site->global.version = version;
+        site->global.slot =
+            site->global.index < 0 ? NULL : &DK_UNICODE_ENTRIES(d->ma_keys)[site->global.index].me_value;
     }
     if (site->global.index >= 0)
-        return DK_UNICODE_ENTRIES(d->ma_keys)[site->global.index].me_value;
+        return *site->global.slot;
     if (site->global.index != DKIX_EMPTY || !PyDict_CheckExact(f->f_builtins) ||
         !DK_IS_UNICODE(((PyDictObject *)f->f_builtins)->ma_keys))
         return NULL;
-    PyObject *value = PyDict_GetItemWithError(f->f_builtins, name);
+    PyDictObject *builtins = (PyDictObject *)f->f_builtins;
+    PyObject *value;
+    if (builtins->ma_values) {
+        value = PyDict_GetItemWithError(f->f_builtins, name);
+    } else {
+        if (!site->global.builtin_version ||
+            site->global.builtin_version != builtins->ma_keys->dk_version) {
+            uint32_t version = 0;
+            site->global.builtin_index =
+                _PyDictKeys_StringLookupAndVersion(builtins->ma_keys, name, &version);
+            site->global.builtin_version = version;
+            site->global.builtin_slot =
+                site->global.builtin_index < 0
+                    ? NULL
+                    : &DK_UNICODE_ENTRIES(builtins->ma_keys)[site->global.builtin_index].me_value;
+        }
+        value = site->global.builtin_slot ? *site->global.builtin_slot : NULL;
+    }
     return site->global.marker && value == Py_False ? Py_True : value;
 }
 
-static PyObject **object_field(ObjectSite *site, PyObject *obj, PyObject *name, int write)
+/* Version tags are unique for the lifetime of a cache entry. The common
+ * global hit only needs the keys version and the current value. */
+static inline __attribute__((always_inline)) PyObject *object_global(ObjectSite *site,
+                                                                     _PyInterpreterFrame *f, PyObject *name)
 {
-    PyTypeObject *type = Py_TYPE(obj);
-    Py_ssize_t index = -1;
-    unsigned version = type->tp_version_tag;
-    if (version) {
-        for (unsigned i = 0; i < 4; i++) {
-            if (site->layouts[i].version == version) {
-                index = site->layouts[i].index;
-                break;
-            }
+    PyDictObject *d = (PyDictObject *)f->f_globals;
+    if (PyDict_CheckExact(d) && !d->ma_values && site->global.version &&
+        site->global.version == d->ma_keys->dk_version) {
+        if (site->global.slot)
+            return *site->global.slot;
+        PyDictObject *builtins = (PyDictObject *)f->f_builtins;
+        if (site->global.index == DKIX_EMPTY && PyDict_CheckExact(builtins) && !builtins->ma_values &&
+            site->global.builtin_version && site->global.builtin_version == builtins->ma_keys->dk_version &&
+            site->global.builtin_slot) {
+            PyObject *value = *site->global.builtin_slot;
+            return site->global.marker && value == Py_False ? Py_True : value;
         }
     }
-    if (index < 0) {
-        if (!PyType_HasFeature(type, Py_TPFLAGS_INLINE_VALUES) ||
-            !PyType_HasFeature(type, Py_TPFLAGS_HEAPTYPE) ||
-            (write ? type->tp_setattro != PyObject_GenericSetAttr
-                   : type->tp_getattro != PyObject_GenericGetAttr))
-            return NULL;
-        version = 0;
-        PyObject *descr = _PyType_LookupRefAndVersion(type, name, &version);
-        if (descr || !version) {
-            Py_XDECREF(descr);
-            return NULL;
-        }
-        Py_ssize_t i = _PyDictKeys_StringLookupSplit(((PyHeapTypeObject *)type)->ht_cached_keys, name);
-        if (i < 0)
-            return NULL;
-        index = i;
-        site->layouts[site->next_layout++ % 4] = (ObjectLayout){version, 0, i, NULL};
-    }
-    PyDictValues *v = _PyObject_InlineValues(obj);
-    if (!v->valid || index >= v->capacity || (write && _PyObject_GetManagedDict(obj)))
-        return NULL;
-    return &v->values[index];
+    return resolve_global(site, f, name);
 }
 
-static PyObject *object_method(ObjectSite *site, PyObject *obj, PyObject *name)
+/* Check the monomorphic hit first. Keeping the tags together avoids
+ * fetching four method payloads to resolve a polymorphic call. */
+static inline ObjectLayout *cached_layout(ObjectSite *site, unsigned version)
+{
+    if (!version)
+        return NULL;
+    if (site->versions[0] == version)
+        return site->layouts;
+    for (int i = 1; i < 4; i++)
+        if (site->versions[i] == version)
+            return &site->layouts[i];
+    return NULL;
+}
+
+static ObjectLayout *replace_layout(ObjectSite *site, unsigned version)
+{
+    unsigned i = site->next_layout++ % 4;
+    site->versions[i] = version;
+    site->layouts[i].way = i;
+    return &site->layouts[i];
+}
+
+static ObjectLayout *resolve_field(ObjectOp *op, PyObject *obj, int write)
 {
     PyTypeObject *type = Py_TYPE(obj);
-    if (!PyType_HasFeature(type, Py_TPFLAGS_INLINE_VALUES) ||
+    if ((size_t)type->tp_basicsize > UINT32_MAX || !PyType_HasFeature(type, Py_TPFLAGS_INLINE_VALUES) ||
+        !PyType_HasFeature(type, Py_TPFLAGS_HEAPTYPE) ||
+        (write ? type->tp_setattro != PyObject_GenericSetAttr
+               : type->tp_getattro != PyObject_GenericGetAttr))
+        return NULL;
+    unsigned version = 0;
+    PyObject *descr = _PyType_LookupRefAndVersion(type, op->name, &version);
+    if (descr || !version) {
+        Py_XDECREF(descr);
+        return NULL;
+    }
+    Py_ssize_t index = _PyDictKeys_StringLookupSplit(((PyHeapTypeObject *)type)->ht_cached_keys, op->name);
+    if (index < 0)
+        return NULL;
+    ObjectLayout *layout = replace_layout(op->cache, version);
+    layout->version = version;
+    layout->values_offset = (uint32_t)type->tp_basicsize;
+    layout->index = index;
+    op->primary = *layout;
+    return layout;
+}
+
+static inline __attribute__((always_inline)) PyObject **object_field(ObjectOp *op, PyObject *obj, int write)
+{
+    unsigned version = Py_TYPE(obj)->tp_version_tag;
+    ObjectLayout *layout = &op->primary;
+    if (!version || version != layout->version) {
+        layout = cached_layout(op->cache, version);
+        if (!layout && !(layout = resolve_field(op, obj, write)))
+            return NULL;
+    }
+    PyDictValues *v = (PyDictValues *)((char *)obj + layout->values_offset);
+    if (v->valid && layout->index < v->capacity && !(write && _PyObject_GetManagedDict(obj)))
+        return &v->values[layout->index];
+    return NULL;
+}
+
+static ObjectLayout *resolve_method(ObjectOp *op, PyObject *obj)
+{
+    PyTypeObject *type = Py_TYPE(obj);
+    if ((size_t)type->tp_basicsize > UINT32_MAX || !PyType_HasFeature(type, Py_TPFLAGS_INLINE_VALUES) ||
         !PyType_HasFeature(type, Py_TPFLAGS_HEAPTYPE) || !_PyObject_InlineValues(obj)->valid)
         return NULL;
+    PyObject *name = op->name;
     PyDictKeysObject *keys = ((PyHeapTypeObject *)type)->ht_cached_keys;
-    unsigned int tv_now = type->tp_version_tag, kv_now = keys->dk_version;
-    if (tv_now && kv_now) {
-        for (unsigned i = 0; i < 4; i++) {
-            ObjectLayout *layout = &site->layouts[i];
-            if (layout->version == tv_now && layout->keys == kv_now)
-                return layout->target;
-        }
-    }
     uint32_t kv = 0, tv = 0;
     if (type->tp_getattro != PyObject_GenericGetAttr ||
         _PyDictKeys_StringLookupAndVersion(keys, name, &kv) != DKIX_EMPTY || !kv)
@@ -86,9 +144,61 @@ static PyObject *object_method(ObjectSite *site, PyObject *obj, PyObject *name)
         Py_XDECREF(method);
         return NULL;
     }
-    site->layouts[site->next_layout++ % 4] = (ObjectLayout){tv, kv, 0, method};
+    ObjectLayout *layout = replace_layout(op->cache, tv);
+    layout->version = tv;
+    layout->keys = kv;
+    layout->values_offset = (uint32_t)type->tp_basicsize;
+    layout->target = method;
+    op->primary = *layout;
     Py_DECREF(method);
-    return method;
+    return layout;
+}
+
+static inline __attribute__((always_inline)) ObjectLayout *object_method(ObjectOp *op, PyObject *obj)
+{
+    PyTypeObject *type = Py_TYPE(obj);
+    unsigned version = type->tp_version_tag;
+    ObjectLayout *layout = &op->primary;
+    if (!version || version != layout->version)
+        layout = cached_layout(op->cache, version);
+    if (layout && ((PyHeapTypeObject *)type)->ht_cached_keys->dk_version == layout->keys &&
+        ((PyDictValues *)((char *)obj + layout->values_offset))->valid)
+        return layout;
+    return resolve_method(op, obj);
+}
+
+static inline PyObject *compare_value(ObjectOp *op, unsigned kind, _PyInterpreterFrame *f,
+                                      PyCodeObject *code)
+{
+    PyObject *value;
+    switch (kind & 7) {
+    case VALUE_LOCAL: {
+        _PyStackRef ref = f->localsplus[op->arg];
+        value = PyStackRef_IsNullOrInt(ref) ? NULL : PyStackRef_AsPyObjectBorrow(ref);
+        break;
+    }
+    case VALUE_GLOBAL:
+        value = object_global(op->cache, f, op->name);
+        break;
+    case VALUE_INT:
+        value = _PyLong_FromUnsignedChar((unsigned char)op->arg);
+        break;
+    default:
+        value = PyTuple_GET_ITEM(code->co_consts, op->arg);
+        break;
+    }
+    if (value && (kind & VALUE_FIELD)) {
+        op++;
+        PyObject **slot = object_field(op, value, 0);
+        return slot ? *slot : NULL;
+    }
+    return value;
+}
+
+static inline int compact_compare(int comparison, Py_ssize_t x, Py_ssize_t y)
+{
+    static const unsigned char masks[] = {2, 10, 8, 6, 4, 12};
+    return !!(masks[comparison] & (x < y ? 2 : x > y ? 4 : 8));
 }
 
 static PyObject *object_binary(int arg, PyObject *a, PyObject *b)
@@ -150,21 +260,26 @@ static PyObject *object_binary(int arg, PyObject *a, PyObject *b)
     }
 }
 
-static inline CodeState *object_callee(State *state, PyThreadState *ts, ObjectSite *site,
-                                       PyFunctionObject *fn, PyCodeObject *child, int nargs)
+static inline __attribute__((always_inline)) CodeState *object_callee(State *state, PyThreadState *ts,
+                                                                      ObjectCallTarget *target,
+                                                                      PyFunctionObject *fn,
+                                                                      PyCodeObject *child, int nargs)
 {
-    if (fn->vectorcall != _PyFunction_Vectorcall || nargs != child->co_argcount ||
-        child->co_kwonlyargcount || child->co_flags & (CO_VARARGS | CO_VARKEYWORDS) ||
-        (child->_co_monitoring && monitored(ts, child)))
+    if (fn->vectorcall != _PyFunction_Vectorcall || (child->_co_monitoring && monitored(ts, child)))
         return NULL;
     CodeState *cs = NULL;
-    if (site->call.version && site->call.version == child->co_version) {
-        cs = site->call.state;
+    if (target->version && target->version == child->co_version && target->nargs == nargs) {
+        cs = target->state;
     } else {
+        if (nargs != child->co_argcount || child->co_kwonlyargcount ||
+            child->co_flags & (CO_VARARGS | CO_VARKEYWORDS))
+            return NULL;
         if (PyUnstable_Code_GetExtra((PyObject *)child, state->index, (void **)&cs) < 0 || !cs)
             return NULL;
-        site->call.version = child->co_version;
-        site->call.state = cs;
+        target->version = child->co_version;
+        target->state = cs;
+        target->fields = NULL;
+        target->nargs = nargs;
     }
     return cs->selected >= 0 && (cs->selected || state->threshold) ? cs : NULL;
 }
@@ -172,8 +287,72 @@ static inline CodeState *object_callee(State *state, PyThreadState *ts, ObjectSi
 static int run_objects(State *, ObjectPlan *, PyThreadState *, _PyInterpreterFrame *, PyCodeObject *,
                        PyObject **);
 
+/* The usual child was pushed in the caller's existing stack chunk and
+ * returned before anyone requested its frame object or locals mapping. */
+static inline void pop_object_frame(PyThreadState *ts, _PyInterpreterFrame *f)
+{
+    if (f->frame_obj || f->f_locals || (PyObject **)f == ts->datastack_chunk->data) {
+        _PyEval_FrameClearAndPop(ts, f);
+        return;
+    }
+    _PyThreadState_UpdateLastProfiledFrame(ts, f, ts->current_frame);
+    _PyStackRef *top = f->stackpointer;
+    f->stackpointer = f->localsplus;
+    while (top > f->localsplus) {
+        top--;
+        PyStackRef_XCLOSE(*top);
+    }
+    PyStackRef_CLEAR(f->f_funcobj);
+    PyStackRef_CLEAR(f->f_executable);
+    ts->datastack_top = (PyObject **)f;
+}
+
+static PyObject *enter_object(State *state, PyThreadState *ts, _PyInterpreterFrame *caller,
+                              _PyStackRef callable, const _PyStackRef *args, int n, PyCodeObject *code,
+                              ObjectPlan *plan)
+{
+    _PyInterpreterFrame *frame = _PyFrame_PushUnchecked(ts, callable, code->co_nlocalsplus, caller);
+    _PyStackRef *locals = frame->localsplus + n;
+    switch (code->co_nlocalsplus - n) {
+    default:
+        for (int i = n + 3; i < code->co_nlocalsplus; i++)
+            frame->localsplus[i] = PyStackRef_NULL;
+        /* fall through */
+    case 3:
+        locals[2] = PyStackRef_NULL; /* fall through */
+    case 2:
+        locals[1] = PyStackRef_NULL; /* fall through */
+    case 1:
+        locals[0] = PyStackRef_NULL; /* fall through */
+    case 0:
+        break;
+    }
+    /* Match CALL_PY_EXACT_ARGS: ownership of the stack references
+     * moves to the new frame, including borrowed arguments. */
+    switch (n) {
+    default:
+        memcpy(frame->localsplus, args, n * sizeof(*args));
+        break;
+    case 3:
+        frame->localsplus[2] = args[2]; /* fall through */
+    case 2:
+        frame->localsplus[1] = args[1]; /* fall through */
+    case 1:
+        frame->localsplus[0] = args[0]; /* fall through */
+    case 0:
+        break;
+    }
+    PyObject *result = NULL;
+    int done = run_objects(state, plan, ts, frame, code, &result);
+    if (done <= 0)
+        return _PyEval_EvalFrameDefault(ts, frame, done < 0);
+    state->entered++;
+    pop_object_frame(ts, frame);
+    return result;
+}
+
 static PyObject *object_call(State *state, PyThreadState *ts, _PyInterpreterFrame *caller, ObjectSite *site,
-                             _PyStackRef *start, int argc)
+                             _PyStackRef *start, int argc, int *transferred)
 {
     int skip = PyStackRef_IsNull(start[1]);
     int n = argc + 1 - skip;
@@ -182,10 +361,11 @@ static PyObject *object_call(State *state, PyThreadState *ts, _PyInterpreterFram
     if (PyFunction_Check(callable) && ts->py_recursion_remaining > 1) {
         PyFunctionObject *fn = (PyFunctionObject *)callable;
         PyCodeObject *code = (PyCodeObject *)fn->func_code;
-        CodeState *cs = object_callee(state, ts, site, fn, code, n);
+        ObjectCallTarget *target = &site->calls[code->co_version % 4];
+        CodeState *cs = object_callee(state, ts, target, fn, code, n);
         PyObject *result = NULL;
         if (cs && cs->fields) {
-            result = run_fields(cs->fields, fn->func_globals, args);
+            result = Py_XNewRef(run_fields(cs->fields, fn->func_globals, args));
             if (result) {
                 state->entered++;
                 return result;
@@ -193,16 +373,9 @@ static PyObject *object_call(State *state, PyThreadState *ts, _PyInterpreterFram
             if (PyErr_Occurred())
                 return NULL;
         } else if (cs && cs->objects && _PyThreadState_HasStackSpace(ts, code->co_framesize)) {
-            _PyInterpreterFrame *frame =
-                _PyFrame_PushUnchecked(ts, PyStackRef_FromPyObjectNew(callable), n, caller);
-            for (int i = 0; i < n; i++)
-                frame->localsplus[i] = PyStackRef_FromPyObjectNew(PyStackRef_AsPyObjectBorrow(args[i]));
-            int done = run_objects(state, cs->objects, ts, frame, code, &result);
-            if (done <= 0)
-                return _PyEval_EvalFrameDefault(ts, frame, done < 0);
-            state->entered++;
-            _PyEval_FrameClearAndPop(ts, frame);
-            return result;
+            caller->stackpointer = start;
+            *transferred = 1;
+            return enter_object(state, ts, caller, start[0], args, n, code, cs->objects);
         }
     }
     /* The decoder limits CALL to 12 explicit arguments, plus self and the
@@ -215,6 +388,10 @@ static PyObject *object_call(State *state, PyThreadState *ts, _PyInterpreterFram
 
 /* Positive for a completed return, zero for a side exit, negative for a
  * Python exception. The caller resumes with throwflag for the latter. */
+/* Keep a distinct indirect branch at each threaded dispatch site. */
+#if defined(__GNUC__) && !defined(__clang__) && defined(__x86_64__)
+__attribute__((optimize("no-crossjumping", "no-gcse")))
+#endif
 static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterpreterFrame *f,
                        PyCodeObject *code, PyObject **result)
 {
@@ -222,6 +399,16 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
     static const void *const handlers[] = {
         OBJECT_TARGET(LOAD_FAST_BORROW_LOAD_FAST_BORROW),
         OBJECT_TARGET(WALK_FIELD),
+        OBJECT_TARGET(VALUE_COMPARE_BRANCH),
+        OBJECT_TARGET(UPDATE_LOCAL_FIELD),
+        OBJECT_TARGET(UPDATE_GLOBAL_FIELD),
+        OBJECT_TARGET(LOCAL_FIELD_ARG_METHOD),
+        OBJECT_TARGET(GLOBAL_ARG_METHOD),
+        OBJECT_TARGET(STACK_TO_LOCAL_FIELD),
+        OBJECT_TARGET(FIELD_TO_FIELD),
+        OBJECT_TARGET(LOCAL_ARG_METHOD),
+        OBJECT_TARGET(LOCAL_PAIR_METHOD),
+        OBJECT_TARGET(LOCAL_PAIR_FIELD_METHOD),
         OBJECT_TARGET(SET_LOCAL_FIELD),
         OBJECT_TARGET(SET_CONSTANT_FIELD),
         OBJECT_TARGET(CHECK_INSTANCE),
@@ -230,6 +417,7 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
         OBJECT_TARGET(GLOBAL_BOOL_BRANCH),
         OBJECT_TARGET(LOCAL_FIELD),
         OBJECT_TARGET(LOCAL_FIELD_STORE),
+        OBJECT_TARGET(LOCAL_FIELD_STORE_TEST),
         OBJECT_TARGET(LOCAL_FIELD_NONE_BRANCH),
         OBJECT_TARGET(LOCAL_CALL0),
         OBJECT_TARGET(LOCAL_METHOD),
@@ -271,6 +459,9 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             unsigned opcode = p->ops[i].op;
             const void *handler = opcode < sizeof(handlers) / sizeof(handlers[0]) ? handlers[opcode] : NULL;
             p->ops[i].handler = handler ? handler : &&handle_unimplemented;
+            if (opcode == LOCAL_CALL0 && i + 4 < p->count && p->ops[i + 3].op == TO_BOOL &&
+                (p->ops[i + 4].op == POP_JUMP_IF_TRUE || p->ops[i + 4].op == POP_JUMP_IF_FALSE))
+                p->ops[i].handler = &&handle_field_predicate;
         }
     }
     _PyInterpreterFrame *parent = ts->current_frame, *previous = f->previous;
@@ -292,58 +483,126 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
 #define OBJ(ref) PyStackRef_AsPyObjectBorrow(ref)
 #define OP_PUSH(obj) (*sp++ = PyStackRef_FromPyObjectNew(obj))
 #define CLOSE(ref) PyStackRef_CLOSE(ref)
-    for (;;) {
-        int arg = op->arg;
-        f->instr_ptr = bytecode + op->offset;
-        f->stackpointer = sp;
-        if (_Py_atomic_load_uintptr_relaxed(&ts->eval_breaker) != entry_version || f->frame_obj)
-            break;
-        PyObject *value = NULL;
-        _PyStackRef a, b;
-        goto * op->handler;
-    /* A plan is a direct-threaded sequence of native handlers. Normal
-     * fallthrough and prelinked branches both enter the next handler. */
-    handle_WALK_FIELD:
-        {
-            _PyStackRef *cursor_local = &f->localsplus[arg];
-            a = *cursor_local;
+    int arg;
+    PyObject *value;
+    _PyStackRef a, b;
+    /* Publish the frame before an instruction can call arbitrary Python.
+     * Guard misses also publish the exact bytecode offset at leave. */
+#define PUBLISH()                                                                                          \
+    do {                                                                                                   \
+        f->instr_ptr = bytecode + op->offset;                                                              \
+        f->stackpointer = sp;                                                                              \
+    } while (0)
+#define PURE_DISPATCH()                                                                                    \
+    do {                                                                                                   \
+        arg = op->arg;                                                                                     \
+        goto * op->handler;                                                                                \
+    } while (0)
+#define DISPATCH()                                                                                         \
+    do {                                                                                                   \
+        if (_Py_atomic_load_uintptr_relaxed(&ts->eval_breaker) != entry_version || f->frame_obj)           \
+            goto leave;                                                                                    \
+        PURE_DISPATCH();                                                                                   \
+    } while (0)
+#define NEXT()                                                                                             \
+    do {                                                                                                   \
+        op = op->fallthrough;                                                                              \
+        DISPATCH();                                                                                        \
+    } while (0)
+#define PURE_NEXT()                                                                                        \
+    do {                                                                                                   \
+        op = op->fallthrough;                                                                              \
+        PURE_DISPATCH();                                                                                   \
+    } while (0)
+    DISPATCH();
+/* A plan is a direct-threaded sequence of native handlers. Normal
+ * fallthrough and prelinked branches both enter the next handler. */
+handle_WALK_FIELD:
+    {
+        _PyStackRef *cursor_local = &f->localsplus[arg];
+        a = *cursor_local;
+        if (PyStackRef_IsNullOrInt(a))
+            goto leave;
+        PyObject *cursor = OBJ(a);
+        if (cursor == Py_None) {
+            op = op[1].taken;
+            DISPATCH();
+        }
+        _PyStackRef *prev_local = &f->localsplus[op[4].arg];
+        b = *prev_local;
+        PyObject *prev = PyStackRef_IsNullOrInt(b) ? NULL : OBJ(b);
+        /* Intermediate nodes stay reachable through the original cursor.
+         * Releasing either original local must not invoke a finalizer. */
+        int refs = 1 + (prev == cursor);
+        if (Py_REFCNT(cursor) <= refs || (prev && Py_REFCNT(prev) <= refs))
+            goto leave;
+        ObjectOp *load = op + 6;
+        PyObject **slot = object_field(load, cursor, 0);
+        if (!slot || !*slot)
+            goto leave;
+        PyTypeObject *type = Py_TYPE(cursor);
+        Py_ssize_t index = slot - _PyObject_InlineValues(cursor)->values;
+        for (int step = 0; step < 64 && Py_TYPE(cursor) == type; step++) {
+            PyDictValues *v = _PyObject_InlineValues(cursor);
+            if (!v->valid || index >= v->capacity || !v->values[index])
+                break;
+            prev = cursor;
+            cursor = v->values[index];
+        }
+        *prev_local = PyStackRef_FromPyObjectNew(prev);
+        *cursor_local = PyStackRef_FromPyObjectNew(cursor);
+        PyStackRef_XCLOSE(b);
+        CLOSE(a);
+        if (cursor == Py_None)
+            op = op[1].taken;
+        DISPATCH(); /* Poll and revalidate on a long or heterogeneous chain. */
+    }
+handle_UPDATE_LOCAL_FIELD:
+handle_UPDATE_GLOBAL_FIELD:
+    {
+        PyObject *owner;
+        if (op->op == UPDATE_LOCAL_FIELD) {
+            a = f->localsplus[arg];
             if (PyStackRef_IsNullOrInt(a))
                 goto leave;
-            PyObject *cursor = OBJ(a);
-            if (cursor == Py_None) {
-                op = p->ops + op[1].target;
-                continue;
-            }
-            _PyStackRef *prev_local = &f->localsplus[op[4].arg];
-            b = *prev_local;
-            PyObject *prev = PyStackRef_IsNullOrInt(b) ? NULL : OBJ(b);
-            /* Intermediate nodes stay reachable through the original cursor.
-             * Releasing either original local must not invoke a finalizer. */
-            int refs = 1 + (prev == cursor);
-            if (Py_REFCNT(cursor) <= refs || (prev && Py_REFCNT(prev) <= refs))
+            owner = OBJ(a);
+        } else {
+            owner = object_global(op->cache, f, op->name);
+            if (!owner)
                 goto leave;
-            ObjectOp *load = op + 6;
-            PyObject **slot = object_field(p->sites + load->site, cursor,
-                                           PyTuple_GET_ITEM(code->co_names, load->arg >> 1), 0);
-            if (!slot || !*slot)
-                goto leave;
-            PyTypeObject *type = Py_TYPE(cursor);
-            Py_ssize_t index = slot - _PyObject_InlineValues(cursor)->values;
-            for (int step = 0; step < 64 && Py_TYPE(cursor) == type; step++) {
-                PyDictValues *v = _PyObject_InlineValues(cursor);
-                if (!v->valid || index >= v->capacity || !v->values[index])
-                    break;
-                prev = cursor;
-                cursor = v->values[index];
-            }
-            *prev_local = PyStackRef_FromPyObjectNew(prev);
-            *cursor_local = PyStackRef_FromPyObjectNew(cursor);
-            PyStackRef_XCLOSE(b);
-            CLOSE(a);
-            if (cursor == Py_None)
-                op = p->ops + op[1].target;
-            continue; /* Poll and revalidate on a long or heterogeneous chain. */
         }
+        /* Reading and writing must both obey generic attribute access.
+         * The write cache checks for a descriptor and a materialized dict. */
+        if (Py_TYPE(owner)->tp_getattro != PyObject_GenericGetAttr)
+            goto leave;
+        PyObject **slot = object_field(op + 6, owner, 1);
+        if (!slot || !*slot || !PyLong_CheckExact(*slot) ||
+            !PyUnstable_Long_IsCompact((PyLongObject *)*slot))
+            goto leave;
+        Py_ssize_t x = PyUnstable_Long_CompactValue((PyLongObject *)*slot);
+        int k = op[3].arg;
+        switch (op[4].arg) {
+        case NB_INPLACE_ADD:
+            x += k;
+            break;
+        case NB_INPLACE_SUBTRACT:
+            x -= k;
+            break;
+        default:
+            if (x < 0)
+                goto leave;
+            x >>= 1;
+        }
+        value = PyLong_FromSsize_t(x);
+        if (!value) {
+            /* The object and its old value still belong to the caller. */
+            op += 4;
+            goto leave;
+        }
+        Py_SETREF(*slot, value);
+        op += 6;
+        PURE_NEXT();
+    }
     handle_SET_LOCAL_FIELD:
     handle_SET_CONSTANT_FIELD:
         {
@@ -367,8 +626,7 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             }
             if (PyStackRef_IsNullOrInt(a))
                 goto leave;
-            PyObject **slot = object_field(p->sites + store->site, OBJ(a),
-                                           PyTuple_GET_ITEM(code->co_names, store->arg), 1);
+            PyObject **slot = object_field(store, OBJ(a), 1);
             if (!slot)
                 goto leave;
             PyObject *old = *slot;
@@ -378,25 +636,23 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             }
             *slot = Py_NewRef(value);
             op = store;
-            f->instr_ptr = bytecode + op->offset;
+            PUBLISH();
             Py_XDECREF(old);
-            goto next;
+            NEXT();
         }
     handle_CHECK_INSTANCE:
         {
-            PyObject *fn =
-                object_global(p->sites + op->site, f, PyTuple_GET_ITEM(code->co_names, arg >> 1));
+            PyObject *fn = object_global(op->cache, f, op->name);
             if (!fn || fn != state->isinstance_builtin)
                 goto leave;
             a = f->localsplus[op[1].arg];
             if (PyStackRef_IsNullOrInt(a))
                 goto leave;
-            PyObject *type =
-                object_global(p->sites + op[2].site, f, PyTuple_GET_ITEM(code->co_names, op[2].arg >> 1));
+            PyObject *type = object_global(op[2].cache, f, op[2].name);
             if (type != (PyObject *)Py_TYPE(OBJ(a)))
                 goto leave;
-            op = p->ops + op[5].target;
-            continue;
+            op = op[5].taken;
+            PURE_DISPATCH();
         }
     handle_LOCAL_COPY:
         a = f->localsplus[arg];
@@ -406,23 +662,58 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
         op++;
         a = f->localsplus[op->arg];
         f->localsplus[op->arg] = b;
-        f->instr_ptr = bytecode + op->offset;
+        PUBLISH();
         PyStackRef_XCLOSE(a);
-        goto next;
+        NEXT();
     handle_LOCAL_NONE_BRANCH:
         a = f->localsplus[arg];
         if (PyStackRef_IsNullOrInt(a))
             goto leave;
         op++;
-        op = (OBJ(a) == Py_None) == (op->op == POP_JUMP_IF_NONE) ? p->ops + op->target : op + 1;
-        continue;
+        op = (OBJ(a) == Py_None) == (op->op == POP_JUMP_IF_NONE) ? op->taken : op->fallthrough;
+        PURE_DISPATCH();
     handle_GLOBAL_BOOL_BRANCH:
-        value = object_global(p->sites + op->site, f, PyTuple_GET_ITEM(code->co_names, arg >> 1));
+        value = object_global(op->cache, f, op->name);
         if (value != Py_True && value != Py_False)
             goto leave;
         op += 2;
-        op = (value == Py_True) == (op->op == POP_JUMP_IF_TRUE) ? p->ops + op->target : op + 1;
-        continue;
+        op = (value == Py_True) == (op->op == POP_JUMP_IF_TRUE) ? op->taken : op->fallthrough;
+        PURE_DISPATCH();
+    handle_FIELD_TO_FIELD:
+    handle_STACK_TO_LOCAL_FIELD:
+        {
+            ObjectOp *owner = op;
+            if (op->op == FIELD_TO_FIELD) {
+                a = f->localsplus[arg];
+                if (PyStackRef_IsNullOrInt(a))
+                    goto leave;
+                ObjectOp *load = op + 1;
+                PyObject **src = object_field(load, OBJ(a), 0);
+                if (!src || !*src)
+                    goto leave;
+                OP_PUSH(*src);
+                owner += 2;
+                op = owner;
+            }
+            a = f->localsplus[owner->arg];
+            if (PyStackRef_IsNullOrInt(a))
+                goto leave;
+            ObjectOp *store = owner + 1;
+            PyObject **dst = object_field(store, OBJ(a), 1);
+            if (!dst)
+                goto leave;
+            PyObject *old = *dst;
+            if (!old) {
+                PyDictValues *v = _PyObject_InlineValues(OBJ(a));
+                _PyDictValues_AddToInsertionOrder(v, dst - v->values);
+            }
+            *dst = PyStackRef_AsPyObjectSteal(*--sp);
+            op = store;
+            PUBLISH();
+            Py_XDECREF(old);
+            NEXT();
+        }
+    handle_LOCAL_FIELD_STORE_TEST:
     handle_LOCAL_FIELD:
     handle_LOCAL_FIELD_STORE:
     handle_LOCAL_FIELD_NONE_BRANCH:
@@ -431,28 +722,74 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             if (PyStackRef_IsNullOrInt(a))
                 goto leave;
             ObjectOp *load = op + 1;
-            PyObject **slot = object_field(p->sites + load->site, OBJ(a),
-                                           PyTuple_GET_ITEM(code->co_names, load->arg >> 1), 0);
+            PyObject **slot = object_field(load, OBJ(a), 0);
             if (!slot || !*slot)
                 goto leave;
             value = *slot;
             if (op->op == LOCAL_FIELD_NONE_BRANCH) {
                 op += 2;
-                op = (value == Py_None) == (op->op == POP_JUMP_IF_NONE) ? p->ops + op->target : op + 1;
-                continue;
+                op = (value == Py_None) == (op->op == POP_JUMP_IF_NONE) ? op->taken : op->fallthrough;
+                DISPATCH();
             }
-            if (op->op == LOCAL_FIELD_STORE) {
+            if (op->op == LOCAL_FIELD_STORE || op->op == LOCAL_FIELD_STORE_TEST) {
+                int test = op->op == LOCAL_FIELD_STORE_TEST;
                 op += 2;
                 b = f->localsplus[op->arg];
                 f->localsplus[op->arg] = PyStackRef_FromPyObjectNew(value);
-                f->instr_ptr = bytecode + op->offset;
+                PUBLISH();
                 PyStackRef_XCLOSE(b);
+                if (test) {
+                    op++;
+                    if (_Py_atomic_load_uintptr_relaxed(&ts->eval_breaker) != entry_version || f->frame_obj)
+                        goto leave;
+                    op++;
+                    op = (value == Py_None) == (op->op == POP_JUMP_IF_NONE) ? op->taken : op->fallthrough;
+                    PURE_DISPATCH();
+                }
             } else {
                 OP_PUSH(value);
                 op++;
             }
-            goto next;
+            NEXT();
         }
+    handle_field_predicate:
+#if INLINE_NATIVE
+        {
+            a = f->localsplus[arg];
+            if (PyStackRef_IsNullOrInt(a) || ts->py_recursion_remaining <= 1)
+                goto handle_LOCAL_CALL0;
+            PyObject *owner = OBJ(a);
+            ObjectLayout *method = object_method(op + 1, owner);
+            if (!method)
+                goto handle_LOCAL_CALL0;
+            ObjectCallTarget *binding = &op[2].cache->calls[method->way];
+            PyFunctionObject *fn = (PyFunctionObject *)method->target;
+            FieldLayout *layout = binding->fields;
+            if (!layout || !binding->version || binding->version != fn->func_version ||
+                binding->nargs != 1 || layout->version != method->version || !layout->reader ||
+                ((PyCodeObject *)fn->func_code)->_co_monitoring || binding->state->selected < 0 ||
+                (!binding->state->selected && !state->threshold))
+                goto handle_LOCAL_CALL0;
+            PyDictValues *values = (PyDictValues *)((char *)owner + method->values_offset);
+            if (values->capacity < layout->required)
+                goto handle_LOCAL_CALL0;
+            value = layout->reader(values->values, layout->indices, Py_True, Py_False);
+            if (value != Py_True && value != Py_False)
+                goto handle_LOCAL_CALL0;
+            state->entered++;
+            if (op == p->ops + 1)
+                entry_method = 1;
+            ObjectOp *branch = op + 4;
+            op = (value == Py_True) == (branch->op == POP_JUMP_IF_TRUE) ? branch->taken
+                                                                        : branch->fallthrough;
+            PURE_DISPATCH();
+        }
+#endif
+    handle_LOCAL_FIELD_ARG_METHOD:
+    handle_GLOBAL_ARG_METHOD:
+    handle_LOCAL_ARG_METHOD:
+    handle_LOCAL_PAIR_METHOD:
+    handle_LOCAL_PAIR_FIELD_METHOD:
     handle_LOCAL_CALL0:
     handle_LOCAL_METHOD:
         {
@@ -460,55 +797,125 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             if (PyStackRef_IsNullOrInt(a))
                 goto leave;
             ObjectOp *load = op + 1;
-            PyObject *method = object_method(p->sites + load->site, OBJ(a),
-                                             PyTuple_GET_ITEM(code->co_names, load->arg >> 1));
-            if (!method) {
+            PyObject *owner = OBJ(a);
+            ObjectLayout *target = object_method(load, owner);
+            if (!target) {
                 *sp++ = PyStackRef_Borrow(a);
-                goto next; /* resume with ordinary LOAD_ATTR */
+                NEXT(); /* resume with ordinary LOAD_ATTR */
             }
+            PyObject *method = target->target;
             if (op == p->ops + 1)
                 entry_method = 1;
-            if (op->op == LOCAL_CALL0 && ts->py_recursion_remaining > 1) {
+            unsigned form = op->op;
+            if (form != LOCAL_METHOD && ts->py_recursion_remaining > 1) {
+                ObjectOp *call = op->taken;
+                int nargs = call->arg + 1;
+                ObjectCallTarget *binding = &call->cache->calls[target->way];
                 PyFunctionObject *fn = (PyFunctionObject *)method;
-                CodeState *cs =
-                    object_callee(state, ts, p->sites + op[2].site, fn, (PyCodeObject *)fn->func_code, 1);
-                if (cs && cs->fields) {
-                    value = run_fields(cs->fields, fn->func_globals, &a);
-                    if (value) {
-                        state->entered++;
-                        op += 3;
-                        if (op->op == TO_BOOL && (value == Py_True || value == Py_False) &&
-                            (op[1].op == POP_JUMP_IF_TRUE || op[1].op == POP_JUMP_IF_FALSE)) {
-                            op++;
-                            op = (value == Py_True) == (op->op == POP_JUMP_IF_TRUE) ? p->ops + op->target
-                                                                                    : op + 1;
-                            Py_DECREF(value);
-                        } else {
-                            *sp++ = PyStackRef_FromPyObjectSteal(value);
+                PyCodeObject *child = (PyCodeObject *)fn->func_code;
+                CodeState *cs;
+                if (binding->version && binding->version == fn->func_version && binding->nargs == nargs &&
+                    !child->_co_monitoring) {
+                    cs = binding->state;
+                    if (cs->selected < 0 || (!cs->selected && !state->threshold))
+                        cs = NULL;
+                } else {
+                    cs = object_callee(state, ts, binding, fn, child, nargs);
+                }
+                if (cs && (cs->fields ||
+                           (cs->objects && _PyThreadState_HasStackSpace(ts, child->co_framesize)))) {
+                    _PyStackRef args[3];
+                    PyObject *from_attribute = NULL;
+                    args[0] = PyStackRef_Borrow(a);
+                    if (form == GLOBAL_ARG_METHOD) {
+                        from_attribute = object_global(op[2].cache, f, op[2].name);
+                        if (!from_attribute)
+                            goto leave;
+                    } else if (nargs > 1) {
+                        unsigned pair = op[2].arg;
+                        b = f->localsplus[nargs == 3 ? pair >> 4 : pair];
+                        if (PyStackRef_IsNullOrInt(b))
+                            goto leave;
+                        args[1] = PyStackRef_Borrow(b);
+                        if (nargs == 3) {
+                            b = f->localsplus[pair & 15];
+                            if (PyStackRef_IsNullOrInt(b))
+                                goto leave;
+                            args[2] = PyStackRef_Borrow(b);
                         }
-                        continue;
+                        if (form == LOCAL_PAIR_FIELD_METHOD || form == LOCAL_FIELD_ARG_METHOD) {
+                            PyObject **slot = object_field(op + 3, OBJ(b), 0);
+                            if (!slot || !*slot)
+                                goto leave;
+                            from_attribute = *slot;
+                        }
                     }
-                    if (PyErr_Occurred())
+                    if (cs->objects) {
+                        if (from_attribute)
+                            args[nargs - 1] = PyStackRef_FromPyObjectNew(from_attribute);
+                        op = call;
+                        PUBLISH();
+                        value = enter_object(state, ts, f, PyStackRef_FromPyObjectNew(method), args, nargs,
+                                             child, cs->objects);
+                        goto finish_call;
+                    }
+                    if (from_attribute)
+                        args[nargs - 1] = PyStackRef_FromPyObjectBorrow(from_attribute);
+                    if (binding->fields && binding->fields->version == target->version) {
+                        PyDictValues *values = (PyDictValues *)((char *)owner + target->values_offset);
+                        value = binding->fields->required <= values->capacity
+                                    ? run_resolved_fields(cs->fields, owner, values, binding->fields)
+                                    : NULL;
+                    } else {
+                        value = run_fields(cs->fields, fn->func_globals, args);
+                        if (value && !cs->fields->global) {
+                            for (unsigned i = 0; i < FIELD_CACHE_SIZE; i++) {
+                                FieldLayout *layout = &cs->fields->layouts[i];
+                                if (layout->version == target->version) {
+                                    binding->fields = layout;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (!value)
                         goto leave;
+                    state->entered++;
+                    op = call + 1;
+                    if (op->op == TO_BOOL && (value == Py_True || value == Py_False) &&
+                        (op[1].op == POP_JUMP_IF_TRUE || op[1].op == POP_JUMP_IF_FALSE)) {
+                        op++;
+                        op = (value == Py_True) == (op->op == POP_JUMP_IF_TRUE) ? op->taken
+                                                                                : op->fallthrough;
+                    } else if (op->op == POP_TOP) {
+                        PURE_NEXT();
+                    } else if (op->op == RETURN_VALUE) {
+                        *result = Py_NewRef(value);
+                        status = 1;
+                        goto leave;
+                    } else {
+                        OP_PUSH(value);
+                    }
+                    PURE_DISPATCH();
                 }
             }
             OP_PUSH(method);
             *sp++ = PyStackRef_Borrow(a);
-            op++;
-            goto next;
+            op += 2;
+            DISPATCH();
         }
     handle_LOAD_FAST_BORROW:
         a = f->localsplus[arg];
         if (PyStackRef_IsNullOrInt(a))
             goto leave;
         *sp++ = PyStackRef_Borrow(a);
-        goto next;
+        PURE_NEXT();
     handle_LOAD_FAST:
         a = f->localsplus[arg];
         if (PyStackRef_IsNullOrInt(a))
             goto leave;
         *sp++ = PyStackRef_DUP(a);
-        goto next;
+        PURE_NEXT();
     handle_LOAD_FAST_BORROW_LOAD_FAST_BORROW:
         a = f->localsplus[arg >> 4];
         b = f->localsplus[arg & 15];
@@ -516,36 +923,38 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             goto leave;
         *sp++ = PyStackRef_Borrow(a);
         *sp++ = PyStackRef_Borrow(b);
-        goto next;
+        PURE_NEXT();
     handle_STORE_FAST:
         a = f->localsplus[arg];
         f->localsplus[arg] = *--sp;
-        f->stackpointer = sp;
+        PUBLISH();
         PyStackRef_XCLOSE(a);
-        goto next;
+        NEXT();
     handle_LOAD_CONST:
         OP_PUSH(PyTuple_GET_ITEM(code->co_consts, arg));
-        goto next;
+        PURE_NEXT();
     handle_LOAD_COMMON_CONSTANT:
         OP_PUSH(ts->interp->common_consts[arg]);
-        goto next;
+        PURE_NEXT();
     handle_LOAD_SMALL_INT:
         OP_PUSH(_PyLong_FromUnsignedChar((unsigned char)arg));
-        goto next;
+        PURE_NEXT();
     handle_LOAD_GLOBAL:
-        value = object_global(p->sites + op->site, f, PyTuple_GET_ITEM(code->co_names, arg >> 1));
+        value = object_global(op->cache, f, op->name);
         if (!value)
             goto leave;
         OP_PUSH(value);
         if (arg & 1)
             *sp++ = PyStackRef_NULL;
-        goto next;
+        PURE_NEXT();
     handle_LOAD_ATTR:
+        PUBLISH();
         {
             a = sp[-1];
-            PyObject *name = PyTuple_GET_ITEM(code->co_names, arg >> 1);
+            PyObject *name = op->name;
             if (arg & 1) {
-                value = object_method(p->sites + op->site, OBJ(a), name);
+                ObjectLayout *layout = object_method(op, OBJ(a));
+                value = layout ? layout->target : NULL;
                 if (value) {
                     sp[-1] = PyStackRef_FromPyObjectNew(value);
                     *sp++ = a;
@@ -559,20 +968,19 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
                         CLOSE(a);
                 }
             } else {
-                PyObject **slot = object_field(p->sites + op->site, OBJ(a), name, 0);
+                PyObject **slot = object_field(op, OBJ(a), 0);
                 if (!slot || !*slot)
                     goto leave;
                 sp[-1] = PyStackRef_FromPyObjectNew(*slot);
                 CLOSE(a);
             }
-            goto next;
+            NEXT();
         }
     handle_STORE_ATTR:
         {
             a = sp[-1];
             b = sp[-2];
-            PyObject **slot =
-                object_field(p->sites + op->site, OBJ(a), PyTuple_GET_ITEM(code->co_names, arg), 1);
+            PyObject **slot = object_field(op, OBJ(a), 1);
             if (!slot)
                 goto leave;
             PyObject *old = *slot;
@@ -581,34 +989,56 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
                                                   slot - _PyObject_InlineValues(OBJ(a))->values);
             *slot = PyStackRef_AsPyObjectSteal(b);
             sp -= 2;
-            f->stackpointer = sp;
+            PUBLISH();
             Py_XDECREF(old);
             CLOSE(a);
-            goto next;
+            NEXT();
         }
     handle_CALL:
+        PUBLISH();
         {
             _PyStackRef *start = sp - arg - 2;
-            value = object_call(state, ts, f, p->sites + op->site, start, arg);
+            int transferred = 0;
+            value = object_call(state, ts, f, op->cache, start, arg, &transferred);
             sp = start;
             /* CPython keeps the operands alive for the duration of vectorcall. */
             f->stackpointer = sp;
-            for (int i = arg + 1; i >= 0; i--)
-                PyStackRef_XCLOSE(start[i]);
+            if (!transferred) {
+                for (int i = arg + 1; i >= 0; i--)
+                    PyStackRef_XCLOSE(start[i]);
+            }
+        finish_call:
             if (!value)
                 goto leave;
+            op++;
+            if (_Py_atomic_load_uintptr_relaxed(&ts->eval_breaker) != entry_version || f->frame_obj) {
+                *sp++ = PyStackRef_FromPyObjectSteal(value);
+                goto leave;
+            }
+            if (op->op == RETURN_VALUE) {
+                *result = value;
+                status = 1;
+                goto leave;
+            }
+            if (op->op == STORE_FAST) {
+                a = f->localsplus[op->arg];
+                f->localsplus[op->arg] = PyStackRef_FromPyObjectSteal(value);
+                PUBLISH();
+                PyStackRef_XCLOSE(a);
+                NEXT();
+            }
             *sp++ = PyStackRef_FromPyObjectSteal(value);
-            goto next;
+            PURE_DISPATCH();
         }
     handle_COPY:
         *sp = PyStackRef_DUP(sp[-arg]);
         sp++;
-        goto next;
+        PURE_NEXT();
     handle_SWAP:
         a = sp[-1];
         sp[-1] = sp[-arg];
         sp[-arg] = a;
-        goto next;
+        PURE_NEXT();
     handle_TO_BOOL:
     handle_UNARY_NOT:
         a = sp[-1];
@@ -616,7 +1046,7 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             goto leave;
         if (op->op == UNARY_NOT)
             sp[-1] = OBJ(a) == Py_True ? PyStackRef_False : PyStackRef_True;
-        goto next;
+        PURE_NEXT();
     handle_POP_JUMP_IF_FALSE:
     handle_POP_JUMP_IF_TRUE:
         a = sp[-1];
@@ -624,27 +1054,48 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             goto leave;
         sp--;
         if ((OBJ(a) == Py_True) == (op->op == POP_JUMP_IF_TRUE)) {
-            op = p->ops + op->target;
-            continue;
+            op = op->taken;
+            PURE_DISPATCH();
         }
-        goto next;
+        PURE_NEXT();
     handle_POP_JUMP_IF_NONE:
     handle_POP_JUMP_IF_NOT_NONE:
+        PUBLISH();
         {
             a = *--sp;
             int jump = (OBJ(a) == Py_None) == (op->op == POP_JUMP_IF_NONE);
             f->stackpointer = sp;
             CLOSE(a);
             if (jump) {
-                op = p->ops + op->target;
-                continue;
+                op = op->taken;
+                DISPATCH();
             }
-            goto next;
+            NEXT();
         }
     handle_JUMP_BACKWARD:
     handle_JUMP_FORWARD:
-        op = p->ops + op->target;
-        continue;
+        op = op->taken;
+        DISPATCH();
+    handle_VALUE_COMPARE_BRANCH:
+        {
+            unsigned left = op->target & 15, right = op->target >> 4;
+            ObjectOp *rhs = op + 1 + !!(left & VALUE_FIELD);
+            PyObject *lhs_value = compare_value(op, left, f, code);
+            if (!lhs_value || !PyLong_CheckExact(lhs_value) ||
+                !PyUnstable_Long_IsCompact((PyLongObject *)lhs_value))
+                goto leave;
+            PyObject *rhs_value = compare_value(rhs, right, f, code);
+            if (!rhs_value || !PyLong_CheckExact(rhs_value) ||
+                !PyUnstable_Long_IsCompact((PyLongObject *)rhs_value))
+                goto leave;
+            ObjectOp *compare = rhs + 1 + !!(right & VALUE_FIELD);
+            int truth =
+                compact_compare(compare->arg >> 5, PyUnstable_Long_CompactValue((PyLongObject *)lhs_value),
+                                PyUnstable_Long_CompactValue((PyLongObject *)rhs_value));
+            ObjectOp *branch = compare + 1;
+            op = truth == (branch->op == POP_JUMP_IF_TRUE) ? branch->taken : branch->fallthrough;
+            PURE_DISPATCH();
+        }
     handle_COMPARE_OP:
         a = sp[-2];
         b = sp[-1];
@@ -654,16 +1105,15 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             PyUnstable_Long_IsCompact((PyLongObject *)OBJ(b))) {
             Py_ssize_t x = PyUnstable_Long_CompactValue((PyLongObject *)OBJ(a));
             Py_ssize_t y = PyUnstable_Long_CompactValue((PyLongObject *)OBJ(b));
-            static const unsigned char masks[] = {2, 10, 8, 6, 4, 12};
-            int truth = masks[arg >> 5] & (x < y ? 2 : x > y ? 4 : 8);
+            int truth = compact_compare(arg >> 5, x, y);
             ObjectOp *branch = op + 1;
             if (branch->op == POP_JUMP_IF_TRUE || branch->op == POP_JUMP_IF_FALSE) {
                 sp -= 2;
                 f->stackpointer = sp;
                 CLOSE(b);
                 CLOSE(a);
-                op = (!!truth == (branch->op == POP_JUMP_IF_TRUE)) ? p->ops + branch->target : branch + 1;
-                continue;
+                op = (!!truth == (branch->op == POP_JUMP_IF_TRUE)) ? branch->taken : branch->fallthrough;
+                DISPATCH();
             }
             value = PyBool_FromLong(truth);
         } else {
@@ -671,6 +1121,7 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
         }
         goto binary_result;
     handle_BINARY_OP:
+        PUBLISH();
         a = sp[-2];
         b = sp[-1];
         value = object_binary(arg, OBJ(a), OBJ(b));
@@ -681,8 +1132,9 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
         f->stackpointer = --sp;
         CLOSE(a);
         CLOSE(b);
-        goto next;
+        NEXT();
     handle_BUILD_LIST:
+        PUBLISH();
         if (arg != 1)
             goto leave;
         value = PyList_New(1);
@@ -690,8 +1142,9 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             goto leave;
         PyList_SET_ITEM(value, 0, PyStackRef_AsPyObjectSteal(sp[-1]));
         sp[-1] = PyStackRef_FromPyObjectSteal(value);
-        goto next;
+        NEXT();
     handle_STORE_SUBSCR:
+        PUBLISH();
         {
             a = sp[-1];
             b = sp[-2];
@@ -710,9 +1163,10 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
             Py_DECREF(value);
             CLOSE(a);
             CLOSE(b);
-            goto next;
+            NEXT();
         }
     handle_GET_ITER:
+        PUBLISH();
         a = sp[-1];
         if (Py_TYPE(OBJ(a)) != &PyRange_Type)
             goto leave;
@@ -723,43 +1177,44 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
         *sp++ = PyStackRef_NULL;
         f->stackpointer = sp;
         CLOSE(a);
-        goto next;
+        NEXT();
     handle_FOR_ITER:
+        PUBLISH();
         if (!PyStackRef_IsNull(sp[-1]) || Py_TYPE(OBJ(sp[-2])) != &PyRangeIter_Type)
             goto leave;
         value = PyIter_Next(OBJ(sp[-2]));
         if (!value) {
             if (PyErr_Occurred())
                 goto leave;
-            op = p->ops + op->target + 1; /* skip END_FOR, execute POP_ITER */
-            continue;
+            op = op->taken + 1; /* skip END_FOR, execute POP_ITER */
+            DISPATCH();
         }
         *sp++ = PyStackRef_FromPyObjectSteal(value);
-        goto next;
+        NEXT();
     handle_POP_ITER:
+        PUBLISH();
         a = sp[-2];
         sp -= 2;
         f->stackpointer = sp;
         CLOSE(a);
-        goto next;
+        NEXT();
     handle_POP_TOP:
+        PUBLISH();
         a = *--sp;
         f->stackpointer = sp;
         CLOSE(a);
-        goto next;
+        NEXT();
     handle_NOP:
     handle_NOT_TAKEN:
-        goto next;
+        PURE_NEXT();
     handle_RETURN_VALUE:
         *result = PyStackRef_AsPyObjectSteal(*--sp);
         status = 1;
         goto leave;
     handle_unimplemented:
         goto leave;
-    next:
-        op++;
-    }
 leave:
+    f->instr_ptr = bytecode + op->offset;
     f->stackpointer = sp;
     ts->current_frame = parent;
     f->previous = previous;
@@ -770,5 +1225,10 @@ leave:
     return PyErr_Occurred() ? -1 : status;
 #undef OBJ
 #undef OP_PUSH
+#undef PURE_NEXT
+#undef PURE_DISPATCH
+#undef DISPATCH
+#undef NEXT
+#undef PUBLISH
 #undef CLOSE
 }
