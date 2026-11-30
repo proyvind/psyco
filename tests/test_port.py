@@ -865,6 +865,173 @@ def test_stop_and_restart_profiling():
 
 
 if hasattr(psyco._psyco, "_set_compiler"):
+
+    @verify
+    def test_object_field_plans():
+        class State:
+            pass
+
+        state = State()
+        state.a, state.b, state.c = False, True, object()
+        choose = psyco.proxy(lambda s: s.a or (not s.b and s.c))
+        read = psyco.proxy(lambda s: s.c)
+        before = psyco._psyco.native_stats()[1]
+        assert choose(state) is False
+        state.b = False
+        assert choose(state) is state.c and read(state) is state.c
+        assert psyco._psyco.native_stats()[1] >= before + 3
+        for text in ("s.a and not s.b and s.c", "not s.a or s.b or not s.c",
+                     "not s.a and not s.b or s.c", "s.a or (s.b and not s.c)"):
+            fn = eval("lambda s: " + text)
+            fast = psyco.proxy(fn)
+            for bits in range(8):
+                state.a, state.b, state.c = (bool(bits & (1 << k)) for k in range(3))
+                assert fast(state) is fn(state)
+        del state.c
+        state.b = False
+        state.a = True
+        assert choose(state) is True  # short-circuited missing field
+        state.a = False
+        try:
+            choose(state)
+        except AttributeError:
+            pass
+        else:
+            raise AssertionError("missing field on the taken branch")
+        seen = []
+
+        class Flag:
+            def __bool__(self):
+                seen.append("bool")
+                return True
+
+        state.a = Flag()
+        assert choose(state) is state.a and seen == ["bool"]
+        State.c = property(lambda self: seen.append("property") or 17)
+        assert read(state) == 17 and seen[-1] == "property"
+        del State.c
+        state.__dict__ = {"a": False, "b": False, "c": 23}
+        assert choose(state) == 23
+
+        def set_flags(s):
+            s.a = True
+            s.b = False
+            return s
+
+        change = psyco.proxy(set_flags)
+        state = State()
+        state.a, state.b = False, True
+        before = psyco._psyco.native_stats()[1]
+        assert change(state) is state and (state.a, state.b) == (True, False)
+        assert psyco._psyco.native_stats()[1] > before
+        def set_b(obj, value):
+            seen.append((obj.a, value))
+        State.b = property(lambda s: True, set_b)
+        state.a = False
+        assert change(state) is state and seen[-1] == (True, False)
+        del State.b
+
+        class Watched(State):
+            def __setattr__(self, name, value):
+                seen.append(name)
+                super().__setattr__(name, value)
+
+        assert type(change(Watched())) is Watched and seen[-2:] == ["a", "b"]
+
+        class Previous:
+            def __del__(self):
+                seen.append(state.a)
+
+        state.a, state.b = False, Previous()
+        assert change(state) is state and seen[-1] is True
+
+    @verify
+    def test_guarded_global_index():
+        import types
+
+        class Holder:
+            pass
+
+        scope = {"holder": Holder()}
+        exec("def item(i):\n t = holder.items[i]\n if t is None:\n  raise ValueError(i)\n return t", scope)
+        item = psyco.proxy(scope["item"])
+        scope["holder"].items = [object(), None, 43]
+        before = psyco._psyco.native_stats()[1]
+        assert item(0) is scope["holder"].items[0] and item(-1) == 43
+        assert psyco._psyco.native_stats()[1] >= before + 2
+        for key, expected in ((1, ValueError), (8, IndexError), (1.5, TypeError)):
+            try:
+                item(key)
+            except expected:
+                pass
+            else:
+                raise AssertionError(key)
+        seen = []
+        class Key:
+            def __index__(self):
+                seen.append("index")
+                return 0
+        assert item(Key()) is scope["holder"].items[0] and seen == ["index"]
+        scope["holder"] = types.SimpleNamespace(items=(11,))
+        assert item(0) == 11
+
+    @verify
+    def test_method_dispatch_and_invalidation():
+        class Base:
+            def method(self, n):
+                return sys._getframe(1).f_code.co_name, n
+
+        class Child(Base):
+            pass
+
+        def call(obj, n):
+            return obj.method(n)
+
+        obj = Child()
+        fast = psyco.proxy(call)
+        fast(obj, 1)
+        before = psyco._psyco._method_entries()
+        assert fast(obj, 2) == ("call", 2)
+        assert psyco._psyco._method_entries() > before
+        Base.method = lambda self, n: 3 * n
+        assert fast(obj, 2) == 6
+        obj.method = lambda n: ("shadow", n)
+        assert fast(obj, 3) == ("shadow", 3)
+        del obj.method
+        Base.method = lambda self, n: n * 2
+        assert fast(obj, 5) == 10
+        seen = []
+        Child.method = property(lambda s: seen.append("get") or (lambda n: n))
+        assert fast(obj, 6) == 6 and seen == ["get"]
+        del Child.method
+
+        def raising(self, n):
+            raise ValueError(n)
+
+        Base.method = raising
+        try:
+            fast(obj, 7)
+        except ValueError as exc:
+            tb = exc.__traceback__
+            assert tb.tb_next.tb_frame.f_code is fast.__code__
+            assert tb.tb_next.tb_next.tb_frame.f_code is raising.__code__
+        else:
+            raise AssertionError("missing exception")
+        traced = []
+        def trace(frame, event, arg):
+            if frame.f_code is fast.__code__:
+                traced.append(event)
+            return trace
+        Base.method = lambda self, n: n
+        before = psyco._psyco._method_entries()
+        sys.settrace(trace)
+        try:
+            assert fast(obj, 8) == 8
+        finally:
+            sys.settrace(None)
+        assert {"call", "line", "return"}.issubset(traced)
+        assert psyco._psyco._method_entries() == before
+
     try:
         from concurrent import interpreters
     except ImportError:

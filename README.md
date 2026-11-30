@@ -66,7 +66,12 @@ straight-line floating-point arithmetic. A loop that adds or subtracts each
 item of an exact tuple of integers can run in a checked native loop when the
 accumulator starts at an integer literal. Other bytecode, unsupported operand
 types and integer overflow fall back to CPython. On regular CPython 3.15,
-Psyco hooks the frame evaluator. On earlier supported versions and on
+Psyco hooks the frame evaluator. It specializes reads of plain instance fields,
+short-circuit boolean field expressions, simple flag assignments and indexed
+lookups in lists or tuples held by a global object's field. It can also
+resolve an ordinary method at function entry and let CPython execute the
+call in the original frame. These partial entries are counted separately
+from completed native calls. On earlier supported versions and on
 free-threaded builds it uses a function-call adapter. Automatic discovery in
 the adapter sees module-level functions on the thread that enabled profiling.
 Recursive specialization depth, compact object layouts and historical

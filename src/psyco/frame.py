@@ -5,10 +5,10 @@ import types
 import weakref
 
 from . import _check_depth, _psyco
-from .compiler import lower
+from .fields import lower_frame
 from ._support import copy_function, functions
 
-_psyco._set_compiler(lower)
+_psyco._set_compiler(lower_frame)
 _originals = weakref.WeakKeyDictionary()
 _bound = weakref.WeakKeyDictionary()
 
