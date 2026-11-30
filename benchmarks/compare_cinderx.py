@@ -7,6 +7,7 @@ Run python -S benchmarks/compare_cinderx.py to write the raw times to JSON.
 """
 
 import argparse
+from collections import Counter
 import csv
 import gc
 import importlib.metadata
@@ -78,7 +79,7 @@ def micro(psyco, jit, engine, index):
     return rows
 
 
-def richards(psyco, jit):
+def load_richards():
     dist = importlib.metadata.distribution("pyperformance")
     assert dist.version == "1.14.0"
     path = dist.locate_file("pyperformance/data-files/benchmarks/bm_richards/run_benchmark.py")
@@ -86,6 +87,11 @@ def richards(psyco, jit):
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
+    return mod
+
+
+def richards(psyco, jit):
+    mod = load_richards()
     runner = mod.Richards()
     if psyco:
         psyco.full()
@@ -118,9 +124,54 @@ def richards(psyco, jit):
     compiled = []
     if jit:
         jit.wait_for_background_compiles()
-        compiled = sorted(f.__qualname__ for f in jit.get_compiled_functions() if f.__module__ == spec.name)
+        compiled = sorted(f.__qualname__ for f in jit.get_compiled_functions() if f.__module__ == mod.__name__)
         assert compiled
     return {"richards": dict(samples_ns=samples, calls=1, native_entries=entries, method_prefixes=method_entries, compiled=compiled)}
+
+
+def richards_coverage(output):
+    import psyco
+
+    mod = load_richards()
+    runner = mod.Richards()
+    calls = Counter()
+
+    def count(frame, event, arg):
+        if event == "call" and frame.f_globals is mod.__dict__:
+            calls[frame.f_code] += 1
+
+    def iteration():
+        assert runner.run(1)
+        assert (mod.taskWorkArea.holdCount, mod.taskWorkArea.qpktCount) == (9297, 23246)
+
+    mod.taskWorkArea = mod.TaskWorkArea()
+    sys.setprofile(count)
+    try:
+        iteration()
+    finally:
+        sys.setprofile(None)
+
+    # Bind one function at a time, so nested calls cannot inflate its counter.
+    with output.open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("function", "python_calls", "backend", "complete", "partial"))
+        for code, n in calls.most_common():
+            fn = mod
+            for part in code.co_qualname.split("."):
+                fn = getattr(fn, part)
+            psyco.bind(fn)
+            try:
+                mod.taskWorkArea = mod.TaskWorkArea()
+                iteration()
+                mod.taskWorkArea = mod.TaskWorkArea()
+                before = psyco._psyco.native_stats()[1]
+                prefixes = psyco._psyco._method_entries()
+                iteration()
+                writer.writerow((code.co_qualname, n, psyco._psyco._code_backend(fn.__code__),
+                                 psyco._psyco.native_stats()[1] - before,
+                                 psyco._psyco._method_entries() - prefixes))
+            finally:
+                psyco.unbind(fn)
 
 
 def worker(engine, group, index):
@@ -174,6 +225,8 @@ def run(rounds, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--coverage", type=Path, metavar="CSV",
+                        help="profile Richards and measure individual bindings instead of timing")
     parser.add_argument("--worker", nargs=3, help=argparse.SUPPRESS)
     parser.add_argument("--rounds", type=int, default=12)
     parser.add_argument("--output", type=Path, default=Path("measurements.json"))
@@ -181,6 +234,8 @@ if __name__ == "__main__":
     if args.worker:
         engine, group, index = args.worker
         print(json.dumps(worker(engine, group, int(index))))
+    elif args.coverage:
+        richards_coverage(args.coverage)
     elif args.rounds <= 0:
         parser.error("rounds must be positive")
     else:

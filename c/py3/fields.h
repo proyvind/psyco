@@ -137,18 +137,17 @@ static FieldLayout *resolve_fields(FieldPlan *p, PyTypeObject *type)
 
 /* The GIL protects the layout and the inline values for this entire call.
  * A guard miss leaves the Python frame and the receiver untouched. */
-static PyObject *run_fields(FieldPlan *p, _PyInterpreterFrame *frame)
+static PyObject *run_fields(FieldPlan *p, PyObject *globals, const _PyStackRef *locals)
 {
     PyObject *obj;
     if (p->global) {
-        PyObject *globals = frame->f_globals;
         if (!PyDict_CheckExact(globals) || !DK_IS_UNICODE(((PyDictObject *)globals)->ma_keys))
             return NULL;
         obj = PyDict_GetItemWithError(globals, p->global);
         if (!obj)
             return NULL;
     } else {
-        _PyStackRef ref = frame->localsplus[0];
+        _PyStackRef ref = locals[0];
         if (PyStackRef_IsNullOrInt(ref))
             return NULL;
         obj = PyStackRef_AsPyObjectBorrow(ref);
@@ -170,7 +169,7 @@ static PyObject *run_fields(FieldPlan *p, _PyInterpreterFrame *frame)
     if (!values->valid || layout->required > values->capacity)
         return NULL;
     if (p->global) {
-        _PyStackRef ref = frame->localsplus[p->index_arg];
+        _PyStackRef ref = locals[p->index_arg];
         if (PyStackRef_IsNullOrInt(ref))
             return NULL;
         PyObject *key = PyStackRef_AsPyObjectBorrow(ref);
@@ -196,11 +195,15 @@ static PyObject *run_fields(FieldPlan *p, _PyInterpreterFrame *frame)
         for (int i = 0; i < p->count; i++) {
             int k = layout->indices[i];
             PyObject *old = values->values[k];
-            if (old != Py_None && old != Py_True && old != Py_False)
+            if (old && old != Py_None && old != Py_True && old != Py_False)
                 return NULL;
         }
-        for (int i = 0; i < p->count; i++)
-            Py_SETREF(values->values[layout->indices[i]], Py_NewRef(p->action.values[i]));
+        for (int i = 0; i < p->count; i++) {
+            int k = layout->indices[i];
+            if (!values->values[k])
+                _PyDictValues_AddToInsertionOrder(values, k);
+            Py_XSETREF(values->values[k], Py_NewRef(p->action.values[i]));
+        }
         return Py_NewRef(p->return_self ? obj : Py_None);
     }
 #if INLINE_NATIVE

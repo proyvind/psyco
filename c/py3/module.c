@@ -9,20 +9,23 @@
 #include "function.h"
 #include "fields.h"
 #include "method-site.h"
+#include "object-plan.h"
+#include "internal/pycore_function.h"
 #if PY_MAJOR_VERSION != 3 || PY_MINOR_VERSION != 15 || defined(Py_GIL_DISABLED)
 #error "Psyco requires the standard GIL build of CPython 3.15"
 #endif
 
-typedef struct {
+typedef struct CodeState {
     int selected, attempted;
     unsigned calls;
     Program *program;
     FieldPlan *fields;
     MethodSite *method;
+    ObjectPlan *objects;
 } CodeState;
 typedef struct {
     Py_ssize_t index;
-    PyObject *compiler;
+    PyObject *compiler, *isinstance_builtin;
     unsigned threshold, compiling;
     unsigned long long compiled, entered, deoptimized, method_entries;
 } State;
@@ -35,6 +38,7 @@ static void free_code(void *ptr)
     free_program(cached->program);
     free_fields(cached->fields);
     PyMem_Free(cached->method);
+    free_objects(cached->objects);
     PyMem_Free(cached);
 }
 
@@ -109,6 +113,8 @@ done:
     return status;
 }
 
+#include "object-exec.h"
+
 static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame *frame, int throwing)
 {
     if (!s || frame->owner != FRAME_OWNED_BY_THREAD)
@@ -117,7 +123,8 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
     CodeState *cached = NULL;
     if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cached) < 0)
         goto error;
-    if (cached && (cached->selected < 0 || (cached->attempted && !cached->program && !cached->fields && !cached->method)))
+    if (cached && (cached->selected < 0 || (cached->attempted && !cached->program &&
+        !cached->fields && !cached->objects && !cached->method)))
         goto fallback;
     if ((!cached || !cached->selected) && !s->threshold)
         goto fallback;
@@ -145,6 +152,8 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             else
                 cached->program = assemble(code, plan);
         }
+        if (!cached->program && !cached->fields && !PyErr_Occurred())
+            cached->objects = compile_objects(code);
         Py_XDECREF(plan);
         s->compiling--;
         if (PyErr_Occurred()) {
@@ -153,7 +162,7 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
                 goto error;
             PyErr_Clear();
         }
-        if (cached->program || cached->fields)
+        if (cached->program || cached->fields || cached->objects)
             s->compiled++;
         if (monitored(ts, code) || (ts->eval_breaker & _PY_EVAL_EVENTS_MASK))
             goto fallback;
@@ -163,9 +172,13 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         if (try_native(cached->program, ts, frame, code, &result) < 0)
             goto error;
     } else if (cached->fields) {
-        result = run_fields(cached->fields, frame);
+        result = run_fields(cached->fields, frame->f_globals, frame->localsplus);
         if (!result && PyErr_Occurred())
             goto error;
+    } else if (cached->objects) {
+        int status = run_objects(s, cached->objects, ts, frame, code, &result);
+        if (status <= 0)
+            return _PyEval_EvalFrameDefault(ts, frame, status < 0);
     } else if (cached->method) {
         if (ts->eval_breaker == code->_co_instrumentation_version &&
             prepare_method_call(cached->method, code, frame))
@@ -292,17 +305,36 @@ static PyObject *method_entries(PyObject *m, PyObject *ignored)
     State *s = PyModule_GetState(m);
     return PyLong_FromUnsignedLongLong(s->method_entries);
 }
+static PyObject *code_backend(PyObject *m, PyObject *code)
+{
+    if (!PyCode_Check(code)) {
+        PyErr_SetString(PyExc_TypeError, "expected a code object");
+        return NULL;
+    }
+    State *s = PyModule_GetState(m);
+    CodeState *cs = NULL;
+    if (PyUnstable_Code_GetExtra(code, s->index, (void **)&cs) < 0)
+        return NULL;
+    if (!cs || !cs->attempted)
+        Py_RETURN_NONE;
+    const char *backend = cs->program ? "numeric" : cs->fields ? "fields" :
+                          cs->objects ? "object" : cs->method ? "method-prefix" : "python";
+    return PyUnicode_FromString(backend);
+}
+
 static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, NULL},
                                 {"_set_compiler", set_compiler, METH_O, NULL},
                                 {"_select", select_code, METH_VARARGS, NULL},
                                 {"_mode", set_mode, METH_O, NULL},
                                 {"native_stats", stats, METH_NOARGS, NULL},
                                 {"_method_entries", method_entries, METH_NOARGS, NULL},
+                                {"_code_backend", code_backend, METH_O, NULL},
                                 {NULL}};
 static int traverse(PyObject *m, visitproc visit, void *arg)
 {
     State *s = PyModule_GetState(m);
     Py_VISIT(s->compiler);
+    Py_VISIT(s->isinstance_builtin);
     return 0;
 }
 static int clear(PyObject *m)
@@ -325,6 +357,7 @@ static int clear(PyObject *m)
         }
     }
     Py_CLEAR(s->compiler);
+    Py_CLEAR(s->isinstance_builtin);
     return 0;
 }
 static void free_module(void *m) { clear(m); }
@@ -340,6 +373,10 @@ static int exec_module(PyObject *m)
     if (PyModule_AddStringConstant(m, "PROCESSOR", PSYCO_CPU) < 0)
         return -1;
     PyInterpreterState *interp = PyInterpreterState_Get();
+    if (interp->builtins_copy) {
+        PyObject *fn = PyDict_GetItemString(interp->builtins_copy, "isinstance");
+        s->isinstance_builtin = Py_XNewRef(fn);
+    }
     PyObject *dict = PyInterpreterState_GetDict(interp);
     if (!dict || PyDict_SetItem(dict, &state_key, m) < 0)
         return -1;

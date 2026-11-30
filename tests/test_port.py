@@ -1032,6 +1032,209 @@ if hasattr(psyco._psyco, "_set_compiler"):
         assert {"call", "line", "return"}.issubset(traced)
         assert psyco._psyco._method_entries() == before
 
+    @verify
+    def test_object_branches_calls_and_side_exits():
+        class Node:
+            def __init__(self, value, link=None):
+                self.value = value
+                self.link = link
+
+            def add(self, amount):
+                self.value += amount
+                return self.value
+
+        def visit(node):
+            total = 0
+            while node is not None:
+                if node.value > 0:
+                    total += node.add(1)
+                node = node.link
+            return total
+
+        head = Node(2, Node(-1, Node(5)))
+        fast = psyco.proxy(visit)
+        fast(head)
+        before = psyco._psyco.native_stats()[1]
+        assert fast(head) == 11 and (head.value, head.link.link.value) == (4, 7)
+        assert psyco._psyco.native_stats()[1] > before
+
+        seen = []
+        def change(node, other):
+            node.value += 1
+            return other.read(node.value)
+
+        class Property:
+            @property
+            def read(self):
+                seen.append(sys._getframe(1).f_code)
+                return lambda v: v * 3
+
+        fast = psyco.proxy(change)
+        assert fast(head, Property()) == 15
+        assert seen == [fast.__code__] and head.value == 5
+
+        class Broken:
+            def read(self, n):
+                raise ArithmeticError(n)
+
+        try:
+            fast(head, Broken())
+        except ArithmeticError as exc:
+            assert exc.args == (6,)
+            tb = exc.__traceback__.tb_next
+            assert tb.tb_frame.f_code is fast.__code__
+            assert tb.tb_next.tb_frame.f_code is Broken.read.__code__
+        else:
+            raise AssertionError("missing nested exception")
+        assert head.value == 6
+
+        def index(node, values, i):
+            node.value = i
+            values[i] = node
+            return values[i].value
+
+        get = psyco.proxy(index)
+        values = [None, None]
+        assert get(head, values, -1) == -1 and values[-1] is head
+        try:
+            get(head, values, 8)
+        except IndexError:
+            pass
+        else:
+            raise AssertionError("missing IndexError")
+        assert head.value == 8
+
+        def divide(node, n):
+            node.value = n
+            return node.value // (n - 2)
+
+        div = psyco.proxy(divide)
+        for n in (1, -15, 3, 2**100):
+            assert div(head, n) == n // (n - 2)
+        try:
+            div(head, 2)
+        except ZeroDivisionError:
+            pass
+        else:
+            raise AssertionError("missing ZeroDivisionError")
+
+    @verify
+    def test_object_program_marker_and_rebinding():
+        class Box:
+            def measure(self, n):
+                self.value = n
+                return n + 1
+
+        def call(box, n):
+            box.value = n
+            if __in_psyco__:
+                return box.measure(n)
+            return -1
+
+        box = Box()
+        fast = psyco.proxy(call)
+        psyco.bind(Box.measure)
+        try:
+            assert call(box, 5) == -1
+            fast(box, 5)  # A fresh code object may need its first RESUME in CPython.
+            before = psyco._psyco.native_stats()[1]
+            assert fast(box, 5) == 6
+            assert psyco._psyco.native_stats()[1] > before
+            assert psyco._psyco._code_backend(fast.__code__) == "object"
+            def replace(self, n):
+                self.value = n * 2
+                return self.value
+            Box.measure.__code__ = replace.__code__
+            assert fast(box, 5) == 10 and box.value == 10
+            call.__globals__["__in_psyco__"] = False
+            try:
+                assert fast(box, 5) == -1
+            finally:
+                del call.__globals__["__in_psyco__"]
+        finally:
+            psyco.unbind(Box.measure)
+
+    @verify
+    def test_object_walk_and_dynamic_fields():
+        class Node:
+            def __init__(self, link):
+                self.link = link
+
+        def tail(first):
+            prev = first
+            current = first.link
+            while current is not None:
+                prev = current
+                current = prev.link
+            return prev
+
+        fast = psyco.proxy(tail)
+        end = Node(None)
+        first = end
+        for _ in range(151):
+            first = Node(first)
+        assert fast(first) is end
+        before = psyco._psyco.native_stats()[1]
+        assert fast(first) is end
+        assert psyco._psyco.native_stats()[1] > before
+        seen = []
+        class Special(Node):
+            @property
+            def link(self):
+                seen.append(sys._getframe(1).f_code)
+                return end
+
+        first.link.link = object.__new__(Special)
+        assert fast(first) is end and seen == [fast.__code__]
+        first.__dict__ = {"link": end}
+        assert fast(first) is end
+
+    @verify
+    def test_object_frame_monitoring_and_recursion():
+        class Box:
+            value = 0
+
+        box = Box()
+        def observed(box, callback):
+            box.value = 1
+            callback()
+            box.value = 2
+            return box.value
+
+        fast = psyco.proxy(observed)
+        assert fast(box, lambda: None) == 2
+        monitoring = sys.monitoring
+        tool = 4
+        monitoring.use_tool_id(tool, "psyco-object-test")
+        lines = []
+        def start():
+            monitoring.set_local_events(tool, fast.__code__, monitoring.events.LINE)
+        try:
+            monitoring.register_callback(tool, monitoring.events.LINE, lambda code, line: lines.append(line))
+            assert fast(box, start) == 2
+            assert fast.__code__.co_firstlineno + 3 in lines
+        finally:
+            monitoring.clear_tool_id(tool)
+            monitoring.free_tool_id(tool)
+
+        def descend(box, recurse):
+            box.value += 1
+            return recurse(box, recurse)
+
+        recurse = psyco.proxy(descend)
+        limit = sys.getrecursionlimit()
+        try:
+            sys.setrecursionlimit(70)
+            try:
+                recurse(box, recurse)
+            except RecursionError:
+                pass
+            else:
+                raise AssertionError("native recursive call ignored recursion limit")
+        finally:
+            sys.setrecursionlimit(limit)
+        assert fast(box, lambda: None) == 2
+
     try:
         from concurrent import interpreters
     except ImportError:
