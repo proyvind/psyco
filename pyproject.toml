@@ -10,7 +10,10 @@ readme = "README.md"
 requires-python = ">=3.10,<3.16"
 license = "MIT"
 license-files = ["COPYING.txt"]
-authors = [{ name = "Armin Rigo" }]
+authors = [
+    { name = "Armin Rigo" },
+    { name = "Per Øyvind Karlsen" },
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
