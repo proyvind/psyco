@@ -17,6 +17,12 @@ FRAG(entry,"endbr64");
 FRAG(load,INDEX "cmpq $-1,8(%rdi,%r8)\n" GUARD("jne") "mov (%rdi,%r8),%rax\nmov 8(%rdi,%r8),%r9\n" PUSH);
 FRAG(constant,INDEX "mov (%rdx,%r8),%rax\nmov 8(%rdx,%r8),%r9\n" PUSH);
 FRAG(store,INDEX POP "mov %rax,(%rdi,%r8)\nmov %r9,8(%rdi,%r8)");
+#define UPDATE_LOCAL(name, op) \
+    FRAG(name,INDEX "cmpq $-1,8(%rdi,%r8)\n" GUARD("jne") \
+         op " (%rdi,%r8)\n" GUARD("jno") "movq $0,8(%rdi,%r8)")
+UPDATE_LOCAL(inc_local,"incq");
+UPDATE_LOCAL(dec_local,"decq");
+#undef UPDATE_LOCAL
 FRAG(copy,INDEX "mov %rsi,%r10\nsub %r8,%r10\nmov (%r10),%rax\nmov 8(%r10),%r9\n" PUSH);
 FRAG(swap,INDEX "mov %rsi,%r10\nsub %r8,%r10\nmov -16(%rsi),%rax\nmov -8(%rsi),%r9\nxchg %rax,(%r10)\nxchg %r9,8(%r10)\nmov %rax,-16(%rsi)\nmov %r9,-8(%rsi)");
 FRAG(drop,"sub $16,%rsi");
@@ -55,6 +61,12 @@ FRAG(entry,"hint #34");
 FRAG(load,INDEX "add x8,x0,x8\nldp x9,x14,[x8]\ncmn x14,#1\n" GUARD("ne") PUSH);
 FRAG(constant,INDEX "add x8,x2,x8\nldp x9,x14,[x8]\n" PUSH);
 FRAG(store,INDEX "add x8,x0,x8\n" POP "stp x9,x14,[x8]");
+#define UPDATE_LOCAL(name, op) \
+    FRAG(name,INDEX "add x8,x0,x8\nldp x9,x14,[x8]\ncmn x14,#1\n" GUARD("ne") \
+         op " x9,x9,#1\n" GUARD("vc") "stp x9,xzr,[x8]")
+UPDATE_LOCAL(inc_local,"adds");
+UPDATE_LOCAL(dec_local,"subs");
+#undef UPDATE_LOCAL
 FRAG(copy,INDEX "sub x8,x1,x8\nldp x9,x14,[x8]\n" PUSH);
 FRAG(swap,INDEX "sub x8,x1,x8\nldp x9,x14,[x8]\nldp x10,x15,[x1,#-16]\nstp x9,x14,[x1,#-16]\nstp x10,x15,[x8]");
 FRAG(drop,"sub x1,x1,#16");

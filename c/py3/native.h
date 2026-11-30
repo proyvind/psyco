@@ -55,6 +55,8 @@ typedef struct {
 #define U(n) OP(n, NONE, 1, 0, NEXT)
 static const Op ops[] = {OP(load, LOCAL, 0, 1, NEXT),
                          OP(store, LOCAL, 1, -1, NEXT),
+                         OP(inc_local, LOCAL, 0, 0, NEXT),
+                         OP(dec_local, LOCAL, 0, 0, NEXT),
                          OP(constant, CONST_SLOT, 0, 1, NEXT),
                          OP(copy, STACK_SLOT, 1, 1, NEXT),
                          OP(swap, STACK_SLOT, 1, 0, NEXT),
