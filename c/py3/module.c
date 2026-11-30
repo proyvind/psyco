@@ -6,6 +6,7 @@
 #include "internal/pycore_interpframe.h"
 #include "internal/pycore_interp_structs.h"
 #include "native.h"
+#include "function.h"
 #if PY_MAJOR_VERSION != 3 || PY_MINOR_VERSION != 15 || defined(Py_GIL_DISABLED)
 #error "Psyco requires the standard GIL build of CPython 3.15"
 #endif
@@ -57,7 +58,8 @@ static int monitored(PyThreadState *ts, PyCodeObject *code)
 static int try_native(Program *p, PyThreadState *ts, _PyInterpreterFrame *frame, PyCodeObject *code,
                       PyObject **result)
 {
-    if (p->uses_marker && (PyDict_GetItemString(frame->f_globals, "__in_psyco__") ||
+    if (p->uses_marker && (!PyDict_CheckExact(frame->f_globals) || !PyDict_CheckExact(frame->f_builtins) ||
+                           PyDict_GetItemString(frame->f_globals, "__in_psyco__") ||
                            PyDict_GetItemString(frame->f_builtins, "__in_psyco__") != Py_False))
         return 0;
     /* The frontend caps the combined locals and operand stack. */
@@ -185,9 +187,9 @@ static PyObject *set_compiler(PyObject *m, PyObject *fn)
 
 static PyObject *select_code(PyObject *m, PyObject *args)
 {
-    PyCodeObject *code;
+    PyCodeObject *code, *source = NULL;
     int flag;
-    if (!PyArg_ParseTuple(args, "O!i", &PyCode_Type, &code, &flag))
+    if (!PyArg_ParseTuple(args, "O!i|O!", &PyCode_Type, &code, &flag, &PyCode_Type, &source))
         return NULL;
     if (flag < -1 || flag > 1) {
         PyErr_SetString(PyExc_ValueError, "invalid binding");
@@ -195,13 +197,21 @@ static PyObject *select_code(PyObject *m, PyObject *args)
     }
     State *s = PyModule_GetState(m);
     CodeState *c = NULL;
+    if (source && flag == 1) {
+        CodeState *parent = NULL;
+        if (PyUnstable_Code_GetExtra((PyObject *)source, s->index, (void **)&parent) < 0)
+            return NULL;
+        if (parent && parent->selected < 0)
+            flag = -1;
+    }
     if (flag == 1 && install_hook() < 0)
         return NULL;
     if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&c) < 0)
         return NULL;
     if (!c && !(c = new_code(s, code)))
         return NULL;
-    c->selected = flag;
+    if (c->selected >= 0)
+        c->selected = flag;
     Py_RETURN_NONE;
 }
 
@@ -226,7 +236,8 @@ static PyObject *stats(PyObject *m, PyObject *ignored)
     State *s = PyModule_GetState(m);
     return Py_BuildValue("(KK)", s->compiled, s->entered);
 }
-static PyMethodDef methods[] = {{"_set_compiler", set_compiler, METH_O, NULL},
+static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, NULL},
+                                {"_set_compiler", set_compiler, METH_O, NULL},
                                 {"_select", select_code, METH_VARARGS, NULL},
                                 {"_mode", set_mode, METH_O, NULL},
                                 {"native_stats", stats, METH_NOARGS, NULL},

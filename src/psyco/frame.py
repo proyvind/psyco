@@ -6,6 +6,7 @@ import weakref
 
 from . import _check_depth, _psyco
 from .compiler import lower
+from ._support import copy_function, functions
 
 _psyco._set_compiler(lower)
 _originals = weakref.WeakKeyDictionary()
@@ -16,37 +17,25 @@ class error(Exception):
     """A callable could not be proxied or bound."""
 
 
-def _functions(obj):
-    if isinstance(obj, types.MethodType):
-        obj = obj.__func__
-    if isinstance(obj, types.FunctionType):
-        return (obj,)
-    if isinstance(obj, (type, types.ModuleType)):
-        result = []
-        for fn in vars(obj).values():
-            if isinstance(fn, (classmethod, staticmethod)):
-                fn = fn.__func__
-            if isinstance(fn, types.FunctionType):
-                result.append(fn)
-        return result
-    raise TypeError("expected a Python function, method, module or class")
-
-
 def bind(obj, rec=None):
     """Enable specialization for calls to a function or a class's methods."""
     _check_depth(rec)
-    for fn in _functions(obj):
-        if fn not in _bound:
-            original = fn.__code__
-            selected = original.replace()
-            _psyco._select(selected, 1)
-            fn.__code__ = selected
-            _bound[fn] = original, selected
+    for fn in functions(obj):
+        original = fn.__code__
+        pair = _bound.get(fn)
+        if pair and original is pair[1]:
+            continue
+        if pair:
+            _psyco._select(pair[1], 0)
+        selected = original.replace()
+        _psyco._select(selected, 1, original)
+        fn.__code__ = selected
+        _bound[fn] = original, selected
 
 
 def unbind(obj):
     """Remove an explicit binding while preserving later code replacements."""
-    for fn in _functions(obj):
+    for fn in functions(obj):
         pair = _bound.pop(fn, None)
         if pair is not None:
             original, selected = pair
@@ -62,16 +51,10 @@ def proxy(fn, rec=None):
         return types.MethodType(proxy(fn.__func__, rec), fn.__self__)
     if not isinstance(fn, types.FunctionType):
         raise TypeError("expected a Python function or method")
-    p = types.FunctionType(
-        fn.__code__.replace(),
-        fn.__globals__,
-        fn.__name__,
-        fn.__defaults__,
-        fn.__closure__,
-    )
-    p.__kwdefaults__ = fn.__kwdefaults__
+    original = fn.__code__
+    p = copy_function(fn, original.replace())
     functools.update_wrapper(p, fn)
-    _psyco._select(p.__code__, 1)
+    _psyco._select(p.__code__, 1, original)
     _originals[p] = fn
     return p
 
@@ -88,8 +71,12 @@ def cannotcompile(obj):
     if isinstance(obj, types.CodeType):
         _psyco._select(obj, -1)
     else:
-        for fn in _functions(obj):
-            _psyco._select(fn.__code__, -1)
+        for fn in functions(obj):
+            code = fn.__code__
+            _psyco._select(code, -1)
+            pair = _bound.get(fn)
+            if pair and code is pair[1]:
+                _psyco._select(pair[0], -1)
 
 
 def full():

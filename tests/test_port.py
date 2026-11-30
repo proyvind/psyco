@@ -440,6 +440,103 @@ def test_binding_and_python_semantics():
 
 
 @verify
+def test_function_defaults_and_builtins():
+    class Defaults(tuple):
+        def __getitem__(self, key):
+            raise AssertionError("argument binding invoked tuple subclass")
+
+        def __len__(self):
+            raise AssertionError("argument binding invoked tuple subclass")
+
+    class Keywords(dict):
+        def get(self, *args):
+            raise AssertionError("argument binding invoked dict subclass")
+
+    def add(x=2, *, y=3):
+        return x + y
+
+    add.__defaults__ = Defaults((2,))
+    add.__kwdefaults__ = Keywords(y=3)
+    fast = psyco.proxy(add)
+    assert fast() == add() == 5
+    assert fast(y=5) == add(y=5) == 7
+    psyco.bind(add)
+    try:
+        assert add() == 5
+    finally:
+        psyco.unbind(add)
+
+    captured = {"value": 11}
+    scope = {"__builtins__": captured, "offset": 2}
+    exec("def outer(n):\n def read(): return value + offset + n\n return read", scope)
+    read = scope["outer"](3)
+    scope["__builtins__"] = {"value": 80}
+    fast = psyco.proxy(read)
+    assert fast.__globals__ is scope and fast.__builtins__ is captured
+    assert fast() == read() == 16
+    captured["value"] = 20
+    scope["offset"] = 4
+    assert fast() == read() == 27
+
+    class Builtins(dict):
+        def __getitem__(self, key):
+            if key == "__in_psyco__":
+                return "custom lookup"
+            return super().__getitem__(key)
+
+    scope = {"__builtins__": Builtins(__in_psyco__=False)}
+    exec("def marker(): return __in_psyco__", scope)
+    marker = scope["marker"]
+    assert psyco.proxy(marker)() == marker() == "custom lookup"
+    psyco.bind(marker)
+    try:
+        assert marker() == "custom lookup"
+    finally:
+        psyco.unbind(marker)
+
+
+@verify
+def test_disable_one_proxy():
+    def marker():
+        return __in_psyco__
+
+    first = psyco.proxy(marker)
+    second = psyco.proxy(marker)
+    assert first() is True and second() is True
+    psyco.cannotcompile(first)
+    assert first() is False and second() is True
+    assert psyco.unproxy(first) is marker
+    third = psyco.proxy(marker)
+    psyco.cannotcompile(second.__code__)
+    assert second() is False and third() is True
+    psyco.cannotcompile(marker)
+    assert psyco.proxy(marker)() is False
+    psyco.bind(marker)
+    try:
+        assert marker() is False
+    finally:
+        psyco.unbind(marker)
+
+
+@verify
+def test_rebind_replaced_code():
+    def fn():
+        return 1
+
+    def updated():
+        return __in_psyco__
+
+    psyco.bind(fn)
+    try:
+        fn.__code__ = updated.__code__
+        psyco.bind(fn)
+        assert fn() is True
+    finally:
+        psyco.unbind(fn)
+    assert fn.__code__ is updated.__code__ and fn() is False
+
+
+@verify
 def test_language_versions():
     # Parse only the snippets available in the running language version.
     cases = [
@@ -653,6 +750,35 @@ def test_automatic():
     finally:
         psyco.stop()
     assert psyco._psyco.native_stats()[1] > before
+
+
+def auto_marker():
+    return __in_psyco__
+
+
+def promoted_marker():
+    return __in_psyco__
+
+
+@verify
+def test_stop_and_restart_profiling():
+    explicit = psyco.proxy(auto_marker)
+    for _ in range(2):
+        psyco.full()
+        try:
+            for _ in range(3):
+                auto_marker()
+                promoted_marker()
+            assert auto_marker() is True and promoted_marker() is True
+            psyco.bind(promoted_marker)
+        finally:
+            psyco.stop()
+        try:
+            assert auto_marker() is False
+            assert promoted_marker() is True and explicit() is True
+        finally:
+            psyco.unbind(promoted_marker)
+        assert promoted_marker() is False
 
 
 if hasattr(psyco._psyco, "_set_compiler"):
