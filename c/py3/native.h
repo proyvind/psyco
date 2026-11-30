@@ -187,6 +187,74 @@ static size_t site_size(const Op *op)
 #endif
 }
 
+#ifdef __x86_64__
+typedef struct {
+    int step;
+    const unsigned char *body;
+    size_t size;
+} CounterLoop;
+
+/* Match the guard, update, back edge and return of a whole integer counter
+ * loop. CPython minor versions differ in where they poll relative to the test. */
+static CounterLoop match_counter_loop(const Instruction *ins, int count, PyObject *constants)
+{
+    CounterLoop none = {0};
+    if (count < 7 || count > 12)
+        return none;
+    int local = ins[0].arg, exit = count - 2;
+    if (ins[0].op->begin != vm_load_start ||
+        ins[1].op->begin != vm_jfalse_start || ins[1].arg != exit ||
+        ins[exit].op->begin != vm_load_start || ins[exit].arg != local ||
+        ins[exit + 1].op->begin != vm_ret_start || ins[2].arg != local)
+        return none;
+
+    int step, tail;
+    if (ins[2].op->begin == vm_inc_local_start || ins[2].op->begin == vm_dec_local_start) {
+        step = ins[2].op->begin == vm_inc_local_start ? 1 : -1;
+        tail = 3;
+    } else {
+        if (count < 10 || ins[2].op->begin != vm_load_start ||
+            ins[3].op->begin != vm_constant_start ||
+            (ins[4].op->begin != vm_add_start && ins[4].op->begin != vm_sub_start) ||
+            ins[5].op->begin != vm_store_start || ins[5].arg != local)
+            return none;
+        PyObject *constant = PyTuple_GET_ITEM(constants, ins[3].arg);
+        if (!PyLong_CheckExact(constant))
+            return none;
+        int overflow;
+        long value = PyLong_AsLongAndOverflow(constant, &overflow);
+        if (overflow || value < -INT32_MAX || value > INT32_MAX || value == 0)
+            return none;
+        step = ins[4].op->begin == vm_add_start ? (int)value : -(int)value;
+        tail = 6;
+    }
+    if (exit - tail == 2 && ins[tail].op->begin == vm_poll_start &&
+        ins[tail + 1].op->begin == vm_jump_start && ins[tail + 1].arg == 0)
+        return (CounterLoop){step, vm_counter_poll_first_start, FRAGMENT_SIZE(counter_poll_first)};
+    if (ins[tail].op->begin != vm_load_start || ins[tail].arg != local)
+        return none;
+    if (exit - tail == 3 && ins[tail + 1].op->begin == vm_poll_start &&
+        ins[tail + 2].op->begin == vm_jtrue_start && ins[tail + 2].arg == 2)
+        return (CounterLoop){step, vm_counter_poll_first_start, FRAGMENT_SIZE(counter_poll_first)};
+    if (exit - tail == 4 && ins[tail + 1].op->begin == vm_jfalse_start &&
+        ins[tail + 1].arg == exit && ins[tail + 2].op->begin == vm_poll_start &&
+        ins[tail + 3].op->begin == vm_jump_start && ins[tail + 3].arg == 2)
+        return (CounterLoop){step, vm_counter_test_first_start, FRAGMENT_SIZE(counter_test_first)};
+    return none;
+}
+
+static void emit_counter_loop(unsigned char *out, int local, CounterLoop loop)
+{
+    memcpy(out, vm_counter_slot_start, FRAGMENT_SIZE(counter_slot));
+    patch_index(out, local);
+    out += FRAGMENT_SIZE(counter_slot);
+    memcpy(out, vm_counter_step_start, FRAGMENT_SIZE(counter_step));
+    out += FRAGMENT_SIZE(counter_step);
+    memcpy(out - 4, &loop.step, 4); /* sign-extended imm32 in movq imm32,r11 */
+    memcpy(out, loop.body, loop.size);
+}
+#endif
+
 static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floating)
 {
     if (!PyTuple_Check(plan) || PyTuple_GET_SIZE(plan) != 2)
@@ -227,6 +295,14 @@ static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floatin
     /* AArch64 conditional branches reach +/- 1 MiB. */
     if (bytes >= 1024 * 1024 || !valid_graph(ins, count, code->co_stacksize, todo))
         goto done;
+#ifdef __x86_64__
+    CounterLoop loop = {0};
+    if (!floating)
+        loop = match_counter_loop(ins, (int)count, constants);
+    if (loop.body)
+        bytes = FRAGMENT_SIZE(entry) + FRAGMENT_SIZE(counter_slot) +
+                FRAGMENT_SIZE(counter_step) + loop.size;
+#endif
     p = PyMem_Calloc(1, sizeof(*p) + nc * sizeof(Slot));
     if (!p) {
         PyErr_NoMemory();
@@ -268,7 +344,13 @@ static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floatin
         goto fail;
     p->page = base;
     p->bytes = bytes;
-    memcpy(base, vm_entry_start, (uintptr_t)vm_entry_end - (uintptr_t)vm_entry_start);
+    memcpy(base, vm_entry_start, FRAGMENT_SIZE(entry));
+#ifdef __x86_64__
+    if (loop.body) {
+        emit_counter_loop(base + FRAGMENT_SIZE(entry), ins[0].arg, loop);
+        goto seal;
+    }
+#endif
     for (int i = 0; i < count; i++) {
         const Op *op = ins[i].op;
         unsigned char *out = base + ins[i].offset;
@@ -293,6 +375,9 @@ static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floatin
             memcpy(out, vm_guard_start, FRAGMENT_SIZE(guard));
 #endif
     }
+#ifdef __x86_64__
+seal:
+#endif
     __builtin___clear_cache((char *)base, (char *)base + bytes);
     if (mprotect(base, bytes, PROT_READ | PROT_EXEC))
         goto fail;

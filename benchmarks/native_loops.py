@@ -29,6 +29,15 @@ def stride_two(n):
     return n
 
 
+def chained_bounds(n):
+    hits = 0
+    while n:
+        if 120 < n < 650:
+            hits += 1
+        n -= 1
+    return hits
+
+
 def arithmetic(n):
     return (n - 3) * (n + 3)
 
@@ -50,6 +59,7 @@ def main():
         (countdown, 1000, 500),
         (checksum, 1000, 500),
         (stride_two, 1000, 500),
+        (chained_bounds, 1000, 500),
         (arithmetic, 17, 20000),
     ):
         expected = fn(arg)

@@ -126,6 +126,11 @@ def _lower(code, floating):
             constants.append(value)
             if op == "RETURN_CONST":
                 ops.append(("ret", 0))
+        elif op == "DUP_TOP":
+            ops.append(("copy", 1))
+        elif op == "ROT_THREE":
+            # Python 3.10 rotates [a, b, c] into [c, a, b].
+            ops.extend((("swap", 3), ("swap", 2)))
         elif op in ("COPY", "SWAP"):
             ops.append((op.lower(), arg))
         elif op == "COMPARE_OP" and value in _COMPARE:

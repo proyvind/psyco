@@ -150,6 +150,60 @@ def test_local_update_fusion():
 
 
 @verify
+def test_counter_loops():
+    def down(unused, n):
+        while n:
+            n -= 1
+        return n
+
+    def up(n):
+        while n:
+            n += 2
+        return n
+
+    def accumulate(n):
+        total = 0
+        while n:
+            total += n
+            n -= 1
+        return total
+
+    fast_down, fast_up = psyco.proxy(down), psyco.proxy(up)
+    before = psyco._psyco.native_stats()[1]
+    assert fast_down(17, False) is False
+    result = fast_down(17, True)
+    assert type(result) is int and result == 0
+    for n in (0, 2, 256, 1024):
+        assert fast_down(-1, n) == down(-1, n)
+        assert fast_up(-n) == up(-n)
+    assert psyco._psyco.native_stats()[1] >= before + 10
+    assert psyco.proxy(accumulate)(100) == 5050
+
+    if not hasattr(psyco._psyco, "_set_compiler"):
+        # The public-API backend replays loops after its 65,536-poll budget.
+        before = psyco._psyco.native_stats()[1]
+        assert fast_down(0, 65540) == 0
+        assert psyco._psyco.native_stats()[1] == before
+
+
+@verify
+def test_chained_integer_comparisons():
+    def bounds(n):
+        hits = 0
+        while n:
+            if 3 < n < 8:
+                hits += 1
+            n -= 1
+        return hits
+
+    fast = psyco.proxy(bounds)
+    before = psyco._psyco.native_stats()[1]
+    for n in (1, 3, 4, 7, 8, 10, 1000):
+        assert fast(n) == bounds(n)
+    assert psyco._psyco.native_stats()[1] >= before + 7
+
+
+@verify
 def test_integer_truth_branches():
     def choose(x, y):
         if x:
@@ -500,15 +554,23 @@ def test_threads_and_interrupts():
     def interrupt(signum, frame):
         raise Interrupted()
 
+    def increment(n):
+        while n:
+            n += 1
+        return n
+
+    loop = psyco.proxy(increment)
+    assert loop(-1) == 0
     previous = signal.signal(signal.SIGALRM, interrupt)
     try:
-        signal.setitimer(signal.ITIMER_REAL, 0.05)
-        try:
-            f(1)
-        except Interrupted:
-            pass
-        else:
-            raise AssertionError("missed pending signal")
+        for target, arg in ((f, 1), (loop, 1), (loop, (1 << 63) - 1)):
+            signal.setitimer(signal.ITIMER_REAL, 0.05)
+            try:
+                target(arg)
+            except Interrupted:
+                pass
+            else:
+                raise AssertionError("missed pending signal")
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous)
