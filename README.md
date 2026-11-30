@@ -68,10 +68,14 @@ accumulator starts at an integer literal. Other bytecode, unsupported operand
 types and integer overflow fall back to CPython. On regular CPython 3.15,
 Psyco hooks the frame evaluator. It specializes reads of plain instance fields,
 short-circuit boolean field expressions, simple flag assignments and indexed
-lookups in lists or tuples held by a global object's field. It can also
-resolve an ordinary method at function entry and let CPython execute the
-call in the original frame. These partial entries are counted separately
-from completed native calls. On earlier supported versions and on
+lookups in lists or tuples held by a global object's field. For methods that
+combine calls, field updates, integer arithmetic, indexing and branches, the
+object backend compiles a direct-threaded program of native C operations.
+It caches ordinary fields and methods by type and fuses common operations,
+including calls to simple field methods and loops that follow object links.
+On a guard miss CPython resumes at the original bytecode position, with earlier
+side effects preserved. A method lookup followed by a return to CPython is
+counted separately from a completed call. On earlier supported versions and on
 free-threaded builds it uses a function-call adapter. Automatic discovery in
 the adapter sees module-level functions on the thread that enabled profiling.
 Recursive specialization depth, compact object layouts and historical
@@ -94,6 +98,11 @@ Each wheel is specific to a CPython ABI and architecture. Build additional
 wheels from the same source archive on the desired targets. To test an
 installed distribution, run `python tests/test_port.py` from the checkout
 with the interpreter that installed it.
+
+To inspect Richards coverage on standard CPython 3.15, install Psyco and
+`pyperformance==1.14.0` and run
+`python benchmarks/compare_cinderx.py --coverage coverage.csv`. The CSV compares
+ordinary Python call counts with completed and partial Psyco calls per function.
 
 ## History
 
