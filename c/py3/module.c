@@ -2,6 +2,7 @@
 #define Py_BUILD_CORE_MODULE
 #include <Python.h>
 #include "internal/pycore_ceval.h"
+#include "internal/pycore_object.h"
 #include "internal/pycore_interpframe.h"
 #include "internal/pycore_interp_structs.h"
 #include "native.h"
@@ -20,7 +21,8 @@ typedef struct {
     unsigned threshold, compiling;
     unsigned long long compiled, entered, deoptimized;
 } State;
-#define STATE_KEY "psyco._psyco.frame_module"
+/* Share only the immortal lookup key. Each interpreter owns its module and state. */
+static PyObject state_key = _PyObject_HEAD_INIT(&PyBaseObject_Type);
 
 static void free_code(void *ptr)
 {
@@ -96,7 +98,7 @@ done:
 static PyObject *evaluate(PyThreadState *ts, _PyInterpreterFrame *frame, int throwing)
 {
     PyObject *dict = PyInterpreterState_GetDict(ts->interp);
-    PyObject *m = dict ? PyDict_GetItemString(dict, STATE_KEY) : NULL;
+    PyObject *m = dict ? PyDict_GetItem(dict, &state_key) : NULL;
     State *s = m ? PyModule_GetState(m) : NULL;
     if (!s || !s->compiler || s->compiling || throwing || frame->owner != FRAME_OWNED_BY_THREAD ||
         frame->frame_obj || ts->py_recursion_remaining <= 1 ||
@@ -255,7 +257,7 @@ static int exec_module(PyObject *m)
     if (PyModule_AddStringConstant(m, "PROCESSOR", PSYCO_CPU) < 0)
         return -1;
     PyObject *dict = PyInterpreterState_GetDict(PyInterpreterState_Get());
-    return dict ? PyDict_SetItemString(dict, STATE_KEY, m) : -1;
+    return dict ? PyDict_SetItem(dict, &state_key, m) : -1;
 }
 static PyModuleDef_Slot slots[] = {
     {Py_mod_exec, exec_module},

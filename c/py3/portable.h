@@ -31,6 +31,15 @@ HELPER(store)
     m->locals[c->arg] = *--m->top;
     return 1;
 }
+static inline uintptr_t update_local(Slot *slot, int delta)
+{
+    if (slot->owner == UINTPTR_MAX || __builtin_add_overflow(slot->value, delta, &slot->value))
+        return 0;
+    slot->owner = 0;
+    return 1;
+}
+HELPER(inc_local) { return update_local(&m->locals[c->arg], 1); }
+HELPER(dec_local) { return update_local(&m->locals[c->arg], -1); }
 HELPER(copy)
 {
     Slot v = m->top[-(int)c->arg];

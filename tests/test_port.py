@@ -37,6 +37,7 @@ def test_native_execution():
 
 
 if getattr(sys.implementation, "_multiarch", "").startswith("mips"):
+
     @verify
     def test_mips_backend():
         family = "mips64" if sys.maxsize > 2**32 else "mips"
@@ -75,6 +76,94 @@ def test_wide_integers_across_jumps():
     start = (1 << 63) - 1
     assert fast(start, 1) == step(start, 1)
     assert fast(0, 2) == 1
+
+
+@verify
+def test_local_update_fusion():
+    from psyco.compiler import lower
+
+    def inc(x):
+        x += 1
+        return x
+
+    def dec(x):
+        x -= 1
+        return x
+
+    for fn, op, limit in (
+        (inc, "inc_local", (1 << 63) - 1),
+        (dec, "dec_local", -(1 << 63)),
+    ):
+        operations, _ = lower(fn.__code__)[0]
+        assert (op, 0) in operations
+        fast = psyco.proxy(fn)
+        before = psyco._psyco.native_stats()[1]
+        for value in (False, True, 0, -3, 1 << 40):
+            result = fast(value)
+            assert type(result) is int and result == fn(value)
+        assert psyco._psyco.native_stats()[1] >= before + 5
+        assert fast(limit) == fn(limit)
+        assert fast(12) == fn(12)
+
+    class Counter:
+        def __iadd__(self, delta):
+            return ("iadd", delta)
+
+    assert psyco.proxy(inc)(Counter()) == ("iadd", 1)
+
+    def maybe_unbound(flag):
+        if flag:
+            x = 4
+        x += 1
+        return x
+
+    fast = psyco.proxy(maybe_unbound)
+    assert fast(True) == 5
+    try:
+        fast(False)
+    except UnboundLocalError:
+        pass
+    else:
+        raise AssertionError("updating an unbound local")
+
+    def joined(x, y, flag):
+        x = y - 5 if flag else x + 1
+        return x
+
+    def different_local(x, y):
+        y = x - 1
+        return x + y
+
+    for fn, args in (
+        (joined, (10, 2, 1)),
+        (joined, (3, 2, 0)),
+        (different_local, (3, 0)),
+    ):
+        assert psyco.proxy(fn)(*args) == fn(*args)
+
+    def inc_float(x):
+        x += 1.0
+        return x
+
+    fast = psyco.proxy(inc_float)
+    assert fast(3.5) == 4.5 and type(fast(3)) is float
+
+
+@verify
+def test_integer_truth_branches():
+    def choose(x, y):
+        if x:
+            return x
+        return y
+
+    def keep(x, y):
+        return (x and y) or x
+
+    for fn in (choose, keep):
+        fast = psyco.proxy(fn)
+        for x in (0, True, -7, 1 << 40):
+            for y in (False, 0, 17):
+                assert fast(x, y) is fn(x, y)
 
 
 @verify
@@ -350,6 +439,7 @@ def test_observability():
 
 
 if started_without_gil:
+
     @verify
     def test_shared_proxy_without_gil():
         from concurrent.futures import ThreadPoolExecutor
@@ -438,6 +528,37 @@ def test_automatic():
     finally:
         psyco.stop()
     assert psyco._psyco.native_stats()[1] > before
+
+
+if hasattr(psyco._psyco, "_set_compiler"):
+    try:
+        from concurrent import interpreters
+    except ImportError:
+        interpreters = None
+
+    if interpreters is not None:
+
+        @verify
+        def test_frame_state_per_interpreter():
+            import os
+
+            path = os.path.dirname(os.path.dirname(psyco.__file__))
+            fast = psyco.proxy(lambda x: x + 3)
+            assert fast(4) == 7
+            before = psyco._psyco.native_stats()
+            other = interpreters.create()
+            try:
+                other.exec(
+                    f"import sys; sys.path.insert(0, {path!r})\n"
+                    "import psyco\n"
+                    "assert psyco._psyco.native_stats() == (0, 0)\n"
+                    "fast = psyco.proxy(lambda x: x - 2)\n"
+                    "assert fast(5) == 3 and psyco._psyco.native_stats()[1] == 1"
+                )
+            finally:
+                other.close()
+            assert psyco._psyco.native_stats() == before
+            assert fast(6) == 9
 
 
 print(sys.version.split()[0], psyco._psyco.PROCESSOR, psyco._psyco.native_stats())

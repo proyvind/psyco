@@ -54,6 +54,20 @@ _JUMPS["JUMP_ABSOLUTE"] = "jump"
 _SKIP.update(("SETUP_LOOP", "POP_BLOCK", "COPY_FREE_VARS"))
 
 
+def _store_local(ops, constants, index, block_start):
+    # No jump may enter the middle of a fused update.
+    if len(ops) - block_start >= 3 and ops[-3] == ("load", index):
+        source, slot = ops[-2]
+        arithmetic = ops[-1][0]
+        if source == "constant" and arithmetic in ("add", "sub"):
+            value = constants[slot]
+            if type(value) is int and value == 1:
+                update = "inc_local" if arithmetic == "add" else "dec_local"
+                ops[-3:] = [(update, index)]
+                return
+    ops.append(("store", index))
+
+
 def _lower(code, floating):
     if (
         code.co_flags & _REJECT
@@ -66,7 +80,10 @@ def _lower(code, floating):
     ):
         return None
     ops, constants, offsets, fixups = [], [], {}, []
+    block_start = 0
     for instr in dis.get_instructions(code):
+        if instr.is_jump_target:
+            block_start = len(ops)
         op, arg, value, argrepr = instr.opname, instr.arg, instr.argval, instr.argrepr
         start = getattr(instr, "start_offset", instr.offset)
         offsets[start] = offsets[instr.offset] = len(ops)
@@ -78,15 +95,21 @@ def _lower(code, floating):
         elif op in ("LOAD_FAST", "LOAD_FAST_BORROW", "LOAD_FAST_CHECK"):
             ops.append(("load", arg))
         elif op == "STORE_FAST":
-            ops.append(("store", arg))
+            _store_local(ops, constants, arg, block_start)
         elif op in (
             "LOAD_FAST_LOAD_FAST",
             "LOAD_FAST_BORROW_LOAD_FAST_BORROW",
             "STORE_FAST_LOAD_FAST",
             "STORE_FAST_STORE_FAST",
         ):
-            ops.append(("store" if op.startswith("STORE") else "load", arg >> 4))
-            ops.append(("store" if op.endswith("STORE_FAST") else "load", arg & 15))
+            if op.startswith("STORE"):
+                _store_local(ops, constants, arg >> 4, block_start)
+            else:
+                ops.append(("load", arg >> 4))
+            if op.endswith("STORE_FAST"):
+                _store_local(ops, constants, arg & 15, block_start)
+            else:
+                ops.append(("load", arg & 15))
         elif op in (
             "LOAD_SMALL_INT",
             "LOAD_CONST",
@@ -121,6 +144,10 @@ def _lower(code, floating):
         elif op in _JUMPS or op in ("JUMP_IF_TRUE", "JUMP_IF_FALSE"):
             if op in ("JUMP_IF_TRUE", "JUMP_IF_FALSE"):
                 ops.append(("copy", 1))
+            elif _JUMPS[op] in ("jtrue", "jfalse") and len(ops) > block_start:
+                # The consuming branch already tests the integer for zero.
+                if ops[-1] == ("truth", 0):
+                    ops.pop()
             if value <= instr.offset:
                 ops.append(("poll", 0))
             fixups.append((len(ops), value))
