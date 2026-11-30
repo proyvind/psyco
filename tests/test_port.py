@@ -102,6 +102,66 @@ def test_numeric_plans():
 
 
 @verify
+def test_tuple_reductions():
+    def add(values):
+        total = 10001
+        for item in values:
+            total += item
+        return total
+
+    def subtract(unused, values):
+        total = -3
+        for item in values:
+            total -= item
+        return total
+
+    def return_item(values):
+        total = 0
+        for item in values:
+            total += item
+        return item
+
+    from psyco.compiler import lower
+
+    assert lower(return_item.__code__) is None
+    for fn, prefix in ((add, ()), (subtract, (None,))):
+        fast = psyco.proxy(fn)
+        for values in ((), (3,), (-1, 4), (1 << 43, -(1 << 43)), tuple(range(120))):
+            before = psyco._psyco.native_stats()[1]
+            result = fast(*prefix, values)
+            assert psyco._psyco.native_stats()[1] > before
+            assert result == fn(*prefix, values)
+            if not values:
+                assert result is fn(*prefix, values)
+
+        for values in ([1, 4], (True, False), (1.25, 2), (0, 1 << 90), (1 << 62,) * 4):
+            before = psyco._psyco.native_stats()[1]
+            result = fast(*prefix, values)
+            assert psyco._psyco.native_stats()[1] == before
+            assert result == fn(*prefix, values)
+
+    seen = []
+
+    class Number(int):
+        def __radd__(self, total):
+            seen.append(total)
+            return total + int(self)
+
+    class Sequence(tuple):
+        def __iter__(self):
+            seen.append("iter")
+            return iter((3,))
+
+    fast = psyco.proxy(add)
+    assert fast((2, Number(5))) == 10008 and seen == [10003]
+    assert fast(Sequence((1, 2))) == 10004 and seen == [10003, "iter"]
+    if not hasattr(psyco._psyco, "_set_compiler"):
+        before = psyco._psyco.native_stats()[1]
+        assert fast((1,) * 65536) == 75537
+        assert psyco._psyco.native_stats()[1] == before
+
+
+@verify
 def test_local_update_fusion():
     from psyco.compiler import lower
 

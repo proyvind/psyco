@@ -22,7 +22,7 @@ typedef struct {
     unsigned threshold, compiling;
     unsigned long long compiled, entered, deoptimized;
 } State;
-/* Share only the immortal lookup key. Each interpreter owns its module and state. */
+/* Each interpreter dictionary owns its module under the same immortal key. */
 static PyObject state_key = _PyObject_HEAD_INIT(&PyBaseObject_Type);
 
 static void free_code(void *ptr)
@@ -62,6 +62,13 @@ static int try_native(Program *p, PyThreadState *ts, _PyInterpreterFrame *frame,
                            PyDict_GetItemString(frame->f_globals, "__in_psyco__") ||
                            PyDict_GetItemString(frame->f_builtins, "__in_psyco__") != Py_False))
         return 0;
+    PollState poll = {&ts->eval_breaker, UINT32_MAX};
+    if (p->reduction) {
+        _PyStackRef ref = frame->localsplus[p->iterable];
+        if (PyStackRef_IsNullOrInt(ref))
+            return 0;
+        return run_tuple_reduction(p, PyStackRef_AsPyObjectBorrow(ref), &poll, result);
+    }
     /* The frontend caps the combined locals and operand stack. */
     int locals = code->co_nlocals, count = locals + code->co_stacksize + 1;
     Slot small[48], *slots = count <= 48 ? small : PyMem_Malloc(count * sizeof(Slot));
@@ -86,7 +93,6 @@ static int try_native(Program *p, PyThreadState *ts, _PyInterpreterFrame *frame,
     }
     for (int i = nargs; i < locals; i++)
         slots[i] = (Slot){0, UINTPTR_MAX};
-    PollState poll = {&ts->eval_breaker, UINT32_MAX};
     if (!run_program(p, slots, slots + locals, &poll))
         goto done;
     *result = box(p, slots[0]);
@@ -97,30 +103,28 @@ done:
     return status;
 }
 
-static PyObject *evaluate(PyThreadState *ts, _PyInterpreterFrame *frame, int throwing)
+static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame *frame, int throwing)
 {
-    PyObject *dict = PyInterpreterState_GetDict(ts->interp);
-    PyObject *m = dict ? PyDict_GetItem(dict, &state_key) : NULL;
-    State *s = m ? PyModule_GetState(m) : NULL;
-    if (!s || !s->compiler || s->compiling || throwing || frame->owner != FRAME_OWNED_BY_THREAD ||
-        frame->frame_obj || ts->py_recursion_remaining <= 1 ||
-        (ts->eval_breaker & _PY_EVAL_EVENTS_MASK))
+    if (!s || frame->owner != FRAME_OWNED_BY_THREAD)
         goto fallback;
     PyCodeObject *code = _PyFrame_GetCode(frame);
-    if (frame->instr_ptr != _PyCode_CODE(code) || monitored(ts, code))
-        goto fallback;
     CodeState *cached = NULL;
     if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cached) < 0)
         goto error;
+    if (cached && (cached->selected < 0 || (cached->attempted && !cached->program)))
+        goto fallback;
+    if ((!cached || !cached->selected) && !s->threshold)
+        goto fallback;
+    if (!s->compiler || s->compiling || throwing ||
+        frame->frame_obj || ts->py_recursion_remaining <= 1 ||
+        (ts->eval_breaker & _PY_EVAL_EVENTS_MASK) ||
+        frame->instr_ptr != _PyCode_CODE(code) || monitored(ts, code))
+        goto fallback;
     if (!cached) {
-        if (!s->threshold)
-            goto fallback;
         cached = new_code(s, code);
         if (!cached)
             goto error;
     }
-    if (cached->selected < 0 || (!cached->selected && !s->threshold))
-        goto fallback;
     if (!cached->attempted) {
         if (!cached->selected && ++cached->calls < s->threshold)
             goto fallback;
@@ -160,17 +164,41 @@ error:
     return NULL;
 }
 
+/* Only the main interpreter installs this entry point and can access its
+ * borrowed state. Its interpreter dictionary owns the module until teardown. */
+static State *main_state;
+
+static PyObject *evaluate_main(PyThreadState *ts, _PyInterpreterFrame *frame, int throwing)
+{
+    return evaluate_state(main_state, ts, frame, throwing);
+}
+
+static State *interpreter_state(PyInterpreterState *interp)
+{
+    PyObject *module = interp->dict ? PyDict_GetItem(interp->dict, &state_key) : NULL;
+    return module ? PyModule_GetState(module) : NULL;
+}
+
+static PyObject *evaluate(PyThreadState *ts, _PyInterpreterFrame *frame, int throwing)
+{
+    return evaluate_state(interpreter_state(ts->interp), ts, frame, throwing);
+}
+
 static int install_hook(void)
 {
     PyInterpreterState *interp = PyInterpreterState_Get();
+    int main = interp == PyInterpreterState_Main();
+    _PyFrameEvalFunction hook = main ? evaluate_main : evaluate;
     _PyFrameEvalFunction previous = _PyInterpreterState_GetEvalFrameFunc(interp);
-    if (previous == evaluate)
+    if (previous == hook)
         return 0;
     if (previous != _PyEval_EvalFrameDefault) {
         PyErr_SetString(PyExc_RuntimeError, "another frame evaluator is already installed");
         return -1;
     }
-    _PyInterpreterState_SetEvalFrameFunc(interp, evaluate);
+    if (main)
+        main_state = interpreter_state(interp);
+    _PyInterpreterState_SetEvalFrameFunc(interp, hook);
     return 0;
 }
 
@@ -251,12 +279,27 @@ static int traverse(PyObject *m, visitproc visit, void *arg)
 static int clear(PyObject *m)
 {
     State *s = PyModule_GetState(m);
-    Py_CLEAR(s->compiler);
+    if (!s)
+        return 0;
     PyThreadState *ts = PyThreadState_GetUnchecked();
-    if (ts && _PyInterpreterState_GetEvalFrameFunc(ts->interp) == evaluate)
-        _PyInterpreterState_SetEvalFrameFunc(ts->interp, _PyEval_EvalFrameDefault);
+    if (ts) {
+        _PyFrameEvalFunction hook = _PyInterpreterState_GetEvalFrameFunc(ts->interp);
+        if (ts->interp == PyInterpreterState_Main()) {
+            if (main_state == s) {
+                if (hook == evaluate_main)
+                    _PyInterpreterState_SetEvalFrameFunc(ts->interp, _PyEval_EvalFrameDefault);
+                main_state = NULL;
+            }
+        } else if (hook == evaluate) {
+            if (interpreter_state(ts->interp) == s)
+                _PyInterpreterState_SetEvalFrameFunc(ts->interp, _PyEval_EvalFrameDefault);
+        }
+    }
+    Py_CLEAR(s->compiler);
     return 0;
 }
+static void free_module(void *m) { clear(m); }
+
 static int exec_module(PyObject *m)
 {
     State *s = PyModule_GetState(m);
@@ -267,13 +310,18 @@ static int exec_module(PyObject *m)
     }
     if (PyModule_AddStringConstant(m, "PROCESSOR", PSYCO_CPU) < 0)
         return -1;
-    PyObject *dict = PyInterpreterState_GetDict(PyInterpreterState_Get());
-    return dict ? PyDict_SetItem(dict, &state_key, m) : -1;
+    PyInterpreterState *interp = PyInterpreterState_Get();
+    PyObject *dict = PyInterpreterState_GetDict(interp);
+    if (!dict || PyDict_SetItem(dict, &state_key, m) < 0)
+        return -1;
+    if (interp == PyInterpreterState_Main() && _PyInterpreterState_GetEvalFrameFunc(interp) == evaluate_main)
+        main_state = s;
+    return 0;
 }
 static PyModuleDef_Slot slots[] = {
     {Py_mod_exec, exec_module},
     {Py_mod_multiple_interpreters, Py_MOD_PER_INTERPRETER_GIL_SUPPORTED},
     {0, NULL}};
 static struct PyModuleDef module = {
-    PyModuleDef_HEAD_INIT, "_psyco", NULL, sizeof(State), methods, slots, traverse, clear, NULL};
+    PyModuleDef_HEAD_INIT, "_psyco", NULL, sizeof(State), methods, slots, traverse, clear, free_module};
 PyMODINIT_FUNC PyInit__psyco(void) { return PyModuleDef_Init(&module); }

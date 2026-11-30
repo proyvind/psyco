@@ -24,6 +24,20 @@ static PyObject *invoke(Compiled *self, PyObject *args, PyObject *kwargs)
 {
     if (PyTuple_GET_SIZE(args) != self->nargs || (kwargs && PyDict_Size(kwargs)))
         return Py_NewRef(Py_NotImplemented);
+    uintptr_t events = 0;
+    /* On releases without direct access to the evaluator's pending-event
+     * word, bound speculative work before replaying in CPython. */
+    PollState poll = {&events, 65536};
+    if (self->program->reduction) {
+        PyObject *result = NULL;
+        PyObject *values = PyTuple_GET_ITEM(args, self->program->iterable);
+        int status = run_tuple_reduction(self->program, values, &poll, &result);
+        if (!status)
+            Py_RETURN_NOTIMPLEMENTED;
+        if (status > 0)
+            INCREMENT(entered_count);
+        return result;
+    }
     int count = self->locals + self->maxstack + 1;
     Slot small[48], *slots = count <= 48 ? small : PyMem_Malloc(count * sizeof(Slot));
     if (!slots)
@@ -40,10 +54,6 @@ static PyObject *invoke(Compiled *self, PyObject *args, PyObject *kwargs)
     }
     for (int i = self->nargs; i < self->locals; i++)
         slots[i] = (Slot){0, UINTPTR_MAX};
-    uintptr_t events = 0;
-    /* On releases without direct access to the evaluator's pending-event
-     * word, bound speculative work before replaying in CPython. */
-    PollState poll = {&events, 65536};
     if (!run_program(p, slots, slots + self->locals, &poll))
         goto fallback;
     result = box(p, slots[0]);
