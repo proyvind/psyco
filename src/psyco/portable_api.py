@@ -4,9 +4,11 @@ import functools
 import sys
 import types
 import weakref
+from _thread import RLock
 
 from . import _check_depth, _psyco
 from .compiler import lower
+from ._support import copy_function, functions
 
 
 class error(Exception):
@@ -16,26 +18,11 @@ class error(Exception):
 _originals = weakref.WeakKeyDictionary()
 _bound = weakref.WeakKeyDictionary()
 _counts = weakref.WeakKeyDictionary()
-_disabled = set()
+# Code objects compare by value. Binding and disabling apply to their identity.
+_disabled = weakref.WeakValueDictionary()
+_automatic = weakref.WeakSet()
 _threshold = 0
-
-
-def _targets(obj):
-    if isinstance(obj, types.MethodType):
-        obj = obj.__func__
-    if isinstance(obj, types.FunctionType):
-        return (obj,)
-    if isinstance(obj, (type, types.ModuleType)):
-        out = []
-        for fn in vars(obj).values():
-            if isinstance(fn, (classmethod, staticmethod)):
-                fn = fn.__get__(None, obj)
-                if isinstance(fn, types.MethodType):
-                    fn = fn.__func__
-            if isinstance(fn, types.FunctionType):
-                out.append(fn)
-        return out
-    raise TypeError("expected a function, method, class or module")
+_binding_lock = RLock()
 
 
 def _monitored(code):
@@ -53,18 +40,10 @@ def _monitored(code):
 
 def _specialize(fn):
     code = fn.__code__
-    if code in _disabled:
+    if id(code) in _disabled:
         return None
     plan = lower(code)
     return None if plan is None else _psyco._compile(code, plan)
-
-
-def _bare_copy(fn):
-    other = types.FunctionType(
-        fn.__code__, fn.__globals__, fn.__name__, fn.__defaults__, fn.__closure__
-    )
-    other.__kwdefaults__ = fn.__kwdefaults__
-    return other
 
 
 def _dispatcher(original, compiled, owner=None):
@@ -79,38 +58,50 @@ def _dispatcher(original, compiled, owner=None):
     def invoke(*args, **kwargs):
         target = invoke if owner is None else owner()
         if target is not None:
-            original.__defaults__ = target.__defaults__
-            original.__kwdefaults__ = target.__kwdefaults__
+            defaults = target.__defaults__
+            kwdefaults = target.__kwdefaults__
+            if original.__defaults__ is not defaults:
+                original.__defaults__ = defaults
+            if original.__kwdefaults__ is not kwdefaults:
+                original.__kwdefaults__ = kwdefaults
         if marker:
             scope = original.__builtins__
-            if isinstance(scope, types.ModuleType):
-                scope = vars(scope)
             if (
-                "__in_psyco__" in original.__globals__
+                type(scope) is not dict
+                or type(original.__globals__) is not dict
+                or "__in_psyco__" in original.__globals__
                 or scope.get("__in_psyco__") is not False
             ):
                 return original(*args, **kwargs)
-        if code not in _disabled and not _monitored(code) and len(args) <= positional:
+        if _disabled and (
+            id(code) in _disabled
+            or (target is not None and id(target.__code__) in _disabled)
+        ):
+            return original(*args, **kwargs)
+        if not _monitored(code) and len(args) <= positional:
             params = args
             if kwargs or len(args) != nparams:
                 values = list(args) + [missing] * (nparams - len(args))
                 for key, value in kwargs.items():
-                    if key not in names:
+                    if type(key) is not str or key not in names:
                         return original(*args, **kwargs)
                     i = names.index(key)
                     if i < positional_only or values[i] is not missing:
                         return original(*args, **kwargs)
                     values[i] = value
-                defaults = original.__defaults__ or ()
-                first = positional - len(defaults)
+                defaults = original.__defaults__
+                first = (
+                    positional
+                    if defaults is None
+                    else positional - tuple.__len__(defaults)
+                )
+                kwdefaults = original.__kwdefaults__
                 for i in range(len(args), nparams):
                     if values[i] is missing:
                         if first <= i < positional:
-                            values[i] = defaults[i - first]
-                        elif i >= positional:
-                            values[i] = (original.__kwdefaults__ or {}).get(
-                                names[i], missing
-                            )
+                            values[i] = tuple.__getitem__(defaults, i - first)
+                        elif i >= positional and kwdefaults is not None:
+                            values[i] = dict.get(kwdefaults, names[i], missing)
                         if values[i] is missing:
                             return original(*args, **kwargs)
                 params = values
@@ -121,6 +112,10 @@ def _dispatcher(original, compiled, owner=None):
 
     invoke.__defaults__ = original.__defaults__
     invoke.__kwdefaults__ = original.__kwdefaults__
+
+    if owner is None:
+        # Give each proxy a code object that cannotcompile() can select independently.
+        invoke.__code__ = invoke.__code__.replace()
     return invoke
 
 
@@ -142,7 +137,7 @@ def proxy(fn, rec=None):
     if not isinstance(fn, types.FunctionType):
         raise TypeError("expected a Python function")
     compiled = _specialize(fn)
-    p = _bare_copy(fn)
+    p = copy_function(fn, fn.__code__)
     if compiled is not None:
         p = _dispatcher(p, compiled)
     functools.update_wrapper(p, fn)
@@ -158,59 +153,85 @@ def unproxy(fn):
     return _originals[fn]
 
 
+def _bind(fn, automatic):
+    pair = _bound.get(fn)
+    if pair:
+        if fn.__code__ is pair[1]:
+            if not automatic:
+                _automatic.discard(fn)
+            return
+        _unbind(fn)
+    compiled = _specialize(fn)
+    if compiled is None:
+        return
+    original = copy_function(fn, fn.__code__)
+    invoke = _dispatcher(original, compiled, weakref.ref(fn))
+    trampoline = _trampoline(invoke)
+    fn.__code__ = trampoline
+    _bound[fn] = original, trampoline
+    if automatic:
+        _automatic.add(fn)
+
+
 def bind(obj, rec=None):
     _check_depth(rec)
-    for fn in _targets(obj):
-        if fn in _bound:
-            continue
-        compiled = _specialize(fn)
-        if compiled is None:
-            continue
-        original = _bare_copy(fn)
-        trampoline = _trampoline(_dispatcher(original, compiled, weakref.ref(fn)))
-        fn.__code__ = trampoline
-        _bound[fn] = original, trampoline
+    with _binding_lock:
+        for fn in functions(obj):
+            _bind(fn, automatic=False)
+
+
+def _unbind(fn):
+    _automatic.discard(fn)
+    pair = _bound.pop(fn, None)
+    if pair and fn.__code__ is pair[1]:
+        fn.__code__ = pair[0].__code__
 
 
 def unbind(obj):
-    for fn in _targets(obj):
-        pair = _bound.pop(fn, None)
-        if pair and fn.__code__ is pair[1]:
-            fn.__code__ = pair[0].__code__
+    with _binding_lock:
+        for fn in functions(obj):
+            _unbind(fn)
 
 
 def cannotcompile(obj):
-    if isinstance(obj, types.CodeType):
-        _disabled.add(obj)
-    else:
-        for fn in _targets(obj):
+    with _binding_lock:
+        if isinstance(obj, types.CodeType):
+            _disabled[id(obj)] = obj
+            return
+        for fn in functions(obj):
             pair = _bound.get(fn)
-            _disabled.add(pair[0].__code__ if pair else fn.__code__)
-            unbind(fn)
+            code = pair[0].__code__ if pair and fn.__code__ is pair[1] else fn.__code__
+            _disabled[id(code)] = code
+            _unbind(fn)
 
 
 def _discover(frame, event, arg):
     if event != "call" or not _threshold:
         return
     code = frame.f_code
-    fn = frame.f_globals.get(code.co_name)
-    if (
-        not isinstance(fn, types.FunctionType)
-        or fn.__code__ is not code
-        or fn in _bound
-    ):
+    fn = dict.get(frame.f_globals, code.co_name)
+    if not isinstance(fn, types.FunctionType) or fn.__code__ is not code:
         return
-    module = fn.__module__ or ""
-    if module == "psyco" or module.startswith("psyco."):
+    module = fn.__module__
+    if type(module) is str and (module == "psyco" or module.startswith("psyco.")):
         return
-    hits = _counts.get(fn, 0)
-    if hits < 0:
-        return
-    hits += 1
-    _counts[fn] = hits
-    if hits >= _threshold:
-        _counts[fn] = -1
-        bind(fn)
+    with _binding_lock:
+        if not _threshold or fn.__code__ is not code:
+            return
+        pair = _bound.get(fn)
+        if pair:
+            if code is pair[1]:
+                return
+            _unbind(fn)
+            _counts.pop(fn, None)
+        hits = _counts.get(fn, 0)
+        if hits < 0:
+            return
+        hits += 1
+        _counts[fn] = hits
+        if hits >= _threshold:
+            _counts[fn] = -1
+            _bind(fn, automatic=True)
 
 
 def profile(*, threshold=8):
@@ -219,8 +240,9 @@ def profile(*, threshold=8):
         raise ValueError("expected a positive threshold")
     if sys.getprofile() not in (None, _discover):
         raise error("another profiler is active")
-    _threshold = threshold
-    sys.setprofile(_discover)
+    with _binding_lock:
+        sys.setprofile(_discover)
+        _threshold = threshold
 
 
 def full():
@@ -229,6 +251,10 @@ def full():
 
 def stop():
     global _threshold
-    _threshold = 0
-    if sys.getprofile() is _discover:
-        sys.setprofile(None)
+    with _binding_lock:
+        _threshold = 0
+        if sys.getprofile() is _discover:
+            sys.setprofile(None)
+        for fn in list(_automatic):
+            _unbind(fn)
+        _counts.clear()

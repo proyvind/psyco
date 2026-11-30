@@ -5,6 +5,7 @@
 #include <code.h>
 #endif
 #include "native.h"
+#include "function.h"
 
 typedef struct {
     PyObject_HEAD Program *program;
@@ -97,7 +98,8 @@ static PyObject *stats(PyObject *m, PyObject *ignored)
 {
     return Py_BuildValue("(KK)", COUNT(compiled_count), COUNT(entered_count));
 }
-static PyMethodDef methods[] = {{"_compile", compile_plan, METH_VARARGS, NULL},
+static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, NULL},
+                                {"_compile", compile_plan, METH_VARARGS, NULL},
                                 {"native_stats", stats, METH_NOARGS, NULL},
                                 {NULL}};
 static struct PyModuleDef module = {PyModuleDef_HEAD_INIT, "_psyco", NULL, -1, methods};
