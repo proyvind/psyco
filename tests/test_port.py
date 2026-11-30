@@ -29,6 +29,24 @@ def test_native_execution():
     assert psyco.unproxy(f) is xor_loop
 
 
+if getattr(sys.implementation, "_multiarch", "").startswith("mips"):
+    @verify
+    def test_mips_backend():
+        family = "mips64" if sys.maxsize > 2**32 else "mips"
+        suffix = "el" if sys.byteorder == "little" else ""
+        assert psyco._psyco.PROCESSOR == family + suffix
+
+        # 5,700 operations exceed a 16-bit byte offset even with o32 OpCalls.
+        namespace = {}
+        body = "    x = -x\n    x = ~x\n" * 950
+        exec("def f(x):\n" + body + "    return x * 7\n", namespace)
+        fast = psyco.proxy(namespace["f"])
+        start = 0x102030405060708
+        before = psyco._psyco.native_stats()[1]
+        assert fast(start) == (start - 950) * 7
+        assert psyco._psyco.native_stats()[1] > before
+
+
 @verify
 def test_wide_integers_across_jumps():
     def step(value, n):

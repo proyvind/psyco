@@ -174,6 +174,8 @@ static void patch_site(unsigned char *out, uint32_t offset)
     memcpy(&a, out, 4);
     memcpy(&b, out + 4, 4);
 #ifdef __mips__
+    /* The assembler emits target-endian instructions. Patch the low 16 bits
+     * of each native instruction word, in LUI/ORI execution order. */
     a |= offset >> 16;
     b |= offset & 65535;
 #else

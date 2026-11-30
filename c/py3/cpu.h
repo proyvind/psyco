@@ -9,5 +9,11 @@
 #elif defined(__sparc__)
 #define PSYCO_CPU sizeof(void *) == 8 ? "sparc64" : "sparc"
 #elif defined(__mips__)
-#define PSYCO_CPU sizeof(void *) == 8 ? "mips64" : "mips"
+#if defined(__MIPSEL__)
+#define PSYCO_CPU (sizeof(void *) == 8 ? "mips64el" : "mipsel")
+#elif defined(__MIPSEB__)
+#define PSYCO_CPU (sizeof(void *) == 8 ? "mips64" : "mips")
+#else
+#error "Unknown MIPS target byte order"
+#endif
 #endif
