@@ -26,6 +26,9 @@ typedef struct Program {
 #if !INLINE_NATIVE
     OpCall *calls;
 #endif
+#if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
+    int (*scalar)(int64_t, const Slot *, int64_t *);
+#endif
     void *page;
     size_t bytes;
     int uses_marker;
@@ -457,8 +460,16 @@ static void emit_instructions(Program *p, const Instruction *ins, int count)
     }
 }
 
+#if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
+#include "scalar.h"
+#endif
+
 static int emit_program(Program *p, Instruction *ins, int count, size_t bytes, int *worklist)
 {
+#if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
+    unsigned char scalar[SCALAR_BYTES];
+    size_t leaf = scalar_code(scalar, ins, count, p->floating);
+#endif
 #if INLINE_NATIVE
     CounterLoop loop = {0};
     if (!p->floating)
@@ -469,10 +480,21 @@ static int emit_program(Program *p, Instruction *ins, int count, size_t bytes, i
     else if (!p->floating)
         bytes = fuse_compare_branches(ins, count, worklist);
 #endif
+#if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
+    size_t leaf_offset = (bytes + 15) & ~(size_t)15;
+    if (leaf)
+        bytes = leaf_offset + leaf;
+#endif
     unsigned char *base =
         mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (base == MAP_FAILED)
         return 0;
+#if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
+    if (leaf) {
+        memcpy(base + leaf_offset, scalar, leaf);
+        p->scalar = (int (*)(int64_t, const Slot *, int64_t *))(base + leaf_offset);
+    }
+#endif
     p->page = base;
     p->bytes = bytes;
     memcpy(base, vm_entry_start, FRAGMENT_SIZE(entry));

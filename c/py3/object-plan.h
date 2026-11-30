@@ -5,30 +5,43 @@
 
 typedef struct {
     unsigned int version, keys;
-    Py_ssize_t index;
-    PyObject *target;
+    uint32_t values_offset;
+    unsigned way;
+    union {
+        Py_ssize_t index;
+        PyObject *target;
+    };
 } ObjectLayout;
 
 typedef struct {
+    uint32_t version;
+    int nargs;
+    struct CodeState *state;
+    FieldLayout *fields;
+} ObjectCallTarget;
+
+typedef struct {
+    unsigned versions[4], next_layout;
     union {
         ObjectLayout layouts[4];
         struct {
-            unsigned int version;
-            Py_ssize_t index;
+            unsigned int version, builtin_version;
+            Py_ssize_t index, builtin_index;
+            PyObject **slot, **builtin_slot;
             int marker;
         } global;
-        struct {
-            uint32_t version;
-            struct CodeState *state;
-        } call;
+        ObjectCallTarget calls[4];
     };
-    unsigned int next_layout;
 } ObjectSite;
 
-typedef struct {
+typedef struct ObjectOp {
     uint16_t offset, target, arg, site;
-    uint16_t op;
+    uint16_t op, fall;
     const void *handler;
+    struct ObjectOp *fallthrough, *taken;
+    ObjectSite *cache;
+    ObjectLayout primary;
+    PyObject *name; /* Borrowed from the owning code object. */
 } ObjectOp;
 
 typedef struct {
@@ -59,14 +72,76 @@ enum {
     SET_CONSTANT_FIELD,
     SET_LOCAL_FIELD,
     CHECK_INSTANCE,
-    WALK_FIELD
+    WALK_FIELD,
+    LOCAL_ARG_METHOD,
+    LOCAL_PAIR_METHOD,
+    LOCAL_PAIR_FIELD_METHOD,
+    STACK_TO_LOCAL_FIELD,
+    FIELD_TO_FIELD,
+    UPDATE_LOCAL_FIELD,
+    UPDATE_GLOBAL_FIELD,
+    LOCAL_FIELD_ARG_METHOD,
+    GLOBAL_ARG_METHOD,
+    VALUE_COMPARE_BRANCH,
+    LOCAL_FIELD_STORE_TEST
 };
+
+enum { VALUE_LOCAL = 1, VALUE_GLOBAL, VALUE_INT, VALUE_CONST, VALUE_FIELD = 8 };
+
+static unsigned compare_source(const ObjectOp *op, unsigned left)
+{
+    unsigned kind;
+    switch (op->op) {
+    case LOAD_FAST_BORROW:
+        kind = VALUE_LOCAL;
+        break;
+    case LOAD_GLOBAL:
+        if (op->arg & 1)
+            return 0;
+        kind = VALUE_GLOBAL;
+        break;
+    case LOAD_SMALL_INT:
+        kind = VALUE_INT;
+        break;
+    case LOAD_CONST:
+        kind = VALUE_CONST;
+        break;
+    default:
+        return 0;
+    }
+    if (left > 1 && op[1].op == LOAD_ATTR && !(op[1].arg & 1))
+        kind |= VALUE_FIELD;
+    return kind;
+}
 
 static void fuse_objects(ObjectPlan *p)
 {
     for (unsigned i = 0; i + 1 < p->count; i++) {
         ObjectOp *op = p->ops + i;
         int next = op[1].op;
+        if ((op->op == LOAD_FAST_BORROW || (op->op == LOAD_GLOBAL && !(op->arg & 1))) && i + 6 < p->count &&
+            next == COPY && op[1].arg == 1 && op[2].op == LOAD_ATTR && !(op[2].arg & 1) &&
+            op[3].op == LOAD_SMALL_INT && op[4].op == BINARY_OP && op[5].op == SWAP && op[5].arg == 2 &&
+            op[6].op == STORE_ATTR && op[6].arg == (op[2].arg >> 1) &&
+            (op[4].arg == NB_INPLACE_ADD || op[4].arg == NB_INPLACE_SUBTRACT ||
+             (op[4].arg == NB_INPLACE_FLOOR_DIVIDE && op[3].arg == 2))) {
+            op->op = op->op == LOAD_GLOBAL ? UPDATE_GLOBAL_FIELD : UPDATE_LOCAL_FIELD;
+            continue;
+        }
+        /* A guarded comparison can consume both operands without ever
+         * publishing temporary owned references on the Python stack. */
+        unsigned left = compare_source(op, p->count - i);
+        unsigned j = i + 1 + !!(left & VALUE_FIELD);
+        if (left && j < p->count) {
+            unsigned right = compare_source(p->ops + j, p->count - j);
+            unsigned k = j + 1 + !!(right & VALUE_FIELD);
+            if (right && k + 1 < p->count && p->ops[k].op == COMPARE_OP &&
+                (p->ops[k + 1].op == POP_JUMP_IF_TRUE || p->ops[k + 1].op == POP_JUMP_IF_FALSE)) {
+                op->op = VALUE_COMPARE_BRANCH;
+                op->target = left | (right << 4);
+                continue;
+            }
+        }
         /* while node is not None: previous = node; node = previous.link */
         if (i + 8 < p->count && op->op == LOAD_FAST_BORROW && next == POP_JUMP_IF_NONE &&
             op[1].target == i + 9 && op[2].op == NOT_TAKEN && op[3].op == LOAD_FAST &&
@@ -94,6 +169,42 @@ static void fuse_objects(ObjectPlan *p)
             op->op = SET_LOCAL_FIELD;
             continue;
         }
+        if (op->op == LOAD_FAST_BORROW && next == STORE_ATTR) {
+            op->op = STACK_TO_LOCAL_FIELD;
+            continue;
+        }
+        if (op->op == LOAD_FAST_BORROW && next == LOAD_ATTR && i + 3 < p->count) {
+            if (!(op[1].arg & 1) && op[2].op == LOAD_FAST_BORROW && op[3].op == STORE_ATTR) {
+                op->op = FIELD_TO_FIELD;
+                continue;
+            }
+            if (op[1].arg & 1) {
+                if (op[2].op == LOAD_GLOBAL && !(op[2].arg & 1) && op[3].op == CALL && op[3].arg == 1) {
+                    op->op = GLOBAL_ARG_METHOD;
+                    continue;
+                }
+                if (i + 4 < p->count && op[2].op == LOAD_FAST_BORROW && op[3].op == LOAD_ATTR &&
+                    !(op[3].arg & 1) && op[4].op == CALL && op[4].arg == 1) {
+                    op->op = LOCAL_FIELD_ARG_METHOD;
+                    continue;
+                }
+                if (op[2].op == LOAD_FAST_BORROW && op[3].op == CALL && op[3].arg == 1) {
+                    op->op = LOCAL_ARG_METHOD;
+                    continue;
+                }
+                if (op[2].op == LOAD_FAST_BORROW_LOAD_FAST_BORROW) {
+                    if (op[3].op == CALL && op[3].arg == 2) {
+                        op->op = LOCAL_PAIR_METHOD;
+                        continue;
+                    }
+                    if (i + 4 < p->count && op[3].op == LOAD_ATTR && !(op[3].arg & 1) && op[4].op == CALL &&
+                        op[4].arg == 2) {
+                        op->op = LOCAL_PAIR_FIELD_METHOD;
+                        continue;
+                    }
+                }
+            }
+        }
         if (op->op == LOAD_FAST && next == STORE_FAST) {
             op->op = LOCAL_COPY;
         } else if (op->op == LOAD_FAST_BORROW) {
@@ -104,7 +215,10 @@ static void fuse_objects(ObjectPlan *p)
             if (op[1].arg & 1) {
                 op->op = i + 2 < p->count && op[2].op == CALL && !op[2].arg ? LOCAL_CALL0 : LOCAL_METHOD;
             } else if (i + 2 < p->count && op[2].op == STORE_FAST) {
-                op->op = LOCAL_FIELD_STORE;
+                op->op = i + 4 < p->count && op[3].op == LOAD_FAST_BORROW && op[3].arg == op[2].arg &&
+                                 (op[4].op == POP_JUMP_IF_NONE || op[4].op == POP_JUMP_IF_NOT_NONE)
+                             ? LOCAL_FIELD_STORE_TEST
+                             : LOCAL_FIELD_STORE;
             } else if (i + 2 < p->count &&
                        (op[2].op == POP_JUMP_IF_NONE || op[2].op == POP_JUMP_IF_NOT_NONE)) {
                 op->op = LOCAL_FIELD_NONE_BRANCH;
@@ -352,7 +466,21 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
     }
     if (!verify_objects(p, code->co_stacksize))
         goto reject;
-    fuse_objects(p);
+
+    /* Only skip forward edges: a loop backedge remains an event safepoint. */
+    for (unsigned i = 0; i < p->count; i++) {
+        unsigned dest = i + 1;
+        for (unsigned steps = 0; dest < p->count && steps < p->count; steps++) {
+            unsigned op = decoded[dest].op;
+            if (op == NOT_TAKEN || op == NOP)
+                dest++;
+            else if (op == JUMP_FORWARD)
+                dest = decoded[dest].target;
+            else
+                break;
+        }
+        decoded[i].fall = dest;
+    }
     p->sites = PyMem_Calloc(sites, sizeof(ObjectSite));
     if (!p->sites) {
         PyErr_NoMemory();
@@ -360,14 +488,42 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
     }
     for (int i = 0; i < count; i++) {
         ObjectOp *op = &p->ops[i];
-        if (op->op == LOAD_GLOBAL || op->op == GLOBAL_BOOL_BRANCH || op->op == CHECK_INSTANCE) {
+        op->cache = p->sites + op->site;
+        if (op->op == LOAD_GLOBAL || op->op == LOAD_ATTR || op->op == STORE_ATTR)
+            op->name = PyTuple_GET_ITEM(code->co_names, op->op == STORE_ATTR ? op->arg : op->arg >> 1);
+        if (op->op == LOAD_GLOBAL) {
             PyObject *name = PyTuple_GET_ITEM(code->co_names, op->arg >> 1);
             p->sites[op->site].global.marker = PyUnicode_CompareWithASCIIString(name, "__in_psyco__") == 0;
         }
     }
+    fuse_objects(p);
     Py_DECREF(bytes);
     ObjectPlan *small = PyMem_Realloc(p, sizeof(*p) + count * sizeof(ObjectOp));
-    return small ? small : p;
+    if (small)
+        p = small;
+    for (int i = 0; i < count; i++) {
+        ObjectOp *op = &p->ops[i];
+        op->fallthrough = p->ops + op->fall;
+        switch (op->op) {
+        case LOCAL_CALL0:
+            op->target = i + 2;
+            break;
+        case LOCAL_ARG_METHOD:
+        case LOCAL_PAIR_METHOD:
+        case GLOBAL_ARG_METHOD:
+            op->target = i + 3;
+            break;
+        case LOCAL_FIELD_ARG_METHOD:
+        case LOCAL_PAIR_FIELD_METHOD:
+            op->target = i + 4;
+            break;
+        }
+
+        /* Literal fusions may use the target field to hold an opcode. */
+        if (op->target < count)
+            op->taken = p->ops + op->target;
+    }
+    return p;
 reject:
     free_objects(p);
     Py_DECREF(bytes);

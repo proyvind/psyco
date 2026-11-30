@@ -1,7 +1,11 @@
 """Choose the native extension for the CPython ABI that will load it."""
 
+import os
+import shutil
+import subprocess
 import sys
 import sysconfig
+import tempfile
 from pathlib import Path
 
 from setuptools import Extension, setup
@@ -12,7 +16,71 @@ class BuildExt(build_ext):
     def build_extensions(self):
         if sys.platform != "linux" or sys.implementation.name != "cpython":
             raise RuntimeError("Psyco requires CPython on Linux")
-        super().build_extensions()
+        mode = os.environ.get("PSYCO_PGO", "auto")
+        if mode not in {"auto", "0", "1"}:
+            raise RuntimeError("PSYCO_PGO must be auto, 0 or 1")
+        if mode == "0" or (mode == "auto" and not frame_backend):
+            return super().build_extensions()
+
+        # Only run an instrumented binary when the compiler targets this
+        # interpreter. Other targets continue to use the ordinary build.
+        native = sysconfig.get_platform() == self.plat_name and not os.environ.get("_PYTHON_HOST_PLATFORM")
+        macros = ""
+        if frame_backend and native and self.compiler.compiler_type == "unix":
+            command = [*self.compiler.compiler_so, "-dM", "-E", "-x", "c", "-"]
+            result = subprocess.run(command, input="", text=True, capture_output=True)
+            if result.returncode == 0:
+                macros = result.stdout
+        machine = os.uname().machine
+        target_macro = {"x86_64": "__x86_64__", "aarch64": "__aarch64__"}.get(machine)
+        supported = (
+            target_macro is not None
+            and f"#define {target_macro} 1" in macros
+            and "#define __LP64__ 1" in macros
+            and "#define __GNUC__ " in macros
+            and "#define __clang__ " not in macros
+        )
+        if supported:
+            self.build_profiled()
+        elif mode == "1":
+            raise RuntimeError("PSYCO_PGO=1 requires native GCC on x86-64 or AArch64 with CPython 3.15 GIL")
+        else:
+            super().build_extensions()
+
+    def build_profiled(self):
+        root = Path(__file__).resolve().parent
+        extension, = self.extensions
+        compile_args = extension.extra_compile_args
+        link_args = extension.extra_link_args
+        lib, temp = self.build_lib, self.build_temp
+        force, compiler_force = self.force, self.compiler.force
+        with tempfile.TemporaryDirectory(prefix="psyco-pgo-") as scratch:
+            try:
+                stage = Path(scratch) / "stage"
+                self.build_lib = str(stage)
+                self.build_temp = str(Path(scratch) / "objects")
+                self.force = self.compiler.force = True
+                extension.extra_compile_args = [*compile_args, "-fprofile-generate"]
+                extension.extra_link_args = [*link_args, "-fprofile-generate"]
+                super().build_extensions()
+                for path in (root / "src" / "psyco").glob("*.py"):
+                    shutil.copy2(path, stage / "psyco" / path.name)
+                # Isolated subprocesses import the instrumented build throughout,
+                # including from tests that create additional interpreters.
+                run = ("import runpy, sys; sys.path.insert(0, sys.argv[1]); "
+                       "runpy.run_path(sys.argv[2], run_name='__main__')")
+                for script in ("tests/test_port.py", "tools/pgo_train.py"):
+                    subprocess.run([sys.executable, "-I", "-S", "-c", run, str(stage),
+                                    str(root / script)], check=True)
+                self.build_lib = lib
+                extension.extra_compile_args = [*compile_args, "-fprofile-use", "-fprofile-correction",
+                                                "-Werror=missing-profile"]
+                extension.extra_link_args = link_args
+                super().build_extensions()
+            finally:
+                self.build_lib, self.build_temp = lib, temp
+                self.force, self.compiler.force = force, compiler_force
+                extension.extra_compile_args, extension.extra_link_args = compile_args, link_args
 
 
 frame_backend = sys.version_info[:2] == (3, 15) and not sysconfig.get_config_var(

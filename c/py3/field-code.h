@@ -1,9 +1,9 @@
-/* A reader takes (inline values, per-type field indices, True, False) and
+/* A reader has the field offsets of one validated type layout and
  * returns a borrowed object or NULL to replay in Python. Each fragment
  * either returns or falls through to the next field of the expression. */
 #include "../ivm/asm-fragment.h"
 #if defined(__x86_64__)
-VM_ASM_FRAGMENT(field_load, "movzbl (%rsi),%eax\ninc %rsi\nmov (%rdi,%rax,8),%rax");
+VM_ASM_FRAGMENT(field_load, "mov 0x12345678(%rdi),%rax");
 VM_ASM_FRAGMENT(field_negate, "cmp %rdx,%rax\nje 1f\ncmp %rcx,%rax\njne 2f\n"
                               "mov %rdx,%rax\njmp 3f\n1: mov %rcx,%rax\njmp 3f\n2: xor %eax,%eax\nret\n3:");
 #define FIELD_STOP(name, stop, next) VM_ASM_FRAGMENT(name, "cmp " next ",%rax\nje 2f\n" \
@@ -12,7 +12,7 @@ FIELD_STOP(field_true, "%rdx", "%rcx");
 FIELD_STOP(field_false, "%rcx", "%rdx");
 VM_ASM_FRAGMENT(field_return, "ret");
 #elif defined(__aarch64__)
-VM_ASM_FRAGMENT(field_load, "ldrb w9,[x1],#1\nldr x9,[x0,x9,lsl #3]");
+VM_ASM_FRAGMENT(field_load, "ldr x9,[x0,#0]");
 VM_ASM_FRAGMENT(field_negate, "cmp x9,x2\nb.eq 1f\ncmp x9,x3\nb.ne 2f\n"
                               "mov x9,x2\nb 3f\n1: mov x9,x3\nb 3f\n2: mov x0,xzr\nret\n3:");
 #define FIELD_STOP(name, stop, next) VM_ASM_FRAGMENT(name, "cmp x9," next "\nb.eq 2f\n" \
@@ -29,7 +29,7 @@ typedef struct {
 } FieldFragment;
 #define FIELD_FRAGMENT(name) (FieldFragment){vm_##name##_start, vm_##name##_end}
 
-static void emit_field_reader(FieldPlan *p)
+static void emit_field_reader(FieldPlan *p, FieldLayout *layout)
 {
     FieldFragment parts[1 + 3 * MAX_FIELDS];
     int n = 0;
@@ -53,9 +53,22 @@ static void emit_field_reader(FieldPlan *p)
     if (page == MAP_FAILED)
         return;
     unsigned char *out = page;
+    unsigned field = 0;
     for (int i = 0; i < n; i++) {
         size_t size = (uintptr_t)parts[i].end - (uintptr_t)parts[i].begin;
         memcpy(out, parts[i].begin, size);
+        if (parts[i].begin == vm_field_load_start) {
+            uint32_t index = layout->indices[field++];
+#ifdef __x86_64__
+            uint32_t displacement = index * sizeof(PyObject *);
+            memcpy(out + size - sizeof(displacement), &displacement, sizeof(displacement));
+#else
+            uint32_t word;
+            memcpy(&word, out, sizeof(word));
+            word |= index << 10;
+            memcpy(out, &word, sizeof(word));
+#endif
+        }
         out += size;
     }
     __builtin___clear_cache((char *)page, (char *)out);
@@ -63,7 +76,7 @@ static void emit_field_reader(FieldPlan *p)
         munmap(page, bytes);
         return;
     }
-    p->reader = (FieldReader)page;
-    p->bytes = bytes;
+    layout->reader = (FieldReader)page;
+    layout->bytes = bytes;
 }
 #undef FIELD_FRAGMENT

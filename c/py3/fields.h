@@ -4,23 +4,28 @@
 enum { MAX_FIELDS = 8, FIELD_CACHE_SIZE = 4 };
 enum { FIELD_NEGATE = 1, FIELD_RETURN_TRUE = 2, FIELD_RETURN_FALSE = 4 };
 
+typedef PyObject *(*FieldReader)(PyObject **, const uint8_t *, PyObject *, PyObject *);
+
 typedef struct {
     unsigned int version;
     int required;
     uint8_t indices[MAX_FIELDS];
-} FieldLayout;
-
-typedef PyObject *(*FieldReader)(PyObject **, const uint8_t *, PyObject *, PyObject *);
-
-typedef struct {
 #if INLINE_NATIVE
     FieldReader reader;
     size_t bytes;
 #endif
+} FieldLayout;
+
+typedef struct {
     PyObject *terms, *global;
     int index_arg, guard_none;
     int count, writes, return_self;
-    unsigned int next;
+    unsigned next;
+#if INLINE_NATIVE
+    unsigned readers_emitted;
+#endif
+    uint32_t global_version;
+    Py_ssize_t global_index;
     FieldLayout layouts[FIELD_CACHE_SIZE];
     union {
         unsigned char flags[MAX_FIELDS];
@@ -84,10 +89,6 @@ static FieldPlan *compile_fields(PyCodeObject *code, PyObject *plan)
     }
     Py_XINCREF(p->global);
     p->terms = Py_NewRef(terms);
-#if INLINE_NATIVE
-    if (!writes && p->count > 1)
-        emit_field_reader(p);
-#endif
     return p;
 reject:
     PyMem_Free(p);
@@ -98,8 +99,9 @@ static void free_fields(FieldPlan *p)
 {
     if (p) {
 #if INLINE_NATIVE
-        if (p->reader)
-            munmap((void *)p->reader, p->bytes);
+        for (int i = 0; i < FIELD_CACHE_SIZE; i++)
+            if (p->layouts[i].reader)
+                munmap((void *)p->layouts[i].reader, p->layouts[i].bytes);
 #endif
         Py_XDECREF(p->global);
         Py_DECREF(p->terms);
@@ -131,8 +133,62 @@ static FieldLayout *resolve_fields(FieldPlan *p, PyTypeObject *type)
             found.required = (int)k + 1;
     }
     FieldLayout *layout = &p->layouts[p->next++ % FIELD_CACHE_SIZE];
+#if INLINE_NATIVE
+    if (layout->reader)
+        munmap((void *)layout->reader, layout->bytes);
+    /* A megamorphic method must not map a fresh executable page on every
+     * cache miss. Later layouts use the same checked C field operations. */
+    if (!p->writes && p->count > 1 && p->readers_emitted < FIELD_CACHE_SIZE) {
+        p->readers_emitted++;
+        emit_field_reader(p, &found);
+    }
+#endif
     *layout = found;
     return layout;
+}
+
+/* A hit returns a borrowed reference held by the receiver, its fields,
+ * or its indexed container. The caller acquires it only if it escapes. */
+static inline PyObject *run_resolved_fields(FieldPlan *p, PyObject *obj, PyDictValues *values,
+                                            const FieldLayout *layout)
+{
+    if (p->writes) {
+        if (_PyObject_GetManagedDict(obj))
+            return NULL;
+        /* Check every old value before the first write. Replacing an object
+         * with a finalizer must run with a visible, correctly positioned frame. */
+        for (int i = 0; i < p->count; i++) {
+            int k = layout->indices[i];
+            PyObject *old = values->values[k];
+            if (old && old != Py_None && old != Py_True && old != Py_False)
+                return NULL;
+        }
+        for (int i = 0; i < p->count; i++) {
+            int k = layout->indices[i];
+            if (!values->values[k])
+                _PyDictValues_AddToInsertionOrder(values, k);
+            /* The old and new values were restricted to immortal singletons. */
+            values->values[k] = p->action.values[i];
+        }
+        return p->return_self ? obj : Py_None;
+    }
+#if INLINE_NATIVE
+    if (layout->reader)
+        return layout->reader(values->values, layout->indices, Py_True, Py_False);
+#endif
+    for (int i = 0; i < p->count; i++) {
+        int k = layout->indices[i];
+        PyObject *value = values->values[k];
+        unsigned int flags = p->action.flags[i];
+        if (!flags)
+            return value;
+        if (value != Py_True && value != Py_False)
+            return NULL;
+        int truth = (value == Py_True) ^ (flags & FIELD_NEGATE);
+        if (i + 1 == p->count || (truth ? flags & FIELD_RETURN_TRUE : flags & FIELD_RETURN_FALSE))
+            return truth ? Py_True : Py_False;
+    }
+    return NULL;
 }
 
 /* The GIL protects the layout and the inline values for this entire call.
@@ -143,7 +199,20 @@ static PyObject *run_fields(FieldPlan *p, PyObject *globals, const _PyStackRef *
     if (p->global) {
         if (!PyDict_CheckExact(globals) || !DK_IS_UNICODE(((PyDictObject *)globals)->ma_keys))
             return NULL;
-        obj = PyDict_GetItemWithError(globals, p->global);
+        PyDictObject *dict = (PyDictObject *)globals;
+        if (!dict->ma_values && p->global_version && p->global_version == dict->ma_keys->dk_version) {
+            obj = DK_UNICODE_ENTRIES(dict->ma_keys)[p->global_index].me_value;
+        } else {
+            obj = PyDict_GetItemWithError(globals, p->global);
+            if (obj && !dict->ma_values) {
+                uint32_t version = 0;
+                Py_ssize_t index = _PyDictKeys_StringLookupAndVersion(dict->ma_keys, p->global, &version);
+                if (index >= 0) {
+                    p->global_version = version;
+                    p->global_index = index;
+                }
+            }
+        }
         if (!obj)
             return NULL;
     } else {
@@ -185,42 +254,7 @@ static PyObject *run_fields(FieldPlan *p, PyObject *globals, const _PyStackRef *
         if (index < 0 || index >= length)
             return NULL;
         PyObject *item = PyList_CheckExact(seq) ? PyList_GET_ITEM(seq, index) : PyTuple_GET_ITEM(seq, index);
-        return item == Py_None && p->guard_none ? NULL : Py_NewRef(item);
+        return item == Py_None && p->guard_none ? NULL : item;
     }
-    if (p->writes) {
-        if (_PyObject_GetManagedDict(obj))
-            return NULL;
-        /* Check every old value before the first write. Replacing an object
-         * with a finalizer must run with a visible, correctly positioned frame. */
-        for (int i = 0; i < p->count; i++) {
-            int k = layout->indices[i];
-            PyObject *old = values->values[k];
-            if (old && old != Py_None && old != Py_True && old != Py_False)
-                return NULL;
-        }
-        for (int i = 0; i < p->count; i++) {
-            int k = layout->indices[i];
-            if (!values->values[k])
-                _PyDictValues_AddToInsertionOrder(values, k);
-            Py_XSETREF(values->values[k], Py_NewRef(p->action.values[i]));
-        }
-        return Py_NewRef(p->return_self ? obj : Py_None);
-    }
-#if INLINE_NATIVE
-    if (p->reader)
-        return Py_XNewRef(p->reader(values->values, layout->indices, Py_True, Py_False));
-#endif
-    for (int i = 0; i < p->count; i++) {
-        int k = layout->indices[i];
-        PyObject *value = values->values[k];
-        unsigned int flags = p->action.flags[i];
-        if (!flags)
-            return Py_XNewRef(value);
-        if (value != Py_True && value != Py_False)
-            return NULL;
-        int truth = (value == Py_True) ^ (flags & FIELD_NEGATE);
-        if (i + 1 == p->count || (truth ? flags & FIELD_RETURN_TRUE : flags & FIELD_RETURN_FALSE))
-            return PyBool_FromLong(truth);
-    }
-    return NULL;
+    return run_resolved_fields(p, obj, values, layout);
 }
