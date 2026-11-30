@@ -33,6 +33,13 @@ or pass the local source archive to pip. The compiler uses the ABI and byte
 order of the running CPython. On x86, a 32-bit CPython uses the i686 wheel
 even on a 64-bit kernel.
 
+Use the `mipsel` wheel directory for 32-bit little-endian o32 and
+`mips64el` for 64-bit little-endian n64. Keep these wheels separate from
+big-endian builds because the generic Linux wheel tags omit MIPS byte order. Free-threaded CPython
+3.13–3.15 uses a separate wheel for each minor release (for example,
+`cp315-cp315t`). With the matching directory supplied to `--find-links`,
+pip selects the ABI for the running interpreter automatically.
+
 ## Use
 
 ```python

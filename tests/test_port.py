@@ -1,7 +1,14 @@
 """Run directly on any supported Python 3 minor version, without pytest."""
 
 import sys
+
+gil_enabled = getattr(sys, "_is_gil_enabled", None)
+started_without_gil = gil_enabled is not None and not gil_enabled()
+
 import psyco
+
+if started_without_gil:
+    assert not gil_enabled(), "importing psyco enabled the GIL"
 
 
 def verify(test):
@@ -340,6 +347,35 @@ def test_observability():
         finally:
             mon.set_events(3, 0)
             mon.free_tool_id(3)
+
+
+if started_without_gil:
+    @verify
+    def test_shared_proxy_without_gil():
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+
+        def arithmetic(x, y):
+            return (x - y) * (x + y)
+
+        fast = psyco.proxy(arithmetic)
+        workers, rounds = 4, 256
+        start = Barrier(workers, timeout=60)
+
+        def worker(index):
+            assert not gil_enabled()
+            start.wait()
+            for i in range(rounds):
+                x, y = index * rounds + i + 1, i & 7
+                assert fast(x, y) == arithmetic(x, y)
+                assert fast(float(x), 0.5) == arithmetic(float(x), 0.5)
+            # Replay on CPython after integer overflow in the native helper.
+            assert fast(1 << 62, index) == arithmetic(1 << 62, index)
+
+        before = psyco._psyco.native_stats()[1]
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            list(pool.map(worker, range(workers)))
+        assert psyco._psyco.native_stats()[1] - before == 2 * workers * rounds
 
 
 @verify
