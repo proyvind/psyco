@@ -1,0 +1,41 @@
+name: Verify Psyco and CinderX on x86-64
+on:
+  push:
+    branches: [verify-pr-14-cinderx]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: bf71daa37a785f64ff4acebe01d8eab198ef1d10
+          path: old-source
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.15.2'
+      - name: Build in separate package directories
+        run: |
+          python -m pip install --no-deps --target "$RUNNER_TEMP/new" .
+          python -m pip install --no-deps --target "$RUNNER_TEMP/old" ./old-source
+          python -m pip install --target "$RUNNER_TEMP/cinderx" cinderx==2026.11.23.0
+          python -m pip install --target "$RUNNER_TEMP/deps" pyperformance==1.14.0
+      - name: Verify Psyco and run the warm benchmarks
+        run: |
+          PYTHONPATH="$RUNNER_TEMP/new" python -S tests/test_port.py
+          export BENCH_NEW="$RUNNER_TEMP/new" BENCH_OLD="$RUNNER_TEMP/old"
+          export BENCH_CINDERX="$RUNNER_TEMP/cinderx" BENCH_DEPS="$RUNNER_TEMP/deps"
+          python -S benchmarks/compare_cinderx.py --output "$RUNNER_TEMP/measurements.json"
+          cat "$RUNNER_TEMP/measurements.csv"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: psyco-cinderx-comparison
+          path: |
+            ${{ runner.temp }}/measurements.json
+            ${{ runner.temp }}/measurements.csv
