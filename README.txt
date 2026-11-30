@@ -3,8 +3,66 @@
 ======================================================================
 
 
-                             VERSION 1.6
-                             -----------
+PYTHON 3 PORT (1.7.0a1)
+------------------------
+
+Psyco specializes selected Python functions to machine code on Linux.
+Build it for the CPython interpreter that will load it, with that
+interpreter's development headers and a GNU C11 compiler with GCC-style
+assembler and integer overflow builtins. With pip, install and test with
+
+   python3.15 -m pip install .
+   python3.15 tests3/test_port.py
+
+For historical CPython releases that ship distutils, use the matching
+interpreter instead, for example
+
+   python3.0 setup.py install --user
+   python3.0 tests3/test_port.py
+
+Use psyco.proxy(f) to get a separately callable specialization, or
+psyco.bind(f) to enable it for existing references to f. psyco.full()
+enables automatic selection. psyco.profile(threshold=8) delays selection
+until the threshold is reached. psyco._psyco.native_stats() returns the
+number of successful compilations and native calls. Whole functions with
+supported integer arithmetic, bit operations, comparisons, branches and
+loops can run natively. Straight-line float operations include addition,
+subtraction, multiplication, division and negation. Other operand types,
+integer overflow and unsupported bytecode use the running CPython
+interpreter. This also handles generators, async functions, exceptions
+and newer syntax such as match statements and template strings.
+
+The regular CPython 3.15 build uses its per-interpreter frame evaluator.
+CPython 3.0 through 3.14 and free-threaded 3.15 use a function-call
+adapter. Automatic discovery with the adapter sees module-level functions
+in the thread that enabled profiling. Use explicit proxies or bindings for
+other call sites. Recursive compilation depth, the old compact object
+layout and historical profiler tuning options are pending on Python 3.
+
+Validation covered one CPython release in every 3.0 through 3.15 series
+on x86_64, plus free-threaded 3.15.2 on x86_64. The compiler and generated
+code ran on all of these targets with CPython 3.15.2:
+
+   x86_64, AArch64 (little-endian), ARMv6, ARMv7,
+   SPARC32plus (32-bit SPARC V9 ABI), SPARC64,
+   MIPS (big-endian o32), MIPS64 (big-endian n64).
+
+x86_64 ran on the host. The remaining targets ran under QEMU user mode.
+The original 32-bit i386 Psyco backend belongs to the Python 2 version.
+
+SOURCE HISTORY
+--------------
+
+The unmodified master, devel, nfs and py27 branches and upstream release
+tags preserve the imported Psyco history. main adds the Linux 64-bit port
+for CPython 2.6.9. python3 builds on main and selects a backend using the
+running Python version. The upstream sources are archived at
+
+   https://bitbucket-archive.softwareheritage.org/projects/ar/arigo/psyco.html
+   https://github.com/Techcable/psyco
+
+PYTHON 2 PORT (1.6)
+-------------------
 
 Psyco specializes Python bytecode at run time. This source distribution
 ports Psyco 1.6 to Linux x86-64 (System V AMD64) and little-endian

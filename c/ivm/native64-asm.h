@@ -3,11 +3,7 @@
  * of arithmetic operations, the accumulator, stack pointer, IR pointer and
  * condition stay in caller-saved registers. spill publishes them before a
  * helper call or return to the dispatcher. */
-#define VM_ASM_FRAGMENT(name, instructions) \
-    extern __attribute__((visibility("hidden"))) const unsigned char \
-        vm_##name##_start[], vm_##name##_end[]; \
-    __asm__(".pushsection .rodata\n.balign 8\nvm_" #name "_start:\n" \
-            instructions "\nvm_" #name "_end:\n.popsection\n")
+#include "asm-fragment.h"
 
 extern __attribute__((visibility("hidden"))) const unsigned char vm_callee[];
 

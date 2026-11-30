@@ -1,0 +1,366 @@
+"""Run directly on any supported Python 3 minor version, without pytest."""
+
+import sys
+import psyco
+
+
+def verify(test):
+    test()
+    print("ok", test.__name__)
+
+
+def xor_loop(n):
+    checksum = 0
+    while n > 0:
+        if n & 1:
+            checksum ^= n
+        else:
+            checksum += 2
+        n -= 1
+    return checksum
+
+
+@verify
+def test_native_execution():
+    f = psyco.proxy(xor_loop)
+    before = psyco._psyco.native_stats()[1]
+    assert f(1201) == xor_loop(1201)
+    assert psyco._psyco.native_stats()[1] > before
+    assert psyco.unproxy(f) is xor_loop
+
+
+@verify
+def test_integers_and_operators():
+    values = [
+        -(1 << 63),
+        -123,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        135,
+        (1 << 63) - 1,
+        1 << 150,
+        False,
+        True,
+    ]
+    for expr in (
+        "a+b",
+        "a-b",
+        "a*b",
+        "a&b",
+        "a|b",
+        "a^b",
+        "-a",
+        "~a",
+        "not a",
+        "a<b",
+        "a<=b",
+        "a==b",
+        "a!=b",
+        "a>=b",
+        "a>b",
+        "a and b",
+        "a or b",
+        "(a==b) ^ (a<=b)",
+        "a//b",
+        "a << b",
+    ):
+        fn = eval("lambda a,b:" + expr)
+        p = psyco.proxy(fn)
+        for a in values:
+            for b in values:
+                if expr == "a << b" and b > 160:
+                    continue
+
+                def observe(f):
+                    try:
+                        r = f(a, b)
+                    except Exception as e:
+                        return type(e), e.args
+                    return type(r), r
+
+                assert observe(p) == observe(fn), (expr, a, b, observe(p), observe(fn))
+    for fn in (lambda x: x, lambda x: 987654):
+        p = psyco.proxy(fn)
+        value = int("9999999")
+        assert p(value) is fn(value)
+
+
+@verify
+def test_floats_and_compilation_marker():
+    def arithmetic(a, b):
+        return -(a * b + a / b) - 0.5
+
+    f = psyco.proxy(arithmetic)
+    before = psyco._psyco.native_stats()[1]
+    assert f(7.5, 2.0) == arithmetic(7.5, 2.0)
+    assert psyco._psyco.native_stats()[1] > before
+    for zero in [0.0, -0.0]:
+        try:
+            f(8.0, zero)
+        except ZeroDivisionError:
+            pass
+        else:
+            raise AssertionError("float zero division")
+
+    def marker():
+        return __in_psyco__
+
+    p = psyco.proxy(marker)
+    assert not marker() and p() is True
+    marker.__globals__["__in_psyco__"] = "shadow"
+    try:
+        assert p() == "shadow"
+    finally:
+        del marker.__globals__["__in_psyco__"]
+    import builtins
+
+    builtins.__in_psyco__ = "in builtins"
+    try:
+        assert p() == "in builtins"
+    finally:
+        builtins.__in_psyco__ = False
+
+
+@verify
+def test_binding_and_python_semantics():
+    def choices(a, b=2, *, k=3):
+        return (a + b) * k
+
+    p = psyco.proxy(choices)
+    for f in [p, choices]:
+        assert f(3, b=4, k=5) == 35
+        assert f(3) == 15
+    p.__defaults__ = (5,)
+    p.__kwdefaults__ = {"k": 4}
+    assert p(3) == 32 and choices(3) == 15
+    original = choices.__code__
+    psyco.bind(choices)
+    assert choices(4, 3, k=2) == 14
+    choices.__defaults__ = (7,)
+    choices.__kwdefaults__ = {"k": 2}
+    assert choices(3) == 20
+    psyco.unbind(choices)
+    assert choices.__code__ is original and choices(3) == 20
+    for adapter in (psyco.bind, psyco.proxy):
+        try:
+            adapter(choices, 2)
+        except NotImplementedError:
+            pass
+        else:
+            raise AssertionError("unsupported recursive specialization depth")
+
+    class Number(object):
+        def __add__(self, other):
+            return "called"
+
+    assert psyco.proxy(lambda x, y: x + y)(Number(), 1) == "called"
+
+    def unbound(x):
+        if x:
+            v = 4
+        return v
+
+    try:
+        psyco.proxy(unbound)(0)
+    except UnboundLocalError:
+        pass
+    else:
+        raise AssertionError("unbound local")
+
+    class C(object):
+        def method(self, x):
+            return x + 1
+
+        @staticmethod
+        def stat(x):
+            return x * 2
+
+    c = C()
+    psyco.bind(C)
+    assert c.method(2) == 3 and C.stat(4) == 8
+    assert psyco.unproxy(psyco.proxy(c.method))(3) == 4
+    psyco.unbind(C)
+
+
+@verify
+def test_language_versions():
+    # Parse only the snippets available in the running language version.
+    cases = [
+        (
+            0,
+            "def f(x, *, k=2):\n class A: pass\n vals={a:a*a for a in x}\n return vals[3]+k",
+            ([1, 2, 3],),
+            11,
+        ),
+        (
+            0,
+            "def f(x):\n def inner():\n  nonlocal x\n  x+=1\n inner()\n return x",
+            (6,),
+            7,
+        ),
+        (3, "def f(x):\n yield from x", ([1, 2],), [1, 2]),
+        (
+            5,
+            "async def f(x):\n async def inner(): return x+1\n return await inner()",
+            (4,),
+            5,
+        ),
+        (6, "def f(x): return f'number={x!r}'", (3,), "number=3"),
+        (
+            6,
+            "async def f(x):\n async def items():\n  for v in x: yield v\n return [i async for i in items()]",
+            ([1, 2],),
+            [1, 2],
+        ),
+        (8, "def f(x, /): return (y:=x+1)", (4,), 5),
+        (9, "def f(x): return ({'a':1} | x)['a']", ({"a": 8},), 8),
+        (
+            10,
+            "def f(x):\n match x:\n  case {'n': [a, *rest]} if a>0: return (a, rest)\n  case _: return None",
+            ({"n": [3, 4]},),
+            (3, [4]),
+        ),
+        (
+            11,
+            "def f(x):\n found=[]\n try: raise ExceptionGroup('group',[ValueError(x), TypeError(x)])\n except* ValueError as e: found.append(len(e.exceptions))\n except* TypeError as e: found.append(len(e.exceptions))\n return found",
+            (3,),
+            [1, 1],
+        ),
+        (
+            12,
+            "def f[T](x:T):\n type Pair = tuple[T,T]\n return x, Pair.__name__",
+            (7,),
+            (7, "Pair"),
+        ),
+        (
+            13,
+            "def f(x):\n d=locals()\n x+=1\n return d['x'],locals()['x']",
+            (3,),
+            (3, 4),
+        ),
+        (14, 'def f(x): return t"v={x}".interpolations[0].value', (6,), 6),
+        (
+            15,
+            "lazy import sys\ndef f(x):\n marker=sentinel('missing')\n return [*g for g in x], frozendict(n=sys.version_info[0])['n'], marker is marker",
+            ([[1], [2]],),
+            ([1, 2], 3, True),
+        ),
+    ]
+    for minor, source, args, expected in cases:
+        if minor > sys.version_info[1]:
+            continue
+        namespace = {}
+        exec(source, namespace)
+        fn = namespace["f"]
+        for f in (fn, psyco.proxy(fn)):
+            value = f(*args)
+            if hasattr(value, "__await__"):
+                try:
+                    value.send(None)
+                except StopIteration as stop:
+                    value = stop.value
+                else:
+                    raise AssertionError("unexpected coroutine suspension")
+            elif hasattr(value, "__next__"):
+                value = list(value)
+            assert value == expected, (minor, value, expected)
+
+
+@verify
+def test_observability():
+    calls = []
+    p = psyco.proxy(xor_loop)
+
+    def tracer(frame, event, arg):
+        if event == "line" and frame.f_code.co_name == "xor_loop":
+            calls.append(event)
+        return tracer
+
+    sys.settrace(tracer)
+    try:
+        assert p(5) == xor_loop(5)
+    finally:
+        sys.settrace(None)
+    assert calls
+    if hasattr(sys, "monitoring"):
+        mon = sys.monitoring
+        mon.use_tool_id(3, "psyco tests")
+        events = []
+        mon.register_callback(
+            3, mon.events.PY_START, lambda code, offset: events.append(code.co_name)
+        )
+        try:
+            mon.set_events(3, mon.events.PY_START)
+            p(8)
+            assert "xor_loop" in events
+        finally:
+            mon.set_events(3, 0)
+            mon.free_tool_id(3)
+
+
+@verify
+def test_threads_and_interrupts():
+    import threading
+    import signal
+
+    p = psyco.proxy(xor_loop)
+    results = []
+
+    def worker():
+        results.append(p(31))
+
+    threads = [threading.Thread(target=worker) for i in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert results == [xor_loop(31)] * 4
+
+    def spin(x):
+        while x:
+            x ^= 0
+        return x
+
+    f = psyco.proxy(spin)
+    assert f(0) == 0
+
+    class Interrupted(Exception):
+        pass
+
+    def interrupt(signum, frame):
+        raise Interrupted()
+
+    previous = signal.signal(signal.SIGALRM, interrupt)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, 0.05)
+        try:
+            f(1)
+        except Interrupted:
+            pass
+        else:
+            raise AssertionError("missed pending signal")
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def auto_candidate(x):
+    return x * 7 + 4
+
+
+@verify
+def test_automatic():
+    before = psyco._psyco.native_stats()[1]
+    psyco.full()
+    try:
+        for i in range(8):
+            assert auto_candidate(i) == 7 * i + 4
+    finally:
+        psyco.stop()
+    assert psyco._psyco.native_stats()[1] > before
+
+
+print(sys.version.split()[0], psyco._psyco.PROCESSOR, psyco._psyco.native_stats())

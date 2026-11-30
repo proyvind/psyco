@@ -1,0 +1,8 @@
+include COPYING.txt README.txt MANIFEST setup_legacy.py
+recursive-include c *.c *.h *.py *.pl *.default Makefile
+recursive-include doc *
+recursive-include py-support *.py
+recursive-include py-utils *.py *.c *.h
+recursive-include test *.py *.uu file1-basetests
+recursive-include tests3 *.py
+global-exclude *.py[cod] *.so *.o
