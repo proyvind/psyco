@@ -1,4 +1,4 @@
-/* Public-API adapter used on CPython 3.0-3.14. The native backends and
+/* Public-API adapter for CPython 3.10-3.14 and free-threaded 3.15. The native backends and
  * checked control-flow graph are shared with the 3.15 frame evaluator. */
 #include <Python.h>
 #if PY_VERSION_HEX < 0x030B0000

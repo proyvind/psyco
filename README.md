@@ -1,0 +1,86 @@
+# Psyco 3
+
+Psyco specializes selected Python functions to native machine code at runtime.
+This alpha supports **CPython 3.10 through 3.15 on Linux**. It has no runtime
+dependencies outside the Python standard library.
+
+## Installation
+
+The distribution is named `psyco3` and the Python import is `psyco`. Once the
+alpha is published on PyPI, install it with:
+
+```sh
+python -m pip install --pre psyco3
+```
+
+To install directly from a checkout:
+
+```sh
+python -m pip install .
+```
+
+To install from a distribution file, pass its path to `python -m pip install`.
+A compatible wheel includes the compiled extension. Building from source
+requires the matching CPython development headers and a GNU C11 compiler with
+GCC-style assembler and integer-overflow builtins.
+
+The Linux backends target x86-64, little-endian AArch64, ARMv6, ARMv7,
+SPARC32plus, SPARC64, big-endian MIPS o32 and big-endian MIPS64 n64. The
+original 32-bit x86 backend belongs to the historical Python 2 port.
+
+## Use
+
+```python
+import psyco
+
+def total(n):
+    result = 0
+    while n > 0:
+        result += n
+        n -= 1
+    return result
+
+fast_total = psyco.proxy(total)
+assert fast_total(100) == 5050
+```
+
+`psyco.proxy(f)` creates a specialized callable. `psyco.bind(f)` enables
+specialization for existing references to a function. `psyco.full()` enables
+automatic selection and `psyco.profile(threshold=8)` waits for repeated calls.
+`psyco._psyco.native_stats()` reports native compilations and calls.
+
+Psyco handles selected integer operations, comparisons, branches, loops and
+straight-line floating-point arithmetic. Other bytecode, unsupported operand
+types and integer overflow fall back to CPython. On regular CPython 3.15,
+Psyco hooks the frame evaluator. On earlier supported versions and on
+free-threaded builds it uses a function-call adapter. Automatic discovery in
+the adapter sees module-level functions on the thread that enabled profiling.
+Recursive specialization depth, compact object layouts and historical
+profiler tuning options are unavailable in this port.
+
+## Building distributions
+
+From a clean checkout with a supported Linux interpreter:
+
+```sh
+python -m pip install build twine auditwheel patchelf
+python -m build
+auditwheel repair --wheel-dir wheelhouse dist/*.whl
+python -m twine check --strict dist/*.tar.gz wheelhouse/*.whl
+```
+
+The build creates a source archive and then compiles a wheel from that archive.
+For a release, use the source archive and the repaired wheels in `wheelhouse/`.
+Each wheel is specific to a CPython ABI and architecture. Build additional
+wheels from the same source archive on the desired targets. To test an
+installed distribution, run `python tests/test_port.py` from the checkout
+with the interpreter that installed it.
+
+## History
+
+The [development branch](https://github.com/proyvind/psyco/tree/devel)
+incorporates the upstream revision history. The
+[earlier source tree](https://github.com/proyvind/psyco/tree/c7db25b81e4cb278ab52ef9a216af33da776d084)
+contains the installation instructions and sources for Python 2 and CPython
+3.0–3.9. The original sources are also preserved in the
+[Bitbucket archive](https://bitbucket-archive.softwareheritage.org/projects/ar/arigo/psyco.html).

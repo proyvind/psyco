@@ -54,43 +54,6 @@ _JUMPS["JUMP_ABSOLUTE"] = "jump"
 _SKIP.update(("SETUP_LOOP", "POP_BLOCK", "COPY_FREE_VARS"))
 
 
-def _instructions(code):
-    if hasattr(dis, "get_instructions"):
-        for i in dis.get_instructions(code):
-            yield (
-                i.opname,
-                i.arg,
-                i.argval,
-                i.argrepr,
-                i.offset,
-                getattr(i, "start_offset", i.offset),
-            )
-    else:
-        # Through 3.3 instructions are one byte plus a 16-bit argument.
-        data = code.co_code
-        pos = extended = 0
-        while pos < len(data):
-            offset = pos
-            op = data[pos]
-            pos += 1
-            arg = value = None
-            if op >= dis.HAVE_ARGUMENT:
-                arg = extended | data[pos] | (data[pos + 1] << 8)
-                pos += 2
-                extended = arg << 16 if op == dis.EXTENDED_ARG else 0
-                if op in dis.hasconst:
-                    value = code.co_consts[arg]
-                elif op in dis.hascompare:
-                    value = dis.cmp_op[arg]
-                elif op in dis.hasname:
-                    value = code.co_names[arg]
-                elif op in dis.hasjrel:
-                    value = pos + arg
-                else:
-                    value = arg
-            yield dis.opname[op], arg, value, "", offset, offset
-
-
 def _lower(code, floating):
     if (
         code.co_flags & _REJECT
@@ -103,8 +66,10 @@ def _lower(code, floating):
     ):
         return None
     ops, constants, offsets, fixups = [], [], {}, []
-    for op, arg, value, argrepr, offset, start in _instructions(code):
-        offsets[start] = offsets[offset] = len(ops)
+    for instr in dis.get_instructions(code):
+        op, arg, value, argrepr = instr.opname, instr.arg, instr.argval, instr.argrepr
+        start = getattr(instr, "start_offset", instr.offset)
+        offsets[start] = offsets[instr.offset] = len(ops)
         if op in _SKIP:
             continue
         if op == "LOAD_GLOBAL" and value == "__in_psyco__":
@@ -156,7 +121,7 @@ def _lower(code, floating):
         elif op in _JUMPS or op in ("JUMP_IF_TRUE", "JUMP_IF_FALSE"):
             if op in ("JUMP_IF_TRUE", "JUMP_IF_FALSE"):
                 ops.append(("copy", 1))
-            if value <= offset:
+            if value <= instr.offset:
                 ops.append(("poll", 0))
             fixups.append((len(ops), value))
             ops.append(

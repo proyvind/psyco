@@ -1,50 +1,38 @@
-"""Build the Psyco backend for the running interpreter."""
+"""Choose the native extension for the CPython ABI that will load it."""
 
-import os
 import sys
+import sysconfig
+from pathlib import Path
 
-if sys.version_info[0] == 2:
-    execfile(os.path.join(os.path.dirname(__file__), "setup_legacy.py"))
-else:
-    try:
-        from setuptools import Extension, setup
-    except ImportError:
-        from distutils.core import Extension, setup
-    from platform import python_implementation
+from setuptools import Extension, setup
+from setuptools.command.build_ext import build_ext
 
-    if python_implementation() != "CPython" or sys.version_info[:2] > (3, 15):
-        raise RuntimeError("The Python 3 backend requires CPython 3.0 through 3.15")
-    if not sys.platform.startswith("linux"):
-        raise RuntimeError("The Python 3 backend targets Linux")
-    modern = sys.version_info[:2] == (3, 15) and not getattr(
-        sys, "abiflags", ""
-    ).endswith("t")
-    source = "module.c" if modern else "public.c"
-    options = ["-std=gnu11"]
-    if os.uname()[4].startswith("arm"):
-        options.append("-marm")
-    setup(
-        name="psyco",
-        version="1.7.0a1",
-        packages=["psyco"],
-        package_dir={"psyco": "python3/psyco"},
-        ext_modules=[
-            Extension(
-                "psyco._psyco",
-                ["c/py3/" + source],
-                depends=[
-                    "c/py3/" + f
-                    for f in (
-                        "native.h",
-                        "asm.h",
-                        "cpu.h",
-                        "portable.h",
-                        "portable-asm.h",
-                        "compat.h",
-                    )
-                ]
-                + ["c/ivm/asm-fragment.h"],
-                extra_compile_args=options,
-            )
-        ],
-    )
+
+class BuildExt(build_ext):
+    def build_extensions(self):
+        if sys.platform != "linux" or sys.implementation.name != "cpython":
+            raise RuntimeError("Psyco requires CPython on Linux")
+        super().build_extensions()
+
+
+frame_backend = sys.version_info[:2] == (3, 15) and not sysconfig.get_config_var(
+    "Py_GIL_DISABLED"
+)
+source = "c/py3/module.c" if frame_backend else "c/py3/public.c"
+headers = sorted(str(path) for path in Path("c/py3").glob("*.h"))
+compile_args = ["-std=gnu11"]
+machine = sysconfig.get_platform().split("-")[-1]
+if machine.startswith("arm") and machine != "arm64":
+    compile_args.append("-marm")
+
+setup(
+    ext_modules=[
+        Extension(
+            "psyco._psyco",
+            [source],
+            depends=headers + ["c/ivm/asm-fragment.h"],
+            extra_compile_args=compile_args,
+        )
+    ],
+    cmdclass={"build_ext": BuildExt},
+)

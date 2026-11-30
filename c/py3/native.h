@@ -1,5 +1,4 @@
 #include <stdint.h>
-#include "compat.h"
 #include "cpu.h"
 #include <sys/mman.h>
 

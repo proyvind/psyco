@@ -1,6 +1,5 @@
-"""Function-call adapter for CPython versions preceding the 3.15 frame backend."""
+"""Function-call adapter for CPython builds without the 3.15 frame backend."""
 
-import builtins
 import functools
 import sys
 import types
@@ -72,7 +71,7 @@ def _dispatcher(original, compiled, owner=None):
     marker = "__in_psyco__" in original.__code__.co_names
     code = original.__code__
     positional = code.co_argcount
-    positional_only = getattr(code, "co_posonlyargcount", 0)
+    positional_only = code.co_posonlyargcount
     nparams = positional + code.co_kwonlyargcount
     names = code.co_varnames[:nparams]
     missing = object()
@@ -83,11 +82,7 @@ def _dispatcher(original, compiled, owner=None):
             original.__defaults__ = target.__defaults__
             original.__kwdefaults__ = target.__kwdefaults__
         if marker:
-            scope = getattr(
-                original,
-                "__builtins__",
-                original.__globals__.get("__builtins__", builtins),
-            )
+            scope = original.__builtins__
             if isinstance(scope, types.ModuleType):
                 scope = vars(scope)
             if (
@@ -137,25 +132,7 @@ def _trampoline(dispatch):
 
     code = template.__code__
     consts = tuple(dispatch if x == "PSYCO_CALL" else x for x in code.co_consts)
-    if hasattr(code, "replace"):
-        return code.replace(co_consts=consts)
-    return types.CodeType(
-        code.co_argcount,
-        code.co_kwonlyargcount,
-        code.co_nlocals,
-        code.co_stacksize,
-        code.co_flags,
-        code.co_code,
-        consts,
-        code.co_names,
-        code.co_varnames,
-        code.co_filename,
-        code.co_name,
-        code.co_firstlineno,
-        code.co_lnotab,
-        code.co_freevars,
-        code.co_cellvars,
-    )
+    return code.replace(co_consts=consts)
 
 
 def proxy(fn, rec=None):
