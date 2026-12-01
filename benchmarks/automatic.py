@@ -39,13 +39,17 @@ def instrument(backend, output):
 
 def worker(engine, name, output, *diagnostic):
     import importlib.metadata
-    import runpy
+    import types
     import pyperf
     source = importlib.metadata.distribution("pyperformance").locate_file(
         f"pyperformance/data-files/benchmarks/bm_{name}/run_benchmark.py")
     sys.path.insert(0, str(source.parent))
     sys.argv = [str(source), "--worker", "--worker-task", "0", "--loops", str(WORKLOADS[name]),
                 "--warmups", "1", "--values", "3", "-o", output]
+    main = types.ModuleType("__main__")
+    main.__file__ = str(source)
+    main.__package__ = ""
+    main.__cached__ = None
     if engine == "cinderx":
         import cinderx
         import cinderx.jit as jit
@@ -56,8 +60,16 @@ def worker(engine, name, output, *diagnostic):
         import psyco
         if diagnostic:
             instrument(psyco._psyco, diagnostic[0])
-        psyco.full()
-    runpy.run_path(str(source), run_name="__main__")
+        if engine == "scoped":
+            psyco.profile(module=main)
+        else:
+            psyco.full()
+    previous = sys.modules["__main__"]
+    sys.modules["__main__"] = main
+    try:
+        exec(compile(source.read_bytes(), str(source), "exec"), vars(main))
+    finally:
+        sys.modules["__main__"] = previous
 
 
 def main():

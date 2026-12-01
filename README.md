@@ -338,6 +338,8 @@ ordinary Python call counts with completed and partial Psyco calls per function.
 
 To measure automatic selection, install `pyperformance==1.14.0` and run
 `python benchmarks/automatic.py --cpu 2` with a CPU in your affinity mask.
+Use `--engine python psyco scoped` to compare ordinary CPython, unrestricted
+`psyco.full()` and `psyco.profile()` restricted to each benchmark module.
 The default selection covers 25 workloads. Each runs with CPython and
 with `psyco.full()` in separate pinned processes. JSON lines contain the raw
 worker samples. Use `--engine python psyco cinderx` with CinderX installed to
