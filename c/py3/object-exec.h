@@ -413,7 +413,7 @@ static inline void pop_object_frame(PyThreadState *ts, _PyInterpreterFrame *f)
 
 static PyObject *enter_object(State *state, PyThreadState *ts, _PyInterpreterFrame *caller,
                               _PyStackRef callable, const _PyStackRef *args, int n, PyCodeObject *code,
-                              ObjectPlan *plan)
+                              CodeState *cs)
 {
     _PyInterpreterFrame *frame = _PyFrame_PushUnchecked(ts, callable, code->co_nlocalsplus, caller);
     _PyStackRef *locals = frame->localsplus + n;
@@ -447,9 +447,20 @@ static PyObject *enter_object(State *state, PyThreadState *ts, _PyInterpreterFra
         break;
     }
     PyObject *result = NULL;
-    int done = run_objects(state, plan, ts, frame, code, &result);
-    if (done <= 0)
+    /* Direct calls share the retry budget with normal frame entry. */
+    if (!cs->selected && cs->retry) {
+        cs->retry--;
+        if (state->diag.active)
+            state->diag.backoff++;
+        return _PyEval_EvalFrameDefault(ts, frame, 0);
+    }
+    int done = run_objects(state, cs->objects, ts, frame, code, &result);
+    if (done <= 0) {
+        if (!done)
+            retry_after_miss(cs);
         return _PyEval_EvalFrameDefault(ts, frame, done < 0);
+    }
+    cs->misses = 0;
     state->entered++;
     pop_object_frame(ts, frame);
     return result;
@@ -485,7 +496,7 @@ static PyObject *object_call(State *state, PyThreadState *ts, _PyInterpreterFram
         } else if (cs && cs->objects && _PyThreadState_HasStackSpace(ts, code->co_framesize)) {
             caller->stackpointer = start;
             *transferred = 1;
-            return enter_object(state, ts, caller, start[0], args, n, code, cs->objects);
+            return enter_object(state, ts, caller, start[0], args, n, code, cs);
         }
     }
     /* The decoder limits CALL to 12 explicit arguments, plus self and the
@@ -979,7 +990,7 @@ handle_UPDATE_GLOBAL_FIELD:
                         op = call;
                         PUBLISH();
                         value = enter_object(state, ts, f, PyStackRef_FromPyObjectNew(method), args, nargs,
-                                             child, cs->objects);
+                                             child, cs);
                         goto finish_call;
                     }
                     if (from_attribute)
@@ -1364,6 +1375,12 @@ handle_UPDATE_GLOBAL_FIELD:
     handle_GET_ITER:
         PUBLISH();
         a = sp[-1];
+        if (PyTuple_CheckExact(OBJ(a)) || PyList_CheckExact(OBJ(a))) {
+            /* Match CPython's virtual iterator stack, so a side exit during
+             * the body can continue at the next element without allocation. */
+            *sp++ = PyStackRef_TagInt(0);
+            NEXT();
+        }
         if (Py_TYPE(OBJ(a)) != &PyRange_Type)
             goto leave;
         value = PyObject_GetIter(OBJ(a));
@@ -1376,6 +1393,19 @@ handle_UPDATE_GLOBAL_FIELD:
         NEXT();
     handle_FOR_ITER:
         PUBLISH();
+        if (PyStackRef_IsTaggedInt(sp[-1])) {
+            PyObject *seq = OBJ(sp[-2]);
+            Py_ssize_t i = PyStackRef_UntagInt(sp[-1]);
+            /* A callback in the body may have resized a list. */
+            if (i >= Py_SIZE(seq)) {
+                op = op->taken + 1;
+                DISPATCH();
+            }
+            value = PySequence_Fast_GET_ITEM(seq, i);
+            sp[-1] = PyStackRef_IncrementTaggedIntNoOverflow(sp[-1]);
+            OP_PUSH(value);
+            NEXT();
+        }
         if (!PyStackRef_IsNull(sp[-1]) || Py_TYPE(OBJ(sp[-2])) != &PyRangeIter_Type)
             goto leave;
         value = PyIter_Next(OBJ(sp[-2]));
@@ -1411,6 +1441,8 @@ handle_UPDATE_GLOBAL_FIELD:
     handle_unimplemented:
         goto leave;
 leave:
+    if (!status && state->diag.active && !PyErr_Occurred())
+        state->diag.exits[op->original_opcode]++;
     f->instr_ptr = bytecode + op->offset;
     f->stackpointer = sp;
     ts->current_frame = parent;

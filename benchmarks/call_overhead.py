@@ -18,8 +18,26 @@ def value(point):
     return x + y
 
 
+def scaled_tuple(values, i, stop, scale):
+    total = 0
+    while i < stop:
+        total += values[i] * scale
+        i += 1
+    return total
+
+
+def affine(x):
+    return x * 7 - 1
+
+
 def worker(engine, task):
-    if engine != "python":
+    if engine == "cinderx":
+        import cinderx
+        import cinderx.jit as jit
+        if not cinderx.is_initialized() or not jit.is_enabled():
+            raise RuntimeError("CinderX JIT is unavailable")
+        jit.auto()
+    elif engine != "python":
         import psyco
         psyco.full()
     if task == "startup":
@@ -28,6 +46,20 @@ def worker(engine, task):
         import json
         rows = json.loads('[{"active":true,"count":37},{"active":false,"count":65}]')
         return sum(row["count"] for row in rows if row["active"]), []
+    if task == "mixed":
+        import itertools
+        import timeit
+        values = itertools.cycle((3, 2.5))
+        timer = timeit.Timer(lambda: affine(next(values)))
+        return affine(3) + affine(2.5), [s * 1e9 / 200000 for s in timer.repeat(5, 200000)]
+    if task in ("tuple", "warm_tuple"):
+        data = tuple(range(4096))
+        result = scaled_tuple(data, 0, len(data), 7)
+        if task == "tuple":
+            return result, []
+        import timeit
+        timer = timeit.Timer(lambda: scaled_tuple(data, 0, len(data), 7))
+        return result, [s * 1e9 / 256 for s in timer.repeat(5, 256)]
     point = Point(521, 317)
     if task == "points":
         return sum(value(point) for _ in range(1000)), []
@@ -56,7 +88,9 @@ def measure():
     os.sched_setaffinity(0, {args.cpu})
     if args.processes < 1:
         parser.error("expected a positive process count")
-    for task, expected in (("startup", 0), ("json", 37), ("points", 838000), ("warm", 838)):
+    tuple_sum = 4095 * 4096 // 2 * 7
+    for task, expected in (("startup", 0), ("json", 37), ("points", 838000), ("warm", 838),
+                           ("tuple", tuple_sum), ("warm_tuple", tuple_sum), ("mixed", 36.5)):
         for rep in range(args.processes):
             i = rep % len(args.engine)
             for engine in args.engine[i:] + args.engine[:i]:

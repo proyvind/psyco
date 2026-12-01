@@ -35,7 +35,7 @@ typedef struct Program {
     size_t bytes;
     int uses_marker;
     int reduction, iterable;
-    enum { NO_BATCH, GROUPED_ROWS, FILTERED_BYTES } batch;
+    enum { NO_BATCH, GROUPED_ROWS, FILTERED_BYTES, SCALED_TUPLE } batch;
     PyObject *owners;
     Slot constants[];
 } Program;
@@ -721,6 +721,54 @@ static int filter_bytes(Program *p, PyObject *data, PyObject *minimum, PyObject 
     return run_buffer(p, data, &filter, poll, result);
 }
 
+/* The tuple, scale and index interval are invariant. A heterogeneous item
+ * or an overflow may still replay: every operation up to that point is pure. */
+static int scaled_tuple(Program *p, PyObject *const *args, PollState *poll, PyObject **result)
+{
+    if (!PyTuple_CheckExact(args[0]))
+        return 0;
+    Slot words[3];
+    for (int j = 0; j < 3; j++) {
+        if (!PyLong_CheckExact(args[j + 1]))
+            return 0;
+        int ok = unbox(p, args[j + 1], &words[j]);
+        if (ok != 1)
+            return ok;
+    }
+    int64_t i = words[0].value, stop = words[1].value, scale = words[2].value;
+    if (i >= stop) {
+        *result = Py_NewRef(p->owners);
+        return 1;
+    }
+    Py_ssize_t length = PyTuple_GET_SIZE(args[0]);
+    if (i < -length || stop > length || (uint64_t)stop - (uint64_t)i >= poll->remaining)
+        return 0;
+    int64_t total = 0;
+    PyObject *const *items = ((PyTupleObject *)args[0])->ob_item;
+    /* Normalize negative indices in a separate span, including a range
+     * crossing zero. Both spans have already passed the bounds check. */
+    while (i < stop) {
+        int64_t end = i < 0 && stop > 0 ? 0 : stop;
+        PyObject *const *next = items + (i < 0 ? length + i : i);
+        for (; i < end; i++, next++) {
+            if ((i & 63) == 0 && (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255))
+                return 0;
+            if (!PyLong_CheckExact(*next))
+                return 0;
+            Slot item;
+            int ok = unbox(p, *next, &item);
+            if (ok != 1)
+                return ok;
+            int64_t product;
+            if (__builtin_mul_overflow(item.value, scale, &product) ||
+                __builtin_add_overflow(total, product, &total))
+                return 0;
+        }
+    }
+    *result = PyLong_FromLongLong(total);
+    return *result ? 1 : -1;
+}
+
 /* A failed guard must precede any Python-visible iterator or method call. */
 static int run_reduction(Program *p, PyObject *values, PollState *poll, PyObject **result)
 {
@@ -785,15 +833,16 @@ static Program *assemble(PyCodeObject *code, PyObject *plans)
         if (grouped)
             return NULL;
 #endif
-        if ((!grouped && PyUnicode_CompareWithASCIIString(plans, "filtered_bytes") != 0) ||
-            code->co_argcount != (grouped ? 2 : 3) || code->co_kwonlyargcount)
+        int scaled = PyUnicode_CompareWithASCIIString(plans, "scaled_tuple") == 0;
+        if ((!grouped && !scaled && PyUnicode_CompareWithASCIIString(plans, "filtered_bytes") != 0) ||
+            code->co_argcount != (grouped ? 2 : scaled ? 4 : 3) || code->co_kwonlyargcount)
             return NULL;
         Program *p = PyMem_Calloc(1, sizeof(*p) + sizeof(Slot));
         if (!p) {
             PyErr_NoMemory();
             return NULL;
         }
-        p->batch = grouped ? GROUPED_ROWS : FILTERED_BYTES;
+        p->batch = grouped ? GROUPED_ROWS : scaled ? SCALED_TUPLE : FILTERED_BYTES;
         p->owners = PyLong_FromLong(0);
         if (!p->owners) {
             free_program(p);

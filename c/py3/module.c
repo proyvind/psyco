@@ -28,6 +28,13 @@ typedef struct CodeState {
     ObjectPlan *objects;
 } CodeState;
 typedef struct {
+    int active;
+    unsigned long long attempts, compile_ns, initial_compiled, initial_entered;
+    unsigned long long no_plan, backoff, numeric_misses, field_misses, exits[256];
+} Diagnostics;
+
+typedef struct {
+    Diagnostics diag;
     Py_ssize_t index;
     PyObject *compiler, *isinstance_builtin;
     unsigned threshold, compiling;
@@ -81,7 +88,7 @@ static int try_native(Program *p, PyThreadState *ts, _PyInterpreterFrame *frame,
         return 0;
     PollState poll = {&ts->eval_breaker, UINT32_MAX};
     if (p->batch) {
-        PyObject *args[3];
+        PyObject *args[4];
         for (int i = 0; i < code->co_argcount; i++) {
             if (PyStackRef_IsNullOrInt(frame->localsplus[i]))
                 return 0;
@@ -89,6 +96,8 @@ static int try_native(Program *p, PyThreadState *ts, _PyInterpreterFrame *frame,
         }
         if (p->batch == GROUPED_ROWS)
             return group_rows(args[0], args[1], frame->f_globals, frame->f_builtins, &poll, result);
+        if (p->batch == SCALED_TUPLE)
+            return scaled_tuple(p, args, &poll, result);
         return filter_bytes(p, args[0], args[1], args[2], &poll, result);
     }
     if (p->reduction) {
@@ -220,11 +229,16 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
     if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cached) < 0)
         goto error;
     if (cached && (cached->selected < 0 || (cached->attempted && !cached->return_op && !cached->program &&
-        !cached->fields && !cached->objects && !cached->method)))
+        !cached->fields && !cached->objects && !cached->method))) {
+        if (s->diag.active && cached->selected >= 0 && (s->threshold || cached->selected) && !s->compiling)
+            s->diag.no_plan++;
         goto fallback;
+    }
     if ((!cached || !cached->selected) && !s->threshold)
         goto fallback;
     if (cached && !cached->selected && cached->retry) {
+        if (s->diag.active && !s->compiling)
+            s->diag.backoff++;
         cached->retry--;
         goto fallback;
     }
@@ -243,6 +257,11 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             goto fallback;
         cached->attempted = 1;
         s->compiling++;
+        PyTime_t started = 0;
+        if (s->diag.active) {
+            s->diag.attempts++;
+            PyTime_PerfCounterRaw(&started);
+        }
         detect_leaf_return(cached, code);
         PyObject *plan = cached->return_op || PyErr_Occurred() ? NULL :
                          PyObject_CallOneArg(s->compiler, (PyObject *)code);
@@ -258,6 +277,11 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             cached->objects = compile_objects(code);
         Py_XDECREF(plan);
         s->compiling--;
+        if (started && s->diag.active) {
+            PyTime_t finished;
+            if (!PyTime_PerfCounterRaw(&finished) && finished >= started)
+                s->diag.compile_ns += finished - started;
+        }
         if (PyErr_Occurred()) {
             if (!PyErr_ExceptionMatches(PyExc_Exception) ||
                 PyErr_ExceptionMatches(PyExc_MemoryError))
@@ -317,6 +341,10 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
     }
     if (cached->fields || (cached->program && !cached->program->uses_marker && !cached->program->batch))
         retry_after_miss(cached);
+    if (s->diag.active) {
+        s->diag.numeric_misses += cached->program != NULL;
+        s->diag.field_misses += cached->fields != NULL;
+    }
     s->deoptimized++;
 fallback:
     return _PyEval_EvalFrameDefault(ts, frame, throwing);
@@ -557,6 +585,43 @@ static PyObject *stats(PyObject *m, PyObject *ignored)
     State *s = PyModule_GetState(m);
     return Py_BuildValue("(KK)", s->compiled, s->entered);
 }
+static PyObject *diagnostics(PyObject *m, PyObject *enable)
+{
+    State *s = PyModule_GetState(m);
+    Diagnostics *d = &s->diag;
+    if (enable == Py_True && !d->active) {
+        *d = (Diagnostics){.active = 1, .initial_compiled = s->compiled, .initial_entered = s->entered};
+        Py_RETURN_NONE;
+    }
+    if (enable != Py_False || !d->active) {
+        PyErr_SetString(PyExc_ValueError, "start with True and finish with False");
+        return NULL;
+    }
+    d->active = 0;
+    PyObject *exits = PyDict_New();
+    if (!exits)
+        return NULL;
+    for (unsigned i = 0; i < 256; i++) {
+        if (!d->exits[i])
+            continue;
+        PyObject *key = PyLong_FromUnsignedLong(i);
+        PyObject *value = PyLong_FromUnsignedLongLong(d->exits[i]);
+        int ok = key && value && PyDict_SetItem(exits, key, value) == 0;
+        Py_XDECREF(key);
+        Py_XDECREF(value);
+        if (!ok) {
+            Py_DECREF(exits);
+            return NULL;
+        }
+    }
+    return Py_BuildValue("{s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:N}",
+                         "attempts", d->attempts, "compile_ns", d->compile_ns,
+                         "compiled", s->compiled - d->initial_compiled,
+                         "completed", s->entered - d->initial_entered, "cached_no_plan", d->no_plan,
+                         "backoff", d->backoff, "numeric_misses", d->numeric_misses,
+                         "field_misses", d->field_misses, "object_exits", exits);
+}
+
 static PyObject *method_entries(PyObject *m, PyObject *ignored)
 {
     State *s = PyModule_GetState(m);
@@ -595,6 +660,7 @@ static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, 
                                 {"native_stats", stats, METH_NOARGS, NULL},
                                 {"cpu_features", simd_info, METH_VARARGS,
                                  "Return usable dispatch features and kernels for an input length."},
+                                {"_diagnostics", diagnostics, METH_O, NULL},
                                 {"_method_entries", method_entries, METH_NOARGS, NULL},
                                 {"_elided_tuples", elided_tuples, METH_NOARGS, NULL},
                                 {"_code_backend", code_backend, METH_VARARGS, NULL},
