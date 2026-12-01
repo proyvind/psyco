@@ -105,12 +105,17 @@ def _store_local(ops, constants, index, block_start):
 def _reduction(ops, constants, nargs):
     # Match the entire control-flow graph, including both loop targets.
     # CPython 3.12+ adds iterator cleanup at the exit.
-    transform = [("bit_count", 0)] if ops[8:9] == [("bit_count", 0)] else []
-    if len(ops) - len(transform) not in (14, 15, 16) or len(constants) != 1 or type(constants[0]) is not int:
+    if len(ops) < 14 or len(constants) != 1 or type(constants[0]) is not int:
         return None
     accumulator, iterable, item = ops[1][1], ops[2][1], ops[5][1]
     if iterable >= nargs or min(accumulator, item) < nargs or accumulator == item:
         return None
+    if ops[8:10] == [("load", item), ("mul", 0)]:
+        mode, transform = 4, ops[8:10]
+    elif ops[8:9] == [("bit_count", 0)]:
+        mode, transform = 2, ops[8:9]
+    else:
+        mode, transform = 1, []
     operation = ops[8 + len(transform)][0]
     if operation not in ("add", "sub") and not (operation == "bitxor" and not transform):
         return None
@@ -127,7 +132,6 @@ def _reduction(ops, constants, nargs):
         return None
     if operation == "bitxor":
         return "reduction", iterable, constants[0], 3
-    mode = 2 if transform else 1
     return "reduction", iterable, constants[0], mode if operation == "add" else -mode
 
 

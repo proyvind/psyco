@@ -162,8 +162,16 @@ def xor_items(seq):
     return result
 
 
+def square_sum(seq):
+    total = 0
+    for item in seq:
+        total += item * item
+    return total
+
+
 def train_reductions():
     add, bits, xor = psyco.proxy(fold), psyco.proxy(count_bits), psyco.proxy(xor_items)
+    squares = psyco.proxy(square_sum)
     for n in (9, 30, 81, 207, 469, 790, 3201, 8192):
         data = bytes((37 * i + 3) & 255 for i in range(n))
         numbers = tuple(data)
@@ -171,9 +179,11 @@ def train_reductions():
         population = sum(item.bit_count() for item in data)
         view = memoryview(data)[1:]
         parity = xor_items(view)
+        squared = square_sum(data)
         for _ in range(80):
             assert add(data) == expected and add(numbers) == expected
             assert bits(data) == population and xor(view) == parity
+            assert squares(data) == squared
 
 
 def segment(n):

@@ -605,8 +605,12 @@ static int reduce_bytes(Program *p, const unsigned char *data, size_t left, Poll
         if (p->reduction == 3) {
             total ^= kernels->xor_bytes(data, n);
         } else {
-            unsigned sum = (p->reduction == 2 || p->reduction == -2) ? kernels->bits(data, n)
-                                                                     : kernels->sum(data, n);
+            ByteKernel kernel = kernels->sum;
+            if (p->reduction == 2 || p->reduction == -2)
+                kernel = kernels->bits;
+            else if (p->reduction == 4 || p->reduction == -4)
+                kernel = kernels->squares;
+            unsigned sum = kernel(data, n);
             /* Every term is nonnegative, so checking each chunk also covers all
              * intermediate Python sums, including subtraction from INT64_MIN. */
             if (p->reduction > 0 ? __builtin_add_overflow(total, sum, &total)
@@ -729,7 +733,7 @@ static Program *assemble(PyCodeObject *code, PyObject *plans)
             return NULL;
         if ((strcmp(kind, "reduction") && strcmp(kind, "tuple_reduction")) || !PyLong_CheckExact(initial) ||
             iterable < 0 || iterable >= code->co_argcount + code->co_kwonlyargcount ||
-            (reduction == 0 || reduction < -2 || reduction > 3))
+            (reduction == 0 || reduction == -3 || reduction < -4 || reduction > 4))
             return NULL;
         Slot start;
         if (read_slot(0, initial, &start) != 1)

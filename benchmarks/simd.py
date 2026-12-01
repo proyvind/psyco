@@ -29,6 +29,13 @@ def xor_items(data):
     return total
 
 
+def sum_squares(data):
+    total = 0
+    for b in data:
+        total += b * b
+    return total
+
+
 def count_word(x):
     return x.bit_count()
 
@@ -90,7 +97,9 @@ def workloads(group, sizes):
     for size in sizes:
         data = (bytes(range(256)) * ((size + 255) // 256))[:size]
         calls = max(16, min(100000, 2**20 // size))
-        if group == "bitops":
+        if group == "squares":
+            yield "byte_sum_squares", "byte_sum_squares", sum_squares, (data,), (data[:1],), size, calls
+        elif group == "bitops":
             # Keep the slice misaligned and break cancellation of repeated blocks.
             view = memoryview(b"!" + data[:-1] + bytes([data[-1] ^ 0xa5]))[1:]
             yield "byte_xor", "byte_xor", xor_items, (view,), (view[:1],), size, calls
@@ -103,7 +112,7 @@ def workloads(group, sizes):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", choices=("psyco", "previous", "python", "cinderx"), default="psyco")
-    parser.add_argument("--group", choices=("reductions", "bitops", "scalar"), default="reductions")
+    parser.add_argument("--group", choices=("reductions", "bitops", "scalar", "squares"), default="reductions")
     parser.add_argument("--sizes", type=int, nargs="+", default=(32, 128, 512, 4096, 65535))
     parser.add_argument("--repeat", type=int, default=7)
     args = parser.parse_args()

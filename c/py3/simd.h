@@ -4,6 +4,7 @@
 #include "byte-kernels.h"
 #include "cached-tuple.h"
 #include "xor-kernels.h"
+#include "square-kernels.h"
 #undef BYTE_TARGET
 
 /* Index by input length. A narrower kernel can win on small inputs. */
@@ -40,7 +41,7 @@ static void init_simd(void)
         else if (!strcmp(cap, "256")) limit = 256;
         else if (!strcmp(cap, "512")) limit = 512;
     }
-    ByteKernels k = {sum_base, bits_base, xor_base, "baseline", "baseline", "baseline"};
+    ByteKernels k = {sum_base, bits_base, xor_base, squares_base, "baseline", "baseline", "baseline", "baseline"};
     for (unsigned i = 0; i < 4; i++)
         byte_kernels[i] = k;
 #if defined(__i386__) || defined(__x86_64__)
@@ -98,7 +99,7 @@ static void init_simd(void)
         return;
     simd_features[simd_feature_count++] = "avx2";
     if (limit >= 256)
-        k = (ByteKernels){sum_avx2, bits_avx2, xor_avx2, "avx2", "avx2", "avx2"};
+        k = (ByteKernels){sum_avx2, bits_avx2, xor_avx2, squares_avx2, "avx2", "avx2", "avx2", "avx2"};
 #ifdef PSYCO_CACHED_TUPLE
     if (limit >= 256 && !(sizeof(PyLongObject) & SMALL_ALIGN_MASK)) {
         cached_tuple_kernel = tuple_avx2;
@@ -107,7 +108,18 @@ static void init_simd(void)
 #endif
     byte_kernels[2] = byte_kernels[3] = k;
     /* XMM, YMM, opmask, ZMM_Hi256 and Hi16_ZMM must all be saved by the OS. */
-    if ((xcr0 & 0xe6) != 0xe6 || !(b & bit_AVX512F))
+    if ((xcr0 & 0xe6) != 0xe6)
+        return;
+    const char *dot_isa = avx10_dot_isa(a);
+    if (dot_isa) {
+        simd_features[simd_feature_count++] = dot_isa;
+        if (limit >= 512) {
+            k.squares = squares_avx10;
+            k.squares_name = dot_isa;
+            byte_kernels[3] = k;
+        }
+    }
+    if (!(b & bit_AVX512F))
         return;
     simd_features[simd_feature_count++] = "avx512f";
 #ifdef PSYCO_CACHED_TUPLE
@@ -149,7 +161,7 @@ static void init_simd(void)
         }
 #endif
         if (limit >= 128)
-            k = (ByteKernels){sum_neon, bits_neon, xor_neon, "asimd", "asimd", "asimd"};
+            k = (ByteKernels){sum_neon, bits_neon, xor_neon, squares_base, "asimd", "asimd", "asimd", "baseline"};
     }
     byte_kernels[1] = byte_kernels[2] = byte_kernels[3] = k;
 #ifdef PSYCO_HAVE_SVE
@@ -157,7 +169,7 @@ static void init_simd(void)
         simd_features[simd_feature_count++] = "sve";
         /* SVE's vector length is per-thread and can change after import. */
         if (limit == UINT_MAX)
-            byte_kernels[3] = (ByteKernels){sum_sve, bits_sve, xor_sve, "sve", "sve", "sve"};
+            byte_kernels[3] = (ByteKernels){sum_sve, bits_sve, xor_sve, squares_base, "sve", "sve", "sve", "baseline"};
     }
 #endif
 #else
@@ -210,10 +222,10 @@ static PyObject *simd_info(PyObject *module, PyObject *args)
 #elif defined(PSYCO_SCALAR_ENTRY) && defined(__aarch64__)
     scalar_regs = 4;
 #endif
-    return Py_BuildValue("{s:s,s:N,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:i,s:O}",
+    return Py_BuildValue("{s:s,s:N,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:i,s:O,s:s}",
                          "processor", PSYCO_CPU, "features", features,
                          "byte_sum", k->sum_name, "byte_bit_count", k->bits_name, "byte_xor", k->xor_name,
                          "small_int_tuple", tuple_isa, "int_bit_count", count, "int_bit_length", length_isa,
                          "low_bit_mask", mask, "variable_shift", shift, "scalar_int_registers", scalar_regs,
-                         "scalar_int_ndd", scalar_ndd ? Py_True : Py_False);
+                         "scalar_int_ndd", scalar_ndd ? Py_True : Py_False, "byte_sum_squares", k->squares_name);
 }

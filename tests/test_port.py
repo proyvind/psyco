@@ -268,7 +268,7 @@ def test_byte_kernels():
         assert fast(obj) == bits(obj)
     info = psyco.cpu_features(512)
     assert info["processor"] == psyco._psyco.PROCESSOR
-    for op in ("byte_sum", "byte_bit_count"):
+    for op in ("byte_sum", "byte_bit_count", "byte_sum_squares"):
         assert info[op] == "baseline" or info[op] in info["features"]
 
 
@@ -356,7 +356,13 @@ def test_memoryview_reductions():
         return n
 
     buf = bytes((i * 19 + i // 13) & 255 for i in range(9000))
-    for fn in (xor, add, pop):
+    def squares(data):
+        total = 19
+        for b in data:
+            total += b * b
+        return total
+
+    for fn in (xor, add, pop, squares):
         fast = psyco.proxy(fn)
         for offset in (0, 1, 11):
             for n in (0, 1, 7, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 511, 512,
@@ -395,6 +401,54 @@ def test_memoryview_reductions():
                     assert str(expected) == str(actual)
                 else:
                     raise AssertionError("invalid view accepted")
+
+
+@verify
+def test_byte_square_overflow_and_dispatch():
+    def subtract_from_zero(data):
+        total = 0
+        for b in data:
+            total -= b * b
+        return total
+
+    # The result exceeds a dword even though every 4096-byte chunk fits.
+    high = b"\xff" * 70000
+    fast = psyco.proxy(subtract_from_zero)
+    before = psyco._psyco.native_stats()[1]
+    assert fast(high) == -70000 * 255**2
+    assert psyco._psyco.native_stats()[1] > before
+
+    def subtract(data):
+        total = -9223372036854775808
+        for b in data:
+            total -= b * b
+        return total
+
+    def add(data):
+        total = 9223372036854775807
+        for b in data:
+            total += b * b
+        return total
+
+    data = bytes(4096) + b"\xff" * 4097
+    for fn, start, sign in ((subtract, -(1 << 63), -1), (add, (1 << 63) - 1, 1)):
+        fast = psyco.proxy(fn)
+        assert fast(data) == start + sign * 4097 * 255**2
+        assert fast(b"") is fn(b"")
+
+    calls = []
+    class Item:
+        def __mul__(self, other):
+            assert other is self
+            calls.append("mul")
+            return 17
+    class CustomBytes(bytes):
+        def __iter__(self):
+            calls.append("iter")
+            yield Item()
+
+    assert psyco.proxy(subtract)(CustomBytes(b"abc")) == -(1 << 63) - 17
+    assert calls == ["iter", "mul"]
 
 
 @verify

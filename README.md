@@ -126,6 +126,15 @@ views over `bytearray`. A loop of the form `for b in view: total ^= b` uses
 SSE2, AVX2, AVX-512F, NEON or SVE when available. Strided views, other
 formats and mutable backing on free-threaded Python retain Python iteration.
 
+For loops that add or subtract `b * b` for each unsigned byte, Psyco can
+compute a sum of squares over the same buffers. On x86 it selects AVX2 for
+chunks of at least 128 bytes. From 512 bytes it can use the 512-bit
+unsigned-byte dot product `VPDPBUUD` with AVX10.2 (or AVX10.1 with
+`AVX10_V1_AUX`) and OS-enabled ZMM state. Other targets use a portable
+kernel. `psyco.cpu_features(n)["byte_sum_squares"]` reports the selection
+for a chunk of length `n`. Use `python benchmarks/simd.py --group squares`
+and `PSYCO_SIMD_MAX_BITS` to compare widths on the same inputs.
+
 Integer code specializes `x.bit_count()`, `x.bit_length()`, the masks
 `x & (x - 1)` and `x & -x`, and variable left and right shifts. On x86-64
 the compiler can emit POPCNT, LZCNT, BMI1 BLSR/BLSI and BMI2 SHLX/SARX
