@@ -16,17 +16,21 @@ def _check_depth(rec):
 
 
 if hasattr(_psyco, "_set_compiler"):
-    from .frame import (
-        bind,
-        unbind,
-        proxy,
-        unproxy,
-        full,
-        profile,
-        stop,
-        cannotcompile,
-        error,
-    )
+    from ._frame_mode import error, full, profile, stop
+
+    _binding_api = ("bind", "unbind", "proxy", "unproxy", "cannotcompile")
+
+    def __getattr__(name):
+        if name in _binding_api:
+            from . import frame
+            globals().update({key: getattr(frame, key) for key in _binding_api})
+            return globals()[name]
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+    def __dir__():
+        return sorted(set(globals()).union(_binding_api))
+
+    __all__ = [*_binding_api, "full", "profile", "stop", "error", "cpu_features"]
 else:
     from .portable_api import (
         bind,

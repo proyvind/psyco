@@ -22,16 +22,22 @@ static unsigned long long compiled_count, entered_count;
 
 static PyObject *invoke(Compiled *self, PyObject *args, PyObject *kwargs)
 {
-    if (PyTuple_GET_SIZE(args) != self->nargs || (kwargs && PyDict_Size(kwargs)))
+    if (PyTuple_GET_SIZE(args) != self->nargs + (self->program->batch == GROUPED_ROWS ? 2 : 0) || (kwargs && PyDict_Size(kwargs)))
         return Py_NewRef(Py_NotImplemented);
     uintptr_t events = 0;
     /* On releases without direct access to the evaluator's pending-event
      * word, bound speculative work before replaying in CPython. */
     PollState poll = {&events, 65536};
-    if (self->program->reduction) {
+    if (self->program->batch || self->program->reduction) {
         PyObject *result = NULL;
-        PyObject *values = PyTuple_GET_ITEM(args, self->program->iterable);
-        int status = run_reduction(self->program, values, &poll, &result);
+        PyObject **a = PySequence_Fast_ITEMS(args);
+        int status;
+        if (self->program->batch == GROUPED_ROWS)
+            status = group_rows(a[2], a[3], a[0], a[1], &poll, &result);
+        else if (self->program->batch == FILTERED_BYTES)
+            status = filter_bytes(self->program, a[0], a[1], a[2], &poll, &result);
+        else
+            status = run_reduction(self->program, a[self->program->iterable], &poll, &result);
         if (!status)
             Py_RETURN_NOTIMPLEMENTED;
         if (status > 0)

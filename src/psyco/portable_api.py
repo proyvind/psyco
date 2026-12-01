@@ -7,7 +7,7 @@ import weakref
 from _thread import RLock
 
 from . import _check_depth, _psyco
-from .compiler import lower
+from ._loops import loop_plan
 from ._support import copy_function, functions
 
 
@@ -42,8 +42,16 @@ def _specialize(fn):
     code = fn.__code__
     if id(code) in _disabled:
         return None
-    plan = lower(code)
-    return None if plan is None else _psyco._compile(code, plan)
+    plan = loop_plan(code)
+    if plan is None:
+        from .compiler import lower
+        plan = lower(code)
+    if plan is None:
+        return None
+    compiled = _psyco._compile(code, plan)
+    if compiled is not None and plan == "grouped_rows":
+        return functools.partial(compiled, fn.__globals__, fn.__builtins__)
+    return compiled
 
 
 def _dispatcher(original, compiled, owner=None):

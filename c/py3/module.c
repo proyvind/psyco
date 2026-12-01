@@ -29,6 +29,7 @@ typedef struct {
     Py_ssize_t index;
     PyObject *compiler, *isinstance_builtin;
     unsigned threshold, compiling;
+    Py_ssize_t grouped_bytes, filtered_bytes;
     uint32_t last_numeric_version;
     CodeState *last_numeric;
     unsigned long long compiled, entered, deoptimized, method_entries;
@@ -77,6 +78,17 @@ static int try_native(Program *p, PyThreadState *ts, _PyInterpreterFrame *frame,
                            PyDict_GetItemString(frame->f_builtins, "__in_psyco__") != Py_False))
         return 0;
     PollState poll = {&ts->eval_breaker, UINT32_MAX};
+    if (p->batch) {
+        PyObject *args[3];
+        for (int i = 0; i < code->co_argcount; i++) {
+            if (PyStackRef_IsNullOrInt(frame->localsplus[i]))
+                return 0;
+            args[i] = PyStackRef_AsPyObjectBorrow(frame->localsplus[i]);
+        }
+        if (p->batch == GROUPED_ROWS)
+            return group_rows(args[0], args[1], frame->f_globals, frame->f_builtins, &poll, result);
+        return filter_bytes(p, args[0], args[1], args[2], &poll, result);
+    }
     if (p->reduction) {
         _PyStackRef ref = frame->localsplus[p->iterable];
         if (PyStackRef_IsNullOrInt(ref))
@@ -121,11 +133,35 @@ done:
 
 static PyObject *numeric_vectorcall(PyObject *, PyObject *const *, size_t, PyObject *);
 
+/* Admit a single large call before the normal call-count threshold. Only
+ * inspect built-in storage; in particular never call user-defined __len__. */
+static int large_batch_call(State *s, PyCodeObject *code, _PyInterpreterFrame *frame)
+{
+    int grouped = code->co_argcount == 2 && code->co_nlocals == 6 &&
+                  Py_SIZE(code) * (Py_ssize_t)sizeof(_Py_CODEUNIT) == s->grouped_bytes;
+    int filtered = code->co_argcount == 3 && code->co_nlocals == 5 &&
+                   Py_SIZE(code) * (Py_ssize_t)sizeof(_Py_CODEUNIT) == s->filtered_bytes;
+    if ((!grouped && !filtered) || PyStackRef_IsNullOrInt(frame->localsplus[0]))
+        return 0;
+    PyObject *input = PyStackRef_AsPyObjectBorrow(frame->localsplus[0]);
+    if (grouped)
+        return plain_rows(input) && PySequence_Fast_GET_SIZE(input) >= 128;
+    if (PyBytes_CheckExact(input))
+        return PyBytes_GET_SIZE(input) >= 4096;
+    if (PyMemoryView_Check(input))
+        return PyMemoryView_GET_BUFFER(input)->len >= 4096;
+    return 0;
+}
+
 static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame *frame, int throwing)
 {
     if (!s || frame->owner != FRAME_OWNED_BY_THREAD)
         goto fallback;
     PyCodeObject *code = _PyFrame_GetCode(frame);
+    if (!(code->co_flags & CO_OPTIMIZED) ||
+        code->co_flags & (CO_GENERATOR | CO_COROUTINE | CO_ASYNC_GENERATOR) ||
+        PyBytes_GET_SIZE(code->co_exceptiontable))
+        goto fallback;
     CodeState *cached = NULL;
     if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cached) < 0)
         goto error;
@@ -145,7 +181,7 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             goto error;
     }
     if (!cached->attempted) {
-        if (!cached->selected && ++cached->calls < s->threshold)
+        if (!cached->selected && ++cached->calls < s->threshold && !large_batch_call(s, code, frame))
             goto fallback;
         cached->attempted = 1;
         s->compiling++;
@@ -170,7 +206,7 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         }
         if (cached->program || cached->fields || cached->objects)
             s->compiled++;
-        if (cached->program && !cached->program->uses_marker && code->co_argcount &&
+        if (cached->program && !cached->program->batch && !cached->program->uses_marker && code->co_argcount &&
             !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) && !code->co_kwonlyargcount &&
             code->co_nlocals + code->co_stacksize < 48) {
             PyFunctionObject *fn = _PyFrame_GetFunction(frame);
@@ -278,7 +314,7 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
     if (!code->co_version || s->last_numeric_version != code->co_version) {
         if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cs) < 0)
             return NULL;
-        if (!cs || !cs->program || !nargs || cs->program->uses_marker ||
+        if (!cs || !cs->program || cs->program->batch || !nargs || cs->program->uses_marker ||
             code->co_flags & (CO_VARARGS | CO_VARKEYWORDS) || code->co_kwonlyargcount ||
             code->co_nlocals + code->co_stacksize >= 48)
             goto fallback;
@@ -368,13 +404,19 @@ static int install_hook(void)
     return 0;
 }
 
-static PyObject *set_compiler(PyObject *m, PyObject *fn)
+static PyObject *set_compiler(PyObject *m, PyObject *args)
 {
     State *s = PyModule_GetState(m);
+    PyObject *fn;
+    Py_ssize_t grouped_bytes = 0, filtered_bytes = 0;
+    if (!PyArg_ParseTuple(args, "O|nn", &fn, &grouped_bytes, &filtered_bytes))
+        return NULL;
     if (!PyCallable_Check(fn)) {
         PyErr_SetString(PyExc_TypeError, "expected compiler");
         return NULL;
     }
+    s->grouped_bytes = grouped_bytes;
+    s->filtered_bytes = filtered_bytes;
     Py_XSETREF(s->compiler, Py_NewRef(fn));
     Py_RETURN_NONE;
 }
@@ -457,7 +499,7 @@ static PyObject *code_backend(PyObject *m, PyObject *args)
 }
 
 static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, NULL},
-                                {"_set_compiler", set_compiler, METH_O, NULL},
+                                {"_set_compiler", set_compiler, METH_VARARGS, NULL},
                                 {"_select", select_code, METH_VARARGS, NULL},
                                 {"_mode", set_mode, METH_O, NULL},
                                 {"native_stats", stats, METH_NOARGS, NULL},
