@@ -359,11 +359,44 @@ static inline __attribute__((always_inline)) CodeState *object_callee(State *sta
     return cs->selected >= 0 && (cs->selected || state->threshold) ? cs : NULL;
 }
 
-static PyObject *projected_return(State *s, PyThreadState *ts, ObjectPlan *caller, PyObject *owner)
+/* The caller has checked that the opcode is +, - or *. Copy the values
+ * out of their owners before allocating the result or reaching a callback. */
+static PyObject *compact_arithmetic(int binary, PyObject *x, PyObject *y)
+{
+    if (PyLong_CheckExact(x) && PyLong_CheckExact(y) &&
+        PyUnstable_Long_IsCompact((PyLongObject *)x) && PyUnstable_Long_IsCompact((PyLongObject *)y)) {
+        int64_t l = PyUnstable_Long_CompactValue((PyLongObject *)x);
+        int64_t r = PyUnstable_Long_CompactValue((PyLongObject *)y);
+        return PyLong_FromLongLong(binary == NB_ADD ? l + r : binary == NB_SUBTRACT ? l - r : l * r);
+    }
+    if (PyFloat_CheckExact(x) && PyFloat_CheckExact(y)) {
+        double l = PyFloat_AS_DOUBLE(x), r = PyFloat_AS_DOUBLE(y);
+        return PyFloat_FromDouble(binary == NB_ADD ? l + r : binary == NB_SUBTRACT ? l - r : l * r);
+    }
+    return NULL;
+}
+
+static PyObject *field_arithmetic(ObjectOp *op, PyObject *owner)
+{
+    uint32_t version = Py_TYPE(owner)->tp_version_tag;
+    ObjectLayout *left = &op[1].primary, *right = &op[3].primary;
+    /* Ordinary lookup populates either cache on a miss. */
+    if (!version || version != left->version || version != right->version)
+        return NULL;
+    PyDictValues *v = (PyDictValues *)((char *)owner + left->values_offset);
+    if (!v->valid || left->index >= v->capacity || right->index >= v->capacity)
+        return NULL;
+    PyObject *x = v->values[left->index], *y = v->values[right->index];
+    return x && y ? compact_arithmetic(op[4].arg, x, y) : NULL;
+}
+
+static PyObject *direct_object_return(State *s, PyThreadState *ts, ObjectPlan *caller, PyObject *owner)
 {
     if (ts->py_recursion_remaining <= 2)
         return NULL;
     ObjectOp *ops = caller->ops;
+    if (ops[1].op == FIELD_ARITHMETIC)
+        return field_arithmetic(ops + 1, owner);
     ObjectLayout *method = object_method(ops + 2, owner);
     if (!method)
         return NULL;
@@ -373,14 +406,7 @@ static PyObject *projected_return(State *s, PyThreadState *ts, ObjectPlan *calle
     PyObject *items[2];
     if (!cs || !cs->objects || cs->objects->projected != 2 || !projection_items(cs->objects, owner, items))
         return NULL;
-    PyObject *a = items[0], *b = items[1], *result = NULL;
-    if (PyLong_CheckExact(a) && PyLong_CheckExact(b) &&
-        PyUnstable_Long_IsCompact((PyLongObject *)a) && PyUnstable_Long_IsCompact((PyLongObject *)b))
-        result = object_binary(ops[7].arg, a, b);
-    else if (PyFloat_CheckExact(a) && PyFloat_CheckExact(b)) {
-        double x = PyFloat_AS_DOUBLE(a), y = PyFloat_AS_DOUBLE(b);
-        result = PyFloat_FromDouble(ops[7].arg == NB_ADD ? x + y : ops[7].arg == NB_SUBTRACT ? x - y : x * y);
-    }
+    PyObject *result = compact_arithmetic(ops[7].arg, items[0], items[1]);
     if (result) {
         s->elided_tuples++;
         s->entered++;
@@ -842,40 +868,17 @@ handle_UPDATE_GLOBAL_FIELD:
             NEXT();
         }
     handle_FIELD_ARITHMETIC:
-        {
-            a = f->localsplus[arg];
-            if (PyStackRef_IsNullOrInt(a))
-                goto leave;
-            PyObject *owner = OBJ(a);
-            uint32_t version = Py_TYPE(owner)->tp_version_tag;
-            ObjectLayout *left = &op[1].primary, *right = &op[3].primary;
-            /* Let ordinary lookup populate either cache. Both borrowed values
-             * stay in the live owner's fields until their numbers are copied. */
-            if (!version || version != left->version || version != right->version)
-                goto handle_LOCAL_FIELD;
-            PyDictValues *v = (PyDictValues *)((char *)owner + left->values_offset);
-            if (!v->valid || left->index >= v->capacity || right->index >= v->capacity)
-                goto handle_LOCAL_FIELD;
-            PyObject *x = v->values[left->index], *y = v->values[right->index];
-            if (!x || !y)
-                goto handle_LOCAL_FIELD;
-            int binary = op[4].arg;
-            if (PyLong_CheckExact(x) && PyLong_CheckExact(y) &&
-                PyUnstable_Long_IsCompact((PyLongObject *)x) && PyUnstable_Long_IsCompact((PyLongObject *)y)) {
-                int64_t l = PyUnstable_Long_CompactValue((PyLongObject *)x);
-                int64_t r = PyUnstable_Long_CompactValue((PyLongObject *)y);
-                value = PyLong_FromLongLong(binary == NB_ADD ? l + r : binary == NB_SUBTRACT ? l - r : l * r);
-            } else if (PyFloat_CheckExact(x) && PyFloat_CheckExact(y)) {
-                double l = PyFloat_AS_DOUBLE(x), r = PyFloat_AS_DOUBLE(y);
-                value = PyFloat_FromDouble(binary == NB_ADD ? l + r : binary == NB_SUBTRACT ? l - r : l * r);
-            } else
-                goto handle_LOCAL_FIELD;
-            op += 4;
-            if (!value)
-                goto leave;
-            *sp++ = PyStackRef_FromPyObjectSteal(value);
-            NEXT();
-        }
+        a = f->localsplus[arg];
+        if (PyStackRef_IsNullOrInt(a))
+            goto leave;
+        value = field_arithmetic(op, OBJ(a));
+        if (!value && !PyErr_Occurred())
+            goto handle_LOCAL_FIELD;
+        op += 4;
+        if (!value)
+            goto leave;
+        *sp++ = PyStackRef_FromPyObjectSteal(value);
+        NEXT();
     handle_LOCAL_FIELD_STORE_TEST:
     handle_LOCAL_FIELD:
     handle_LOCAL_FIELD_STORE:

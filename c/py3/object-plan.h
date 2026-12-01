@@ -54,7 +54,7 @@ typedef struct {
 } ProjectionLayout;
 
 typedef struct {
-    unsigned int count, projected, project_return, uses_marker, grouped;
+    unsigned int count, projected, direct_return, uses_marker, grouped;
     ProjectionLayout projection;
     ObjectSite *sites;
     ObjectOp ops[];
@@ -590,7 +590,7 @@ static ObjectPlan *compile_objects(PyCodeObject *code, int grouped)
         !code->co_kwonlyargcount && !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) &&
         decoded[7].op == BINARY_OP && (decoded[7].arg == NB_ADD || decoded[7].arg == NB_SUBTRACT ||
                                         decoded[7].arg == NB_MULTIPLY))
-        p->project_return = 1;
+        p->direct_return = 1;
     if (grouped) {
         /* The frontend verified the whole grouped_rows template. Link the
          * row step to the actual FOR_ITER and global int lookup for this code. */
@@ -610,6 +610,9 @@ static ObjectPlan *compile_objects(PyCodeObject *code, int grouped)
         p->grouped = 1;
     }
     fuse_objects(p);
+    if (count == 7 && decoded[1].op == FIELD_ARITHMETIC && decoded[1].arg < code->co_argcount &&
+        decoded[6].op == RETURN_VALUE)
+        p->direct_return = 1;
     Py_DECREF(bytes);
     ObjectPlan *small = PyMem_Realloc(p, sizeof(*p) + count * sizeof(ObjectOp));
     if (small)

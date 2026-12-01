@@ -298,7 +298,7 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         if (cached->return_op || cached->program || cached->fields || cached->objects)
             s->compiled++;
         if (((cached->program && !cached->program->batch && !cached->program->uses_marker) ||
-             (cached->objects && cached->objects->project_return)) && code->co_argcount &&
+             (cached->objects && cached->objects->direct_return)) && code->co_argcount &&
             !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) && !code->co_kwonlyargcount &&
             code->co_nlocals + code->co_stacksize < 48) {
             PyFunctionObject *fn = _PyFrame_GetFunction(frame);
@@ -324,10 +324,10 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         if (!result && PyErr_Occurred())
             goto error;
     } else if (cached->objects) {
-        if (cached->objects->project_return) {
+        if (cached->objects->direct_return) {
             _PyStackRef owner = frame->localsplus[cached->objects->ops[1].arg];
             if (!PyStackRef_IsNullOrInt(owner))
-                result = projected_return(s, ts, cached->objects, PyStackRef_AsPyObjectBorrow(owner));
+                result = direct_object_return(s, ts, cached->objects, PyStackRef_AsPyObjectBorrow(owner));
             if (!result && PyErr_Occurred())
                 goto error;
         }
@@ -431,7 +431,7 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
         if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cs) < 0)
             return NULL;
         if (!cs || !nargs ||
-            (!(cs->objects && cs->objects->project_return) &&
+            (!(cs->objects && cs->objects->direct_return) &&
              (!cs->program || cs->program->batch || cs->program->uses_marker)) ||
             code->co_flags & (CO_VARARGS | CO_VARKEYWORDS) || code->co_kwonlyargcount ||
             code->co_nlocals + code->co_stacksize >= 48)
@@ -442,7 +442,7 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
     if (cs->selected < 0 || (!cs->selected && (!s->threshold || cs->retry)))
         goto fallback;
     if (cs->objects) {
-        PyObject *value = projected_return(s, ts, cs->objects, args[cs->objects->ops[1].arg]);
+        PyObject *value = direct_object_return(s, ts, cs->objects, args[cs->objects->ops[1].arg]);
         if (!value)
             goto fallback;
         s->entered++;

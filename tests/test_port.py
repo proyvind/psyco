@@ -673,6 +673,18 @@ def test_composed_byte_reductions():
                 assert g(buf, lo, hi) == excluding(buf, lo, hi)
                 assert chain(buf, lo, hi) == chained(buf, lo, hi)
                 assert psyco._psyco.native_stats()[1] >= before + 3
+    if hasattr(psyco._psyco, "_set_compiler"):
+        import types
+        uncached = types.FunctionType(chained.__code__.replace(), globals())
+        expected = chained(data, 0, 240)
+        psyco.profile(threshold=100000)
+        try:
+            before = psyco._psyco.native_stats()[1]
+            assert uncached(data, 0, 240) == expected
+            assert psyco._psyco.native_stats()[1] == before + 1
+        finally:
+            psyco.stop()
+
     for buf, scale in ((data, 2**63-1), (data, -2**63), (memoryview(data)[::2], 11),
                        (memoryview(data).cast("b"), 4), (list(data), 1.25)):
         assert f(buf, -300, 400, 255, scale) == masked(buf, -300, 400, 255, scale)
