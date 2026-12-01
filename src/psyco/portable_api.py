@@ -51,10 +51,40 @@ def _specialize(fn):
     compiled = _psyco._compile(code, plan)
     if compiled is not None and plan == "grouped_rows":
         return functools.partial(compiled, fn.__globals__, fn.__builtins__)
+    if compiled is not None:
+        if plan == "filtered_bytes":
+            return compiled, 0
+        if isinstance(plan, tuple) and plan[0] in ("byte_loop", "byte_count"):
+            return compiled, plan[1]
     return compiled
 
 
+def _large_byte_sum(code, compiled, params, byte_arg):
+    data = params[byte_arg]
+    if type(data) is not bytes or len(data) < 4 << 20:
+        return NotImplemented
+    if any(type(value) is not int for i, value in enumerate(params) if i != byte_arg):
+        return NotImplemented
+    # All plans admitted here start at zero. Exact immutable operands allow
+    # replay if a chunk overflows or monitoring is enabled between chunks.
+    operands = list(params)
+    total = 0
+    with memoryview(data) as view:
+        for start in range(0, len(data), 1 << 20):
+            if _monitored(code):
+                return NotImplemented
+            operands[byte_arg] = view[start:start + (1 << 20)]
+            part = compiled(*operands)
+            if part is NotImplemented:
+                return NotImplemented
+            total += part
+    return total
+
+
 def _dispatcher(original, compiled, owner=None):
+    byte_arg = None
+    if isinstance(compiled, tuple):
+        compiled, byte_arg = compiled
     marker = "__in_psyco__" in original.__code__.co_names
     code = original.__code__
     positional = code.co_argcount
@@ -114,6 +144,8 @@ def _dispatcher(original, compiled, owner=None):
                             return original(*args, **kwargs)
                 params = values
             answer = compiled(*params)
+            if answer is NotImplemented and byte_arg is not None:
+                answer = _large_byte_sum(code, compiled, params, byte_arg)
             if answer is not NotImplemented:
                 return answer
         return original(*args, **kwargs)

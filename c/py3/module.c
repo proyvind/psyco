@@ -30,6 +30,7 @@ typedef struct CodeState {
 typedef struct {
     int active;
     unsigned long long attempts, compile_ns, initial_compiled, initial_entered;
+    unsigned long long stream_rows, moved_fields;
     unsigned long long no_plan, backoff, numeric_misses, field_misses, exits[256], binary_exits[NB_OPARG_LAST + 1];
 } Diagnostics;
 
@@ -657,12 +658,13 @@ static PyObject *diagnostics(PyObject *m, PyObject *enable)
         Py_DECREF(exits);
         return NULL;
     }
-    return Py_BuildValue("{s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:N,s:N}",
+    return Py_BuildValue("{s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:N,s:N}",
                          "attempts", d->attempts, "compile_ns", d->compile_ns,
                          "compiled", s->compiled - d->initial_compiled,
                          "completed", s->entered - d->initial_entered, "cached_no_plan", d->no_plan,
                          "backoff", d->backoff, "numeric_misses", d->numeric_misses,
-                         "field_misses", d->field_misses, "object_exits", exits, "binary_exits", binary);
+                         "field_misses", d->field_misses, "stream_rows", d->stream_rows,
+                         "moved_fields", d->moved_fields, "object_exits", exits, "binary_exits", binary);
 }
 
 static PyObject *method_entries(PyObject *m, PyObject *ignored)

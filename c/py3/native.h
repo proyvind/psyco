@@ -27,8 +27,8 @@ typedef struct {
 } ByteOperand;
 
 typedef struct {
-    int ntests, comparison[2], direction, tuple_scale;
-    ByteOperand bounds[2], mask, scale;
+    int ntests, comparison[2], direction, tuple_scale, masked_tests, count_matches;
+    ByteOperand bounds[2], test_masks[2], mask, scale;
 } ByteLoop;
 
 enum { MAX_BYTE_ARGS = 8 };
@@ -607,11 +607,17 @@ typedef struct {
     unsigned minimum, maximum, mask;
     int excluded[2], direction;
     int64_t scale;
+    const unsigned char *weights;
 } ByteFilter;
 
 static unsigned filtered_sum(const unsigned char *data, size_t n, const ByteFilter *f, ByteKernel sum_kernel)
 {
     unsigned total = 0;
+    if (f->weights) {
+        for (size_t i = 0; i < n; i++)
+            total += f->weights[data[i]];
+        return total;
+    }
     if (f->minimum > f->maximum)
         return 0;
     if (f->excluded[0] >= 0) {
@@ -770,6 +776,34 @@ static int byte_operand(ByteOperand op, PyObject *const *args, int64_t *out)
 
 static int scaled_tuple_range(Program *, PyObject *, int64_t, int64_t, PyObject *, PollState *, PyObject **);
 
+/* Compile the predicates into one weight per possible byte. A rejected byte
+ * contributes zero. Scale and sign are applied once per reduction chunk. */
+static int byte_weights(const ByteLoop *loop, PyObject *const *args, unsigned mask, unsigned char weights[256])
+{
+    for (unsigned b = 0; b < 256; b++)
+        weights[b] = loop->count_matches ? 1 : b & mask;
+    for (int i = 0; i < loop->ntests; i++) {
+        int64_t bound, test_mask;
+        if (!byte_operand(loop->bounds[i], args, &bound) || !byte_operand(loop->test_masks[i], args, &test_mask))
+            return 0;
+        for (unsigned b = 0; b < 256; b++) {
+            int64_t item = b & test_mask;
+            int keep;
+            switch (loop->comparison[i]) {
+            case Py_LT: keep = item < bound; break;
+            case Py_LE: keep = item <= bound; break;
+            case Py_EQ: keep = item == bound; break;
+            case Py_NE: keep = item != bound; break;
+            case Py_GT: keep = item > bound; break;
+            default:    keep = item >= bound; break;
+            }
+            if (!keep)
+                weights[b] = 0;
+        }
+    }
+    return 1;
+}
+
 static int run_byte_loop(Program *p, PyObject *const *args, PollState *poll, PyObject **result)
 {
     const ByteLoop *loop = p->byte_loop;
@@ -781,6 +815,13 @@ static int run_byte_loop(Program *p, PyObject *const *args, PollState *poll, PyO
     if (!byte_operand(loop->mask, args, &mask) || !byte_operand(loop->scale, args, &f.scale))
         return 0;
     f.mask = (unsigned)mask & 255;
+    if (loop->masked_tests || loop->count_matches) {
+        unsigned char weights[256];
+        if (!byte_weights(loop, args, f.mask, weights))
+            return 0;
+        f.weights = weights;
+        return run_buffer(p, input, &f, poll, result);
+    }
     for (int i = 0; i < loop->ntests; i++) {
         int64_t value;
         if (!byte_operand(loop->bounds[i], args, &value))
@@ -985,23 +1026,28 @@ static Program *assemble_byte_loop(PyCodeObject *code, PyObject *plan)
     int iterable, nargs = code->co_argcount + code->co_kwonlyargcount;
     ByteLoop spec = {0};
     if (!PyArg_ParseTuple(plan, "siO!OOi", &kind, &iterable, &PyTuple_Type, &tests, &mask, &scale,
-                          &spec.direction) || strcmp(kind, "byte_loop") || nargs > MAX_BYTE_ARGS ||
+                          &spec.direction) || (strcmp(kind, "byte_loop") && strcmp(kind, "byte_count")) || nargs > MAX_BYTE_ARGS ||
         iterable < 0 || iterable >= nargs || PyTuple_GET_SIZE(tests) > 2 ||
         (spec.direction != 1 && spec.direction != -1) ||
         (mask != Py_None && !parse_byte_operand(mask, nargs, &spec.mask)) ||
         !parse_byte_operand(scale, nargs, &spec.scale))
         return NULL;
+    spec.count_matches = strcmp(kind, "byte_count") == 0;
     spec.ntests = (int)PyTuple_GET_SIZE(tests);
     if (mask == Py_None) {
         spec.mask = (ByteOperand){-1, 255};
-        spec.tuple_scale = !spec.ntests && spec.direction == 1 && spec.scale.arg >= 0;
+        spec.tuple_scale = !spec.count_matches && !spec.ntests && spec.direction == 1 && spec.scale.arg >= 0;
     }
     for (int i = 0; i < spec.ntests; i++) {
-        PyObject *bound;
-        if (!PyArg_ParseTuple(PyTuple_GET_ITEM(tests, i), "iO", &spec.comparison[i], &bound) ||
+        PyObject *bound, *test_mask = NULL;
+        spec.test_masks[i] = (ByteOperand){-1, 255};
+        if (!PyArg_ParseTuple(PyTuple_GET_ITEM(tests, i), "iO|O", &spec.comparison[i], &bound, &test_mask) ||
+            (test_mask && !parse_byte_operand(test_mask, nargs, &spec.test_masks[i])) ||
             spec.comparison[i] < Py_LT || spec.comparison[i] > Py_GE ||
             !parse_byte_operand(bound, nargs, &spec.bounds[i]))
             return NULL;
+        if (test_mask)
+            spec.masked_tests = 1;
     }
     Program *p = PyMem_Calloc(1, sizeof(*p) + sizeof(Slot));
     if (!p) {
