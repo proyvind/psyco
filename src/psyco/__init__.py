@@ -8,6 +8,20 @@ if not hasattr(builtins, "__in_psyco__"):
     builtins.__in_psyco__ = False
 
 
+def _profile_globals(module):
+    if module is None or isinstance(module, dict):
+        return module
+    import sys
+    if isinstance(module, str):
+        loaded = sys.modules.get(module)
+        if loaded is None:
+            raise ValueError(f"module {module!r} is not loaded")
+        module = loaded
+    if isinstance(module, type(sys)):
+        return vars(module)
+    raise TypeError("expected a loaded module, its name, or a globals dictionary")
+
+
 def _check_depth(rec):
     if rec is not None and rec != 0:
         raise NotImplementedError(
