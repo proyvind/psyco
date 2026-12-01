@@ -5,6 +5,7 @@
 #include "cached-tuple.h"
 #include "xor-kernels.h"
 #include "square-kernels.h"
+#include "crc-kernels.h"
 #undef BYTE_TARGET
 
 /* Index by input length. A narrower kernel can win on small inputs. */
@@ -29,6 +30,7 @@ static unsigned byte_tier(size_t n)
 
 static void init_simd(void)
 {
+    init_crc_tables();
     const char *cap = Py_GETENV("PSYCO_SIMD_MAX_BITS");
 #if defined(__i386__) || defined(__x86_64__) || defined(__aarch64__)
     const char *disable_word_isa = Py_GETENV("PSYCO_DISABLE_WORD_ISA");
@@ -48,6 +50,11 @@ static void init_simd(void)
     unsigned a, b, c, d;
     if (!__get_cpuid(1, &a, &b, &c, &d))
         return;
+    if (c & bit_SSE4_2) {
+        simd_features[simd_feature_count++] = "sse4.2";
+        if (use_word_isa)
+            castagnoli_small = castagnoli_large = (CrcDispatch){crc_sse42, "sse4.2"};
+    }
     if (c & bit_POPCNT) {
         simd_features[simd_feature_count++] = "popcnt";
         word_popcnt = use_word_isa;
@@ -56,6 +63,13 @@ static void init_simd(void)
     }
     if ((d & bit_SSE2) && (d & bit_FXSAVE)) {
         simd_features[simd_feature_count++] = "sse2";
+        if (c & bit_PCLMUL) {
+            simd_features[simd_feature_count++] = "pclmulqdq";
+            if (limit >= 128) {
+                ieee_large = (CrcDispatch){ieee_pclmul, "pclmulqdq"};
+                castagnoli_large = (CrcDispatch){castagnoli_pclmul, "pclmulqdq"};
+            }
+        }
         if (limit >= 128) {
             k.sum = sum_sse2;
             k.sum_name = k.xor_name = "sse2";
@@ -151,6 +165,15 @@ static void init_simd(void)
     byte_kernels[3] = k;
 #elif defined(__aarch64__)
     unsigned long hw = getauxval(AT_HWCAP);
+#ifdef HWCAP_CRC32
+    if (hw & HWCAP_CRC32) {
+        simd_features[simd_feature_count++] = "arm-crc32";
+        if (use_word_isa) {
+            ieee_small = ieee_large = (CrcDispatch){crc_arm_ieee, "arm-crc32"};
+            castagnoli_small = castagnoli_large = (CrcDispatch){crc_arm_castagnoli, "arm-crc32"};
+        }
+    }
+#endif
     if (hw & HWCAP_ASIMD) {
         word_asimd = use_word_isa && limit >= 128;
         simd_features[simd_feature_count++] = "asimd";
@@ -169,7 +192,16 @@ static void init_simd(void)
         simd_features[simd_feature_count++] = "sve";
         /* SVE's vector length is per-thread and can change after import. */
         if (limit == UINT_MAX)
-            byte_kernels[3] = (ByteKernels){sum_sve, bits_sve, xor_sve, squares_base, "sve", "sve", "sve", "baseline"};
+            byte_kernels[3] = (ByteKernels){sum_sve, bits_sve, xor_sve, squares_sve, "sve", "sve", "sve", "sve"};
+#ifdef HWCAP2_SVE2
+        if (getauxval(AT_HWCAP2) & HWCAP2_SVE2) {
+            simd_features[simd_feature_count++] = "sve2";
+            if (limit == UINT_MAX) {
+                byte_kernels[3].bits = bits_sve2;
+                byte_kernels[3].bits_name = "sve2";
+            }
+        }
+#endif
     }
 #endif
 #else
@@ -222,10 +254,11 @@ static PyObject *simd_info(PyObject *module, PyObject *args)
 #elif defined(PSYCO_SCALAR_ENTRY) && defined(__aarch64__)
     scalar_regs = 4;
 #endif
-    return Py_BuildValue("{s:s,s:N,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:i,s:O,s:s}",
+    return Py_BuildValue("{s:s,s:N,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:i,s:O,s:s,s:s,s:s}",
                          "processor", PSYCO_CPU, "features", features,
                          "byte_sum", k->sum_name, "byte_bit_count", k->bits_name, "byte_xor", k->xor_name,
                          "small_int_tuple", tuple_isa, "int_bit_count", count, "int_bit_length", length_isa,
                          "low_bit_mask", mask, "variable_shift", shift, "scalar_int_registers", scalar_regs,
-                         "scalar_int_ndd", scalar_ndd ? Py_True : Py_False, "byte_sum_squares", k->squares_name);
+                         "scalar_int_ndd", scalar_ndd ? Py_True : Py_False, "byte_sum_squares", k->squares_name,
+                         "crc32", crc_for(0, (size_t)length)->name, "crc32c", crc_for(1, (size_t)length)->name);
 }

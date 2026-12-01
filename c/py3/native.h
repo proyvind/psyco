@@ -585,6 +585,8 @@ static int unbox(Program *p, PyObject *o, Slot *slot)
 }
 
 
+enum { REDUCE_CRC32 = 5, REDUCE_CRC32C = 6 };
+
 static int reduce_bytes(Program *p, const unsigned char *data, size_t left, PollState *poll,
                         PyObject **result)
 {
@@ -597,12 +599,17 @@ static int reduce_bytes(Program *p, const unsigned char *data, size_t left, Poll
     if (left / 64 >= poll->remaining)
         return 0;
     int64_t total = p->constants[0].value;
+    uint32_t crc = UINT32_MAX;
+    int checksum = p->reduction == REDUCE_CRC32 || p->reduction == REDUCE_CRC32C;
     while (left) {
         if (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255)
             return 0;
         size_t n = left > 4096 ? 4096 : left;
         const ByteKernels *kernels = &byte_kernels[byte_tier(n)];
-        if (p->reduction == 3) {
+        if (checksum) {
+            const CrcDispatch *kernel = crc_for(p->reduction == REDUCE_CRC32C, n);
+            crc = kernel->update(crc, data, n);
+        } else if (p->reduction == 3) {
             total ^= kernels->xor_bytes(data, n);
         } else {
             ByteKernel kernel = kernels->sum;
@@ -620,7 +627,7 @@ static int reduce_bytes(Program *p, const unsigned char *data, size_t left, Poll
         data += n;
         left -= n;
     }
-    *result = PyLong_FromLongLong(total);
+    *result = checksum ? PyLong_FromUnsignedLong(~crc) : PyLong_FromLongLong(total);
     return *result ? 1 : -1;
 }
 
@@ -733,7 +740,7 @@ static Program *assemble(PyCodeObject *code, PyObject *plans)
             return NULL;
         if ((strcmp(kind, "reduction") && strcmp(kind, "tuple_reduction")) || !PyLong_CheckExact(initial) ||
             iterable < 0 || iterable >= code->co_argcount + code->co_kwonlyargcount ||
-            (reduction == 0 || reduction == -3 || reduction < -4 || reduction > 4))
+            (reduction == 0 || reduction == -3 || reduction < -4 || reduction > REDUCE_CRC32C))
             return NULL;
         Slot start;
         if (read_slot(0, initial, &start) != 1)

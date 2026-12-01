@@ -36,6 +36,28 @@ def sum_squares(data):
     return total
 
 
+def crc32(data):
+    crc = 0xffffffff
+    for byte in data:
+        crc ^= byte
+        bits = 8
+        while bits:
+            crc = (crc >> 1) ^ (0xedb88320 & -(crc & 1))
+            bits -= 1
+    return crc ^ 0xffffffff
+
+
+def crc32c(data):
+    crc = 0xffffffff
+    for byte in data:
+        crc ^= byte
+        bits = 8
+        while bits:
+            crc = (crc >> 1) ^ (0x82f63b78 & -(crc & 1))
+            bits -= 1
+    return crc ^ 0xffffffff
+
+
 def count_word(x):
     return x.bit_count()
 
@@ -97,7 +119,11 @@ def workloads(group, sizes):
     for size in sizes:
         data = (bytes(range(256)) * ((size + 255) // 256))[:size]
         calls = max(16, min(100000, 2**20 // size))
-        if group == "squares":
+        if group == "crc":
+            calls = max(256, min(250000, 2**24 // size))
+            for fn in (crc32, crc32c):
+                yield fn.__name__, fn.__name__, fn, (data,), (data[:1],), size, calls
+        elif group == "squares":
             yield "byte_sum_squares", "byte_sum_squares", sum_squares, (data,), (data[:1],), size, calls
         elif group == "bitops":
             # Keep the slice misaligned and break cancellation of repeated blocks.
@@ -111,8 +137,8 @@ def workloads(group, sizes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--engine", choices=("psyco", "previous", "python", "cinderx"), default="psyco")
-    parser.add_argument("--group", choices=("reductions", "bitops", "scalar", "squares"), default="reductions")
+    parser.add_argument("--engine", choices=("psyco", "previous", "python", "cinderx", "zlib"), default="psyco")
+    parser.add_argument("--group", choices=("reductions", "bitops", "scalar", "squares", "crc"), default="reductions")
     parser.add_argument("--sizes", type=int, nargs="+", default=(32, 128, 512, 4096, 65535))
     parser.add_argument("--repeat", type=int, default=7)
     args = parser.parse_args()
@@ -120,6 +146,10 @@ def main():
         parser.error("sizes and repeat must be positive")
     if args.engine in ("psyco", "previous"):
         import psyco
+    elif args.engine == "zlib":
+        if args.group != "crc":
+            parser.error("zlib supports the crc benchmark group")
+        import zlib
     elif args.engine == "cinderx":
         import cinderx.jit as jit
         jit.auto()
@@ -131,8 +161,14 @@ def main():
         info = psyco.cpu_features()
         report.update(scalar_int_registers=info["scalar_int_registers"], scalar_int_ndd=info["scalar_int_ndd"])
     for name, key, fn, operands, warm, size, calls in workloads(args.group, args.sizes):
+        if args.engine == "zlib" and fn is not crc32:
+            continue
         expected = fn(*operands)
         target = psyco.proxy(fn) if args.engine in ("psyco", "previous") else fn
+        if args.engine == "zlib":
+            target = zlib.crc32
+        elif args.group == "crc" and args.engine != "psyco":
+            calls = max(1, 2**13 // size)
         scope = {"target": target, "a": operands[0]}
         statement = "target(a)"
         if len(operands) == 2:

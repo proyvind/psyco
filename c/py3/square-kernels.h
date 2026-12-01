@@ -58,4 +58,14 @@ static const char *avx10_dot_isa(unsigned max_subleaf7)
         return "avx10.1-v1-aux";
     return NULL;
 }
+#elif defined(PSYCO_HAVE_SVE)
+static BYTE_TARGET("+sve") unsigned squares_sve(const unsigned char *p, size_t n)
+{
+    svuint32_t sum = svdup_u32(0);
+    for (size_t i = 0; i < n; i += svcntb()) {
+        svuint8_t bytes = svld1_u8(svwhilelt_b8((uint64_t)i, (uint64_t)n), p + i);
+        sum = svdot_u32(sum, bytes, bytes);
+    }
+    return (unsigned)svaddv_u32(svptrue_b32(), sum);
+}
 #endif
