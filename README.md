@@ -92,6 +92,17 @@ the adapter sees module-level functions on the thread that enabled profiling.
 Recursive specialization depth, compact object layouts and historical
 profiler tuning options are unavailable in this port.
 
+On standard CPython 3.15, eligible callers can inline a no-argument method that
+returns two to four fields and unpack its result directly. For example,
+`x, y = point.coords()` can read the fields of `return self.x, self.y`
+without creating a tuple. This supports ordinary instance fields and Python
+`__slots__`, with checks for the receiver type, shadowed methods and changes
+to the method or descriptors. Returning the tuple to other code retains its
+ordinary Python behavior. Adjacent object arithmetic operations such as
+`total + (x * y)` can keep the intermediate product unboxed for exact compact
+integers or floats. Automatic selection periodically retries unsuccessful plans
+when later inputs may fit; explicit bindings remain eager.
+
 ## Row aggregation and filtered byte buffers
 
 The following two loop bodies can enter native code through `psyco.proxy`.
@@ -247,6 +258,15 @@ To inspect Richards coverage on standard CPython 3.15, install Psyco and
 `pyperformance==1.14.0` and run
 `python benchmarks/compare_cinderx.py --coverage coverage.csv`. The CSV compares
 ordinary Python call counts with completed and partial Psyco calls per function.
+
+To measure automatic selection, install `pyperformance==1.14.0` and run
+`python benchmarks/automatic.py --cpu 2` with a CPU in your affinity mask.
+The default selection covers fourteen workloads. Each runs with CPython and
+with `psyco.full()` in separate pinned processes. JSON lines contain the raw
+worker samples. `python benchmarks/call_overhead.py --cpu 2` also measures
+startup, short scripts and warm method calls. To compare revisions, supply
+`--engine python old new` and set `BENCH_OLD` and `BENCH_NEW` to isolated
+Psyco installation directories.
 
 ## History
 

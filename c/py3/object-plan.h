@@ -44,8 +44,17 @@ typedef struct ObjectOp {
     PyObject *name; /* Borrowed from the owning code object. */
 } ObjectOp;
 
+enum { MAX_PROJECTED_FIELDS = 4 };
 typedef struct {
-    unsigned int count;
+    uint32_t version;
+    /* Negative entries address inline dictionary values; other entries
+     * are validated byte offsets of ordinary Python __slots__. */
+    Py_ssize_t offsets[MAX_PROJECTED_FIELDS];
+} ProjectionLayout;
+
+typedef struct {
+    unsigned int count, projected, project_return, uses_marker;
+    ProjectionLayout projection;
     ObjectSite *sites;
     ObjectOp ops[];
 } ObjectPlan;
@@ -83,7 +92,8 @@ enum {
     LOCAL_FIELD_ARG_METHOD,
     GLOBAL_ARG_METHOD,
     VALUE_COMPARE_BRANCH,
-    LOCAL_FIELD_STORE_TEST
+    LOCAL_FIELD_STORE_TEST,
+    ACCUMULATE_PAIR
 };
 
 enum { VALUE_LOCAL = 1, VALUE_GLOBAL, VALUE_INT, VALUE_CONST, VALUE_FIELD = 8 };
@@ -119,6 +129,11 @@ static void fuse_objects(ObjectPlan *p)
     for (unsigned i = 0; i + 1 < p->count; i++) {
         ObjectOp *op = p->ops + i;
         int next = op[1].op;
+        if (op->op == BINARY_OP && (op->arg == NB_ADD || op->arg == NB_MULTIPLY) &&
+            next == BINARY_OP && (op[1].arg == NB_ADD || op[1].arg == NB_INPLACE_ADD)) {
+            op->op = ACCUMULATE_PAIR;
+            continue;
+        }
         if ((op->op == LOAD_FAST_BORROW || (op->op == LOAD_GLOBAL && !(op->arg & 1))) && i + 6 < p->count &&
             next == COPY && op[1].arg == 1 && op[2].op == LOAD_ATTR && !(op[2].arg & 1) &&
             op[3].op == LOAD_SMALL_INT && op[4].op == BINARY_OP && op[5].op == SWAP && op[5].arg == 2 &&
@@ -273,6 +288,13 @@ static int verify_objects(ObjectPlan *p, int capacity)
         case STORE_SUBSCR:
             need = 3;
             break;
+        case STORE_FAST_STORE_FAST:
+            need = 2;
+            break;
+        case UNPACK_SEQUENCE:
+            need = 1;
+            break;
+        case BUILD_TUPLE:
         case BUILD_LIST:
         case RAISE_VARARGS:
             need = op->arg;
@@ -344,6 +366,7 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
         return NULL;
     const unsigned char *b = (const unsigned char *)PyBytes_AS_STRING(bytes);
     int units = (int)(PyBytes_GET_SIZE(bytes) / 2), count = 0, attrs = 0, sites = 0;
+    int tuple_ops = 0, unpacks_method = 0;
     uint16_t positions[1024];
     ObjectPlan *p = NULL;
     if (units < 3 || units > 1024 || b[0] != RESUME || b[1])
@@ -384,6 +407,9 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
             if (arg >= code->co_nlocals)
                 goto reject;
             break;
+        case STORE_FAST_STORE_FAST:
+            tuple_ops = 1;
+            /* fall through */
         case LOAD_FAST_BORROW_LOAD_FAST_BORROW:
             if ((arg >> 4) >= code->co_nlocals || (arg & 15) >= code->co_nlocals)
                 goto reject;
@@ -398,6 +424,16 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
             break;
         case LOAD_COMMON_CONSTANT:
             if (arg >= NUM_COMMON_CONSTANTS)
+                goto reject;
+            break;
+        case BUILD_TUPLE:
+        case UNPACK_SEQUENCE:
+            tuple_ops = 1;
+            if (op == UNPACK_SEQUENCE && count >= 3 && decoded[count - 1].op == CALL &&
+                !decoded[count - 1].arg && decoded[count - 2].op == LOAD_ATTR &&
+                (decoded[count - 2].arg & 1) && decoded[count - 3].op == LOAD_FAST_BORROW)
+                unpacks_method = 1;
+            if (arg < 2 || arg > MAX_PROJECTED_FIELDS)
                 goto reject;
             break;
         case CALL:
@@ -494,8 +530,35 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
         if (op->op == LOAD_GLOBAL) {
             PyObject *name = PyTuple_GET_ITEM(code->co_names, op->arg >> 1);
             p->sites[op->site].global.marker = PyUnicode_CompareWithASCIIString(name, "__in_psyco__") == 0;
+            p->uses_marker |= p->sites[op->site].global.marker;
         }
     }
+    /* Only a complete, straight-line accessor may lose its frame and tuple.
+     * All fields use the sole argument and every read must succeed first. */
+    unsigned n = decoded[count - 2].arg;
+    if (code->co_argcount == 1 && !code->co_kwonlyargcount &&
+        decoded[count - 2].op == BUILD_TUPLE && (unsigned)count == 2 * n + 3) {
+        p->projected = n;
+        for (unsigned i = 0; i < n; i++) {
+            ObjectOp *read = decoded + 1 + 2 * i;
+            if (read->op != LOAD_FAST_BORROW || read->arg ||
+                read[1].op != LOAD_ATTR || (read[1].arg & 1))
+                p->projected = 0;
+        }
+    }
+    if (tuple_ops && !p->projected && !unpacks_method)
+        goto reject;
+    /* A tiny consumer may return directly from vectorcall when both the
+     * method and its two numeric fields are guarded. No local escapes. */
+    if (count == 9 && unpacks_method && decoded[1].arg < code->co_argcount &&
+        decoded[4].op == UNPACK_SEQUENCE && decoded[4].arg == 2 &&
+        decoded[5].op == STORE_FAST_STORE_FAST && decoded[6].op == LOAD_FAST_BORROW_LOAD_FAST_BORROW &&
+        decoded[5].arg == decoded[6].arg && (decoded[5].arg >> 4) != (decoded[5].arg & 15) &&
+        (decoded[5].arg >> 4) >= code->co_argcount && (decoded[5].arg & 15) >= code->co_argcount &&
+        !code->co_kwonlyargcount && !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) &&
+        decoded[7].op == BINARY_OP && (decoded[7].arg == NB_ADD || decoded[7].arg == NB_SUBTRACT ||
+                                        decoded[7].arg == NB_MULTIPLY))
+        p->project_return = 1;
     fuse_objects(p);
     Py_DECREF(bytes);
     ObjectPlan *small = PyMem_Realloc(p, sizeof(*p) + count * sizeof(ObjectOp));

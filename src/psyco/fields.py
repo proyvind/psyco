@@ -1,8 +1,16 @@
 """Lower side-effect-free field reads and simple state updates for the 3.15 frame backend."""
 
-import dis
+from opcode import opmap
 
-from .compiler import _REJECT, lower
+# Canonical 3.15 wordcode has one cache unit after RESUME. Code objects
+# without names cannot have an object plan; a container or arbitrary call
+# in them also rules out the numeric frontend.
+_IMPOSSIBLE_NUMERIC = bytes(opmap[name] for name in (
+    "BUILD_LIST", "BUILD_TUPLE", "BUILD_MAP", "BUILD_SET", "BUILD_SLICE",
+    "BINARY_SLICE", "UNPACK_SEQUENCE", "CALL", "MAKE_FUNCTION", "FORMAT_SIMPLE",
+))
+_NUMERIC_NAMES = frozenset(("__in_psyco__", "bit_count", "bit_length"))
+_FAST = (opmap["LOAD_FAST"], opmap["LOAD_FAST_BORROW"])
 
 # Each term reads a field of the first argument. Branches may only exit at RETURN_VALUE.
 _NEGATE = 1
@@ -88,7 +96,30 @@ def _indexed(ops, nargs):
 
 
 def lower_frame(code):
-    plan = lower(code)
+    names = code.co_names
+    body = code.co_code
+    if not names:
+        opcodes = body[::2]
+        if len(opcodes.translate(None, _IMPOSSIBLE_NUMERIC)) < len(opcodes):
+            return None
+        from .compiler import lower
+        return lower(code)
+    numeric = _NUMERIC_NAMES.issuperset(names) or "__in_psyco__" in names
+    if not numeric:
+        if (len(body) < 8 or len(body) > 512 or not code.co_argcount or code.co_cellvars
+                or code.co_freevars or code.co_flags & (0x04 | 0x08)):
+            return None
+        first, arg = body[4], body[5]
+        if first in _FAST and body[6] == opmap["LOAD_ATTR"]:
+            if body[7] & 1:
+                return "method_prefix"
+            if arg:
+                return None
+        elif first not in (opmap["LOAD_COMMON_CONSTANT"], opmap["LOAD_GLOBAL"], opmap["EXTENDED_ARG"], opmap["NOP"], opmap["NOT_TAKEN"]):
+            return None
+    import dis
+    from .compiler import _REJECT, lower
+    plan = lower(code) if numeric else None
     if plan is not None or not code.co_names:
         return plan
     if (code.co_argcount < 1 or code.co_flags & _REJECT or not code.co_flags & 1 or

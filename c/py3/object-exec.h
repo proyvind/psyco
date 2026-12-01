@@ -130,15 +130,18 @@ static inline __attribute__((always_inline)) PyObject **object_field(ObjectOp *o
 static ObjectLayout *resolve_method(ObjectOp *op, PyObject *obj)
 {
     PyTypeObject *type = Py_TYPE(obj);
-    if ((size_t)type->tp_basicsize > UINT32_MAX || !PyType_HasFeature(type, Py_TPFLAGS_INLINE_VALUES) ||
-        !PyType_HasFeature(type, Py_TPFLAGS_HEAPTYPE) || !_PyObject_InlineValues(obj)->valid)
+    if ((size_t)type->tp_basicsize > UINT32_MAX || !PyType_HasFeature(type, Py_TPFLAGS_HEAPTYPE) ||
+        type->tp_getattro != PyObject_GenericGetAttr)
         return NULL;
     PyObject *name = op->name;
-    PyDictKeysObject *keys = ((PyHeapTypeObject *)type)->ht_cached_keys;
     uint32_t kv = 0, tv = 0;
-    if (type->tp_getattro != PyObject_GenericGetAttr ||
-        _PyDictKeys_StringLookupAndVersion(keys, name, &kv) != DKIX_EMPTY || !kv)
-        return NULL;
+    if (type->tp_dictoffset || PyType_HasFeature(type, Py_TPFLAGS_MANAGED_DICT)) {
+        if (!PyType_HasFeature(type, Py_TPFLAGS_INLINE_VALUES) || !_PyObject_InlineValues(obj)->valid)
+            return NULL;
+        PyDictKeysObject *keys = ((PyHeapTypeObject *)type)->ht_cached_keys;
+        if (_PyDictKeys_StringLookupAndVersion(keys, name, &kv) != DKIX_EMPTY || !kv)
+            return NULL;
+    }
     PyObject *method = _PyType_LookupRefAndVersion(type, name, &tv);
     if (!method || !PyFunction_Check(method) || !tv) {
         Py_XDECREF(method);
@@ -161,10 +164,82 @@ static inline __attribute__((always_inline)) ObjectLayout *object_method(ObjectO
     ObjectLayout *layout = &op->primary;
     if (!version || version != layout->version)
         layout = cached_layout(op->cache, version);
-    if (layout && ((PyHeapTypeObject *)type)->ht_cached_keys->dk_version == layout->keys &&
-        ((PyDictValues *)((char *)obj + layout->values_offset))->valid)
+    if (layout && (!layout->keys || (((PyHeapTypeObject *)type)->ht_cached_keys->dk_version == layout->keys &&
+        ((PyDictValues *)((char *)obj + layout->values_offset))->valid)))
         return layout;
     return resolve_method(op, obj);
+}
+
+/* A tuple accessor may read slots, managed fields, or both. Properties,
+ * custom attribute access and audited C members stay on CPython's path. */
+static int resolve_projection(ObjectPlan *plan, PyObject *owner)
+{
+    PyTypeObject *type = Py_TYPE(owner);
+    if (!PyType_HasFeature(type, Py_TPFLAGS_HEAPTYPE) || type->tp_getattro != PyObject_GenericGetAttr)
+        return 0;
+    ProjectionLayout layout = {0};
+    for (unsigned i = 0; i < plan->projected; i++) {
+        PyObject *name = plan->ops[2 + 2 * i].name;
+        PyObject *descr = _PyType_LookupRefAndVersion(type, name, &layout.version);
+        if (descr) {
+            PyMemberDef *member = Py_IS_TYPE(descr, &PyMemberDescr_Type) ?
+                                   ((PyMemberDescrObject *)descr)->d_member : NULL;
+            int ok = member && PyObject_TypeCheck(owner, PyDescr_TYPE(descr)) &&
+                     member->type == Py_T_OBJECT_EX && !member->flags &&
+                     member->offset >= (Py_ssize_t)sizeof(PyObject) &&
+                     member->offset <= type->tp_basicsize - (Py_ssize_t)sizeof(PyObject *) &&
+                     member->offset % _Alignof(PyObject *) == 0;
+            if (ok)
+                layout.offsets[i] = member->offset;
+            Py_DECREF(descr);
+            if (!ok)
+                return 0;
+        } else {
+            if (!PyType_HasFeature(type, Py_TPFLAGS_INLINE_VALUES))
+                return 0;
+            Py_ssize_t index = _PyDictKeys_StringLookupSplit(((PyHeapTypeObject *)type)->ht_cached_keys, name);
+            if (index < 0)
+                return 0;
+            layout.offsets[i] = -1 - index;
+        }
+    }
+    if (!layout.version)
+        return 0;
+    plan->projection = layout;
+    return 1;
+}
+
+static int projection_items(ObjectPlan *plan, PyObject *owner, PyObject **items)
+{
+    if (!plan->projection.version || Py_TYPE(owner)->tp_version_tag != plan->projection.version) {
+        if (!resolve_projection(plan, owner))
+            return 0;
+    }
+    for (unsigned i = 0; i < plan->projected; i++) {
+        Py_ssize_t offset = plan->projection.offsets[i];
+        if (offset >= 0)
+            items[i] = *(PyObject **)((char *)owner + offset);
+        else {
+            PyDictValues *v = _PyObject_InlineValues(owner);
+            Py_ssize_t index = -1 - offset;
+            if (!v->valid || index >= v->capacity)
+                return 0;
+            items[i] = v->values[index];
+        }
+        if (!items[i])
+            return 0;
+    }
+    return 1;
+}
+
+static int unpack_projection(ObjectPlan *plan, PyObject *owner, _PyStackRef *dest)
+{
+    PyObject *items[MAX_PROJECTED_FIELDS];
+    if (!projection_items(plan, owner, items))
+        return 0;
+    for (unsigned i = 0; i < plan->projected; i++)
+        dest[plan->projected - 1 - i] = PyStackRef_FromPyObjectNew(items[i]);
+    return 1;
 }
 
 static inline PyObject *compare_value(ObjectOp *op, unsigned kind, _PyInterpreterFrame *f,
@@ -284,6 +359,35 @@ static inline __attribute__((always_inline)) CodeState *object_callee(State *sta
     return cs->selected >= 0 && (cs->selected || state->threshold) ? cs : NULL;
 }
 
+static PyObject *projected_return(State *s, PyThreadState *ts, ObjectPlan *caller, PyObject *owner)
+{
+    if (ts->py_recursion_remaining <= 2)
+        return NULL;
+    ObjectOp *ops = caller->ops;
+    ObjectLayout *method = object_method(ops + 2, owner);
+    if (!method)
+        return NULL;
+    PyFunctionObject *fn = (PyFunctionObject *)method->target;
+    PyCodeObject *child = (PyCodeObject *)fn->func_code;
+    CodeState *cs = object_callee(s, ts, &ops[3].cache->calls[method->way], fn, child, 1);
+    PyObject *items[2];
+    if (!cs || !cs->objects || cs->objects->projected != 2 || !projection_items(cs->objects, owner, items))
+        return NULL;
+    PyObject *a = items[0], *b = items[1], *result = NULL;
+    if (PyLong_CheckExact(a) && PyLong_CheckExact(b) &&
+        PyUnstable_Long_IsCompact((PyLongObject *)a) && PyUnstable_Long_IsCompact((PyLongObject *)b))
+        result = object_binary(ops[7].arg, a, b);
+    else if (PyFloat_CheckExact(a) && PyFloat_CheckExact(b)) {
+        double x = PyFloat_AS_DOUBLE(a), y = PyFloat_AS_DOUBLE(b);
+        result = PyFloat_FromDouble(ops[7].arg == NB_ADD ? x + y : ops[7].arg == NB_SUBTRACT ? x - y : x * y);
+    }
+    if (result) {
+        s->elided_tuples++;
+        s->entered++;
+    }
+    return result;
+}
+
 static int run_objects(State *, ObjectPlan *, PyThreadState *, _PyInterpreterFrame *, PyCodeObject *,
                        PyObject **);
 
@@ -364,7 +468,13 @@ static PyObject *object_call(State *state, PyThreadState *ts, _PyInterpreterFram
         ObjectCallTarget *target = &site->calls[code->co_version % 4];
         CodeState *cs = object_callee(state, ts, target, fn, code, n);
         PyObject *result = NULL;
-        if (cs && cs->fields) {
+        if (cs && cs->return_op) {
+            result = leaf_result(cs, ts, code, args);
+            if (result) {
+                state->entered++;
+                return Py_NewRef(result);
+            }
+        } else if (cs && cs->fields) {
             result = Py_XNewRef(run_fields(cs->fields, fn->func_globals, args));
             if (result) {
                 state->entered++;
@@ -444,6 +554,10 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
         OBJECT_TARGET(COMPARE_OP),
         OBJECT_TARGET(BINARY_OP),
         OBJECT_TARGET(BUILD_LIST),
+        OBJECT_TARGET(ACCUMULATE_PAIR),
+        OBJECT_TARGET(BUILD_TUPLE),
+        OBJECT_TARGET(UNPACK_SEQUENCE),
+        OBJECT_TARGET(STORE_FAST_STORE_FAST),
         OBJECT_TARGET(STORE_SUBSCR),
         OBJECT_TARGET(GET_ITER),
         OBJECT_TARGET(FOR_ITER),
@@ -822,7 +936,16 @@ handle_UPDATE_GLOBAL_FIELD:
                 } else {
                     cs = object_callee(state, ts, binding, fn, child, nargs);
                 }
-                if (cs && (cs->fields ||
+                if (form == LOCAL_CALL0 && cs && cs->objects && cs->objects->projected &&
+                    call[1].op == UNPACK_SEQUENCE && cs->objects->projected == call[1].arg &&
+                    unpack_projection(cs->objects, owner, sp)) {
+                    sp += call[1].arg;
+                    state->entered++;
+                    state->elided_tuples++;
+                    op = call + 2;
+                    DISPATCH();
+                }
+                if (cs && (cs->return_op || cs->fields ||
                            (cs->objects && _PyThreadState_HasStackSpace(ts, child->co_framesize)))) {
                     _PyStackRef args[3];
                     PyObject *from_attribute = NULL;
@@ -861,7 +984,9 @@ handle_UPDATE_GLOBAL_FIELD:
                     }
                     if (from_attribute)
                         args[nargs - 1] = PyStackRef_FromPyObjectBorrow(from_attribute);
-                    if (binding->fields && binding->fields->version == target->version) {
+                    if (cs->return_op) {
+                        value = leaf_result(cs, ts, child, args);
+                    } else if (binding->fields && binding->fields->version == target->version) {
                         PyDictValues *values = (PyDictValues *)((char *)owner + target->values_offset);
                         value = binding->fields->required <= values->capacity
                                     ? run_resolved_fields(cs->fields, owner, values, binding->fields)
@@ -1042,8 +1167,13 @@ handle_UPDATE_GLOBAL_FIELD:
     handle_TO_BOOL:
     handle_UNARY_NOT:
         a = sp[-1];
-        if (OBJ(a) != Py_True && OBJ(a) != Py_False)
-            goto leave;
+        if (OBJ(a) != Py_True && OBJ(a) != Py_False) {
+            if (op->op != TO_BOOL || !PyLong_CheckExact(OBJ(a)))
+                goto leave;
+            sp[-1] = _PyLong_IsZero((PyLongObject *)OBJ(a)) ? PyStackRef_False : PyStackRef_True;
+            CLOSE(a);
+            PURE_NEXT();
+        }
         if (op->op == UNARY_NOT)
             sp[-1] = OBJ(a) == Py_True ? PyStackRef_False : PyStackRef_True;
         PURE_NEXT();
@@ -1133,6 +1263,72 @@ handle_UPDATE_GLOBAL_FIELD:
         CLOSE(a);
         CLOSE(b);
         NEXT();
+    handle_ACCUMULATE_PAIR:
+        {
+            PyObject *x = OBJ(sp[-3]), *y = OBJ(sp[-2]), *z = OBJ(sp[-1]);
+            if (PyLong_CheckExact(x) && PyLong_CheckExact(y) && PyLong_CheckExact(z) &&
+                PyUnstable_Long_IsCompact((PyLongObject *)x) && PyUnstable_Long_IsCompact((PyLongObject *)y) &&
+                PyUnstable_Long_IsCompact((PyLongObject *)z)) {
+                /* Three signed one-digit longs fit in 64 bits for x + y*z. */
+                int64_t a = PyUnstable_Long_CompactValue((PyLongObject *)x);
+                int64_t b = PyUnstable_Long_CompactValue((PyLongObject *)y);
+                int64_t c = PyUnstable_Long_CompactValue((PyLongObject *)z);
+                value = PyLong_FromLongLong(a + (arg == NB_ADD ? b + c : b * c));
+            } else if (PyFloat_CheckExact(x) && PyFloat_CheckExact(y) && PyFloat_CheckExact(z)) {
+                double b = PyFloat_AS_DOUBLE(y), c = PyFloat_AS_DOUBLE(z);
+                /* Python rounds the inner operation separately, including on FMA targets. */
+                volatile double inner = arg == NB_ADD ? b + c : b * c;
+                value = PyFloat_FromDouble(PyFloat_AS_DOUBLE(x) + inner);
+            } else
+                goto handle_BINARY_OP;
+            if (!value)
+                goto leave;
+            CLOSE(sp[-1]);
+            CLOSE(sp[-2]);
+            CLOSE(sp[-3]);
+            sp -= 2;
+            sp[-1] = PyStackRef_FromPyObjectSteal(value);
+            op += 2;
+            DISPATCH();
+        }
+    handle_BUILD_TUPLE:
+        PUBLISH();
+        value = PyTuple_New(arg);
+        if (!value)
+            goto leave;
+        sp -= arg;
+        for (int i = 0; i < arg; i++)
+            PyTuple_SET_ITEM(value, i, PyStackRef_AsPyObjectSteal(sp[i]));
+        *sp++ = PyStackRef_FromPyObjectSteal(value);
+        NEXT();
+    handle_UNPACK_SEQUENCE:
+        a = sp[-1];
+        value = OBJ(a);
+        if (!PyTuple_CheckExact(value) || PyTuple_GET_SIZE(value) != arg)
+            goto leave;
+        sp--;
+        for (int i = arg; i > 0; i--)
+            OP_PUSH(PyTuple_GET_ITEM(value, i - 1));
+        PUBLISH();
+        CLOSE(a);
+        NEXT();
+    handle_STORE_FAST_STORE_FAST:
+        /* Both inputs are owned after unpacking. A finalizer may inspect
+         * locals between the two assignments, as in the original opcode. */
+        a = *--sp;
+        PUBLISH();
+        {
+            _PyStackRef old = f->localsplus[arg >> 4];
+            f->localsplus[arg >> 4] = a;
+            PyStackRef_XCLOSE(old);
+            sp = f->stackpointer;
+            b = *--sp;
+            f->stackpointer = sp;
+            old = f->localsplus[arg & 15];
+            f->localsplus[arg & 15] = b;
+            PyStackRef_XCLOSE(old);
+        }
+        NEXT();
     handle_BUILD_LIST:
         PUBLISH();
         if (arg != 1)
@@ -1202,7 +1398,8 @@ handle_UPDATE_GLOBAL_FIELD:
         PUBLISH();
         a = *--sp;
         f->stackpointer = sp;
-        CLOSE(a);
+        /* An early return from FOR_ITER discards its nullable index. */
+        PyStackRef_XCLOSE(a);
         NEXT();
     handle_NOP:
     handle_NOT_TAKEN:
