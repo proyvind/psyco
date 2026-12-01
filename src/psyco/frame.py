@@ -5,16 +5,11 @@ import types
 import weakref
 
 from . import _check_depth, _psyco
-from .fields import lower_frame
+from ._frame_mode import error, full, profile, stop
 from ._support import copy_function, functions
 
-_psyco._set_compiler(lower_frame)
 _originals = weakref.WeakKeyDictionary()
 _bound = weakref.WeakKeyDictionary()
-
-
-class error(Exception):
-    """A callable could not be proxied or bound."""
 
 
 def bind(obj, rec=None):
@@ -77,20 +72,3 @@ def cannotcompile(obj):
             pair = _bound.get(fn)
             if pair and code is pair[1]:
                 _psyco._select(pair[0], -1)
-
-
-def full():
-    """Try to specialize eligible functions at their first call."""
-    _psyco._mode(1)
-
-
-def profile(*, threshold=8):
-    """Try specialization after the given number of calls to a code object."""
-    if type(threshold) is not int or threshold < 1:
-        raise ValueError("threshold must be a positive integer")
-    _psyco._mode(threshold)
-
-
-def stop():
-    """Disable automatic selection. Explicit bindings and proxies stay active."""
-    _psyco._mode(0)

@@ -35,6 +35,7 @@ typedef struct Program {
     size_t bytes;
     int uses_marker;
     int reduction, iterable;
+    enum { NO_BATCH, GROUPED_ROWS, FILTERED_BYTES } batch;
     PyObject *owners;
     Slot constants[];
 } Program;
@@ -587,7 +588,22 @@ static int unbox(Program *p, PyObject *o, Slot *slot)
 
 enum { REDUCE_CRC32 = 5, REDUCE_CRC32C = 6 };
 
-static int reduce_bytes(Program *p, const unsigned char *data, size_t left, PollState *poll,
+#include "grouped-rows.h"
+
+typedef struct {
+    int minimum;
+    int64_t scale;
+} ByteFilter;
+
+static unsigned filtered_sum(const unsigned char *data, size_t n, unsigned minimum)
+{
+    unsigned total = 0;
+    for (size_t i = 0; i < n; i++)
+        total += data[i] >= minimum ? data[i] : 0;
+    return total;
+}
+
+static int reduce_bytes(Program *p, const unsigned char *data, size_t left, const ByteFilter *filter, PollState *poll,
                         PyObject **result)
 {
     if (!left) {
@@ -606,7 +622,13 @@ static int reduce_bytes(Program *p, const unsigned char *data, size_t left, Poll
             return 0;
         size_t n = left > 4096 ? 4096 : left;
         const ByteKernels *kernels = &byte_kernels[byte_tier(n)];
-        if (checksum) {
+        if (filter) {
+            unsigned sum = filtered_sum(data, n, filter->minimum);
+            int64_t scaled;
+            if (__builtin_mul_overflow(filter->scale, sum, &scaled) ||
+                __builtin_add_overflow(total, scaled, &total))
+                return 0;
+        } else if (checksum) {
             const CrcDispatch *kernel = crc_for(p->reduction == REDUCE_CRC32C, n);
             crc = kernel->update(crc, data, n);
         } else if (p->reduction == 3) {
@@ -631,8 +653,8 @@ static int reduce_bytes(Program *p, const unsigned char *data, size_t left, Poll
     return *result ? 1 : -1;
 }
 
-static int reduce_view_buffer(Program *p, PyObject *view, const Py_buffer *buf, PollState *poll,
-                              PyObject **result)
+static int reduce_view_buffer(Program *p, PyObject *view, const Py_buffer *buf,
+                              const ByteFilter *filter, PollState *poll, PyObject **result)
 {
     PyObject *base = PyMemoryView_GET_BASE(view);
     int supported = base && PyBytes_CheckExact(base);
@@ -641,11 +663,11 @@ static int reduce_view_buffer(Program *p, PyObject *view, const Py_buffer *buf, 
 #endif
     if (supported && buf->ndim == 1 && buf->itemsize == 1 && buf->strides && buf->strides[0] == 1 &&
         !buf->suboffsets && buf->format && (!strcmp(buf->format, "B") || !strcmp(buf->format, "@B")))
-        return reduce_bytes(p, buf->buf, (size_t)buf->len, poll, result);
+        return reduce_bytes(p, buf->buf, (size_t)buf->len, filter, poll, result);
     return 0;
 }
 
-static int reduce_view(Program *p, PyObject *view, PollState *poll, PyObject **result)
+static int reduce_view(Program *p, PyObject *view, const ByteFilter *filter, PollState *poll, PyObject **result)
 {
 #ifdef Py_GIL_DISABLED
     /* A sibling view pins the managed buffer without blocking another
@@ -653,14 +675,14 @@ static int reduce_view(Program *p, PyObject *view, PollState *poll, PyObject **r
      * be read here: a read-only view can still alias mutable storage. */
     PyObject *snapshot = PyMemoryView_FromObject(view);
     if (snapshot) {
-        int status = reduce_view_buffer(p, snapshot, PyMemoryView_GET_BUFFER(snapshot), poll, result);
+        int status = reduce_view_buffer(p, snapshot, PyMemoryView_GET_BUFFER(snapshot), filter, poll, result);
         Py_DECREF(snapshot);
         return status;
     }
 #else
     Py_buffer buf;
     if (PyObject_GetBuffer(view, &buf, PyBUF_FULL_RO) == 0) {
-        int status = reduce_view_buffer(p, view, &buf, poll, result);
+        int status = reduce_view_buffer(p, view, &buf, filter, poll, result);
         PyBuffer_Release(&buf);
         return status;
     }
@@ -672,14 +694,38 @@ static int reduce_view(Program *p, PyObject *view, PollState *poll, PyObject **r
     return 0;
 }
 
-/* A failed guard must precede any Python-visible iterator or method call. */
-static int run_reduction(Program *p, PyObject *values, PollState *poll, PyObject **result)
+static int run_buffer(Program *p, PyObject *values, const ByteFilter *filter,
+                      PollState *poll, PyObject **result)
 {
     if (PyBytes_CheckExact(values))
         return reduce_bytes(p, (const unsigned char *)PyBytes_AS_STRING(values),
-                            (size_t)PyBytes_GET_SIZE(values), poll, result);
+                            (size_t)PyBytes_GET_SIZE(values), filter, poll, result);
     if (PyMemoryView_Check(values))
-        return reduce_view(p, values, poll, result);
+        return reduce_view(p, values, filter, poll, result);
+    return 0;
+}
+
+static int filter_bytes(Program *p, PyObject *data, PyObject *minimum, PyObject *scale,
+                        PollState *poll, PyObject **result)
+{
+    if (!PyLong_CheckExact(minimum) || !PyLong_CheckExact(scale))
+        return 0;
+    int overflow;
+    int64_t low = PyLong_AsLongLongAndOverflow(minimum, &overflow);
+    if (overflow)
+        return 0;
+    ByteFilter filter = {.minimum = low <= 0 ? 0 : low > 255 ? 256 : (int)low};
+    filter.scale = PyLong_AsLongLongAndOverflow(scale, &overflow);
+    if (overflow)
+        return 0;
+    return run_buffer(p, data, &filter, poll, result);
+}
+
+/* A failed guard must precede any Python-visible iterator or method call. */
+static int run_reduction(Program *p, PyObject *values, PollState *poll, PyObject **result)
+{
+    if (PyBytes_CheckExact(values) || PyMemoryView_Check(values))
+        return run_buffer(p, values, NULL, poll, result);
     if (!PyTuple_CheckExact(values) || (p->reduction != 1 && p->reduction != -1))
         return 0;
     Py_ssize_t count = PyTuple_GET_SIZE(values);
@@ -732,6 +778,29 @@ static int run_reduction(Program *p, PyObject *values, PollState *poll, PyObject
 
 static Program *assemble(PyCodeObject *code, PyObject *plans)
 {
+    if (PyUnicode_CheckExact(plans)) {
+        int grouped = PyUnicode_CompareWithASCIIString(plans, "grouped_rows") == 0;
+#ifdef Py_GIL_DISABLED
+        /* A concurrent writer can replace a row or the global int binding. */
+        if (grouped)
+            return NULL;
+#endif
+        if ((!grouped && PyUnicode_CompareWithASCIIString(plans, "filtered_bytes") != 0) ||
+            code->co_argcount != (grouped ? 2 : 3) || code->co_kwonlyargcount)
+            return NULL;
+        Program *p = PyMem_Calloc(1, sizeof(*p) + sizeof(Slot));
+        if (!p) {
+            PyErr_NoMemory();
+            return NULL;
+        }
+        p->batch = grouped ? GROUPED_ROWS : FILTERED_BYTES;
+        p->owners = PyLong_FromLong(0);
+        if (!p->owners) {
+            free_program(p);
+            return NULL;
+        }
+        return p;
+    }
     if (PyTuple_Check(plans) && PyTuple_GET_SIZE(plans) == 4) {
         const char *kind;
         PyObject *initial;

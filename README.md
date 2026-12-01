@@ -65,7 +65,9 @@ assert fast_total(100) == 5050
 
 `psyco.proxy(f)` creates a specialized callable. `psyco.bind(f)` enables
 specialization for existing references to a function. `psyco.full()` enables
-automatic selection and `psyco.profile(threshold=8)` waits for repeated calls.
+automatic selection. `psyco.profile(threshold=8)` normally waits for repeated
+calls. On standard CPython 3.15 it can select the data loops below on their
+first large input.
 `psyco._psyco.native_stats()` reports native compilations and calls.
 
 Psyco handles selected integer operations, comparisons, branches, loops and
@@ -89,6 +91,49 @@ free-threaded builds it uses a function-call adapter. Automatic discovery in
 the adapter sees module-level functions on the thread that enabled profiling.
 Recursive specialization depth, compact object layouts and historical
 profiler tuning options are unavailable in this port.
+
+## Row aggregation and filtered byte buffers
+
+The following two loop bodies can enter native code through `psyco.proxy`.
+The compiler checks their complete bytecode on the running CPython version.
+
+```python
+def group_rows(rows, wanted):
+    totals = {}
+    for category, status, amount in rows:
+        if status == wanted:
+            totals[category] = totals.get(category, 0) + int(amount)
+    return totals
+
+
+def filter_bytes(data, minimum, scale):
+    total = 0
+    for b in data:
+        if b >= minimum:
+            total += b * scale
+    return total
+```
+
+Grouping accepts lists or tuples of three-field lists or tuples on GIL builds.
+It filters exact strings, converts signed ASCII decimal fields, and accumulates
+in a machine integer per matching key. Other number formats, overflow, custom
+iterators and a rebound `int` use the original Python function. A live
+`csv.reader` remains streaming. For bounded memory, pass batches of rows and
+merge their dictionaries, as in `benchmarks/data_loops.py`. On the public-API
+adapter, use batches below 65,536 rows to stay within its speculative work limit.
+
+Filtering accepts exact `bytes` and the contiguous unsigned byte views described
+below. Psyco tests the cutoff, accumulates the selected bytes and applies the
+integer scale once per chunk. It handles negative scales and falls back on
+overflow. On standard CPython 3.15, automatic mode considers these loops on
+entry from 128 rows or 4,096 buffer bytes. On other builds, use `psyco.proxy`
+to select a function before its first call. The public-API adapter uses the
+existing byte-reduction budget (buffers under 4 MiB).
+
+Run `python benchmarks/data_loops.py 100000 9` for median times in fresh
+processes, including startup, import, file reading and shutdown. It compares
+materialized CSV rows, 4,096-row batches, ordinary streaming CSV, and a separate
+filtered reduction over the same file's raw bytes. Data generation is untimed.
 
 ## Runtime CPU dispatch
 

@@ -493,6 +493,119 @@ def crc(data):
 
 
 @verify
+def test_grouped_rows():
+    import sysconfig
+    import types
+
+    def group(rows, wanted):
+        totals = {}
+        for category, status, amount in rows:
+            if status == wanted:
+                totals[category] = totals.get(category, 0) + int(amount)
+        return totals
+
+    rows = [[str(i % 91), "skip" if i % 6 == 0 else "yes", str(300 - i)] for i in range(900)]
+    rows.extend([["extra", "yes", "+12"], ["extra", "yes", "-15"], [None, "skip", object()]])
+    fast = psyco.proxy(group)
+    for data in (rows, tuple(map(tuple, rows)), []):
+        before = psyco._psyco.native_stats()[1]
+        assert list(fast(data, "yes").items()) == list(group(data, "yes").items())
+        assert (psyco._psyco.native_stats()[1] > before) == (not sysconfig.get_config_var("Py_GIL_DISABLED"))
+
+    seen = []
+    def source():
+        for row in rows:
+            seen.append(row)
+            yield row
+    assert fast(source(), "yes") == group(rows, "yes") and seen == rows
+
+    for amount in ("  +12 ", "1_000", "１２", str(1 << 100)):
+        assert fast([["x", "yes", amount]], "yes") == {"x": int(amount)}
+    assert fast([["x", "yes", "999999999999999999"]] * 11, "yes") == {"x": 11 * 999999999999999999}
+    visited = []
+    class Conversion:
+        def __int__(self):
+            visited.append(1)
+            return 13
+    assert fast(rows + [["late", "yes", Conversion()]], "yes")["late"] == 13 and visited == [1]
+    for bad in (["x", "yes", "bad"], ["x", "yes"], ["a", "b", "c", "d"]):
+        errors = []
+        for fn in (group, fast):
+            try:
+                fn(rows + [bad], "yes")
+            except ValueError as exc:
+                errors.append(str(exc))
+        assert len(errors) == 2 and errors[0] == errors[1]
+    class Reordered(list):
+        def __iter__(self):
+            return iter(("changed", "yes", "12"))
+    assert fast([Reordered(["orig", "yes", "2"])], "yes") == {"changed": 12}
+    scope = {"__builtins__": {"int": int}}
+    rebound = psyco.proxy(types.FunctionType(group.__code__, scope))
+    sample = [("key", "yes", "5")]
+    assert rebound(sample, "yes") == {"key": 5}
+    scope["int"] = lambda _: 7
+    assert rebound(sample, "yes") == {"key": 7}
+    del scope["int"]
+    scope["__builtins__"]["int"] = lambda _: 9
+    assert rebound(sample, "yes") == {"key": 9}
+
+
+@verify
+def test_filtered_scaled_bytes():
+    def select(data, minimum, scale):
+        total = 0
+        for b in data:
+            if b >= minimum:
+                total += b * scale
+        return total
+
+    fast = psyco.proxy(select)
+    data = bytes(range(256)) * 33
+    for n in (0, 1, 4095, 4096, 4097, len(data) - 1):
+        view = memoryview(data)[1:1+n]
+        for minimum, scale in ((-1, 3), (128, -9), (255, 8), (256, -2), (2, 0)):
+            before = psyco._psyco.native_stats()[1]
+            assert fast(view, minimum, scale) == select(view, minimum, scale)
+            assert psyco._psyco.native_stats()[1] > before
+    for view in (memoryview(data).cast("b"), memoryview(data)[::3], list(data)):
+        assert fast(view, -47, 4) == select(view, -47, 4)
+    for cutoff, scale in ((3, 1 << 100), (4, -(1 << 58)), (1 << 100, 7), (-1, 0.5)):
+        assert fast(data, cutoff, scale) == select(data, cutoff, scale)
+    view = memoryview(data)
+    view.release()
+    try:
+        fast(view, 0, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("released memoryview")
+    from psyco._loops import loop_plan
+    def strict(data, minimum, scale):
+        total = 0
+        for b in data:
+            if b > minimum:
+                total += b * scale
+        return total
+    assert loop_plan(strict.__code__) is None
+    assert psyco.proxy(strict)(bytes([5, 6]), 5, 3) == 18
+    if hasattr(psyco._psyco, "_set_compiler"):
+        # Fresh code has never run. The first sufficiently large call selects
+        # this loop even with an otherwise unreachable call-count threshold.
+        import types
+        fn = types.FunctionType(select.__code__.replace(), globals())
+        psyco.profile(threshold=100000)
+        try:
+            before = psyco._psyco.native_stats()[1]
+            assert fn(b"small", 100, 2) == select(b"small", 100, 2)
+            assert psyco._psyco.native_stats()[1] == before
+            assert fn(memoryview(data), 255, -3) == -3 * 255 * 33
+            assert psyco._psyco.native_stats()[1] == before + 1
+        finally:
+            psyco.stop()
+
+
+@verify
 def test_local_update_fusion():
     from psyco.compiler import lower
 
