@@ -20,6 +20,7 @@ def filter_bytes(data, minimum, scale):
 
 
 def worker(engine, workload, filename):
+    import resource
     import time
     start = time.perf_counter_ns()
     if engine != "python":
@@ -32,6 +33,8 @@ def worker(engine, workload, filename):
     before = time.perf_counter_ns()
     if engine == "proxy":
         fn = psyco.proxy(fn)
+    elif engine == "full":
+        psyco.full()
     elif engine == "profile":
         psyco.profile()
     prepared = time.perf_counter_ns()
@@ -52,9 +55,10 @@ def worker(engine, workload, filename):
         else:
             result = fn(*args)
         done = time.perf_counter_ns()
-        if engine == "profile":
+        if engine in ("profile", "full"):
             psyco.stop()
-    return result, loaded - start, prepared - before, done - first
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return result, loaded - start, prepared - before, done - first, rss // 1024 if sys.platform == "darwin" else rss
 
 
 def compare(count, repeats):
@@ -70,7 +74,7 @@ def compare(count, repeats):
         raise SystemExit("row and repeat counts must be positive")
     cases = [(engine, work) for work in ("rows", "batches", "buffer")
              for engine in ("python", "proxy", "profile")]
-    cases.append(("python", "stream"))
+    cases.extend((engine, "stream") for engine in ("python", "proxy", "full"))
     expected = {}
     measurements = {case: [] for case in cases}
     with tempfile.TemporaryDirectory() as tmp:
@@ -85,16 +89,17 @@ def compare(count, repeats):
                 start = time.perf_counter_ns()
                 raw = subprocess.check_output(cmd)
                 elapsed = time.perf_counter_ns() - start
-                result, load, bind, loop = ast.literal_eval(raw.decode())
+                result, load, bind, loop, rss = ast.literal_eval(raw.decode())
                 key = "buffer" if work == "buffer" else "rows"
                 if result != expected.setdefault(key, result):
                     raise AssertionError((engine, work, "incorrect result"))
-                measurements[engine, work].append((load, bind, loop, elapsed))
+                measurements[engine, work].append((load, bind, loop, elapsed, rss))
     for (engine, work), values in measurements.items():
-        medians = [round(statistics.median(x) / 1e6, 3) for x in zip(*values)]
+        medians = [round(statistics.median(x) / 1e6, 3) for x in list(zip(*values))[:4]]
         print(json.dumps(dict(engine=engine, workload=work, rows=count, runs=repeats,
                               import_ms=medians[0], setup_ms=medians[1],
-                              first_call_ms=medians[2], process_ms=medians[3])))
+                              first_call_ms=medians[2], process_ms=medians[3],
+                              peak_rss_kib=statistics.median(v[4] for v in values))))
 
 
 if __name__ == "__main__":

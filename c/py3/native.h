@@ -21,6 +21,17 @@ typedef int (*NativeFn)(Slot *, Slot *, const Slot *, PollState *);
 #include "portable.h"
 typedef int (*NativeFn)(Machine *, const OpCall *);
 #endif
+typedef struct {
+    int arg; /* -1 for an integer literal */
+    int64_t literal;
+} ByteOperand;
+
+typedef struct {
+    int ntests, comparison[2], direction;
+    ByteOperand bounds[2], mask, scale;
+} ByteLoop;
+
+enum { MAX_BYTE_ARGS = 8 };
 typedef struct Program {
     struct Program *alternative;
     int floating;
@@ -35,7 +46,8 @@ typedef struct Program {
     size_t bytes;
     int uses_marker;
     int reduction, iterable;
-    enum { NO_BATCH, GROUPED_ROWS, FILTERED_BYTES, SCALED_TUPLE } batch;
+    enum { NO_BATCH, GROUPED_ROWS, FILTERED_BYTES, SCALED_TUPLE, BYTE_LOOP } batch;
+    ByteLoop *byte_loop;
     PyObject *owners;
     Slot constants[];
 } Program;
@@ -136,6 +148,7 @@ static void free_program(Program *p)
     if (!p)
         return;
     free_program(p->alternative);
+    PyMem_Free(p->byte_loop);
     if (p->page)
         munmap(p->page, p->bytes);
 #if !INLINE_NATIVE
@@ -591,15 +604,33 @@ enum { REDUCE_CRC32 = 5, REDUCE_CRC32C = 6 };
 #include "grouped-rows.h"
 
 typedef struct {
-    int minimum;
+    unsigned minimum, maximum, mask;
+    int excluded[2], direction;
     int64_t scale;
 } ByteFilter;
 
-static unsigned filtered_sum(const unsigned char *data, size_t n, unsigned minimum)
+static unsigned filtered_sum(const unsigned char *data, size_t n, const ByteFilter *f, ByteKernel sum_kernel)
 {
     unsigned total = 0;
-    for (size_t i = 0; i < n; i++)
-        total += data[i] >= minimum ? data[i] : 0;
+    if (f->minimum > f->maximum)
+        return 0;
+    if (f->excluded[0] >= 0) {
+        for (size_t i = 0; i < n; i++) {
+            unsigned b = data[i];
+            if (b >= f->minimum && b <= f->maximum && (int)b != f->excluded[0] && (int)b != f->excluded[1])
+                total += b & f->mask;
+        }
+    } else if (f->maximum == 255 && f->mask == 255) {
+        if (!f->minimum)
+            return sum_kernel(data, n);
+        for (size_t i = 0; i < n; i++)
+            total += data[i] >= f->minimum ? data[i] : 0;
+    } else {
+        for (size_t i = 0; i < n; i++) {
+            unsigned b = data[i];
+            total += b >= f->minimum && b <= f->maximum ? b & f->mask : 0;
+        }
+    }
     return total;
 }
 
@@ -623,10 +654,11 @@ static int reduce_bytes(Program *p, const unsigned char *data, size_t left, cons
         size_t n = left > 4096 ? 4096 : left;
         const ByteKernels *kernels = &byte_kernels[byte_tier(n)];
         if (filter) {
-            unsigned sum = filtered_sum(data, n, filter->minimum);
+            unsigned sum = filtered_sum(data, n, filter, kernels->sum);
             int64_t scaled;
             if (__builtin_mul_overflow(filter->scale, sum, &scaled) ||
-                __builtin_add_overflow(total, scaled, &total))
+                (filter->direction > 0 ? __builtin_add_overflow(total, scaled, &total)
+                                       : __builtin_sub_overflow(total, scaled, &total)))
                 return 0;
         } else if (checksum) {
             const CrcDispatch *kernel = crc_for(p->reduction == REDUCE_CRC32C, n);
@@ -714,11 +746,58 @@ static int filter_bytes(Program *p, PyObject *data, PyObject *minimum, PyObject 
     int64_t low = PyLong_AsLongLongAndOverflow(minimum, &overflow);
     if (overflow)
         return 0;
-    ByteFilter filter = {.minimum = low <= 0 ? 0 : low > 255 ? 256 : (int)low};
+    ByteFilter filter = {.minimum = low <= 0 ? 0 : low > 255 ? 256 : (unsigned)low,
+                         .maximum = 255, .mask = 255, .excluded = {-1, -1}, .direction = 1};
     filter.scale = PyLong_AsLongLongAndOverflow(scale, &overflow);
     if (overflow)
         return 0;
     return run_buffer(p, data, &filter, poll, result);
+}
+
+static int byte_operand(ByteOperand op, PyObject *const *args, int64_t *out)
+{
+    if (op.arg < 0) {
+        *out = op.literal;
+        return 1;
+    }
+    PyObject *value = args[op.arg];
+    if (!PyLong_CheckExact(value))
+        return 0;
+    int overflow;
+    *out = PyLong_AsLongLongAndOverflow(value, &overflow);
+    return !overflow;
+}
+
+static int run_byte_loop(Program *p, PyObject *const *args, PollState *poll, PyObject **result)
+{
+    const ByteLoop *loop = p->byte_loop;
+    ByteFilter f = {.maximum = 255, .excluded = {-1, -1}, .direction = loop->direction};
+    int64_t mask;
+    if (!byte_operand(loop->mask, args, &mask) || !byte_operand(loop->scale, args, &f.scale))
+        return 0;
+    f.mask = (unsigned)mask & 255;
+    for (int i = 0; i < loop->ntests; i++) {
+        int64_t value;
+        if (!byte_operand(loop->bounds[i], args, &value))
+            return 0;
+        int cmp = loop->comparison[i];
+        /* Clamp outside the byte domain before adjusting an open endpoint. */
+        int v = value < 0 ? -1 : value > 255 ? 256 : (int)value;
+        if (cmp == Py_NE) {
+            if (v >= 0 && v <= 255)
+                f.excluded[f.excluded[0] < 0 ? 0 : 1] = v;
+        } else {
+            int low = cmp == Py_GT ? v + 1 : cmp == Py_GE || cmp == Py_EQ ? v : 0;
+            int high = cmp == Py_LT ? v - 1 : cmp == Py_LE || cmp == Py_EQ ? v : 255;
+            if (high < 0)
+                f.minimum = 256;
+            else if ((unsigned)high < f.maximum)
+                f.maximum = (unsigned)high;
+            if (low > (int)f.minimum)
+                f.minimum = (unsigned)low;
+        }
+    }
+    return run_buffer(p, args[p->iterable], &f, poll, result);
 }
 
 /* The tuple, scale and index interval are invariant. A heterogeneous item
@@ -824,8 +903,61 @@ static int run_reduction(Program *p, PyObject *values, PollState *poll, PyObject
     return *result ? 1 : -1;
 }
 
+static int parse_byte_operand(PyObject *obj, int nargs, ByteOperand *out)
+{
+    long long value;
+    if (!PyArg_ParseTuple(obj, "iL", &out->arg, &value))
+        return 0;
+    out->literal = value;
+    return out->arg >= -1 && out->arg < nargs;
+}
+
+static Program *assemble_byte_loop(PyCodeObject *code, PyObject *plan)
+{
+    const char *kind;
+    PyObject *tests, *mask, *scale;
+    int iterable, nargs = code->co_argcount + code->co_kwonlyargcount;
+    ByteLoop spec = {0};
+    if (!PyArg_ParseTuple(plan, "siO!OOi", &kind, &iterable, &PyTuple_Type, &tests, &mask, &scale,
+                          &spec.direction) || strcmp(kind, "byte_loop") || nargs > MAX_BYTE_ARGS ||
+        iterable < 0 || iterable >= nargs || PyTuple_GET_SIZE(tests) > 2 ||
+        (spec.direction != 1 && spec.direction != -1) ||
+        !parse_byte_operand(mask, nargs, &spec.mask) || !parse_byte_operand(scale, nargs, &spec.scale))
+        return NULL;
+    spec.ntests = (int)PyTuple_GET_SIZE(tests);
+    for (int i = 0; i < spec.ntests; i++) {
+        PyObject *bound;
+        if (!PyArg_ParseTuple(PyTuple_GET_ITEM(tests, i), "iO", &spec.comparison[i], &bound) ||
+            spec.comparison[i] < Py_LT || spec.comparison[i] > Py_GE ||
+            !parse_byte_operand(bound, nargs, &spec.bounds[i]))
+            return NULL;
+    }
+    Program *p = PyMem_Calloc(1, sizeof(*p) + sizeof(Slot));
+    if (!p) {
+        PyErr_NoMemory();
+        return NULL;
+    }
+    p->byte_loop = PyMem_Malloc(sizeof(spec));
+    if (!p->byte_loop) {
+        free_program(p);
+        PyErr_NoMemory();
+        return NULL;
+    }
+    *p->byte_loop = spec;
+    p->batch = BYTE_LOOP;
+    p->iterable = iterable;
+    p->owners = PyLong_FromLong(0);
+    if (!p->owners) {
+        free_program(p);
+        return NULL;
+    }
+    return p;
+}
+
 static Program *assemble(PyCodeObject *code, PyObject *plans)
 {
+    if (PyTuple_CheckExact(plans) && PyTuple_GET_SIZE(plans) == 6)
+        return assemble_byte_loop(code, plans);
     if (PyUnicode_CheckExact(plans)) {
         int grouped = PyUnicode_CompareWithASCIIString(plans, "grouped_rows") == 0;
 #ifdef Py_GIL_DISABLED

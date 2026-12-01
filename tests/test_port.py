@@ -629,6 +629,63 @@ def test_grouped_rows():
 
 
 @verify
+def test_composed_byte_reductions():
+    def masked(data, low, high, mask, scale):
+        total = 0
+        for b in data:
+            if low <= b and b < high:
+                total -= (b & mask) * scale
+        return total
+
+    def excluding(data, a, b):
+        total = 0
+        for x in data:
+            if x != a and x != b:
+                total += x
+        return total
+
+    def chained(data, a, b):
+        total = 0
+        for value in data:
+            if b > value >= a:
+                total += value
+        return total
+
+    def with_else(data, high):
+        n = 0
+        for x in data:
+            if x < high:
+                n += x
+            else:
+                n += 1
+        return n
+
+    from psyco.compiler import lower
+    assert lower(masked.__code__)[0] == lower(excluding.__code__)[0] == "byte_loop"
+    assert lower(with_else.__code__) is None
+    data = bytes(range(256)) * 17
+    f, g, chain = map(psyco.proxy, (masked, excluding, chained))
+    for buf in (data, memoryview(data)[1:-2], b""):
+        for lo, hi in ((-2**63, 2**63-1), (-20, -1), (0, 256), (31, 98), (127, 126), (256, 444)):
+            for mask, scale in ((-1, 3), (0, 0), (31, -7)):
+                before = psyco._psyco.native_stats()[1]
+                assert f(buf, lo, hi, mask, scale) == masked(buf, lo, hi, mask, scale)
+                assert g(buf, lo, hi) == excluding(buf, lo, hi)
+                assert chain(buf, lo, hi) == chained(buf, lo, hi)
+                assert psyco._psyco.native_stats()[1] >= before + 3
+    for buf, scale in ((data, 2**63-1), (data, -2**63), (memoryview(data)[::2], 11),
+                       (memoryview(data).cast("b"), 4), (list(data), 1.25)):
+        assert f(buf, -300, 400, 255, scale) == masked(buf, -300, 400, 255, scale)
+
+    seen = []
+    class Scale(int):
+        def __rmul__(self, value):
+            seen.append(value)
+            return 17
+    assert f(iter([1, 2, 3]), 0, 3, 255, Scale(1)) == -34 and seen == [1, 2]
+
+
+@verify
 def test_filtered_scaled_bytes():
     def select(data, minimum, scale):
         total = 0
@@ -1968,6 +2025,100 @@ if hasattr(psyco._psyco, "_set_compiler"):
             pass
         else:
             raise AssertionError("missing ZeroDivisionError")
+
+    @verify
+    def test_stream_grouped_rows():
+        import csv
+        import types
+
+        def group(rows, wanted):
+            totals = {}
+            for category, status, amount in rows:
+                if status == wanted:
+                    totals[category] = totals.get(category, 0) + int(amount)
+            return totals
+
+        fast = psyco.proxy(group)
+        fast(iter(()), "ok")
+        before = psyco._psyco.native_stats()[1]
+        assert fast(csv.reader(["a,ok,17", "b,skip,0", "a,ok,-9"]), "ok") == {"a": 8}
+        assert psyco._psyco.native_stats()[1] == before + 1
+
+        # Losing a guard after consuming input must retain the live row and the running totals.
+        events = []
+        class Amount:
+            def __int__(self):
+                events.append("int")
+                return 23
+        def source():
+            for n, amount in enumerate(("17", Amount(), "1_000", "１２", str(1 << 83))):
+                events.append(n)
+                yield ["a", "ok", amount]
+        assert fast(source(), "ok") == {"a": 17 + 23 + 1000 + 12 + (1 << 83)}
+        assert events == [0, 1, "int", 2, 3, 4]
+
+        scope = {"__builtins__": {"int": int}}
+        rebound = psyco.proxy(types.FunctionType(group.__code__, scope))
+        def rebind():
+            yield ("a", "ok", "10")
+            scope["int"] = lambda text: 7
+            yield ("a", "ok", "10")
+        assert rebound(rebind(), "ok") == {"a": 17}
+
+        def inspect_frame():
+            yield ["first", "ok", "4"]
+            caller = sys._getframe(1)
+            assert caller.f_code is fast.__code__
+            assert caller.f_locals["amount"] == "4" and caller.f_locals["category"] == "first"
+            caller.f_locals["totals"]["first"] = 100
+            yield ["first", "ok", "2"]
+        assert fast(inspect_frame(), "ok") == {"first": 102}
+
+        lines = csv.reader(["a,ok,1", "too,short", "later,ok,3"])
+        try:
+            fast(lines, "ok")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected unpacking error")
+        assert next(lines) == ["later", "ok", "3"]
+
+        def broken():
+            yield ["key", "ok", "2"]
+            raise LookupError("reader failed")
+        try:
+            fast(broken(), "ok")
+        except LookupError as exc:
+            assert exc.args == ("reader failed",)
+            assert exc.__traceback__.tb_next.tb_frame.f_code is fast.__code__
+        else:
+            raise AssertionError("missing reader exception")
+
+    @verify
+    def test_borrowed_numeric_fields():
+        class Pair:
+            pass
+        def product(point):
+            return point.x * point.y
+
+        fast = psyco.proxy(product)
+        pt = Pair()
+        for a, b in ((301, 407), (32, -42), (2**90, 2), (-0.0, 2.5)):
+            pt.x, pt.y = a, b
+            assert fast(pt) == product(pt)
+        events = []
+        class Left:
+            def __mul__(self, right):
+                events.append(right)
+                return right
+            def __del__(self):
+                events.append("finalized")
+        pt.x = Left()
+        def replace_left(owner):
+            owner.x = 9
+            return 6
+        Pair.y = property(replace_left)
+        assert fast(pt) == 6 and events == [6, "finalized"]
 
     @verify
     def test_partial_object_loop():

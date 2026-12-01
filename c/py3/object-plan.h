@@ -54,7 +54,7 @@ typedef struct {
 } ProjectionLayout;
 
 typedef struct {
-    unsigned int count, projected, project_return, uses_marker;
+    unsigned int count, projected, project_return, uses_marker, grouped;
     ProjectionLayout projection;
     ObjectSite *sites;
     ObjectOp ops[];
@@ -72,6 +72,8 @@ static void free_objects(ObjectPlan *p)
  * targets. A failed guard can therefore resume before the first side effect. */
 enum {
     PYTHON_EXIT = 256,
+    STREAM_ROW,
+    FIELD_ARITHMETIC,
     LOCAL_FIELD,
     LOCAL_METHOD,
     LOCAL_CALL0,
@@ -143,6 +145,13 @@ static void fuse_objects(ObjectPlan *p)
             (op[4].arg == NB_INPLACE_ADD || op[4].arg == NB_INPLACE_SUBTRACT ||
              (op[4].arg == NB_INPLACE_FLOOR_DIVIDE && op[3].arg == 2))) {
             op->op = op->op == LOAD_GLOBAL ? UPDATE_GLOBAL_FIELD : UPDATE_LOCAL_FIELD;
+            continue;
+        }
+        if (i + 4 < p->count && op->op == LOAD_FAST_BORROW && next == LOAD_ATTR && !(op[1].arg & 1) &&
+            op[2].op == LOAD_FAST_BORROW && op[2].arg == op->arg &&
+            op[3].op == LOAD_ATTR && !(op[3].arg & 1) && op[4].op == BINARY_OP &&
+            (op[4].arg == NB_ADD || op[4].arg == NB_SUBTRACT || op[4].arg == NB_MULTIPLY)) {
+            op->op = FIELD_ARITHMETIC;
             continue;
         }
         /* A guarded comparison can consume both operands without ever
@@ -361,7 +370,7 @@ static int verify_objects(ObjectPlan *p, int capacity)
     return !has_exit || has_return;
 }
 
-static ObjectPlan *compile_objects(PyCodeObject *code)
+static ObjectPlan *compile_objects(PyCodeObject *code, int grouped)
 {
     if (!(code->co_flags & CO_OPTIMIZED) ||
         code->co_flags & (CO_GENERATOR | CO_COROUTINE | CO_ASYNC_GENERATOR) ||
@@ -376,6 +385,8 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
     int tuple_ops = 0, unpacks_method = 0;
     uint16_t positions[1024];
     ObjectPlan *p = NULL;
+    if (grouped && (code->co_argcount != 2 || code->co_nlocals != 6))
+        goto reject;
     if (units < 3 || units > 1024 || b[0] != RESUME || b[1])
         goto reject;
     p = PyMem_Calloc(1, sizeof(*p) + units * sizeof(ObjectOp));
@@ -486,11 +497,14 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
         case BUILD_LIST:
         case RAISE_VARARGS:
             break;
+        case BUILD_MAP:
+            if (!grouped || arg)
+                in.op = PYTHON_EXIT;
+            break;
         case FORMAT_SIMPLE:
         case FORMAT_WITH_SPEC:
         case CONVERT_VALUE:
         case BUILD_STRING:
-        case BUILD_MAP:
         case BUILD_SET:
         case BINARY_SLICE:
             /* The interpreter consumes this instruction's original operands.
@@ -564,7 +578,7 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
                 p->projected = 0;
         }
     }
-    if (tuple_ops && !p->projected && !unpacks_method)
+    if (tuple_ops && !p->projected && !unpacks_method && !grouped)
         goto reject;
     /* A tiny consumer may return directly from vectorcall when both the
      * method and its two numeric fields are guarded. No local escapes. */
@@ -577,6 +591,24 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
         decoded[7].op == BINARY_OP && (decoded[7].arg == NB_ADD || decoded[7].arg == NB_SUBTRACT ||
                                         decoded[7].arg == NB_MULTIPLY))
         p->project_return = 1;
+    if (grouped) {
+        /* The frontend verified the whole grouped_rows template. Link the
+         * row step to the actual FOR_ITER and global int lookup for this code. */
+        ObjectOp *row = NULL, *integer = NULL;
+        for (int i = 1; i + 2 < count; i++) {
+            if (decoded[i-1].op == FOR_ITER && decoded[i].op == UNPACK_SEQUENCE && decoded[i].arg == 3 &&
+                decoded[i+1].op == STORE_FAST_STORE_FAST && decoded[i+1].arg == 0x34 &&
+                decoded[i+2].op == STORE_FAST && decoded[i+2].arg == 5)
+                row = &decoded[i];
+            if (decoded[i].op == LOAD_GLOBAL && PyUnicode_CompareWithASCIIString(decoded[i].name, "int") == 0)
+                integer = &decoded[i];
+        }
+        if (!row || !integer)
+            goto reject;
+        row->op = STREAM_ROW;
+        row->target = (uint16_t)(integer - decoded);
+        p->grouped = 1;
+    }
     fuse_objects(p);
     Py_DECREF(bytes);
     ObjectPlan *small = PyMem_Realloc(p, sizeof(*p) + count * sizeof(ObjectOp));

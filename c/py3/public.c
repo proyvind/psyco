@@ -34,6 +34,8 @@ static PyObject *invoke(Compiled *self, PyObject *args, PyObject *kwargs)
         int status;
         if (self->program->batch == GROUPED_ROWS)
             status = group_rows(a[2], a[3], a[0], a[1], &poll, &result);
+        else if (self->program->batch == BYTE_LOOP)
+            status = run_byte_loop(self->program, a, &poll, &result);
         else if (self->program->batch == SCALED_TUPLE)
             status = scaled_tuple(self->program, a, &poll, &result);
         else if (self->program->batch == FILTERED_BYTES)
