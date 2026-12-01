@@ -1,0 +1,82 @@
+"""Measure fresh scripts and warm method calls, with psyco.full() for every Psyco run."""
+
+import sys
+
+
+class Point:
+    __slots__ = ("x", "y")
+
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def coords(self):
+        return self.x, self.y
+
+
+def value(point):
+    x, y = point.coords()
+    return x + y
+
+
+def worker(engine, task):
+    if engine != "python":
+        import psyco
+        psyco.full()
+    if task == "startup":
+        return 0, []
+    if task == "json":
+        import json
+        rows = json.loads('[{"active":true,"count":37},{"active":false,"count":65}]')
+        return sum(row["count"] for row in rows if row["active"]), []
+    point = Point(521, 317)
+    if task == "points":
+        return sum(value(point) for _ in range(1000)), []
+    import timeit
+    for _ in range(32):
+        assert value(point) == 838
+    timer = timeit.Timer("value(point)", globals={"value": value, "point": point})
+    calls = 200000
+    return value(point), [seconds * 1e9 / calls for seconds in timer.repeat(5, calls)]
+
+
+def measure():
+    import argparse
+    import ast
+    import json
+    import os
+    import statistics
+    import subprocess
+    import time
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cpu", type=int, required=True)
+    parser.add_argument("--processes", type=int, default=7)
+    parser.add_argument("--engine", nargs="+", default=["python", "psyco"])
+    args = parser.parse_args()
+    os.sched_setaffinity(0, {args.cpu})
+    if args.processes < 1:
+        parser.error("expected a positive process count")
+    for task, expected in (("startup", 0), ("json", 37), ("points", 838000), ("warm", 838)):
+        for rep in range(args.processes):
+            i = rep % len(args.engine)
+            for engine in args.engine[i:] + args.engine[:i]:
+                env = dict(os.environ, PYTHON_JIT="0", PYTHONHASHSEED="1")
+                path = env.get("BENCH_" + engine.upper())
+                if path:
+                    env["PYTHONPATH"] = os.pathsep.join([path, env.get("PYTHONPATH", "")])
+                start = time.perf_counter_ns()
+                raw = subprocess.check_output([sys.executable, *(["-S"] if sys.flags.no_site else []), __file__, "--worker", engine, task], env=env)
+                elapsed = time.perf_counter_ns() - start
+                result, samples = ast.literal_eval(raw.decode())
+                if result != expected:
+                    raise AssertionError((engine, task, result))
+                print(json.dumps(dict(workload=task, engine=engine, process=rep,
+                                      median=statistics.median(samples) if samples else elapsed / 1e6,
+                                      units="ns/call" if samples else "ms/process")), flush=True)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--worker"]:
+        print(repr(worker(*sys.argv[2:])))
+    else:
+        measure()

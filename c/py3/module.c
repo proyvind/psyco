@@ -20,6 +20,8 @@
 typedef struct CodeState {
     int selected, attempted;
     unsigned calls;
+    unsigned char misses, retry;
+    unsigned char return_op, return_arg;
     Program *program;
     FieldPlan *fields;
     MethodSite *method;
@@ -32,7 +34,7 @@ typedef struct {
     Py_ssize_t grouped_bytes, filtered_bytes;
     uint32_t last_numeric_version;
     CodeState *last_numeric;
-    unsigned long long compiled, entered, deoptimized, method_entries;
+    unsigned long long compiled, entered, deoptimized, method_entries, elided_tuples;
 } State;
 /* Each interpreter dictionary owns its module under the same immortal key. */
 static PyObject state_key = _PyObject_HEAD_INIT(&PyBaseObject_Type);
@@ -129,6 +131,58 @@ done:
     return status;
 }
 
+/* RETURN_VALUE of one positional/keyword argument or a constant needs no
+ * arithmetic plan. Keep the argument reference itself, including subclasses. */
+static void detect_leaf_return(CodeState *cs, PyCodeObject *code)
+{
+    if (Py_SIZE(code) != 4 || code->co_nlocalsplus != code->co_nlocals)
+        return;
+    PyObject *bytes = PyCode_GetCode(code);
+    if (!bytes)
+        return;
+    const unsigned char *b = (const unsigned char *)PyBytes_AS_STRING(bytes);
+    if (b[0] == RESUME && !b[1] && b[6] == RETURN_VALUE) {
+        int op = b[4], arg = b[5];
+        if (((op == LOAD_FAST_BORROW || op == LOAD_FAST) &&
+             arg < code->co_argcount + code->co_kwonlyargcount) ||
+            (op == LOAD_CONST && arg < PyTuple_GET_SIZE(code->co_consts)) ||
+            (op == LOAD_COMMON_CONSTANT && arg < NUM_COMMON_CONSTANTS) || op == LOAD_SMALL_INT) {
+            cs->return_op = op;
+            cs->return_arg = arg;
+        }
+    }
+    Py_DECREF(bytes);
+}
+
+static inline PyObject *leaf_result(CodeState *cs, PyThreadState *ts, PyCodeObject *code,
+                                    const _PyStackRef *locals)
+{
+    switch (cs->return_op) {
+    case LOAD_SMALL_INT:
+        return _PyLong_FromUnsignedChar(cs->return_arg);
+    case LOAD_COMMON_CONSTANT:
+        return ts->interp->common_consts[cs->return_arg];
+    case LOAD_CONST:
+        return PyTuple_GET_ITEM(code->co_consts, cs->return_arg);
+    default: {
+        _PyStackRef ref = locals[cs->return_arg];
+        return PyStackRef_IsNullOrInt(ref) ? NULL : PyStackRef_AsPyObjectBorrow(ref);
+    }
+    }
+}
+
+static void retry_after_miss(CodeState *cs)
+{
+    /* Explicit binding remains eager. Reprobe occasionally so changing
+     * receiver types or input distributions can recover automatically. */
+    if (!cs->selected && (!cs->objects || !cs->objects->uses_marker)) {
+        if (cs->misses < 7)
+            cs->misses++;
+        if (cs->misses >= 3)
+            cs->retry = (1u << cs->misses) - 1;
+    }
+}
+
 #include "object-exec.h"
 
 static PyObject *numeric_vectorcall(PyObject *, PyObject *const *, size_t, PyObject *);
@@ -165,11 +219,15 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
     CodeState *cached = NULL;
     if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cached) < 0)
         goto error;
-    if (cached && (cached->selected < 0 || (cached->attempted && !cached->program &&
+    if (cached && (cached->selected < 0 || (cached->attempted && !cached->return_op && !cached->program &&
         !cached->fields && !cached->objects && !cached->method)))
         goto fallback;
     if ((!cached || !cached->selected) && !s->threshold)
         goto fallback;
+    if (cached && !cached->selected && cached->retry) {
+        cached->retry--;
+        goto fallback;
+    }
     if (!s->compiler || s->compiling || throwing ||
         frame->frame_obj || ts->py_recursion_remaining <= 1 ||
         (ts->eval_breaker & _PY_EVAL_EVENTS_MASK) ||
@@ -185,7 +243,9 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             goto fallback;
         cached->attempted = 1;
         s->compiling++;
-        PyObject *plan = PyObject_CallOneArg(s->compiler, (PyObject *)code);
+        detect_leaf_return(cached, code);
+        PyObject *plan = cached->return_op || PyErr_Occurred() ? NULL :
+                         PyObject_CallOneArg(s->compiler, (PyObject *)code);
         if (plan && plan != Py_None) {
             if (code->co_argcount > 0 && PyTuple_CheckExact(plan) && PyTuple_GET_SIZE(plan) == 3)
                 cached->fields = compile_fields(code, plan);
@@ -194,7 +254,7 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             else
                 cached->program = assemble(code, plan);
         }
-        if (!cached->program && !cached->fields && !PyErr_Occurred())
+        if (!cached->return_op && !cached->program && !cached->fields && !PyErr_Occurred())
             cached->objects = compile_objects(code);
         Py_XDECREF(plan);
         s->compiling--;
@@ -204,9 +264,10 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
                 goto error;
             PyErr_Clear();
         }
-        if (cached->program || cached->fields || cached->objects)
+        if (cached->return_op || cached->program || cached->fields || cached->objects)
             s->compiled++;
-        if (cached->program && !cached->program->batch && !cached->program->uses_marker && code->co_argcount &&
+        if (((cached->program && !cached->program->batch && !cached->program->uses_marker) ||
+             (cached->objects && cached->objects->project_return)) && code->co_argcount &&
             !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) && !code->co_kwonlyargcount &&
             code->co_nlocals + code->co_stacksize < 48) {
             PyFunctionObject *fn = _PyFrame_GetFunction(frame);
@@ -217,7 +278,9 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             goto fallback;
     }
     PyObject *result = NULL;
-    if (cached->program) {
+    if (cached->return_op) {
+        result = Py_XNewRef(leaf_result(cached, ts, code, frame->localsplus));
+    } else if (cached->program) {
         if (try_native(cached->program, ts, frame, code, &result) < 0)
             goto error;
     } else if (cached->fields) {
@@ -225,9 +288,19 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         if (!result && PyErr_Occurred())
             goto error;
     } else if (cached->objects) {
-        int status = run_objects(s, cached->objects, ts, frame, code, &result);
-        if (status <= 0)
+        if (cached->objects->project_return) {
+            _PyStackRef owner = frame->localsplus[cached->objects->ops[1].arg];
+            if (!PyStackRef_IsNullOrInt(owner))
+                result = projected_return(s, ts, cached->objects, PyStackRef_AsPyObjectBorrow(owner));
+            if (!result && PyErr_Occurred())
+                goto error;
+        }
+        int status = result ? 1 : run_objects(s, cached->objects, ts, frame, code, &result);
+        if (status <= 0) {
+            if (!status)
+                retry_after_miss(cached);
             return _PyEval_EvalFrameDefault(ts, frame, status < 0);
+        }
     } else if (cached->method) {
         if (ts->eval_breaker == code->_co_instrumentation_version &&
             prepare_method_call(cached->method, code, frame))
@@ -237,10 +310,13 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         goto fallback;
     }
     if (result) {
+        cached->misses = 0;
         s->entered++;
         _PyEval_FrameClearAndPop(ts, frame);
         return result;
     }
+    if (cached->fields || (cached->program && !cached->program->uses_marker && !cached->program->batch))
+        retry_after_miss(cached);
     s->deoptimized++;
 fallback:
     return _PyEval_EvalFrameDefault(ts, frame, throwing);
@@ -314,15 +390,24 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
     if (!code->co_version || s->last_numeric_version != code->co_version) {
         if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cs) < 0)
             return NULL;
-        if (!cs || !cs->program || cs->program->batch || !nargs || cs->program->uses_marker ||
+        if (!cs || !nargs ||
+            (!(cs->objects && cs->objects->project_return) &&
+             (!cs->program || cs->program->batch || cs->program->uses_marker)) ||
             code->co_flags & (CO_VARARGS | CO_VARKEYWORDS) || code->co_kwonlyargcount ||
             code->co_nlocals + code->co_stacksize >= 48)
             goto fallback;
         s->last_numeric = cs;
         s->last_numeric_version = code->co_version;
     }
-    if (cs->selected < 0 || (!cs->selected && !s->threshold))
+    if (cs->selected < 0 || (!cs->selected && (!s->threshold || cs->retry)))
         goto fallback;
+    if (cs->objects) {
+        PyObject *value = projected_return(s, ts, cs->objects, args[cs->objects->ops[1].arg]);
+        if (!value)
+            goto fallback;
+        s->entered++;
+        return value;
+    }
     PollState poll = {&ts->eval_breaker, UINT32_MAX};
     Program *p = variant_for(cs->program, args[0]);
     PyObject *result = NULL;
@@ -477,6 +562,11 @@ static PyObject *method_entries(PyObject *m, PyObject *ignored)
     State *s = PyModule_GetState(m);
     return PyLong_FromUnsignedLongLong(s->method_entries);
 }
+static PyObject *elided_tuples(PyObject *m, PyObject *ignored)
+{
+    State *s = PyModule_GetState(m);
+    return PyLong_FromUnsignedLongLong(s->elided_tuples);
+}
 static PyObject *code_backend(PyObject *m, PyObject *args)
 {
     PyObject *code;
@@ -493,7 +583,7 @@ static PyObject *code_backend(PyObject *m, PyObject *args)
     if (detail && cs->program && cs->program->scalar)
         return PyUnicode_FromString("scalar");
 #endif
-    const char *backend = cs->program ? "numeric" : cs->fields ? "fields" :
+    const char *backend = cs->return_op ? "return" : cs->program ? "numeric" : cs->fields ? "fields" :
                           cs->objects ? "object" : cs->method ? "method-prefix" : "python";
     return PyUnicode_FromString(backend);
 }
@@ -506,6 +596,7 @@ static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, 
                                 {"cpu_features", simd_info, METH_VARARGS,
                                  "Return usable dispatch features and kernels for an input length."},
                                 {"_method_entries", method_entries, METH_NOARGS, NULL},
+                                {"_elided_tuples", elided_tuples, METH_NOARGS, NULL},
                                 {"_code_backend", code_backend, METH_VARARGS, NULL},
                                 {NULL}};
 static int traverse(PyObject *m, visitproc visit, void *arg)

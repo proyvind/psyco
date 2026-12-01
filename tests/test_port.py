@@ -1311,6 +1311,181 @@ def test_stop_and_restart_profiling():
 if hasattr(psyco._psyco, "_set_compiler"):
 
     @verify
+    def test_projected_method_calls():
+        class Slots:
+            __slots__ = ("a", "b")
+            def pair(self):
+                return self.a, self.b
+
+        class Mixed(Slots):
+            def pair(self):
+                return self.a, self.other
+
+        class Plain:
+            def pair(self):
+                return self.a, self.b
+
+        def consume(obj):
+            x, y = obj.pair()
+            return x + y
+
+        def consume_three(obj, scale):
+            x, y, z = obj.triple()
+            return scale + x * y + z
+
+        def bound(fn):
+            psyco.bind(fn)
+            return fn
+
+        for cls in (Slots, Mixed, Plain):
+            bound(cls.pair)
+        use = psyco.proxy(consume)
+        classes = (Slots, Mixed, Plain)
+        for cls in classes * 2:
+            obj = cls()
+            obj.a, obj.b = 1 << 70, 5
+            if cls is Mixed:
+                obj.other = 17
+            for _ in range(3):
+                assert use(obj) == consume(obj)
+            before = psyco._psyco._elided_tuples()
+            assert use(obj) == consume(obj)
+            assert psyco._psyco._elided_tuples() > before
+        p = Plain()
+        p.a, p.b = 4.5, -2.0
+        assert use(p) == 2.5
+        p.pair = lambda: (2, 3)
+        assert use(p) == 5
+        del p.pair
+        Plain.pair = lambda self: (self.b, self.b)
+        assert use(p) == -4.0
+        bound(Plain.pair)
+        for _ in range(4):
+            assert use(p) == -4.0
+        def other(self):
+            return (50, 1)
+        Plain.pair.__code__ = other.__code__
+        assert use(p) == 51
+
+        class Triple:
+            def triple(self):
+                return self.x, self.y, self.z
+        obj = Triple()
+        obj.x, obj.y, obj.z = 123, 11, -1
+        bound(Triple.triple)
+        f = psyco.proxy(consume_three)
+        for _ in range(3):
+            assert f(obj, 17) == 1369
+        before = psyco._psyco._elided_tuples()
+        assert f(obj, 17) == 1369 and psyco._psyco._elided_tuples() > before
+        del obj.y
+        try:
+            f(obj, 1)
+        except AttributeError as exc:
+            import traceback
+            assert traceback.extract_tb(exc.__traceback__)[-1].name == "triple"
+        else:
+            raise AssertionError("unset field")
+
+        visited = []
+        class Callback:
+            @property
+            def a(self):
+                visited.append(1)
+                return 11
+            b = 20
+            def pair(self):
+                return self.a, self.b
+        bound(Callback.pair)
+        for _ in range(4):
+            assert use(Callback()) == 31
+        assert visited == [1] * 4
+
+        class Foreign:
+            __slots__ = ("x", "y")
+        class Incompatible:
+            __slots__ = ("a", "b")
+            x = Foreign.x
+            def pair(self):
+                return self.x, self.b
+        bound(Incompatible.pair)
+        obj = Incompatible()
+        obj.a, obj.b = 13, 5
+        for _ in range(3):
+            try:
+                use(obj)
+            except TypeError:
+                pass
+            else:
+                raise AssertionError("slot descriptor owner mismatch")
+
+        obj = Slots()
+        obj.a, obj.b = 7, 8
+        import sys
+        seen = []
+        def trace(frame, event, arg):
+            if event == "call":
+                seen.append(frame.f_code.co_name)
+            return trace
+        sys.settrace(trace)
+        try:
+            assert use(obj) == 15
+        finally:
+            sys.settrace(None)
+        assert "pair" in seen
+
+    @verify
+    def test_object_arithmetic_temporaries():
+        class Record:
+            pass
+        rec = Record()
+        def accumulate(obj, a, b):
+            return obj.start + (a * b)
+        fast = psyco.proxy(accumulate)
+        import math
+        for x, y, z in ((99, 23, 34), (1 << 180, 5, 1 << 80),
+                        (-1.0, 1.0 + 2 ** -27, 1.0 - 2 ** -27),
+                        (-0.0, -0.0, 1.0), (2.0, 3.0, float("inf"))):
+            rec.start = x
+            value = fast(rec, y, z)
+            expected = accumulate(rec, y, z)
+            assert type(value) is type(expected) and value == expected
+            if not value:
+                assert math.copysign(1, value) == math.copysign(1, expected)
+        calls = []
+        class Custom:
+            def __mul__(self, other):
+                calls.append(other)
+                return 9
+        rec.start = 4
+        assert fast(rec, Custom(), 3) == 13 and calls == [3]
+
+    @verify
+    def test_leaf_identity_and_early_range_return():
+        def identity(self, value=None):
+            return value
+        fast = psyco.proxy(identity)
+        class Integer(int):
+            pass
+        for value in (Integer(999), object(), [], 1 << 300):
+            assert fast(None, value=value) is value
+        assert fast(None) is None
+
+        class Stop:
+            count = 12
+            def ready(self, i):
+                return i
+            def first(self):
+                for i in range(self.count):
+                    if self.ready(i):
+                        return i
+                return -1
+        psyco.bind(Stop)
+        assert Stop().first() == 1
+        Stop.count = 0
+        assert Stop().first() == -1
+
+    @verify
     def test_deep_scalar_expressions():
         # Exercise every temporary, both operand orders, and the instruction
         # budget boundary. A constant on the left also exercises unfused loads.
