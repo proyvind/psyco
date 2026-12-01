@@ -25,7 +25,7 @@ typedef struct CodeState {
     Program *program;
     FieldPlan *fields;
     MethodSite *method;
-    ObjectPlan *objects;
+    ObjectPlan *objects, *stream;
 } CodeState;
 typedef struct {
     int active;
@@ -38,7 +38,7 @@ typedef struct {
     Py_ssize_t index;
     PyObject *compiler, *isinstance_builtin;
     unsigned threshold, compiling;
-    Py_ssize_t grouped_bytes, filtered_bytes;
+    Py_ssize_t grouped_bytes;
     uint32_t last_numeric_version;
     CodeState *last_numeric;
     unsigned long long compiled, entered, deoptimized, method_entries, elided_tuples;
@@ -53,6 +53,7 @@ static void free_code(void *ptr)
     free_fields(cached->fields);
     PyMem_Free(cached->method);
     free_objects(cached->objects);
+    free_objects(cached->stream);
     PyMem_Free(cached);
 }
 
@@ -88,14 +89,16 @@ static int try_native(Program *p, PyThreadState *ts, _PyInterpreterFrame *frame,
         return 0;
     PollState poll = {&ts->eval_breaker, UINT32_MAX};
     if (p->batch) {
-        PyObject *args[4];
-        for (int i = 0; i < code->co_argcount; i++) {
+        PyObject *args[MAX_BYTE_ARGS];
+        for (int i = 0; i < code->co_argcount + code->co_kwonlyargcount; i++) {
             if (PyStackRef_IsNullOrInt(frame->localsplus[i]))
                 return 0;
             args[i] = PyStackRef_AsPyObjectBorrow(frame->localsplus[i]);
         }
         if (p->batch == GROUPED_ROWS)
             return group_rows(args[0], args[1], frame->f_globals, frame->f_builtins, &poll, result);
+        if (p->batch == BYTE_LOOP)
+            return run_byte_loop(p, args, &poll, result);
         if (p->batch == SCALED_TUPLE)
             return scaled_tuple(p, args, &poll, result);
         return filter_bytes(p, args[0], args[1], args[2], &poll, result);
@@ -202,8 +205,10 @@ static int large_batch_call(State *s, PyCodeObject *code, _PyInterpreterFrame *f
 {
     int grouped = code->co_argcount == 2 && code->co_nlocals == 6 &&
                   Py_SIZE(code) * (Py_ssize_t)sizeof(_Py_CODEUNIT) == s->grouped_bytes;
-    int filtered = code->co_argcount == 3 && code->co_nlocals == 5 &&
-                   Py_SIZE(code) * (Py_ssize_t)sizeof(_Py_CODEUNIT) == s->filtered_bytes;
+    int nargs = code->co_argcount + code->co_kwonlyargcount;
+    int filtered = nargs > 0 && nargs <= MAX_BYTE_ARGS && code->co_nlocals == nargs + 2 &&
+                   !PyTuple_GET_SIZE(code->co_names) && Py_SIZE(code) <= 128;
+
     if ((!grouped && !filtered) || PyStackRef_IsNullOrInt(frame->localsplus[0]))
         return 0;
     PyObject *input = PyStackRef_AsPyObjectBorrow(frame->localsplus[0]);
@@ -274,7 +279,9 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
                 cached->program = assemble(code, plan);
         }
         if (!cached->return_op && !cached->program && !cached->fields && !PyErr_Occurred())
-            cached->objects = compile_objects(code);
+            cached->objects = compile_objects(code, 0);
+        else if (cached->program && cached->program->batch == GROUPED_ROWS && !PyErr_Occurred())
+            cached->stream = compile_objects(code, 1);
         Py_XDECREF(plan);
         s->compiling--;
         if (started && s->diag.active) {
@@ -291,7 +298,7 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         if (cached->return_op || cached->program || cached->fields || cached->objects)
             s->compiled++;
         if (((cached->program && !cached->program->batch && !cached->program->uses_marker) ||
-             (cached->objects && cached->objects->project_return)) && code->co_argcount &&
+             (cached->objects && cached->objects->direct_return)) && code->co_argcount &&
             !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) && !code->co_kwonlyargcount &&
             code->co_nlocals + code->co_stacksize < 48) {
             PyFunctionObject *fn = _PyFrame_GetFunction(frame);
@@ -304,6 +311,11 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
     PyObject *result = NULL;
     if (cached->return_op) {
         result = Py_XNewRef(leaf_result(cached, ts, code, frame->localsplus));
+    } else if (cached->stream && !PyStackRef_IsNullOrInt(frame->localsplus[0]) &&
+               PyIter_Check(PyStackRef_AsPyObjectBorrow(frame->localsplus[0]))) {
+        int status = run_objects(s, cached->stream, ts, frame, code, &result);
+        if (status <= 0)
+            return _PyEval_EvalFrameDefault(ts, frame, status < 0);
     } else if (cached->program) {
         if (try_native(cached->program, ts, frame, code, &result) < 0)
             goto error;
@@ -312,10 +324,10 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         if (!result && PyErr_Occurred())
             goto error;
     } else if (cached->objects) {
-        if (cached->objects->project_return) {
+        if (cached->objects->direct_return) {
             _PyStackRef owner = frame->localsplus[cached->objects->ops[1].arg];
             if (!PyStackRef_IsNullOrInt(owner))
-                result = projected_return(s, ts, cached->objects, PyStackRef_AsPyObjectBorrow(owner));
+                result = direct_object_return(s, ts, cached->objects, PyStackRef_AsPyObjectBorrow(owner));
             if (!result && PyErr_Occurred())
                 goto error;
         }
@@ -419,7 +431,7 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
         if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cs) < 0)
             return NULL;
         if (!cs || !nargs ||
-            (!(cs->objects && cs->objects->project_return) &&
+            (!(cs->objects && cs->objects->direct_return) &&
              (!cs->program || cs->program->batch || cs->program->uses_marker)) ||
             code->co_flags & (CO_VARARGS | CO_VARKEYWORDS) || code->co_kwonlyargcount ||
             code->co_nlocals + code->co_stacksize >= 48)
@@ -430,7 +442,7 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
     if (cs->selected < 0 || (!cs->selected && (!s->threshold || cs->retry)))
         goto fallback;
     if (cs->objects) {
-        PyObject *value = projected_return(s, ts, cs->objects, args[cs->objects->ops[1].arg]);
+        PyObject *value = direct_object_return(s, ts, cs->objects, args[cs->objects->ops[1].arg]);
         if (!value)
             goto fallback;
         s->entered++;
@@ -529,7 +541,7 @@ static PyObject *set_compiler(PyObject *m, PyObject *args)
         return NULL;
     }
     s->grouped_bytes = grouped_bytes;
-    s->filtered_bytes = filtered_bytes;
+    /* Older frontends also supply the exact filtered-loop bytecode length. */
     Py_XSETREF(s->compiler, Py_NewRef(fn));
     Py_RETURN_NONE;
 }

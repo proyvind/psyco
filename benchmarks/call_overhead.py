@@ -26,6 +26,16 @@ def scaled_tuple(values, i, stop, scale):
     return total
 
 
+class Dimensions:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+
+def area(rect):
+    return rect.width * rect.height
+
+
 def affine(x):
     return x * 7 - 1
 
@@ -46,6 +56,12 @@ def worker(engine, task):
         import json
         rows = json.loads('[{"active":true,"count":37},{"active":false,"count":65}]')
         return sum(row["count"] for row in rows if row["active"]), []
+    if task == "fields":
+        import timeit
+        rect = Dimensions(37.25, 1.75)
+        result = area(rect)
+        timer = timeit.Timer("area(rect)", globals={"area": area, "rect": rect})
+        return result, [s * 1e9 / 300000 for s in timer.repeat(5, 300000)]
     if task == "mixed":
         import itertools
         import timeit
@@ -90,7 +106,7 @@ def measure():
         parser.error("expected a positive process count")
     tuple_sum = 4095 * 4096 // 2 * 7
     for task, expected in (("startup", 0), ("json", 37), ("points", 838000), ("warm", 838),
-                           ("tuple", tuple_sum), ("warm_tuple", tuple_sum), ("mixed", 36.5)):
+                           ("tuple", tuple_sum), ("warm_tuple", tuple_sum), ("mixed", 36.5), ("fields", 65.1875)):
         for rep in range(args.processes):
             i = rep % len(args.engine)
             for engine in args.engine[i:] + args.engine[:i]:

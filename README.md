@@ -147,26 +147,40 @@ def filter_bytes(data, minimum, scale):
     return total
 ```
 
-Grouping accepts lists or tuples of three-field lists or tuples on GIL builds.
-It filters exact strings, converts signed ASCII decimal fields, and accumulates
-in a machine integer per matching key. Other number formats, overflow, custom
-iterators and a rebound `int` use the original Python function. A live
-`csv.reader` remains streaming. For bounded memory, pass batches of rows and
-merge their dictionaries, as in `benchmarks/data_loops.py`. On the public-API
-adapter, use batches below 65,536 rows to stay within its speculative work limit.
+Grouping accepts materialized lists and tuples on GIL builds. On standard
+CPython 3.15, `psyco.full()` or `psyco.proxy(group_rows)` can also process a
+`csv.reader` directly. The loop keeps a running dictionary and the current
+row's local variables. If a value needs ordinary Python conversion, or an
+iterator callback requests the caller's frame, CPython continues with the
+same iterator and running totals. On the public-API adapter, streaming uses
+Python. GIL builds of that adapter can specialize batches under 65,536 rows.
 
-Filtering accepts exact `bytes` and the contiguous unsigned byte views described
-below. Psyco tests the cutoff, accumulates the selected bytes and applies the
-integer scale once per chunk. It handles negative scales and falls back on
-overflow. On standard CPython 3.15, automatic mode considers these loops on
-entry from 128 rows or 4,096 buffer bytes. On other builds, use `psyco.proxy`
-to select a function before its first call. The public-API adapter uses the
-existing byte-reduction budget (buffers under 4 MiB).
+For byte reductions, the compiler recognizes the iteration, up to two
+comparisons, an optional bit mask, an optional scale, and addition or
+subtraction from a zero seed. Bounds, mask and scale can be integer arguments
+or literals. For example, both `if low <= b < high:` and
+`if b >= low and b < high:` can guard `total -= (b & mask) * scale`.
+The native path accepts exact bytes and contiguous unsigned-byte views,
+checks the operands once per call, and accumulates in bounded chunks. The
+unfiltered sum uses the existing CPU-dispatched kernel. Unsupported types,
+layouts and overflow use Python. The public-API adapter's byte budget is
+under 4 MiB. On standard CPython 3.15, profiled selection can try a short
+loop on its first large byte buffer (4,096 bytes) or materialized input
+(128 rows). Use `psyco.proxy` to select explicitly on all supported versions.
 
-Run `python benchmarks/data_loops.py 100000 9` for median times in fresh
-processes, including startup, import, file reading and shutdown. It compares
-materialized CSV rows, 4,096-row batches, ordinary streaming CSV, and a separate
-filtered reduction over the same file's raw bytes. Data generation is untimed.
+On the 3.15 frame backend, an arithmetic operation over two inline instance
+fields (`p.x * p.y`, for example) can consume both numbers while their owner
+is live. The cached type, storage and exact numeric operands are checked
+before using borrowed references. Descriptors and overloaded operators follow
+ordinary Python lookup and ownership rules.
+
+Run `python benchmarks/data_loops.py 100000 9` for fresh-process timing and
+peak resident memory, including materialized rows, batches and streaming.
+Run `benchmarks/loop_variants.py --engine python` and again with
+`--engine proxy` to compare ten byte loops. Each result includes the number
+of timed calls completed in the Psyco backend and a CPython result check.
+Use `--engine cinderx` to time the same functions after CinderX confirms
+explicit compilation.
 
 ## Runtime CPU dispatch
 

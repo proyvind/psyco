@@ -1,7 +1,7 @@
 """Automatic selection for the CPython 3.15 frame evaluator."""
 
 from . import _psyco
-from ._loops import _GROUPED, _FILTERED, loop_plan
+from ._loops import _GROUPED, loop_plan
 
 
 def _compile_frame(code):
@@ -12,7 +12,7 @@ def _compile_frame(code):
     return lower_frame(code)
 
 
-_psyco._set_compiler(_compile_frame, len(_GROUPED.co_code), len(_FILTERED.co_code))
+_psyco._set_compiler(_compile_frame, len(_GROUPED.co_code))
 
 
 class error(Exception):

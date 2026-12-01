@@ -359,11 +359,44 @@ static inline __attribute__((always_inline)) CodeState *object_callee(State *sta
     return cs->selected >= 0 && (cs->selected || state->threshold) ? cs : NULL;
 }
 
-static PyObject *projected_return(State *s, PyThreadState *ts, ObjectPlan *caller, PyObject *owner)
+/* The caller has checked that the opcode is +, - or *. Copy the values
+ * out of their owners before allocating the result or reaching a callback. */
+static PyObject *compact_arithmetic(int binary, PyObject *x, PyObject *y)
+{
+    if (PyLong_CheckExact(x) && PyLong_CheckExact(y) &&
+        PyUnstable_Long_IsCompact((PyLongObject *)x) && PyUnstable_Long_IsCompact((PyLongObject *)y)) {
+        int64_t l = PyUnstable_Long_CompactValue((PyLongObject *)x);
+        int64_t r = PyUnstable_Long_CompactValue((PyLongObject *)y);
+        return PyLong_FromLongLong(binary == NB_ADD ? l + r : binary == NB_SUBTRACT ? l - r : l * r);
+    }
+    if (PyFloat_CheckExact(x) && PyFloat_CheckExact(y)) {
+        double l = PyFloat_AS_DOUBLE(x), r = PyFloat_AS_DOUBLE(y);
+        return PyFloat_FromDouble(binary == NB_ADD ? l + r : binary == NB_SUBTRACT ? l - r : l * r);
+    }
+    return NULL;
+}
+
+static PyObject *field_arithmetic(ObjectOp *op, PyObject *owner)
+{
+    uint32_t version = Py_TYPE(owner)->tp_version_tag;
+    ObjectLayout *left = &op[1].primary, *right = &op[3].primary;
+    /* Ordinary lookup populates either cache on a miss. */
+    if (!version || version != left->version || version != right->version)
+        return NULL;
+    PyDictValues *v = (PyDictValues *)((char *)owner + left->values_offset);
+    if (!v->valid || left->index >= v->capacity || right->index >= v->capacity)
+        return NULL;
+    PyObject *x = v->values[left->index], *y = v->values[right->index];
+    return x && y ? compact_arithmetic(op[4].arg, x, y) : NULL;
+}
+
+static PyObject *direct_object_return(State *s, PyThreadState *ts, ObjectPlan *caller, PyObject *owner)
 {
     if (ts->py_recursion_remaining <= 2)
         return NULL;
     ObjectOp *ops = caller->ops;
+    if (ops[1].op == FIELD_ARITHMETIC)
+        return field_arithmetic(ops + 1, owner);
     ObjectLayout *method = object_method(ops + 2, owner);
     if (!method)
         return NULL;
@@ -373,14 +406,7 @@ static PyObject *projected_return(State *s, PyThreadState *ts, ObjectPlan *calle
     PyObject *items[2];
     if (!cs || !cs->objects || cs->objects->projected != 2 || !projection_items(cs->objects, owner, items))
         return NULL;
-    PyObject *a = items[0], *b = items[1], *result = NULL;
-    if (PyLong_CheckExact(a) && PyLong_CheckExact(b) &&
-        PyUnstable_Long_IsCompact((PyLongObject *)a) && PyUnstable_Long_IsCompact((PyLongObject *)b))
-        result = object_binary(ops[7].arg, a, b);
-    else if (PyFloat_CheckExact(a) && PyFloat_CheckExact(b)) {
-        double x = PyFloat_AS_DOUBLE(a), y = PyFloat_AS_DOUBLE(b);
-        result = PyFloat_FromDouble(ops[7].arg == NB_ADD ? x + y : ops[7].arg == NB_SUBTRACT ? x - y : x * y);
-    }
+    PyObject *result = compact_arithmetic(ops[7].arg, items[0], items[1]);
     if (result) {
         s->elided_tuples++;
         s->entered++;
@@ -519,6 +545,9 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
 #define OBJECT_TARGET(name) [name] = &&handle_##name
     static const void *const handlers[] = {
         OBJECT_TARGET(LOAD_FAST_BORROW_LOAD_FAST_BORROW),
+        OBJECT_TARGET(STREAM_ROW),
+        OBJECT_TARGET(BUILD_MAP),
+        OBJECT_TARGET(FIELD_ARITHMETIC),
         OBJECT_TARGET(WALK_FIELD),
         OBJECT_TARGET(VALUE_COMPARE_BRANCH),
         OBJECT_TARGET(UPDATE_LOCAL_FIELD),
@@ -838,6 +867,18 @@ handle_UPDATE_GLOBAL_FIELD:
             Py_XDECREF(old);
             NEXT();
         }
+    handle_FIELD_ARITHMETIC:
+        a = f->localsplus[arg];
+        if (PyStackRef_IsNullOrInt(a))
+            goto leave;
+        value = field_arithmetic(op, OBJ(a));
+        if (!value && !PyErr_Occurred())
+            goto handle_LOCAL_FIELD;
+        op += 4;
+        if (!value)
+            goto leave;
+        *sp++ = PyStackRef_FromPyObjectSteal(value);
+        NEXT();
     handle_LOCAL_FIELD_STORE_TEST:
     handle_LOCAL_FIELD:
     handle_LOCAL_FIELD_STORE:
@@ -1312,6 +1353,69 @@ handle_UPDATE_GLOBAL_FIELD:
             PyTuple_SET_ITEM(value, i, PyStackRef_AsPyObjectSteal(sp[i]));
         *sp++ = PyStackRef_FromPyObjectSteal(value);
         NEXT();
+    handle_BUILD_MAP:
+        PUBLISH();
+        value = PyDict_New();
+        if (!value)
+            goto leave;
+        *sp++ = PyStackRef_FromPyObjectSteal(value);
+        NEXT();
+    handle_STREAM_ROW:
+        {
+            /* The iterator remains live on the frame. A miss leaves this row
+             * above it, ready for CPython to execute UNPACK_SEQUENCE once. */
+            a = sp[-1];
+            PyObject *row = OBJ(a);
+            if (!plain_rows(row) || PySequence_Fast_GET_SIZE(row) != 3)
+                goto leave;
+            PyObject **fields = PySequence_Fast_ITEMS(row);
+            if (!PyUnicode_CheckExact(fields[0]) || !PyUnicode_CheckExact(fields[1]) ||
+                !PyUnicode_CheckExact(fields[2]) || PyStackRef_IsNullOrInt(f->localsplus[1]) ||
+                !PyUnicode_CheckExact(OBJ(f->localsplus[1])))
+                goto leave;
+            int match = PyObject_RichCompareBool(fields[1], OBJ(f->localsplus[1]), Py_EQ);
+            if (match < 0)
+                goto leave;
+            if (match) {
+                int64_t amount;
+                if (!decimal_word(fields[2], &amount) ||
+                    object_global(op->taken->cache, f, op->taken->name) != (PyObject *)&PyLong_Type)
+                    goto leave;
+                if (PyStackRef_IsNullOrInt(f->localsplus[2]) || !PyDict_CheckExact(OBJ(f->localsplus[2])))
+                    goto leave;
+                PyObject *totals = OBJ(f->localsplus[2]);
+                PyObject *prev = PyDict_GetItemWithError(totals, fields[0]);
+                if (!prev && PyErr_Occurred())
+                    goto leave;
+                if (prev) {
+                    int overflow;
+                    if (!PyLong_CheckExact(prev))
+                        goto leave;
+                    int64_t prior = PyLong_AsLongLongAndOverflow(prev, &overflow);
+                    if (overflow || __builtin_add_overflow(prior, amount, &amount))
+                        goto leave;
+                }
+                PyObject *number = PyLong_FromLongLong(amount);
+                if (!number)
+                    goto leave;
+                int ok = PyDict_SetItem(totals, fields[0], number);
+                Py_DECREF(number);
+                if (ok < 0)
+                    goto leave;
+            }
+            /* Only exact strings were ever installed here. Replacing the
+             * last row cannot execute Python. Keep real locals for __next__. */
+            for (int i = 0; i < 3; i++) {
+                _PyStackRef old = f->localsplus[3 + i];
+                f->localsplus[3 + i] = PyStackRef_FromPyObjectNew(fields[i]);
+                PyStackRef_XCLOSE(old);
+            }
+            sp--;
+            PUBLISH();
+            CLOSE(a);
+            op--; /* FOR_ITER, including its event check */
+            DISPATCH();
+        }
     handle_UNPACK_SEQUENCE:
         a = sp[-1];
         value = OBJ(a);
@@ -1381,6 +1485,11 @@ handle_UPDATE_GLOBAL_FIELD:
             *sp++ = PyStackRef_TagInt(0);
             NEXT();
         }
+        if (p->grouped && Py_TYPE(OBJ(a))->tp_iter == PyObject_SelfIter &&
+            !Py_TYPE(OBJ(a))->_tp_iteritem) {
+            *sp++ = PyStackRef_NULL;
+            NEXT();
+        }
         if (Py_TYPE(OBJ(a)) != &PyRange_Type)
             goto leave;
         value = PyObject_GetIter(OBJ(a));
@@ -1406,7 +1515,8 @@ handle_UPDATE_GLOBAL_FIELD:
             OP_PUSH(value);
             NEXT();
         }
-        if (!PyStackRef_IsNull(sp[-1]) || Py_TYPE(OBJ(sp[-2])) != &PyRangeIter_Type)
+        if (!PyStackRef_IsNull(sp[-1]) ||
+            (Py_TYPE(OBJ(sp[-2])) != &PyRangeIter_Type && !(p->grouped && PyIter_Check(OBJ(sp[-2])))))
             goto leave;
         value = PyIter_Next(OBJ(sp[-2]));
         if (!value) {

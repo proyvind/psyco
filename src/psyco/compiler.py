@@ -346,4 +346,12 @@ _CRC_OPS, _CRC_MODES = _lower(_crc_loop.__code__, _crc_template) or (None, {})
 
 def lower(code):
     """Decode bytecode once and return the supported native plans."""
-    return _lower(code, _reduction)
+    return _lower(code, _loop_reduction)
+
+
+def _loop_reduction(ops, constants, nargs):
+    plan = _reduction(ops, constants, nargs)
+    if plan is not None or not constants:
+        return plan
+    from ._byte_loop import byte_loop
+    return byte_loop(ops, constants, nargs)
