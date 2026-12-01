@@ -31,7 +31,13 @@ def affine(x):
 
 
 def worker(engine, task):
-    if engine != "python":
+    if engine == "cinderx":
+        import cinderx
+        import cinderx.jit as jit
+        if not cinderx.is_initialized() or not jit.is_enabled():
+            raise RuntimeError("CinderX JIT is unavailable")
+        jit.auto()
+    elif engine != "python":
         import psyco
         psyco.full()
     if task == "startup":
