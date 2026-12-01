@@ -452,6 +452,47 @@ def test_byte_square_overflow_and_dispatch():
 
 
 @verify
+def test_crc_reductions():
+    def make_crc(poly, rounds=8, final=0xffffffff):
+        body = f"""
+def crc(data):
+    state = 0xffffffff
+    for b in data:
+        state ^= b
+        remaining = {rounds}
+        while remaining:
+            state = (state >> 1) ^ ({poly} & -(state & 1))
+            remaining -= 1
+    return state ^ {final}
+"""
+        scope = {}
+        exec(body, scope)
+        return scope["crc"]
+
+    raw = bytes((i * 33 + (i >> 4)) & 255 for i in range(8260))
+    for poly, check in ((0xedb88320, 0xcbf43926), (0x82f63b78, 0xe3069283)):
+        fn = make_crc(poly)
+        fast = psyco.proxy(fn)
+        assert fast(b"123456789") == check and fast(b"") == 0
+        for n in (1, 15, 63, 64, 127, 128, 129, 191, 192, 255, 511, 513, 4095, 4096, 4097, 8193):
+            data = memoryview(raw)[3:3+n]
+            before = psyco._psyco.native_stats()[1]
+            assert fast(data) == fn(data)
+            assert psyco._psyco.native_stats()[1] > before
+        for view in (memoryview(raw)[::3], memoryview(raw).cast("b")):
+            assert fast(view) == fn(view)
+
+        class CustomBytes(bytes):
+            def __iter__(self):
+                return iter(b"123456789")
+        assert fast(CustomBytes(b"x")) == check
+    from psyco.compiler import lower
+    for fn in (make_crc(0x04c11db7), make_crc(0xedb88320, 7), make_crc(0x82f63b78, final=0)):
+        assert lower(fn.__code__) is None
+        assert psyco.proxy(fn)(raw[:53]) == fn(raw[:53])
+
+
+@verify
 def test_local_update_fusion():
     from psyco.compiler import lower
 

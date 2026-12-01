@@ -101,7 +101,7 @@ custom iterators and overridden methods retain ordinary Python behavior.
 | Target | Byte sum | Byte population count |
 | --- | --- | --- |
 | i686 and x86-64 | SSE2, AVX2, AVX-512F + BW | POPCNT, AVX2, AVX-512F + VPOPCNTDQ |
-| AArch64 | Advanced SIMD (NEON), SVE | Advanced SIMD (NEON), SVE |
+| AArch64 | Advanced SIMD (NEON), SVE | Advanced SIMD (NEON), SVE, SVE2 |
 | Other supported Linux targets | Baseline | Baseline |
 
 The extension selects kernels using x86 CPUID and the OS-enabled register
@@ -130,10 +130,29 @@ For loops that add or subtract `b * b` for each unsigned byte, Psyco can
 compute a sum of squares over the same buffers. On x86 it selects AVX2 for
 chunks of at least 128 bytes. From 512 bytes it can use the 512-bit
 unsigned-byte dot product `VPDPBUUD` with AVX10.2 (or AVX10.1 with
-`AVX10_V1_AUX`) and OS-enabled ZMM state. Other targets use a portable
-kernel. `psyco.cpu_features(n)["byte_sum_squares"]` reports the selection
+`AVX10_V1_AUX`) and OS-enabled ZMM state. AArch64 can use SVE for the
+same operation. Other targets use a portable kernel.
+`psyco.cpu_features(n)["byte_sum_squares"]` reports the selection
 for a chunk of length `n`. Use `python benchmarks/simd.py --group squares`
 and `PSYCO_SIMD_MAX_BITS` to compare widths on the same inputs.
+
+Psyco also recognizes the two bit-at-a-time checksum loops in
+`benchmarks/simd.py`. They initialize and finalize with `0xffffffff`,
+XOR each byte into the state, and perform eight right-shift steps using
+a local countdown. The reflected polynomial selects IEEE CRC-32
+(`0xedb88320`) or CRC-32C/Castagnoli (`0x82f63b78`). On x86, IEEE CRC-32
+uses PCLMULQDQ folding from 128 bytes. CRC-32C uses SSE4.2 CRC32 and
+can switch to PCLMULQDQ from 512 bytes.
+AArch64 can use its scalar CRC extension for both. Otherwise the generated
+plan uses a portable table. The compiler verifies the complete loop before
+substituting a kernel. `psyco.cpu_features(n)` reports `crc32` and `crc32c`.
+Run `python benchmarks/simd.py --group crc` to measure the loops, or add
+`--engine zlib` for the standard library's native IEEE CRC-32 comparison.
+
+For chunks of at least 512 bytes on AArch64, SVE2 population count uses
+widening pairwise accumulation and one horizontal sum per chunk. SVE handles
+byte sum of squares with unsigned dot products. Both adapt to the running
+thread's vector length and use predicated loads for the final partial vector.
 
 Integer code specializes `x.bit_count()`, `x.bit_length()`, the masks
 `x & (x - 1)` and `x & -x`, and variable left and right shifts. On x86-64

@@ -170,6 +170,21 @@ static BYTE_TARGET("+sve") unsigned bits_sve(const unsigned char *p, size_t n)
     }
     return sum;
 }
+
+#ifdef HWCAP2_SVE2
+static BYTE_TARGET("+sve2") unsigned bits_sve2(const unsigned char *p, size_t n)
+{
+    /* Even at VL=128 and the maximum 4096-byte chunk each halfword sums
+     * at most 256 pairs of eight-bit counts, well below UINT16_MAX. */
+    svuint16_t sum = svdup_u16(0);
+    for (size_t i = 0; i < n; i += svcntb()) {
+        svbool_t active = svwhilelt_b8((uint64_t)i, (uint64_t)n);
+        svuint8_t bytes = svld1_u8(active, p + i);
+        sum = svadalp_u16_m(svptrue_b16(), sum, svcnt_u8_x(svptrue_b8(), bytes));
+    }
+    return (unsigned)svaddv_u16(svptrue_b16(), sum);
+}
+#endif
 #endif
 #endif
 #endif

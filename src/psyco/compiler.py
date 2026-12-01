@@ -105,7 +105,13 @@ def _store_local(ops, constants, index, block_start):
 def _reduction(ops, constants, nargs):
     # Match the entire control-flow graph, including both loop targets.
     # CPython 3.12+ adds iterator cleanup at the exit.
-    if len(ops) < 14 or len(constants) != 1 or type(constants[0]) is not int:
+    if len(constants) != 1:
+        if nargs == 1 and ops == _CRC_OPS and all(type(value) is int for value in constants):
+            mode = _CRC_MODES.get(tuple(constants))
+            if mode is not None:
+                return "reduction", 0, 0, mode
+        return None
+    if len(ops) < 14 or type(constants[0]) is not int:
         return None
     accumulator, iterable, item = ops[1][1], ops[2][1], ops[5][1]
     if iterable >= nargs or min(accumulator, item) < nargs or accumulator == item:
@@ -135,8 +141,7 @@ def _reduction(ops, constants, nargs):
     return "reduction", iterable, constants[0], mode if operation == "add" else -mode
 
 
-def lower(code):
-    """Decode bytecode once and return the supported integer and float plans."""
+def _lower(code, match_reduction):
     if (
         code.co_flags & _REJECT
         or not code.co_flags & 1
@@ -282,10 +287,37 @@ def lower(code):
             return None
         ops[idx] = (ops[idx][0], offsets[dest])
     if iterates:
-        return _reduction(ops, constants, code.co_argcount + code.co_kwonlyargcount)
+        return match_reduction(ops, constants, code.co_argcount + code.co_kwonlyargcount)
     constants = tuple(constants)
     integers = (ops, constants) if allow_int else None
     floats = _float_plan(ops, constants) if allow_float else None
     if integers is None and floats is None:
         return None
     return integers, floats
+
+
+def _crc_loop(data):
+    crc = 0xffffffff
+    for byte in data:
+        crc ^= byte
+        bits = 8
+        while bits:
+            crc = (crc >> 1) ^ (0xedb88320 & -(crc & 1))
+            bits -= 1
+    return crc ^ 0xffffffff
+
+
+def _crc_template(ops, constants, nargs):
+    # Back edges and iterator cleanup differ between minors. Match the entire
+    # graph for this interpreter, allowing only the reflected generator to vary.
+    ieee = tuple(constants)
+    castagnoli = tuple(0x82f63b78 if v == 0xedb88320 else v for v in ieee)
+    return ops, {ieee: 5, castagnoli: 6}
+
+
+_CRC_OPS, _CRC_MODES = _lower(_crc_loop.__code__, _crc_template) or (None, {})
+
+
+def lower(code):
+    """Decode bytecode once and return the supported native plans."""
+    return _lower(code, _reduction)
