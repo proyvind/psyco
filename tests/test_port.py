@@ -1103,6 +1103,34 @@ def test_stop_and_restart_profiling():
 if hasattr(psyco._psyco, "_set_compiler"):
 
     @verify
+    def test_deep_scalar_expressions():
+        # Exercise every temporary, both operand orders, and the instruction
+        # budget boundary. A constant on the left also exercises unfused loads.
+        info = psyco.cpu_features()
+        for depth in (4, 5, 6, 7, 8, 15, 16, 17):
+            for inner in ("(3 - x)", "(x * x)", "(x - 3)"):
+                expr = inner
+                for i in range(2, depth):
+                    left = 'x' if i % 4 else str(i)
+                    op = ('+', '*', '-')[i % 3]
+                    expr = f"({left} {op} {expr})"
+                fn = eval("lambda x: " + expr)
+                fast = psyco.proxy(fn)
+                for x in (0, 1, -1, 7, -23, (1 << 63) - 1, -(1 << 63), 1 << 90, True):
+                    expected, actual = fn(x), fast(x)
+                    assert type(expected) is type(actual) and expected == actual
+                if inner == "(3 - x)":
+                    expected_backend = "scalar" if depth <= info["scalar_int_registers"] else "numeric"
+                    assert psyco._psyco._code_backend(fast.__code__, True) == expected_backend
+
+        # The final result fits even when the fused operation overflows.
+        for symbol in ("+", "-", "*"):
+            fn = eval(f"lambda x: (x {symbol} 123456789) - (x {symbol} 123456789)")
+            fast = psyco.proxy(fn)
+            for x in (-(1 << 63), (1 << 63) - 1):
+                assert fast(x) == fn(x) == 0
+
+    @verify
     def test_scalar_calls_and_guards():
         import math
 

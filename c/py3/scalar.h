@@ -1,13 +1,18 @@
 /* A leaf takes the unboxed bits of its argument, the constants, and an
  * output word. No operand can escape, so intermediate results need no tags.
  * Only emit trees whose final operation produces a new numeric value. */
-enum { SCALAR_OPS = 32, SCALAR_REGS = 4, SCALAR_BYTES = 16 * SCALAR_OPS + 32 };
+enum { SCALAR_OPS = 32, SCALAR_BYTES = 16 * SCALAR_OPS + 32 };
 
 static void scalar_word(unsigned char **out, uint32_t word)
 {
     memcpy(*out, &word, sizeof(word));
     *out += sizeof(word);
 }
+
+#ifdef __x86_64__
+#include "scalar-x86.h"
+_Static_assert(X64_APX_REGS >= SCALAR_OPS / 2, "maximum depth of a binary expression");
+#endif
 
 static size_t scalar_code(unsigned char *buf, const Instruction *ins, int count, int floating, int *pair)
 {
@@ -46,25 +51,37 @@ static size_t scalar_code(unsigned char *buf, const Instruction *ins, int count,
     unsigned char *out = buf;
     memcpy(out, vm_entry_start, FRAGMENT_SIZE(entry));
     out += FRAGMENT_SIZE(entry);
-    int depth = 0;
+    int depth = 0, limit = 4;
+#ifdef __x86_64__
+    if (!floating)
+        limit = word_apx ? X64_APX_REGS : X64_BASE_REGS;
+#endif
     for (int i = 0; i < count - 1; i++) {
         const char *name = ins[i].op->name;
         int load = !strcmp(name, "load");
         if (load || !strcmp(name, "constant")) {
-            if ((load && ins[i].arg) || depth == SCALAR_REGS || i == count - 2)
+            if ((load && ins[i].arg) || depth == limit || i == count - 2)
                 return 0;
 #ifdef __x86_64__
-            /* r8-r11 carry integers, xmm0-xmm3 carry floating point. */
-            if (floating)
+            if (!floating) {
+                unsigned dst = scalar_x86_regs[depth];
+                unsigned char *fused = load && i + 2 < count - 1
+                    ? scalar_x86_pair(out, &ins[i], dst) : NULL;
+                if (fused) {
+                    out = fused;
+                    i += 2;
+                } else
+                    out = scalar_x86_op(out, 0x8b, dst, load ? 7 : 6, load ? -1 : ins[i].arg);
+            } else {
                 *out++ = load ? 0x66 : 0xf2;
-            if (load || !floating)
-                *out++ = floating ? 0x48 : 0x4c;
-            if (floating)
+                if (load)
+                    *out++ = 0x48;
                 *out++ = 0x0f;
-            *out++ = floating ? (load ? 0x6e : 0x10) : 0x8b;
-            *out++ = (load ? 0xc7 : 0x86) | (depth << 3);
-            if (!load)
-                scalar_word(&out, (uint32_t)ins[i].arg * sizeof(Slot));
+                *out++ = load ? 0x6e : 0x10;
+                *out++ = (load ? 0xc7 : 0x86) | (depth << 3);
+                if (!load)
+                    scalar_word(&out, (uint32_t)ins[i].arg * sizeof(Slot));
+            }
 #else
             /* x3-x6 / d3-d6 are the expression stack. */
             unsigned rd = 3 + depth;
@@ -96,17 +113,11 @@ static size_t scalar_code(unsigned char *buf, const Instruction *ins, int count,
             *out++ = 0xf2;
             *out++ = 0x0f;
             *out++ = add ? 0x58 : sub ? 0x5c : 0x59;
+            *out++ = 0xc0 | (left << 3) | right;
         } else {
-            *out++ = 0x4d;
-            if (mul)
-                *out++ = 0x0f;
-            *out++ = add ? 0x03 : sub ? 0x2b : 0xaf;
-        }
-        *out++ = 0xc0 | (left << 3) | right;
-        if (!floating) {
-            /* jno success; xor eax,eax; ret */
-            memcpy(out, "\x71\x03\x31\xc0\xc3", 5);
-            out += 5;
+            out = scalar_x86_op(out, add ? 0x03 : sub ? 0x2b : 0xaf,
+                                scalar_x86_regs[left], scalar_x86_regs[right], -1);
+            out = scalar_overflow_guard(out);
         }
 #else
         unsigned lhs = left + 3, rhs = right + 3, operands = (rhs << 16) | (lhs << 5) | lhs;

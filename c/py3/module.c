@@ -435,18 +435,22 @@ static PyObject *method_entries(PyObject *m, PyObject *ignored)
     State *s = PyModule_GetState(m);
     return PyLong_FromUnsignedLongLong(s->method_entries);
 }
-static PyObject *code_backend(PyObject *m, PyObject *code)
+static PyObject *code_backend(PyObject *m, PyObject *args)
 {
-    if (!PyCode_Check(code)) {
-        PyErr_SetString(PyExc_TypeError, "expected a code object");
+    PyObject *code;
+    int detail = 0;
+    if (!PyArg_ParseTuple(args, "O!|p:_code_backend", &PyCode_Type, &code, &detail))
         return NULL;
-    }
     State *s = PyModule_GetState(m);
     CodeState *cs = NULL;
     if (PyUnstable_Code_GetExtra(code, s->index, (void **)&cs) < 0)
         return NULL;
     if (!cs || !cs->attempted)
         Py_RETURN_NONE;
+#if INLINE_NATIVE
+    if (detail && cs->program && cs->program->scalar)
+        return PyUnicode_FromString("scalar");
+#endif
     const char *backend = cs->program ? "numeric" : cs->fields ? "fields" :
                           cs->objects ? "object" : cs->method ? "method-prefix" : "python";
     return PyUnicode_FromString(backend);
@@ -460,7 +464,7 @@ static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, 
                                 {"cpu_features", simd_info, METH_VARARGS,
                                  "Return usable dispatch features and kernels for an input length."},
                                 {"_method_entries", method_entries, METH_NOARGS, NULL},
-                                {"_code_backend", code_backend, METH_O, NULL},
+                                {"_code_backend", code_backend, METH_VARARGS, NULL},
                                 {NULL}};
 static int traverse(PyObject *m, visitproc visit, void *arg)
 {

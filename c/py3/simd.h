@@ -13,6 +13,10 @@ static const char *simd_features[16];
 static unsigned simd_feature_count;
 #if defined(__x86_64__) || defined(__i386__)
 static int word_popcnt, word_lzcnt, word_bmi1, word_bmi2;
+#ifdef __x86_64__
+enum { X64_BASE_REGS = 6, X64_APX_REGS = 16 };
+static int word_apx, word_apx_ndd;
+#endif
 #elif defined(__aarch64__)
 static int word_asimd;
 #endif
@@ -73,11 +77,24 @@ static void init_simd(void)
         word_bmi2 = use_word_isa;
         simd_features[simd_feature_count++] = "bmi2";
     }
-    if ((c & (bit_XSAVE | bit_OSXSAVE | bit_AVX)) != (bit_XSAVE | bit_OSXSAVE | bit_AVX))
+    if ((c & (bit_XSAVE | bit_OSXSAVE)) != (bit_XSAVE | bit_OSXSAVE))
         return;
     unsigned xcr0, high;
     __asm__ ("xgetbv" : "=a"(xcr0), "=d"(high) : "c"(0));
-    if ((xcr0 & 6) != 6 || !(b & bit_AVX2))
+#ifdef __x86_64__
+    /* Leaf 7.0:EAX bounds its subleaves. EGPR state is independent of AVX. */
+    unsigned apx_a, apx_b, apx_c, apx_d;
+    if (a >= 1 && (xcr0 & (1u << 19)) &&
+        __get_cpuid_count(7, 1, &apx_a, &apx_b, &apx_c, &apx_d) && (apx_d & (1u << 21))) {
+        simd_features[simd_feature_count++] = "apx_f";
+        word_apx = use_word_isa;
+        if (__get_cpuid_count(0x29, 0, &apx_a, &apx_b, &apx_c, &apx_d) && (apx_b & 1)) {
+            simd_features[simd_feature_count++] = "apx_nci_ndd_nf";
+            word_apx_ndd = use_word_isa;
+        }
+    }
+#endif
+    if (!(c & bit_AVX) || (xcr0 & 6) != 6 || !(b & bit_AVX2))
         return;
     simd_features[simd_feature_count++] = "avx2";
     if (limit >= 256)
@@ -186,9 +203,17 @@ static PyObject *simd_info(PyObject *module, PyObject *args)
     if (word_asimd) count = "asimd";
     length_isa = "clz";
 #endif
-    return Py_BuildValue("{s:s,s:N,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:s}",
+    int scalar_regs = 0, scalar_ndd = 0;
+#if defined(PSYCO_SCALAR_ENTRY) && defined(__x86_64__)
+    scalar_regs = word_apx ? X64_APX_REGS : X64_BASE_REGS;
+    scalar_ndd = word_apx_ndd;
+#elif defined(PSYCO_SCALAR_ENTRY) && defined(__aarch64__)
+    scalar_regs = 4;
+#endif
+    return Py_BuildValue("{s:s,s:N,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:s,s:i,s:O}",
                          "processor", PSYCO_CPU, "features", features,
                          "byte_sum", k->sum_name, "byte_bit_count", k->bits_name, "byte_xor", k->xor_name,
                          "small_int_tuple", tuple_isa, "int_bit_count", count, "int_bit_length", length_isa,
-                         "low_bit_mask", mask, "variable_shift", shift);
+                         "low_bit_mask", mask, "variable_shift", shift, "scalar_int_registers", scalar_regs,
+                         "scalar_int_ndd", scalar_ndd ? Py_True : Py_False);
 }
