@@ -27,7 +27,7 @@ typedef struct {
 } ByteOperand;
 
 typedef struct {
-    int ntests, comparison[2], direction;
+    int ntests, comparison[2], direction, tuple_scale;
     ByteOperand bounds[2], mask, scale;
 } ByteLoop;
 
@@ -768,9 +768,14 @@ static int byte_operand(ByteOperand op, PyObject *const *args, int64_t *out)
     return !overflow;
 }
 
+static int scaled_tuple_range(Program *, PyObject *, int64_t, int64_t, PyObject *, PollState *, PyObject **);
+
 static int run_byte_loop(Program *p, PyObject *const *args, PollState *poll, PyObject **result)
 {
     const ByteLoop *loop = p->byte_loop;
+    PyObject *input = args[p->iterable];
+    if (loop->tuple_scale && PyTuple_CheckExact(input))
+        return scaled_tuple_range(p, input, 0, PyTuple_GET_SIZE(input), args[loop->scale.arg], poll, result);
     ByteFilter f = {.maximum = 255, .excluded = {-1, -1}, .direction = loop->direction};
     int64_t mask;
     if (!byte_operand(loop->mask, args, &mask) || !byte_operand(loop->scale, args, &f.scale))
@@ -797,55 +802,149 @@ static int run_byte_loop(Program *p, PyObject *const *args, PollState *poll, PyO
                 f.minimum = (unsigned)low;
         }
     }
-    return run_buffer(p, args[p->iterable], &f, poll, result);
+    return run_buffer(p, input, &f, poll, result);
 }
 
-/* The tuple, scale and index interval are invariant. A heterogeneous item
- * or an overflow may still replay: every operation up to that point is pure. */
-static int scaled_tuple(Program *p, PyObject *const *args, PollState *poll, PyObject **result)
+/* Sum an already checked span. The optional SIMD prefix verifies the entire
+ * batch belongs to CPython's small-int cache before using its pointer offsets. */
+static inline int sum_tuple_span(Program *p, PyObject *const *items, Py_ssize_t count, int direction,
+                                 PollState *poll, int64_t *accumulator)
 {
-    if (!PyTuple_CheckExact(args[0]))
-        return 0;
-    Slot words[3];
-    for (int j = 0; j < 3; j++) {
-        if (!PyLong_CheckExact(args[j + 1]))
+    int64_t total = *accumulator;
+    Py_ssize_t i = 0;
+#ifdef PSYCO_CACHED_TUPLE
+    if (count >= 32 && cached_tuple_kernel) {
+        /* Bound every prefix, since a chunk may contain both signs. */
+        int64_t margin = (int64_t)count * (_PY_NSMALLPOSINTS + _PY_NSMALLNEGINTS);
+        if (total >= INT64_MIN + margin && total <= INT64_MAX - margin) {
+            uintptr_t zero = (uintptr_t)Py_GetConstantBorrowed(Py_CONSTANT_ZERO);
+            uintptr_t base = zero - _PY_NSMALLNEGINTS * sizeof(PyLongObject);
+            while (count - i >= 8) {
+                if (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255)
+                    return 0;
+                size_t n = count - i > 512 ? 512 : (size_t)(count - i) & ~(size_t)7;
+                int64_t sum;
+                if (!cached_tuple_kernel(items + i, n, base, &sum))
+                    break;
+                total += direction > 0 ? sum : -sum;
+                i += (Py_ssize_t)n;
+            }
+        }
+    }
+#endif
+    for (; i < count; i++) {
+        if ((i & 63) == 0 && (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255))
             return 0;
-        int ok = unbox(p, args[j + 1], &words[j]);
+        PyObject *item = items[i];
+        if (!PyLong_CheckExact(item))
+            return 0;
+        Slot value;
+        int ok = unbox(p, item, &value);
         if (ok != 1)
             return ok;
+        if (direction > 0 ? __builtin_add_overflow(total, value.value, &total)
+                             : __builtin_sub_overflow(total, value.value, &total))
+            return 0;
     }
-    int64_t i = words[0].value, stop = words[1].value, scale = words[2].value;
+    *accumulator = total;
+    return 1;
+}
+
+/* Keep the rounded product and running total in Python's evaluation order. */
+static int sum_float_span(PyObject *const *items, Py_ssize_t count, double scale,
+                          PollState *poll, double *accumulator)
+{
+    double total = *accumulator;
+    for (Py_ssize_t j = 0; j < count; j++) {
+        if ((j & 63) == 0 && (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255))
+            return 0;
+        PyObject *item = items[j];
+        double x;
+        if (PyFloat_CheckExact(item))
+            x = PyFloat_AS_DOUBLE(item);
+        else if (PyLong_CheckExact(item)) {
+            x = PyLong_AsDouble(item);
+            if (x == -1.0 && PyErr_Occurred()) {
+                if (!PyErr_ExceptionMatches(PyExc_OverflowError))
+                    return -1;
+                PyErr_Clear();
+                return 0;
+            }
+        } else
+            return 0;
+        volatile double product = x * scale;
+        /* Force binary64 addition on machines with excess register precision. */
+        volatile double rounded = total + product;
+        total = rounded;
+    }
+    *accumulator = total;
+    return 1;
+}
+
+/* The caller has established that values is an exact tuple. */
+static int scaled_tuple_range(Program *p, PyObject *values, int64_t i, int64_t stop, PyObject *multiplier,
+                              PollState *poll, PyObject **result)
+{
+    int ok;
     if (i >= stop) {
         *result = Py_NewRef(p->owners);
         return 1;
     }
-    Py_ssize_t length = PyTuple_GET_SIZE(args[0]);
+    Py_ssize_t length = PyTuple_GET_SIZE(values);
     if (i < -length || stop > length || (uint64_t)stop - (uint64_t)i >= poll->remaining)
         return 0;
-    int64_t total = 0;
-    PyObject *const *items = ((PyTupleObject *)args[0])->ob_item;
-    /* Normalize negative indices in a separate span, including a range
-     * crossing zero. Both spans have already passed the bounds check. */
+    int floating = PyFloat_CheckExact(multiplier);
+    double scale = 0.0, float_total = 0.0;
+    int64_t int_total = 0;
+    Slot factor = {0};
+    if (floating)
+        scale = PyFloat_AS_DOUBLE(multiplier);
+    else {
+        if (!PyLong_CheckExact(multiplier))
+            return 0;
+        ok = unbox(p, multiplier, &factor);
+        if (ok != 1)
+            return ok;
+    }
+    /* Normalize negative indices in their own span. A miss can replay the
+     * prefix because only exact builtins have been read. */
+    PyObject *const *items = ((PyTupleObject *)values)->ob_item;
     while (i < stop) {
         int64_t end = i < 0 && stop > 0 ? 0 : stop;
-        PyObject *const *next = items + (i < 0 ? length + i : i);
-        for (; i < end; i++, next++) {
-            if ((i & 63) == 0 && (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255))
-                return 0;
-            if (!PyLong_CheckExact(*next))
-                return 0;
-            Slot item;
-            int ok = unbox(p, *next, &item);
-            if (ok != 1)
-                return ok;
-            int64_t product;
-            if (__builtin_mul_overflow(item.value, scale, &product) ||
-                __builtin_add_overflow(total, product, &total))
-                return 0;
-        }
+        PyObject *const *first = items + (i < 0 ? length + i : i);
+        Py_ssize_t count = (Py_ssize_t)(end - i);
+        ok = floating ? sum_float_span(first, count, scale, poll, &float_total)
+                      : sum_tuple_span(p, first, count, 1, poll, &int_total);
+        if (ok != 1)
+            return ok;
+        i = end;
     }
-    *result = PyLong_FromLongLong(total);
+    if (floating) {
+        /* Replay NaNs to preserve CPython's observable sign and payload. */
+        if (Py_IS_NAN(float_total))
+            return 0;
+        *result = PyFloat_FromDouble(float_total);
+    } else {
+        /* Exact integer multiplication distributes over the sum. */
+        if (__builtin_mul_overflow(int_total, factor.value, &int_total))
+            return 0;
+        *result = PyLong_FromLongLong(int_total);
+    }
     return *result ? 1 : -1;
+}
+
+static int scaled_tuple(Program *p, PyObject *const *args, PollState *poll, PyObject **result)
+{
+    if (!PyTuple_CheckExact(args[0]) || !PyLong_CheckExact(args[1]) || !PyLong_CheckExact(args[2]))
+        return 0;
+    Slot start, limit;
+    int ok = unbox(p, args[1], &start);
+    if (ok != 1)
+        return ok;
+    ok = unbox(p, args[2], &limit);
+    if (ok != 1)
+        return ok;
+    return scaled_tuple_range(p, args[0], start.value, limit.value, args[3], poll, result);
 }
 
 /* A failed guard must precede any Python-visible iterator or method call. */
@@ -863,42 +962,9 @@ static int run_reduction(Program *p, PyObject *values, PollState *poll, PyObject
     if ((size_t)count >= poll->remaining)
         return 0;
     int64_t total = p->constants[0].value;
-    Py_ssize_t i = 0;
-#ifdef PSYCO_CACHED_TUPLE
-    if (count >= 32 && cached_tuple_kernel) {
-        /* Bound every prefix, since a chunk may contain both signs. */
-        int64_t margin = (int64_t)count * (_PY_NSMALLPOSINTS + _PY_NSMALLNEGINTS);
-        if (total >= INT64_MIN + margin && total <= INT64_MAX - margin) {
-            uintptr_t zero = (uintptr_t)Py_GetConstantBorrowed(Py_CONSTANT_ZERO);
-            uintptr_t base = zero - _PY_NSMALLNEGINTS * sizeof(PyLongObject);
-            PyObject *const *items = ((PyTupleObject *)values)->ob_item;
-            while (count - i >= 8) {
-                if (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255)
-                    return 0;
-                size_t n = count - i > 512 ? 512 : (size_t)(count - i) & ~(size_t)7;
-                int64_t sum;
-                if (!cached_tuple_kernel(items + i, n, base, &sum))
-                    break;
-                total += p->reduction > 0 ? sum : -sum;
-                i += (Py_ssize_t)n;
-            }
-        }
-    }
-#endif
-    for (; i < count; i++) {
-        if ((i & 63) == 0 && (__atomic_load_n(poll->events, __ATOMIC_RELAXED) & 255))
-            return 0;
-        PyObject *item = PyTuple_GET_ITEM(values, i);
-        if (!PyLong_CheckExact(item))
-            return 0;
-        Slot value;
-        int ok = unbox(p, item, &value);
-        if (ok != 1)
-            return ok;
-        if (p->reduction > 0 ? __builtin_add_overflow(total, value.value, &total)
-                             : __builtin_sub_overflow(total, value.value, &total))
-            return 0;
-    }
+    int ok = sum_tuple_span(p, ((PyTupleObject *)values)->ob_item, count, p->reduction, poll, &total);
+    if (ok != 1)
+        return ok;
     *result = PyLong_FromLongLong(total);
     return *result ? 1 : -1;
 }
@@ -922,9 +988,14 @@ static Program *assemble_byte_loop(PyCodeObject *code, PyObject *plan)
                           &spec.direction) || strcmp(kind, "byte_loop") || nargs > MAX_BYTE_ARGS ||
         iterable < 0 || iterable >= nargs || PyTuple_GET_SIZE(tests) > 2 ||
         (spec.direction != 1 && spec.direction != -1) ||
-        !parse_byte_operand(mask, nargs, &spec.mask) || !parse_byte_operand(scale, nargs, &spec.scale))
+        (mask != Py_None && !parse_byte_operand(mask, nargs, &spec.mask)) ||
+        !parse_byte_operand(scale, nargs, &spec.scale))
         return NULL;
     spec.ntests = (int)PyTuple_GET_SIZE(tests);
+    if (mask == Py_None) {
+        spec.mask = (ByteOperand){-1, 255};
+        spec.tuple_scale = !spec.ntests && spec.direction == 1 && spec.scale.arg >= 0;
+    }
     for (int i = 0; i < spec.ntests; i++) {
         PyObject *bound;
         if (!PyArg_ParseTuple(PyTuple_GET_ITEM(tests, i), "iO", &spec.comparison[i], &bound) ||

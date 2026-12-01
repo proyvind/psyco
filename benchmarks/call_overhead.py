@@ -26,6 +26,17 @@ def scaled_tuple(values, i, stop, scale):
     return total
 
 
+def scaled_items(values, factor):
+    total = 0
+    for value in values:
+        total += value * factor
+    return total
+
+
+def dot(a, b):
+    return a.width * b.width + a.height * b.height
+
+
 class Dimensions:
     def __init__(self, width, height):
         self.width = width
@@ -79,6 +90,23 @@ def worker(engine, task):
         timer = timeit.Timer("scaled_area(rect, scale)", globals={
             "scaled_area": scaled_area, "rect": rect, "scale": scale})
         return scaled_area(rect, scale), [s * 1e9 / 300000 for s in timer.repeat(5, 300000)]
+    if task == "dot":
+        import timeit
+        a, b = Dimensions(3.5, 2.0), Dimensions(5.0, 1.0)
+        timer = timeit.Timer("dot(a, b)", globals={"dot": dot, "a": a, "b": b})
+        return dot(a, b), [s * 1e9 / 300000 for s in timer.repeat(5, 300000)]
+    if task in ("scaled_items", "warm_scaled_items", "warm_scaled_floats"):
+        values = tuple(range(256)) * 16
+        scale = 0.5 if task == "warm_scaled_floats" else 7
+        if task == "warm_scaled_floats":
+            values = tuple(map(float, values))
+        result = scaled_items(values, scale)
+        if task == "scaled_items":
+            return result, []
+        import timeit
+        timer = timeit.Timer("scaled_items(values, scale)", globals={
+            "scaled_items": scaled_items, "values": values, "scale": scale})
+        return result, [s * 1e9 / 256 for s in timer.repeat(5, 256)]
     if task == "fields":
         import timeit
         rect = Dimensions(37.25, 1.75)
@@ -130,7 +158,9 @@ def measure():
     tuple_sum = 4095 * 4096 // 2 * 7
     for task, expected in (("startup", 0), ("json", 37), ("points", 838000), ("warm", 838),
                            ("tuple", tuple_sum), ("warm_tuple", tuple_sum), ("mixed", 36.5), ("fields", 65.1875),
-                           ("invoice", 499500 * 17 * 3), ("method_int", 324625), ("method_float", 32.59375)):
+                           ("invoice", 499500 * 17 * 3), ("method_int", 324625), ("method_float", 32.59375),
+                           ("dot", 19.5), ("scaled_items", 3655680), ("warm_scaled_items", 3655680),
+                           ("warm_scaled_floats", 261120.0)):
         for rep in range(args.processes):
             i = rep % len(args.engine)
             for engine in args.engine[i:] + args.engine[:i]:

@@ -37,16 +37,23 @@ typedef struct {
 typedef struct ObjectOp {
     uint16_t offset, target, arg, site;
     uint16_t op, fall;
-    uint8_t original_opcode;
+    uint8_t original_opcode, dot_index;
     const void *handler;
     struct ObjectOp *fallthrough, *taken;
     ObjectSite *cache;
-    ObjectLayout primary;
+    union {
+        ObjectLayout primary;
+        /* The first LOAD_FAST of a dot product owns the guards for all terms. */
+        struct {
+            unsigned left_version, right_version;
+            uint8_t left_max, right_max;
+        } dot;
+    };
     PyObject *name; /* Borrowed from the owning code object. */
 } ObjectOp;
 
 enum { MAX_PROJECTED_FIELDS = 4 };
-enum { DIRECT_NONE, DIRECT_TUPLE, DIRECT_FIELDS, DIRECT_METHOD_ARITHMETIC };
+enum { DIRECT_NONE, DIRECT_TUPLE, DIRECT_FIELDS, DIRECT_METHOD_ARITHMETIC, DIRECT_DOT };
 typedef struct {
     uint32_t version;
     /* Negative entries address inline dictionary values; other entries
@@ -56,7 +63,7 @@ typedef struct {
 
 typedef struct {
     unsigned int count, projected, direct_return, uses_marker, grouped;
-    /* A method consumer reads its RHS from this constant or an argument. */
+    uint16_t operand_local; /* One plus the RHS argument index, or zero for a constant. */
     PyObject *operand_constant; /* Borrowed from co_consts or immortal. */
     ProjectionLayout projection;
     ObjectSite *sites;
@@ -77,6 +84,7 @@ enum {
     PYTHON_EXIT = 256,
     STREAM_ROW,
     FIELD_ARITHMETIC,
+    FIELD_DOT,
     LOCAL_FIELD,
     LOCAL_METHOD,
     LOCAL_CALL0,
@@ -131,6 +139,13 @@ static unsigned compare_source(const ObjectOp *op, unsigned left)
     return kind;
 }
 
+static int field_product(const ObjectOp *op, unsigned count)
+{
+    return count >= 5 && op[0].op == LOAD_FAST_BORROW && op[1].op == LOAD_ATTR && !(op[1].arg & 1) &&
+           op[2].op == LOAD_FAST_BORROW && op[3].op == LOAD_ATTR && !(op[3].arg & 1) &&
+           op[4].op == BINARY_OP && op[4].arg == NB_MULTIPLY;
+}
+
 static void fuse_objects(ObjectPlan *p)
 {
     for (unsigned i = 0; i + 1 < p->count; i++) {
@@ -149,6 +164,19 @@ static void fuse_objects(ObjectPlan *p)
              (op[4].arg == NB_INPLACE_FLOOR_DIVIDE && op[3].arg == 2))) {
             op->op = op->op == LOAD_GLOBAL ? UPDATE_GLOBAL_FIELD : UPDATE_LOCAL_FIELD;
             continue;
+        }
+        if (field_product(op, p->count - i)) {
+            unsigned end = i + 5;
+            while (end + 6 <= p->count && field_product(p->ops + end, 5) &&
+                   p->ops[end].arg == op->arg && p->ops[end + 2].arg == op[2].arg &&
+                   p->ops[end + 5].op == BINARY_OP && p->ops[end + 5].arg == NB_ADD)
+                end += 6;
+            if (end > i + 5) {
+                op->op = FIELD_DOT;
+                op->target = end;
+                i = end - 1;
+                continue;
+            }
         }
         if (i + 4 < p->count && op->op == LOAD_FAST_BORROW && next == LOAD_ATTR && !(op[1].arg & 1) &&
             op[2].op == LOAD_FAST_BORROW && op[2].arg == op->arg &&
@@ -616,9 +644,14 @@ static ObjectPlan *compile_objects(PyCodeObject *code, int grouped)
     if (count == 7 && decoded[1].op == FIELD_ARITHMETIC && decoded[1].arg < code->co_argcount &&
         decoded[6].op == RETURN_VALUE)
         p->direct_return = DIRECT_FIELDS;
-    if (count == 7 && decoded[1].op == LOCAL_CALL0 && decoded[1].arg < code->co_argcount &&
-        !code->co_kwonlyargcount && !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) &&
-        code->co_nlocals + code->co_stacksize < 48 &&
+    int direct_signature = !code->co_kwonlyargcount && !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) &&
+                           code->co_nlocals + code->co_stacksize < 48;
+    if (direct_signature && decoded[1].op == FIELD_DOT && decoded[1].target == count - 1 &&
+        decoded[1].arg < code->co_argcount && decoded[3].arg < code->co_argcount) {
+        p->direct_return = DIRECT_DOT;
+        p->operand_local = decoded[3].arg + 1;
+    }
+    if (direct_signature && count == 7 && decoded[1].op == LOCAL_CALL0 && decoded[1].arg < code->co_argcount &&
         decoded[5].op == BINARY_OP && (decoded[5].arg == NB_ADD || decoded[5].arg == NB_SUBTRACT ||
                                         decoded[5].arg == NB_MULTIPLY) && decoded[6].op == RETURN_VALUE) {
         ObjectOp *rhs = decoded + 4;
@@ -626,7 +659,9 @@ static ObjectPlan *compile_objects(PyCodeObject *code, int grouped)
             p->operand_constant = _PyLong_FromUnsignedChar((unsigned char)rhs->arg);
         else if (rhs->op == LOAD_CONST)
             p->operand_constant = PyTuple_GET_ITEM(code->co_consts, rhs->arg);
-        if (p->operand_constant || (rhs->op == LOAD_FAST_BORROW && rhs->arg < code->co_argcount))
+        else if (rhs->op == LOAD_FAST_BORROW && rhs->arg < code->co_argcount)
+            p->operand_local = rhs->arg + 1;
+        if (p->operand_constant || p->operand_local)
             p->direct_return = DIRECT_METHOD_ARITHMETIC;
     }
     Py_DECREF(bytes);

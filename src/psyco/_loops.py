@@ -25,6 +25,15 @@ def _scaled_tuple(values, i, stop, scale):
     return total
 
 
+def _scaled_items(values, scale):
+    total = 0
+    for item in values:
+        total += item * scale
+    return total
+
+
+# This common case can use the same verified plan without importing dis.
+_SCALED_ITEMS = (_scaled_items.__code__, ("byte_loop", 0, (), None, (1, 0), 1))
 _GROUPED = _grouped_rows.__code__
 _FILTERED = _filtered_bytes.__code__
 _SCALED = _scaled_tuple.__code__
@@ -33,7 +42,7 @@ _TEMPLATES = {2: (_GROUPED, "grouped_rows"), 3: (_FILTERED, "filtered_bytes"),
 
 
 def loop_plan(code):
-    match = _TEMPLATES.get(code.co_argcount)
+    match = _SCALED_ITEMS if code.co_argcount == 2 and not code.co_names else _TEMPLATES.get(code.co_argcount)
     if match is None:
         return None
     template, plan = match
