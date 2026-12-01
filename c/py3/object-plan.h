@@ -46,6 +46,7 @@ typedef struct ObjectOp {
 } ObjectOp;
 
 enum { MAX_PROJECTED_FIELDS = 4 };
+enum { DIRECT_NONE, DIRECT_TUPLE, DIRECT_FIELDS, DIRECT_METHOD_ARITHMETIC };
 typedef struct {
     uint32_t version;
     /* Negative entries address inline dictionary values; other entries
@@ -55,6 +56,8 @@ typedef struct {
 
 typedef struct {
     unsigned int count, projected, direct_return, uses_marker, grouped;
+    /* A method consumer reads its RHS from this constant or an argument. */
+    PyObject *operand_constant; /* Borrowed from co_consts or immortal. */
     ProjectionLayout projection;
     ObjectSite *sites;
     ObjectOp ops[];
@@ -590,7 +593,7 @@ static ObjectPlan *compile_objects(PyCodeObject *code, int grouped)
         !code->co_kwonlyargcount && !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) &&
         decoded[7].op == BINARY_OP && (decoded[7].arg == NB_ADD || decoded[7].arg == NB_SUBTRACT ||
                                         decoded[7].arg == NB_MULTIPLY))
-        p->direct_return = 1;
+        p->direct_return = DIRECT_TUPLE;
     if (grouped) {
         /* The frontend verified the whole grouped_rows template. Link the
          * row step to the actual FOR_ITER and global int lookup for this code. */
@@ -612,7 +615,20 @@ static ObjectPlan *compile_objects(PyCodeObject *code, int grouped)
     fuse_objects(p);
     if (count == 7 && decoded[1].op == FIELD_ARITHMETIC && decoded[1].arg < code->co_argcount &&
         decoded[6].op == RETURN_VALUE)
-        p->direct_return = 1;
+        p->direct_return = DIRECT_FIELDS;
+    if (count == 7 && decoded[1].op == LOCAL_CALL0 && decoded[1].arg < code->co_argcount &&
+        !code->co_kwonlyargcount && !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) &&
+        code->co_nlocals + code->co_stacksize < 48 &&
+        decoded[5].op == BINARY_OP && (decoded[5].arg == NB_ADD || decoded[5].arg == NB_SUBTRACT ||
+                                        decoded[5].arg == NB_MULTIPLY) && decoded[6].op == RETURN_VALUE) {
+        ObjectOp *rhs = decoded + 4;
+        if (rhs->op == LOAD_SMALL_INT)
+            p->operand_constant = _PyLong_FromUnsignedChar((unsigned char)rhs->arg);
+        else if (rhs->op == LOAD_CONST)
+            p->operand_constant = PyTuple_GET_ITEM(code->co_consts, rhs->arg);
+        if (p->operand_constant || (rhs->op == LOAD_FAST_BORROW && rhs->arg < code->co_argcount))
+            p->direct_return = DIRECT_METHOD_ARITHMETIC;
+    }
     Py_DECREF(bytes);
     ObjectPlan *small = PyMem_Realloc(p, sizeof(*p) + count * sizeof(ObjectOp));
     if (small)

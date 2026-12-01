@@ -32,6 +32,20 @@ class Dimensions:
         self.height = height
 
 
+    def area(self):
+        return self.width * self.height
+
+
+def scaled_area(rect, scale):
+    return rect.area() * scale
+
+
+def invoice(rows, scale):
+    def price(row):
+        return scaled_area(row, scale)
+    return sum(map(price, rows))
+
+
 def area(rect):
     return rect.width * rect.height
 
@@ -56,6 +70,15 @@ def worker(engine, task):
         import json
         rows = json.loads('[{"active":true,"count":37},{"active":false,"count":65}]')
         return sum(row["count"] for row in rows if row["active"]), []
+    if task == "invoice":
+        return invoice([Dimensions(i, 17) for i in range(1000)], 3), []
+    if task in ("method_int", "method_float"):
+        import timeit
+        args = (371, 175, 5) if task == "method_int" else (37.25, 1.75, 0.5)
+        rect, scale = Dimensions(*args[:2]), args[2]
+        timer = timeit.Timer("scaled_area(rect, scale)", globals={
+            "scaled_area": scaled_area, "rect": rect, "scale": scale})
+        return scaled_area(rect, scale), [s * 1e9 / 300000 for s in timer.repeat(5, 300000)]
     if task == "fields":
         import timeit
         rect = Dimensions(37.25, 1.75)
@@ -106,7 +129,8 @@ def measure():
         parser.error("expected a positive process count")
     tuple_sum = 4095 * 4096 // 2 * 7
     for task, expected in (("startup", 0), ("json", 37), ("points", 838000), ("warm", 838),
-                           ("tuple", tuple_sum), ("warm_tuple", tuple_sum), ("mixed", 36.5), ("fields", 65.1875)):
+                           ("tuple", tuple_sum), ("warm_tuple", tuple_sum), ("mixed", 36.5), ("fields", 65.1875),
+                           ("invoice", 499500 * 17 * 3), ("method_int", 324625), ("method_float", 32.59375)):
         for rep in range(args.processes):
             i = rep % len(args.engine)
             for engine in args.engine[i:] + args.engine[:i]:

@@ -172,13 +172,13 @@ static inline __attribute__((always_inline)) ObjectLayout *object_method(ObjectO
 
 /* A tuple accessor may read slots, managed fields, or both. Properties,
  * custom attribute access and audited C members stay on CPython's path. */
-static int resolve_projection(ObjectPlan *plan, PyObject *owner)
+static int resolve_projection(ObjectPlan *plan, PyObject *owner, unsigned count)
 {
     PyTypeObject *type = Py_TYPE(owner);
     if (!PyType_HasFeature(type, Py_TPFLAGS_HEAPTYPE) || type->tp_getattro != PyObject_GenericGetAttr)
         return 0;
     ProjectionLayout layout = {0};
-    for (unsigned i = 0; i < plan->projected; i++) {
+    for (unsigned i = 0; i < count; i++) {
         PyObject *name = plan->ops[2 + 2 * i].name;
         PyObject *descr = _PyType_LookupRefAndVersion(type, name, &layout.version);
         if (descr) {
@@ -209,13 +209,13 @@ static int resolve_projection(ObjectPlan *plan, PyObject *owner)
     return 1;
 }
 
-static int projection_items(ObjectPlan *plan, PyObject *owner, PyObject **items)
+static int projection_items(ObjectPlan *plan, PyObject *owner, unsigned count, PyObject **items)
 {
     if (!plan->projection.version || Py_TYPE(owner)->tp_version_tag != plan->projection.version) {
-        if (!resolve_projection(plan, owner))
+        if (!resolve_projection(plan, owner, count))
             return 0;
     }
-    for (unsigned i = 0; i < plan->projected; i++) {
+    for (unsigned i = 0; i < count; i++) {
         Py_ssize_t offset = plan->projection.offsets[i];
         if (offset >= 0)
             items[i] = *(PyObject **)((char *)owner + offset);
@@ -235,7 +235,7 @@ static int projection_items(ObjectPlan *plan, PyObject *owner, PyObject **items)
 static int unpack_projection(ObjectPlan *plan, PyObject *owner, _PyStackRef *dest)
 {
     PyObject *items[MAX_PROJECTED_FIELDS];
-    if (!projection_items(plan, owner, items))
+    if (!projection_items(plan, owner, plan->projected, items))
         return 0;
     for (unsigned i = 0; i < plan->projected; i++)
         dest[plan->projected - 1 - i] = PyStackRef_FromPyObjectNew(items[i]);
@@ -338,9 +338,11 @@ static PyObject *object_binary(int arg, PyObject *a, PyObject *b)
 static inline __attribute__((always_inline)) CodeState *object_callee(State *state, PyThreadState *ts,
                                                                       ObjectCallTarget *target,
                                                                       PyFunctionObject *fn,
-                                                                      PyCodeObject *child, int nargs)
+                                                                      PyCodeObject *child, int nargs,
+                                                                      int allow_numeric)
 {
-    if (fn->vectorcall != _PyFunction_Vectorcall || (child->_co_monitoring && monitored(ts, child)))
+    if ((fn->vectorcall != _PyFunction_Vectorcall && !(allow_numeric && fn->vectorcall == numeric_vectorcall)) ||
+        (child->_co_monitoring && monitored(ts, child)))
         return NULL;
     CodeState *cs = NULL;
     if (target->version && target->version == child->co_version && target->nargs == nargs) {
@@ -390,25 +392,73 @@ static PyObject *field_arithmetic(ObjectOp *op, PyObject *owner)
     return x && y ? compact_arithmetic(op[4].arg, x, y) : NULL;
 }
 
-static PyObject *direct_object_return(State *s, PyThreadState *ts, ObjectPlan *caller, PyObject *owner)
+/* Each compact integer has at most PyLong_SHIFT magnitude bits. The first
+ * result fits int64_t. Only the second multiplication can overflow. */
+static PyObject *method_arithmetic(int inner, int outer, PyObject *x, PyObject *y, PyObject *rhs)
+{
+    if (PyLong_CheckExact(x) && PyLong_CheckExact(y) && PyLong_CheckExact(rhs) &&
+        PyUnstable_Long_IsCompact((PyLongObject *)x) && PyUnstable_Long_IsCompact((PyLongObject *)y) &&
+        PyUnstable_Long_IsCompact((PyLongObject *)rhs)) {
+        int64_t a = PyUnstable_Long_CompactValue((PyLongObject *)x);
+        int64_t b = PyUnstable_Long_CompactValue((PyLongObject *)y);
+        int64_t c = PyUnstable_Long_CompactValue((PyLongObject *)rhs);
+        int64_t v = inner == NB_ADD ? a + b : inner == NB_SUBTRACT ? a - b : a * b;
+        if (outer == NB_MULTIPLY) {
+            if (__builtin_mul_overflow(v, c, &v))
+                return NULL;
+        } else {
+            v = outer == NB_ADD ? v + c : v - c;
+        }
+        return PyLong_FromLongLong(v);
+    }
+    if (PyFloat_CheckExact(x) && PyFloat_CheckExact(y)) {
+        double a = PyFloat_AS_DOUBLE(x), b = PyFloat_AS_DOUBLE(y), c;
+        if (PyFloat_CheckExact(rhs))
+            c = PyFloat_AS_DOUBLE(rhs);
+        else if (PyLong_CheckExact(rhs) && PyUnstable_Long_IsCompact((PyLongObject *)rhs))
+            c = (double)PyUnstable_Long_CompactValue((PyLongObject *)rhs);
+        else
+            return NULL;
+        /* Python rounds the method result to double before the caller uses it. */
+        volatile double v = inner == NB_ADD ? a + b : inner == NB_SUBTRACT ? a - b : a * b;
+        return PyFloat_FromDouble(outer == NB_ADD ? v + c : outer == NB_SUBTRACT ? v - c : v * c);
+    }
+    return NULL;
+}
+
+static PyObject *direct_object_return(State *s, PyThreadState *ts, ObjectPlan *caller, PyObject *owner,
+                                      PyObject *rhs)
 {
     if (ts->py_recursion_remaining <= 2)
         return NULL;
     ObjectOp *ops = caller->ops;
-    if (ops[1].op == FIELD_ARITHMETIC)
+    if (caller->direct_return == DIRECT_FIELDS)
         return field_arithmetic(ops + 1, owner);
     ObjectLayout *method = object_method(ops + 2, owner);
     if (!method)
         return NULL;
     PyFunctionObject *fn = (PyFunctionObject *)method->target;
     PyCodeObject *child = (PyCodeObject *)fn->func_code;
-    CodeState *cs = object_callee(s, ts, &ops[3].cache->calls[method->way], fn, child, 1);
+    int arithmetic = caller->direct_return == DIRECT_METHOD_ARITHMETIC;
+    CodeState *cs = object_callee(s, ts, &ops[3].cache->calls[method->way], fn, child, 1, arithmetic);
     PyObject *items[2];
-    if (!cs || !cs->objects || cs->objects->projected != 2 || !projection_items(cs->objects, owner, items))
+    if (!cs || !cs->objects)
         return NULL;
-    PyObject *result = compact_arithmetic(ops[7].arg, items[0], items[1]);
+    PyObject *result;
+    if (arithmetic) {
+        if (!rhs || cs->objects->direct_return != DIRECT_FIELDS || !projection_items(cs->objects, owner, 2, items))
+            return NULL;
+        result = method_arithmetic(cs->objects->ops[5].arg, ops[5].arg, items[0], items[1], rhs);
+    } else {
+        if (cs->objects->projected != 2 || !projection_items(cs->objects, owner, 2, items))
+            return NULL;
+        result = compact_arithmetic(ops[7].arg, items[0], items[1]);
+    }
     if (result) {
-        s->elided_tuples++;
+        if (arithmetic)
+            s->inlined_arithmetic++;
+        else
+            s->elided_tuples++;
         s->entered++;
     }
     return result;
@@ -503,7 +553,7 @@ static PyObject *object_call(State *state, PyThreadState *ts, _PyInterpreterFram
         PyFunctionObject *fn = (PyFunctionObject *)callable;
         PyCodeObject *code = (PyCodeObject *)fn->func_code;
         ObjectCallTarget *target = &site->calls[code->co_version % 4];
-        CodeState *cs = object_callee(state, ts, target, fn, code, n);
+        CodeState *cs = object_callee(state, ts, target, fn, code, n, 0);
         PyObject *result = NULL;
         if (cs && cs->return_op) {
             result = leaf_result(cs, ts, code, args);
@@ -986,7 +1036,7 @@ handle_UPDATE_GLOBAL_FIELD:
                     if (cs->selected < 0 || (!cs->selected && !state->threshold))
                         cs = NULL;
                 } else {
-                    cs = object_callee(state, ts, binding, fn, child, nargs);
+                    cs = object_callee(state, ts, binding, fn, child, nargs, 0);
                 }
                 if (form == LOCAL_CALL0 && cs && cs->objects && cs->objects->projected &&
                     call[1].op == UNPACK_SEQUENCE && cs->objects->projected == call[1].arg &&

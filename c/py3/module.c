@@ -41,7 +41,7 @@ typedef struct {
     Py_ssize_t grouped_bytes;
     uint32_t last_numeric_version;
     CodeState *last_numeric;
-    unsigned long long compiled, entered, deoptimized, method_entries, elided_tuples;
+    unsigned long long compiled, entered, deoptimized, method_entries, elided_tuples, inlined_arithmetic;
 } State;
 /* Each interpreter dictionary owns its module under the same immortal key. */
 static PyObject state_key = _PyObject_HEAD_INIT(&PyBaseObject_Type);
@@ -195,9 +195,9 @@ static void retry_after_miss(CodeState *cs)
     }
 }
 
-#include "object-exec.h"
-
 static PyObject *numeric_vectorcall(PyObject *, PyObject *const *, size_t, PyObject *);
+
+#include "object-exec.h"
 
 /* Admit a single large call before the normal call-count threshold. Only
  * inspect built-in storage; in particular never call user-defined __len__. */
@@ -228,7 +228,7 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
     PyCodeObject *code = _PyFrame_GetCode(frame);
     if (!(code->co_flags & CO_OPTIMIZED) ||
         code->co_flags & (CO_GENERATOR | CO_COROUTINE | CO_ASYNC_GENERATOR) ||
-        PyBytes_GET_SIZE(code->co_exceptiontable))
+        PyBytes_GET_SIZE(code->co_exceptiontable) || code->co_ncellvars || code->co_nfreevars)
         goto fallback;
     CodeState *cached = NULL;
     if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cached) < 0)
@@ -298,7 +298,8 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         if (cached->return_op || cached->program || cached->fields || cached->objects)
             s->compiled++;
         if (((cached->program && !cached->program->batch && !cached->program->uses_marker) ||
-             (cached->objects && cached->objects->direct_return)) && code->co_argcount &&
+             (cached->objects && cached->objects->direct_return &&
+              cached->objects->direct_return != DIRECT_METHOD_ARITHMETIC)) && code->co_argcount &&
             !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) && !code->co_kwonlyargcount &&
             code->co_nlocals + code->co_stacksize < 48) {
             PyFunctionObject *fn = _PyFrame_GetFunction(frame);
@@ -325,9 +326,22 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             goto error;
     } else if (cached->objects) {
         if (cached->objects->direct_return) {
-            _PyStackRef owner = frame->localsplus[cached->objects->ops[1].arg];
+            ObjectPlan *plan = cached->objects;
+            _PyStackRef owner = frame->localsplus[plan->ops[1].arg];
+            PyObject *rhs = plan->operand_constant;
+            if (!rhs && plan->direct_return == DIRECT_METHOD_ARITHMETIC) {
+                _PyStackRef ref = frame->localsplus[plan->ops[4].arg];
+                if (!PyStackRef_IsNullOrInt(ref))
+                    rhs = PyStackRef_AsPyObjectBorrow(ref);
+            }
             if (!PyStackRef_IsNullOrInt(owner))
-                result = direct_object_return(s, ts, cached->objects, PyStackRef_AsPyObjectBorrow(owner));
+                result = direct_object_return(s, ts, plan, PyStackRef_AsPyObjectBorrow(owner), rhs);
+            if (result && plan->direct_return == DIRECT_METHOD_ARITHMETIC) {
+                /* Only promote a caller after its actual method has matched. */
+                PyFunctionObject *fn = _PyFrame_GetFunction(frame);
+                if (fn->vectorcall == _PyFunction_Vectorcall)
+                    PyFunction_SetVectorcall(fn, numeric_vectorcall);
+            }
             if (!result && PyErr_Occurred())
                 goto error;
         }
@@ -442,7 +456,11 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
     if (cs->selected < 0 || (!cs->selected && (!s->threshold || cs->retry)))
         goto fallback;
     if (cs->objects) {
-        PyObject *value = direct_object_return(s, ts, cs->objects, args[cs->objects->ops[1].arg]);
+        ObjectPlan *plan = cs->objects;
+        PyObject *rhs = plan->operand_constant;
+        if (!rhs && plan->direct_return == DIRECT_METHOD_ARITHMETIC)
+            rhs = args[plan->ops[4].arg];
+        PyObject *value = direct_object_return(s, ts, plan, args[plan->ops[1].arg], rhs);
         if (!value)
             goto fallback;
         s->entered++;
@@ -644,6 +662,11 @@ static PyObject *elided_tuples(PyObject *m, PyObject *ignored)
     State *s = PyModule_GetState(m);
     return PyLong_FromUnsignedLongLong(s->elided_tuples);
 }
+static PyObject *inlined_arithmetic(PyObject *m, PyObject *ignored)
+{
+    State *s = PyModule_GetState(m);
+    return PyLong_FromUnsignedLongLong(s->inlined_arithmetic);
+}
 static PyObject *code_backend(PyObject *m, PyObject *args)
 {
     PyObject *code;
@@ -675,6 +698,7 @@ static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, 
                                 {"_diagnostics", diagnostics, METH_O, NULL},
                                 {"_method_entries", method_entries, METH_NOARGS, NULL},
                                 {"_elided_tuples", elided_tuples, METH_NOARGS, NULL},
+                                {"_inlined_arithmetic", inlined_arithmetic, METH_NOARGS, NULL},
                                 {"_code_backend", code_backend, METH_VARARGS, NULL},
                                 {NULL}};
 static int traverse(PyObject *m, visitproc visit, void *arg)

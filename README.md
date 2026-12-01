@@ -98,7 +98,16 @@ returns two to four fields and unpack its result directly. For example,
 without creating a tuple. This supports ordinary instance fields and Python
 `__slots__`, with checks for the receiver type, shadowed methods and changes
 to the method or descriptors. Returning the tuple to other code retains its
-ordinary Python behavior. Adjacent object arithmetic operations such as
+ordinary Python behavior. A caller such as `return rect.area() * scale` can
+also inline `return self.width * self.height`. Both operations may add,
+subtract or multiply, with a positional argument or literal on the right in
+the caller. Two exact compact integers or two exact floats can stay unboxed
+across the call. The integer path checks for overflow and the floating-point
+path rounds each operation separately. Automatic selection skips functions
+with cell or free variables before invoking the compiler. Straightforward
+field reads and two-field arithmetic can run without importing `dis`.
+
+Adjacent object arithmetic operations such as
 `total + (x * y)` can keep the intermediate product unboxed for exact compact
 integers or floats. Automatic selection periodically retries unsuccessful plans
 when later inputs may fit, including calls from another object plan. Explicit
@@ -297,7 +306,7 @@ ordinary Python call counts with completed and partial Psyco calls per function.
 
 To measure automatic selection, install `pyperformance==1.14.0` and run
 `python benchmarks/automatic.py --cpu 2` with a CPU in your affinity mask.
-The default selection covers 21 workloads. Each runs with CPython and
+The default selection covers 25 workloads. Each runs with CPython and
 with `psyco.full()` in separate pinned processes. JSON lines contain the raw
 worker samples. Use `--engine python psyco cinderx` with CinderX installed to
 include its automatic JIT on the same workloads. On standard CPython 3.15,
@@ -307,7 +316,7 @@ rejections, delayed retries, numeric and field guard misses, and the original
 opcode at object side exits. These counters cover worker warmup and samples,
 including benchmark setup executed within them. Use separate runs with the
 counters disabled for timings. `python benchmarks/call_overhead.py --cpu 2` also measures
-startup, short scripts, warm method calls, alternating numeric types and the
+startup, short scripts including an invoice calculation, warm method calls, alternating numeric types and the
 scaled tuple loop. To compare revisions, supply
 `--engine python old new` and set `BENCH_OLD` and `BENCH_NEW` to isolated
 Psyco installation directories.

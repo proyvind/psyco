@@ -1457,6 +1457,177 @@ def test_stop_and_restart_profiling():
 if hasattr(psyco._psyco, "_set_compiler"):
 
     @verify
+    def test_inline_scalar_method():
+        import math
+        import struct
+
+        class Box:
+            def product(self):
+                return self.x * self.y
+
+        class Slots:
+            __slots__ = ("x", "y")
+            product = Box.product
+
+        def add(box, rhs):
+            return box.product() + rhs
+
+        def subtract(rhs, box):
+            return box.product() - rhs
+
+        def multiply(box):
+            return box.product() * 7
+
+        def fraction(box):
+            return box.product() * 0.25
+
+        counter = psyco._psyco._inlined_arithmetic
+        psyco.full()
+        try:
+            for cls in (Box, Slots):
+                obj = cls()
+                for x, y in ((371, 175), (371.5, -175.25)):
+                    obj.x, obj.y = x, y
+                    for _ in range(3):
+                        assert add(obj, 5) == x * y + 5
+                    before = counter()
+                    assert add(box=obj, rhs=11) == x * y + 11
+                    assert subtract(3, obj) == x * y - 3
+                    assert multiply(obj) == x * y * 7
+                    assert counter() == before + 3
+                assert fraction(obj) == x * y * 0.25
+
+            obj = Box()
+            # A fused multiply-add would give a different last bit.
+            obj.x, obj.y = 1.0 + 2.0**-27, 1.0 - 2.0**-27
+            assert add(obj, -1.0) == 0.0
+            obj.x, obj.y = -0.0, 3.0
+            assert struct.pack("d", fraction(obj)) == struct.pack("d", -0.0)
+            obj.x = float("inf")
+            obj.y = 0.0
+            assert math.isnan(add(obj, 2.0))
+
+            def scale(box, rhs):
+                return box.product() * rhs
+            for n in (2**29 - 1, -(2**29 - 1), 2**83):
+                obj.x = obj.y = n
+                assert scale(obj, n) == n**3
+
+            def sum_fields(self):
+                return self.x + self.y
+            def difference(self):
+                return self.x - self.y
+            obj.x, obj.y = 47, 18
+            for replacement, expected in ((sum_fields, 66), (difference, 30)):
+                Box.product.__code__ = replacement.__code__
+                assert add(obj, 1) == expected
+                before = counter()
+                assert add(obj, 1) == expected and counter() == before + 1
+
+            observed = []
+            target = Box.product.__code__
+            def profile(frame, event, arg):
+                if frame.f_code is target:
+                    observed.append(event)
+            sys.setprofile(profile)
+            try:
+                assert add(obj, 1) == 30
+            finally:
+                sys.setprofile(None)
+            assert observed == ["call", "return"]
+            mon = sys.monitoring
+            mon.use_tool_id(3, "psyco scalar method")
+            try:
+                mon.register_callback(3, mon.events.PY_START, lambda code, offset: observed.append(code))
+                mon.set_local_events(3, target, mon.events.PY_START)
+                before = counter()
+                assert add(obj, 1) == 30 and counter() == before
+                assert observed[-1] is target
+            finally:
+                mon.set_local_events(3, target, 0)
+                mon.free_tool_id(3)
+
+            class Tracked(int):
+                def __sub__(self, other):
+                    observed.append("sub")
+                    return 20
+            obj.x = Tracked(4)
+            assert add(obj, 2) == 22 and observed[-1:] == ["sub"]
+
+            class Right:
+                def __radd__(self, left):
+                    observed.append(left)
+                    return 91
+            obj.x = 47
+            assert add(obj, Right()) == 91 and observed[-1] == 29
+            del obj.y
+            try:
+                add(obj, 1)
+            except AttributeError as exc:
+                import traceback
+                assert traceback.extract_tb(exc.__traceback__)[-1].name == "difference"
+            else:
+                raise AssertionError("missing field")
+            obj.y = 18
+
+            def read_x(owner):
+                observed.append("getter")
+                return 45
+            Box.x = property(read_x)
+            assert add(obj, 1) == 28 and observed.count("getter") == 1
+            del Box.x
+            assert add(obj, 1) == 30
+            psyco.cannotcompile(target)
+            before = counter()
+            assert add(obj, 1) == 30 and counter() == before
+            obj.product = lambda: 99
+            assert add(obj, 1) == 100
+            del obj.product
+            Box.product = lambda self: 19
+            assert add(obj, 1) == 20
+        finally:
+            psyco.stop()
+
+    @verify
+    def test_cold_field_selection():
+        import builtins
+        from psyco.fields import lower_frame
+
+        def read(box):
+            return box.width
+        def area(box):
+            return box.width * box.height
+
+        ordinary_import = builtins.__import__
+        def reject_disassembly(name, *args):
+            if name in ("dis", "compiler"):
+                raise AssertionError(name)
+            return ordinary_import(name, *args)
+
+        try:
+            builtins.__import__ = reject_disassembly
+            assert lower_frame(read.__code__) == ("read_fields", (("width", 0),), None)
+            assert lower_frame(area.__code__) is None
+        finally:
+            builtins.__import__ = ordinary_import
+
+    @verify
+    def test_cold_closure_selection():
+        def outer(value):
+            def inner():
+                return value
+            return inner
+
+        psyco.full()
+        try:
+            inner = outer(317)
+            assert inner() == 317
+            backend = psyco._psyco._code_backend
+            assert backend(outer.__code__) is None and backend(inner.__code__) is None
+        finally:
+            psyco.stop()
+
+    @verify
     def test_projected_method_calls():
         class Slots:
             __slots__ = ("a", "b")

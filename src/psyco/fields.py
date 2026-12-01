@@ -1,6 +1,6 @@
 """Lower side-effect-free field reads and simple state updates for the 3.15 frame backend."""
 
-from opcode import opmap
+from opcode import _inline_cache_entries, opmap
 
 # Canonical 3.15 wordcode has one cache unit after RESUME. Code objects
 # without names cannot have an object plan; a container or arbitrary call
@@ -11,6 +11,11 @@ _IMPOSSIBLE_NUMERIC = bytes(opmap[name] for name in (
 ))
 _NUMERIC_NAMES = frozenset(("__in_psyco__", "bit_count", "bit_length"))
 _FAST = (opmap["LOAD_FAST"], opmap["LOAD_FAST_BORROW"])
+# The initial LOAD_ATTR in this prefix begins at byte 6.
+_AFTER_ATTR = 6 + 2 * (1 + _inline_cache_entries["LOAD_ATTR"])
+_READ_TAILS = frozenset(opmap[name] for name in (
+    "RETURN_VALUE", "COPY", "TO_BOOL", "NOT_TAKEN", "RESUME", "EXTENDED_ARG",
+))
 
 # Each term reads a field of the first argument. Branches may only exit at RETURN_VALUE.
 _NEGATE = 1
@@ -113,8 +118,12 @@ def lower_frame(code):
         if first in _FAST and body[6] == opmap["LOAD_ATTR"]:
             if body[7] & 1:
                 return "method_prefix"
-            if arg:
+            if arg or len(body) <= _AFTER_ATTR or body[_AFTER_ATTR] not in _READ_TAILS:
                 return None
+            if (body[0] == opmap["RESUME"] and body[1] == 0 and code.co_flags & 1
+                    and not code.co_exceptiontable and len(body) == _AFTER_ATTR + 2
+                    and body[_AFTER_ATTR] == opmap["RETURN_VALUE"] and body[7] >> 1 < len(names)):
+                return "read_fields", ((names[body[7] >> 1], 0),), None
         elif first not in (opmap["LOAD_COMMON_CONSTANT"], opmap["LOAD_GLOBAL"], opmap["EXTENDED_ARG"], opmap["NOP"], opmap["NOT_TAKEN"]):
             return None
     import dis
