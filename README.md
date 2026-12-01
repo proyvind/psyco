@@ -178,7 +178,9 @@ Run `python benchmarks/data_loops.py 100000 9` for fresh-process timing and
 peak resident memory, including materialized rows, batches and streaming.
 Run `benchmarks/loop_variants.py --engine python` and again with
 `--engine proxy` to compare ten byte loops. Each result includes the number
-of timed calls completed in the optimized backend and a CPython result check.
+of timed calls completed in the Psyco backend and a CPython result check.
+Use `--engine cinderx` to time the same functions after CinderX confirms
+explicit compilation.
 
 ## Runtime CPU dispatch
 
