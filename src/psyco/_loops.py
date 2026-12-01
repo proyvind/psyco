@@ -17,12 +17,26 @@ def _filtered_bytes(data, minimum, scale):
     return total
 
 
+def _scaled_tuple(values, i, stop, scale):
+    total = 0
+    while i < stop:
+        total += values[i] * scale
+        i += 1
+    return total
+
+
 _GROUPED = _grouped_rows.__code__
 _FILTERED = _filtered_bytes.__code__
+_SCALED = _scaled_tuple.__code__
+_TEMPLATES = {2: (_GROUPED, "grouped_rows"), 3: (_FILTERED, "filtered_bytes"),
+              4: (_SCALED, "scaled_tuple")}
 
 
 def loop_plan(code):
-    template = _GROUPED if code.co_argcount == 2 else _FILTERED
+    match = _TEMPLATES.get(code.co_argcount)
+    if match is None:
+        return None
+    template, plan = match
     if (code.co_argcount != template.co_argcount or code.co_kwonlyargcount
             or code.co_nlocals != template.co_nlocals or code.co_stacksize != template.co_stacksize
             or not code.co_flags & 1 or code.co_flags & (0x04 | 0x08 | 0x20 | 0x80 | 0x100 | 0x200)
@@ -35,4 +49,4 @@ def loop_plan(code):
     for actual, expected in zip(code.co_consts, template.co_consts):
         if type(actual) is not type(expected) or actual != expected:
             return None
-    return "grouped_rows" if template is _GROUPED else "filtered_bytes"
+    return plan

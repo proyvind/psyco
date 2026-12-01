@@ -66,8 +66,8 @@ assert fast_total(100) == 5050
 `psyco.proxy(f)` creates a specialized callable. `psyco.bind(f)` enables
 specialization for existing references to a function. `psyco.full()` enables
 automatic selection. `psyco.profile(threshold=8)` normally waits for repeated
-calls. On standard CPython 3.15 it can select the data loops below on their
-first large input.
+calls. On standard CPython 3.15 it can select grouped rows and filtered byte
+buffers on their first large input.
 `psyco._psyco.native_stats()` reports native compilations and calls.
 
 Psyco handles selected integer operations, comparisons, branches, loops and
@@ -101,7 +101,29 @@ to the method or descriptors. Returning the tuple to other code retains its
 ordinary Python behavior. Adjacent object arithmetic operations such as
 `total + (x * y)` can keep the intermediate product unboxed for exact compact
 integers or floats. Automatic selection periodically retries unsuccessful plans
-when later inputs may fit; explicit bindings remain eager.
+when later inputs may fit, including calls from another object plan. Explicit
+bindings remain eager. An object loop over an exact list or tuple uses
+CPython's virtual iterator. A branch that builds a dictionary or formats a
+value can resume in CPython even after earlier iterations updated an object.
+
+For the four-argument loop below, the native path checks the exact tuple,
+integer indices and scale at entry. It validates the entire index interval
+once. Each item still needs an integer and overflow check. Negative indices
+follow Python semantics, including intervals that cross zero.
+
+```python
+def scaled_sum(values, i, stop, scale):
+    total = 0
+    while i < stop:
+        total += values[i] * scale
+        i += 1
+    return total
+```
+
+Straight-line expressions such as `x * 7 - 1` can keep both an integer
+and a float variant. The float variant accepts exact floats and promotes
+integer literals only when every arithmetic operation has a float operand
+and the literals are exactly representable within the 53-bit limit.
 
 ## Row aggregation and filtered byte buffers
 
@@ -261,10 +283,18 @@ ordinary Python call counts with completed and partial Psyco calls per function.
 
 To measure automatic selection, install `pyperformance==1.14.0` and run
 `python benchmarks/automatic.py --cpu 2` with a CPU in your affinity mask.
-The default selection covers fourteen workloads. Each runs with CPython and
+The default selection covers 21 workloads. Each runs with CPython and
 with `psyco.full()` in separate pinned processes. JSON lines contain the raw
-worker samples. `python benchmarks/call_overhead.py --cpu 2` also measures
-startup, short scripts and warm method calls. To compare revisions, supply
+worker samples. Use `--engine python psyco cinderx` with CinderX installed to
+include its automatic JIT on the same workloads. On standard CPython 3.15,
+a separate `--diagnostics --engine psyco` run counts compilation attempts,
+compilation wall time, completed calls (including inlined calls), cached
+rejections, delayed retries, numeric and field guard misses, and the original
+opcode at object side exits. These counters cover worker warmup and samples,
+including benchmark setup executed within them. Use separate runs with the
+counters disabled for timings. `python benchmarks/call_overhead.py --cpu 2` also measures
+startup, short scripts, warm method calls, alternating numeric types and the
+scaled tuple loop. To compare revisions, supply
 `--engine python old new` and set `BENCH_OLD` and `BENCH_NEW` to isolated
 Psyco installation directories.
 

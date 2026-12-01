@@ -84,7 +84,7 @@ def test_numeric_plans():
 
     for fn, integer_op, float_op in (
         (lambda x, y: x - y, "sub", "fsub"),
-        (lambda x: x + 1, "add", None),
+        (lambda x: x + 1, "add", "fadd"),
         (lambda x: x + 1.0, None, "fadd"),
         (lambda x, y: x / y, None, "fdiv"),
         (lambda x, y: x ^ y, "bitxor", None),
@@ -490,6 +490,83 @@ def crc(data):
     for fn in (make_crc(0x04c11db7), make_crc(0xedb88320, 7), make_crc(0x82f63b78, final=0)):
         assert lower(fn.__code__) is None
         assert psyco.proxy(fn)(raw[:53]) == fn(raw[:53])
+
+
+@verify
+def test_float_variant_with_integer_literals():
+    from psyco.compiler import lower
+    import math
+
+    def affine(x):
+        return x * 7 - 1
+    fast = psyco.proxy(affine)
+    fast(1)
+    for value in (13.25, 123, -0.0, -11, math.inf, 3.5):
+        before = psyco._psyco.native_stats()[1]
+        result = fast(value)
+        assert type(result) is type(affine(value)) and result == affine(value)
+        assert psyco._psyco.native_stats()[1] > before
+    assert math.isnan(fast(math.nan)) and fast(10**100) == affine(10**100)
+
+    class Number(float):
+        def __mul__(self, other):
+            return 50
+    assert fast(Number(2)) == 49
+
+    def literal(x):
+        return 1
+    def boolean(x):
+        return x + True
+    def large(x):
+        return (2**53 + 1) - x
+    for fn in (literal, boolean, large):
+        plans = lower(fn.__code__)
+        assert plans is None or plans[1] is None
+
+
+@verify
+def test_scaled_tuple_interval():
+    def scaled(values, i, stop, scale):
+        total = 0
+        while i < stop:
+            total += values[i] * scale
+            i += 1
+        return total
+
+    fast = psyco.proxy(scaled)
+    data = tuple(range(-150, 150))
+    fast(data, 0, 100, 7)
+    for start, stop in ((0, 300), (-300, 0), (-99, -3), (-50, 80), (500, 400)):
+        before = psyco._psyco.native_stats()[1]
+        assert fast(data, start, stop, -7) == scaled(data, start, stop, -7)
+        assert psyco._psyco.native_stats()[1] > before
+
+    # Python can grow the product or any intermediate sum independently.
+    for values, scale in (((1 << 60,) * 16, 1), ((1 << 50, -(1 << 50)), 1 << 50),
+                          ((3, 1 << 100), 2), ((1, 3.25), 3), ([1, 2], 3)):
+        assert fast(values, 0, len(values), scale) == scaled(values, 0, len(values), scale)
+    assert fast(data, 10**100, 0, None) == 0
+    for start, stop in ((-301, 0), (299, 301)):
+        try:
+            fast(data, start, stop, 1)
+        except IndexError:
+            pass
+        else:
+            raise AssertionError("invalid tuple interval")
+
+    seen = []
+    class Item(int):
+        def __mul__(self, rhs):
+            seen.append(rhs)
+            return 17
+    assert fast((2, Item(3), 4), 0, 3, 5) == 47 and seen == [5]
+
+    # Constant type is observable even on the empty path.
+    from psyco._loops import loop_plan
+    code = scaled.__code__
+    assert loop_plan(code) == "scaled_tuple"
+    assert loop_plan(code.replace(co_consts=tuple(0.0 if type(x) is int and x == 0 else x
+                                                  for x in code.co_consts))) is None
 
 
 @verify
@@ -1891,6 +1968,73 @@ if hasattr(psyco._psyco, "_set_compiler"):
             pass
         else:
             raise AssertionError("missing ZeroDivisionError")
+
+    @verify
+    def test_partial_object_loop():
+        import dis
+
+        class State:
+            def __init__(self):
+                self.total = 0
+
+            def step(self, value):
+                self.total += value
+
+        def walk(state, values, stop):
+            for value in values:
+                state.total += value
+                if value == stop:
+                    return {"total": state.total}
+            return state.total
+
+        fast = psyco.proxy(walk)
+        state = State()
+        fast(state, (), 5)
+        assert psyco._psyco._code_backend(fast.__code__) == "object"
+        for values in ([1, 2, 3], (1, 2, 3)):
+            state.total = 0
+            before = psyco._psyco.native_stats()[1]
+            assert fast(state, values, 99) == 6
+            assert psyco._psyco.native_stats()[1] == before + 1
+            psyco._psyco._diagnostics(True)
+            try:
+                result = fast(state, values, 2)
+            finally:
+                stats = psyco._psyco._diagnostics(False)
+            assert result == {"total": 9} and state.total == 9
+            assert stats["object_exits"] == {dis.opmap["BUILD_MAP"]: 1}
+
+        def adjust(owner, values):
+            for value in values:
+                owner.step(value)
+            return owner.total
+
+        fast = psyco.proxy(adjust)
+        items = [1, 2]
+        class Changes(State):
+            def step(self, value):
+                if value == 1:
+                    items.append(4)
+                if value == 2:
+                    del items[0]
+                super().step(value)
+        assert fast(Changes(), items) == 3 and items == [2, 4]
+
+        # Formatting resumes inside the loop with the iterator still live.
+        def record(owner, values):
+            for value in values:
+                owner.total += 1
+                if owner.total == 2:
+                    owner.text = f"{value}"
+            return owner.total
+
+        class Formatted:
+            def __format__(self, spec):
+                assert state.total == 2
+                return "once"
+        state.total = 0
+        record_fast = psyco.proxy(record)
+        assert record_fast(state, (0, Formatted(), 0)) == 3 and state.text == "once"
 
     @verify
     def test_object_program_marker_and_rebinding():

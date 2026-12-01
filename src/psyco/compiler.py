@@ -88,6 +88,30 @@ def _float_plan(ops, constants):
     return converted, constants
 
 
+def _float_variant_with_int_constants(ops, constants, nargs):
+    # Every arithmetic operation must have a float operand under the entry
+    # guards. Promoting an integer-only subtree could lose intermediate bits.
+    if (len(ops) > 32 or ops[-1:] != [("ret", 0)] or not constants or
+            any(type(n) is not int or abs(n) > 2**53 for n in constants)):
+        return None
+    stack = []
+    for op, arg in ops[:-1]:
+        if op == "load" and arg < nargs:
+            stack.append(True)
+        elif op == "constant":
+            stack.append(False)
+        elif op in ("add", "sub", "mul") and len(stack) >= 2:
+            right = stack.pop()
+            if not (right or stack[-1]):
+                return None
+            stack[-1] = True
+        else:
+            return None
+    if stack == [True]:
+        return _float_plan(ops, tuple(map(float, constants)))
+    return None
+
+
 def _store_local(ops, constants, index, block_start):
     # No jump may enter the middle of a fused update.
     if len(ops) - block_start >= 3 and ops[-3] == ("load", index):
@@ -291,6 +315,8 @@ def _lower(code, match_reduction):
     constants = tuple(constants)
     integers = (ops, constants) if allow_int else None
     floats = _float_plan(ops, constants) if allow_float else None
+    if integers and not allow_float:
+        floats = _float_variant_with_int_constants(ops, constants, code.co_argcount + code.co_kwonlyargcount)
     if integers is None and floats is None:
         return None
     return integers, floats

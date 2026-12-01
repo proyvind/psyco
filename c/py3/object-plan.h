@@ -37,6 +37,7 @@ typedef struct {
 typedef struct ObjectOp {
     uint16_t offset, target, arg, site;
     uint16_t op, fall;
+    uint8_t original_opcode;
     const void *handler;
     struct ObjectOp *fallthrough, *taken;
     ObjectSite *cache;
@@ -70,7 +71,8 @@ static void free_objects(ObjectPlan *p)
 /* Fusions leave the inner instructions available as independent branch
  * targets. A failed guard can therefore resume before the first side effect. */
 enum {
-    LOCAL_FIELD = 256,
+    PYTHON_EXIT = 256,
+    LOCAL_FIELD,
     LOCAL_METHOD,
     LOCAL_CALL0,
     LOCAL_NONE_BRANCH,
@@ -257,12 +259,16 @@ static int verify_objects(ObjectPlan *p, int capacity)
         return 0;
     memset(depths, 0xff, p->count * sizeof(*depths));
     depths[0] = 0;
-    int pending = 1;
+    int pending = 1, has_exit = 0, has_return = 0;
     work[0] = 0;
     while (pending) {
         unsigned i = work[--pending];
         ObjectOp *op = p->ops + i;
         int depth = depths[i], need = 0;
+        if (op->op == PYTHON_EXIT) {
+            has_exit = 1;
+            continue;
+        }
         switch (op->op) {
         case LOAD_ATTR:
         case TO_BOOL:
@@ -312,6 +318,7 @@ static int verify_objects(ObjectPlan *p, int capacity)
         if (depth < need)
             return 0;
         if (op->op == RETURN_VALUE) {
+            has_return = 1;
             if (depth != 1)
                 return 0;
             continue;
@@ -351,7 +358,7 @@ static int verify_objects(ObjectPlan *p, int capacity)
                 return 0;
         }
     }
-    return 1;
+    return !has_exit || has_return;
 }
 
 static ObjectPlan *compile_objects(PyCodeObject *code)
@@ -389,7 +396,7 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
         int next = i + 1 + _PyOpcode_Caches[op];
         if (next > units)
             goto reject;
-        ObjectOp in = {.op = op, .arg = arg, .offset = start};
+        ObjectOp in = {.op = op, .original_opcode = op, .arg = arg, .offset = start};
         switch (op) {
         case LOAD_ATTR:
         case STORE_ATTR:
@@ -478,6 +485,17 @@ static ObjectPlan *compile_objects(PyCodeObject *code)
         case STORE_SUBSCR:
         case BUILD_LIST:
         case RAISE_VARARGS:
+            break;
+        case FORMAT_SIMPLE:
+        case FORMAT_WITH_SPEC:
+        case CONVERT_VALUE:
+        case BUILD_STRING:
+        case BUILD_MAP:
+        case BUILD_SET:
+        case BINARY_SLICE:
+            /* The interpreter consumes this instruction's original operands.
+             * Its successor is never entered from the native side exit. */
+            in.op = PYTHON_EXIT;
             break;
         default:
             goto reject;

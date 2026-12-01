@@ -14,10 +14,27 @@ import tempfile
 WORKLOADS = dict(richards=2, deltablue=1, chaos=1, float=1, nbody=1,
                  fannkuch=1, nqueens=1, spectral_norm=1, json_loads=8,
                  pidigits=1, hexiom=1, raytrace=1, unpack_sequence=2048,
-                 comprehensions=2)
+                 comprehensions=2, coroutines=1, decimal_pi=1, deepcopy=1,
+                 generators=1, json_dumps=1, meteor_contest=1, regex_effbot=1)
 
 
-def worker(engine, name, output):
+def instrument(backend, output):
+    import dis
+    from pyperf._worker import WorkerTask
+    measure = WorkerTask.compute_warmups_values
+
+    def measured(task):
+        backend._diagnostics(True)
+        try:
+            return measure(task)
+        finally:
+            stats = backend._diagnostics(False)
+            stats["object_exits"] = {dis.opname[op]: n for op, n in stats["object_exits"].items()}
+            Path(output).write_text(json.dumps(stats))
+    WorkerTask.compute_warmups_values = measured
+
+
+def worker(engine, name, output, *diagnostic):
     import importlib.metadata
     import runpy
     import pyperf
@@ -26,8 +43,16 @@ def worker(engine, name, output):
     sys.path.insert(0, str(source.parent))
     sys.argv = [str(source), "--worker", "--worker-task", "0", "--loops", str(WORKLOADS[name]),
                 "--warmups", "1", "--values", "3", "-o", output]
-    if engine != "python":
+    if engine == "cinderx":
+        import cinderx
+        import cinderx.jit as jit
+        if not cinderx.is_initialized() or not jit.is_enabled():
+            raise RuntimeError("CinderX JIT is unavailable")
+        jit.auto()
+    elif engine != "python":
         import psyco
+        if diagnostic:
+            instrument(psyco._psyco, diagnostic[0])
         psyco.full()
     runpy.run_path(str(source), run_name="__main__")
 
@@ -38,7 +63,11 @@ def main():
     parser.add_argument("--cpu", type=int, required=True)
     parser.add_argument("--engine", nargs="+", default=["python", "psyco"])
     parser.add_argument("--bench", nargs="+", choices=WORKLOADS, default=list(WORKLOADS))
+    parser.add_argument("--diagnostics", action="store_true",
+                        help="collect CPython 3.15 GIL frame statistics during warmup and samples")
     args = parser.parse_args()
+    if args.diagnostics and "cinderx" in args.engine:
+        parser.error("--diagnostics requires Psyco frame counters")
     if args.processes < 1:
         parser.error("expected a positive process count")
     os.sched_setaffinity(0, {args.cpu})
@@ -56,12 +85,18 @@ def main():
                     if path:
                         env["PYTHONPATH"] = os.pathsep.join([path, env.get("PYTHONPATH", "")])
                     cmd = [sys.executable, *(["-S"] if sys.flags.no_site else []), __file__, "--worker", engine, name, str(output)]
+                    diagnostic = Path(tmp, "diagnostic.json")
+                    if args.diagnostics and engine != "python":
+                        cmd.append(str(diagnostic))
                     subprocess.run(cmd, env=env, check=True, stdout=subprocess.DEVNULL)
                     run = json.loads(output.read_text())["benchmarks"][0]["runs"][-1]
                     output.unlink()
-                    print(json.dumps(dict(workload=name, process=rep, engine=engine,
-                                          samples=run["values"], median=statistics.median(run["values"]))),
-                          flush=True)
+                    record = dict(workload=name, process=rep, engine=engine,
+                                  samples=run["values"], median=statistics.median(run["values"]))
+                    if diagnostic.exists():
+                        record["diagnostics"] = json.loads(diagnostic.read_text())
+                        diagnostic.unlink()
+                    print(json.dumps(record), flush=True)
 
 
 if __name__ == "__main__":
