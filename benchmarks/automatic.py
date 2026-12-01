@@ -31,6 +31,8 @@ def instrument(backend, output):
         finally:
             stats = backend._diagnostics(False)
             stats["object_exits"] = {dis.opname[op]: n for op, n in stats["object_exits"].items()}
+            if "binary_exits" in stats:
+                stats["binary_exits"] = {dis._nb_ops[op][1]: n for op, n in stats["binary_exits"].items()}
             Path(output).write_text(json.dumps(stats))
     WorkerTask.compute_warmups_values = measured
 

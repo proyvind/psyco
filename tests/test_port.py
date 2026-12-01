@@ -570,6 +570,76 @@ def test_scaled_tuple_interval():
 
 
 @verify
+def test_invariant_tuple_scale():
+    import math
+    import struct
+
+    def scaled(values, i, stop, scale):
+        total = 0
+        while i < stop:
+            total += values[i] * scale
+            i += 1
+        return total
+
+    def each(scale, values):
+        total = 0
+        for value in values:
+            total += value * scale
+        return total
+
+    def masked(values, scale):
+        total = 0
+        for value in values:
+            total += (value & 255) * scale
+        return total
+
+    from psyco._loops import _scaled_items, loop_plan
+    from psyco.compiler import lower
+    assert loop_plan(_scaled_items.__code__) == lower(_scaled_items.__code__)
+
+    fast, iterate = psyco.proxy(scaled), psyco.proxy(each)
+    for values in ((1.5, -0.0, 2.5, 7, 2**65), (1e300, -1e300, 1e-300), tuple(range(100)) * 8):
+        for factor in (0.0, -1.5, float("inf")):
+            for lo, hi in ((0, len(values)), (-len(values), 2), (1, 1)):
+                expected = scaled(values, lo, hi, factor)
+                before = psyco._psyco.native_stats()[1]
+                got = fast(values, lo, hi, factor)
+                assert type(got) is type(expected)
+                assert struct.pack("d", got) == struct.pack("d", expected)
+                if not math.isnan(expected):
+                    assert psyco._psyco.native_stats()[1] > before
+            expected = each(factor, values)
+            before = psyco._psyco.native_stats()[1]
+            got = iterate(factor, values)
+            assert struct.pack("d", got) == struct.pack("d", expected)
+            if not math.isnan(expected):
+                assert psyco._psyco.native_stats()[1] > before
+
+    positive_nan = struct.unpack(">d", bytes.fromhex("7ff8000000000003"))[0]
+    negative_nan = struct.unpack(">d", bytes.fromhex("fff8000000000005"))[0]
+    values = (negative_nan, positive_nan)
+    assert struct.pack("d", iterate(1.0, values)) == struct.pack("d", each(1.0, values))
+    assert iterate(object(), ()) == 0
+    assert iterate(3, (1000, 500)) == 4500
+    assert iterate(3, bytes((3, 255))) == 774
+    assert psyco.proxy(masked)((1000, 500), 3) == ((1000 & 255) + (500 & 255)) * 3
+    assert iterate(1 << 55, (1 << 55, -(1 << 55))) == 0
+    assert iterate(0, (1 << 180,)) == 0
+    events = []
+    class Element:
+        def __mul__(self, scale):
+            events.append(scale)
+            return 3.5
+    assert iterate(2.0, (1.0, Element())) == 5.5 and events == [2.0]
+    try:
+        iterate(2.5, (1, 1 << 2000))
+    except OverflowError:
+        pass
+    else:
+        raise AssertionError("integer too large to convert to float")
+
+
+@verify
 def test_grouped_rows():
     import sysconfig
     import types
@@ -2276,6 +2346,80 @@ if hasattr(psyco._psyco, "_set_compiler"):
             assert exc.__traceback__.tb_next.tb_frame.f_code is fast.__code__
         else:
             raise AssertionError("missing reader exception")
+
+    @verify
+    def test_dot_field_guards_and_side_exits():
+        import math
+        import struct
+
+        class Vec:
+            def __init__(self, x, y, z):
+                self.x, self.y, self.z = x, y, z
+
+        def dot(a, b):
+            return a.x * b.x + a.y * b.y + a.z * b.z
+
+        def after_write(a, b, log):
+            log.append(1)
+            return a.x * b.x + a.y * b.y + a.z * b.z
+
+        def less(a, value):
+            if a.x < value:
+                return 7
+            return 11
+
+        def divide(a, b):
+            return a.x / b
+
+        f, write, lt, div = map(psyco.proxy, (dot, after_write, less, divide))
+        a, b = Vec(-0.0, -0.0, -0.0), Vec(2.0, 3.0, 4.5)
+        for _ in range(3):
+            before = psyco._psyco.native_stats()[1]
+            assert struct.pack("d", f(a, b)) == struct.pack("d", -0.0)
+            assert psyco._psyco.native_stats()[1] > before
+        a.x, a.y, a.z = -1.0, 1.0 + 2**-27, 0.0
+        b.x, b.y, b.z = 1.0, 1.0 - 2**-27, 1.0
+        assert f(a, b) == 0.0
+        a.y = float("nan")
+        assert math.isnan(f(a, b))
+        for v in (float("nan"), -0.0, 0.99, 1, 1 << 90):
+            b.x = v
+            assert lt(b, 1) == less(b, 1)
+        b.x = 1.25
+        assert div(b, 2) == 0.625
+        errors = []
+        for fn in (divide, div):
+            try:
+                fn(b, -0.0)
+            except ZeroDivisionError as exc:
+                errors.append(exc.args)
+            else:
+                raise AssertionError("division by zero")
+        assert errors[0] == errors[1]
+
+        log = []
+        a.x, a.y, a.z = 2.0, 1.0, 3.0
+        assert write(a, b, log) == dot(a, b) and log == [1]
+        b.__dict__ = {"z": 3.0, "y": 2.0, "x": 1.0}
+        assert f(a, b) == 13.0
+        b = Vec(1.0, 2.0, 3.0)
+        del b.y
+        try:
+            write(a, b, log)
+        except AttributeError:
+            pass
+        else:
+            raise AssertionError("missing field")
+        assert log == [1, 1]
+
+        accesses = []
+        def observable(owner):
+            accesses.append(owner)
+            return 2.0
+        Vec.y = property(observable)
+        assert write(a, b, log) == 15.0
+        assert log == [1, 1, 1] and accesses == [a, b]
+
 
     @verify
     def test_borrowed_numeric_fields():

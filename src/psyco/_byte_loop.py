@@ -84,14 +84,16 @@ def byte_loop(ops, constants, nargs):
     if ops[i:i+2] != [("load", total), term]:
         return None
     i += 2
-    mask, scale = (-1, 255), (-1, 1)
+    mask, scale = None, (-1, 1)
     if ops[i+1:i+2] == [("bitand", 0)]:
         mask = _operand(ops[i], constants, nargs)
+        if mask is None:
+            return None
         i += 2
     if ops[i+1:i+2] == [("mul", 0)]:
         scale = _operand(ops[i], constants, nargs)
         i += 2
-    if mask is None or scale is None or i + 4 != end:
+    if scale is None or i + 4 != end:
         return None
     update = ops[i][0]
     if update not in ("add", "sub") or ops[i+1] != ("store", total):

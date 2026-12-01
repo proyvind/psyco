@@ -30,7 +30,7 @@ typedef struct CodeState {
 typedef struct {
     int active;
     unsigned long long attempts, compile_ns, initial_compiled, initial_entered;
-    unsigned long long no_plan, backoff, numeric_misses, field_misses, exits[256];
+    unsigned long long no_plan, backoff, numeric_misses, field_misses, exits[256], binary_exits[NB_OPARG_LAST + 1];
 } Diagnostics;
 
 typedef struct {
@@ -298,8 +298,8 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         if (cached->return_op || cached->program || cached->fields || cached->objects)
             s->compiled++;
         if (((cached->program && !cached->program->batch && !cached->program->uses_marker) ||
-             (cached->objects && cached->objects->direct_return &&
-              cached->objects->direct_return != DIRECT_METHOD_ARITHMETIC)) && code->co_argcount &&
+             (cached->objects && (cached->objects->direct_return == DIRECT_FIELDS ||
+                                  cached->objects->direct_return == DIRECT_TUPLE))) && code->co_argcount &&
             !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) && !code->co_kwonlyargcount &&
             code->co_nlocals + code->co_stacksize < 48) {
             PyFunctionObject *fn = _PyFrame_GetFunction(frame);
@@ -329,15 +329,15 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             ObjectPlan *plan = cached->objects;
             _PyStackRef owner = frame->localsplus[plan->ops[1].arg];
             PyObject *rhs = plan->operand_constant;
-            if (!rhs && plan->direct_return == DIRECT_METHOD_ARITHMETIC) {
-                _PyStackRef ref = frame->localsplus[plan->ops[4].arg];
+            if (plan->operand_local) {
+                _PyStackRef ref = frame->localsplus[plan->operand_local - 1];
                 if (!PyStackRef_IsNullOrInt(ref))
                     rhs = PyStackRef_AsPyObjectBorrow(ref);
             }
             if (!PyStackRef_IsNullOrInt(owner))
                 result = direct_object_return(s, ts, plan, PyStackRef_AsPyObjectBorrow(owner), rhs);
-            if (result && plan->direct_return == DIRECT_METHOD_ARITHMETIC) {
-                /* Only promote a caller after its actual method has matched. */
+            if (result && (plan->direct_return == DIRECT_METHOD_ARITHMETIC || plan->direct_return == DIRECT_DOT)) {
+                /* Promote after the receiver and operand guards have succeeded. */
                 PyFunctionObject *fn = _PyFrame_GetFunction(frame);
                 if (fn->vectorcall == _PyFunction_Vectorcall)
                     PyFunction_SetVectorcall(fn, numeric_vectorcall);
@@ -458,8 +458,8 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
     if (cs->objects) {
         ObjectPlan *plan = cs->objects;
         PyObject *rhs = plan->operand_constant;
-        if (!rhs && plan->direct_return == DIRECT_METHOD_ARITHMETIC)
-            rhs = args[plan->ops[4].arg];
+        if (plan->operand_local)
+            rhs = args[plan->operand_local - 1];
         PyObject *value = direct_object_return(s, ts, plan, args[plan->ops[1].arg], rhs);
         if (!value)
             goto fallback;
@@ -615,6 +615,27 @@ static PyObject *stats(PyObject *m, PyObject *ignored)
     State *s = PyModule_GetState(m);
     return Py_BuildValue("(KK)", s->compiled, s->entered);
 }
+static PyObject *exit_counts(const unsigned long long *counters, unsigned count)
+{
+    PyObject *exits = PyDict_New();
+    if (!exits)
+        return NULL;
+    for (unsigned i = 0; i < count; i++) {
+        if (!counters[i])
+            continue;
+        PyObject *key = PyLong_FromUnsignedLong(i);
+        PyObject *value = PyLong_FromUnsignedLongLong(counters[i]);
+        int ok = key && value && PyDict_SetItem(exits, key, value) == 0;
+        Py_XDECREF(key);
+        Py_XDECREF(value);
+        if (!ok) {
+            Py_DECREF(exits);
+            return NULL;
+        }
+    }
+    return exits;
+}
+
 static PyObject *diagnostics(PyObject *m, PyObject *enable)
 {
     State *s = PyModule_GetState(m);
@@ -628,28 +649,20 @@ static PyObject *diagnostics(PyObject *m, PyObject *enable)
         return NULL;
     }
     d->active = 0;
-    PyObject *exits = PyDict_New();
+    PyObject *exits = exit_counts(d->exits, 256);
     if (!exits)
         return NULL;
-    for (unsigned i = 0; i < 256; i++) {
-        if (!d->exits[i])
-            continue;
-        PyObject *key = PyLong_FromUnsignedLong(i);
-        PyObject *value = PyLong_FromUnsignedLongLong(d->exits[i]);
-        int ok = key && value && PyDict_SetItem(exits, key, value) == 0;
-        Py_XDECREF(key);
-        Py_XDECREF(value);
-        if (!ok) {
-            Py_DECREF(exits);
-            return NULL;
-        }
+    PyObject *binary = exit_counts(d->binary_exits, NB_OPARG_LAST + 1);
+    if (!binary) {
+        Py_DECREF(exits);
+        return NULL;
     }
-    return Py_BuildValue("{s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:N}",
+    return Py_BuildValue("{s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:N,s:N}",
                          "attempts", d->attempts, "compile_ns", d->compile_ns,
                          "compiled", s->compiled - d->initial_compiled,
                          "completed", s->entered - d->initial_entered, "cached_no_plan", d->no_plan,
                          "backoff", d->backoff, "numeric_misses", d->numeric_misses,
-                         "field_misses", d->field_misses, "object_exits", exits);
+                         "field_misses", d->field_misses, "object_exits", exits, "binary_exits", binary);
 }
 
 static PyObject *method_entries(PyObject *m, PyObject *ignored)

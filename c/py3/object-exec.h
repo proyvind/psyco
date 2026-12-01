@@ -276,6 +276,101 @@ static inline int compact_compare(int comparison, Py_ssize_t x, Py_ssize_t y)
     return !!(masks[comparison] & (x < y ? 2 : x > y ? 4 : 8));
 }
 
+/* Every compact Python integer converts to binary64 exactly. Wider integers
+ * and user-defined operators must retain CPython's conversion semantics. */
+static inline int exact_double(PyObject *value, double *out)
+{
+    if (PyFloat_CheckExact(value))
+        *out = PyFloat_AS_DOUBLE(value);
+    else if (PyLong_CheckExact(value) && PyUnstable_Long_IsCompact((PyLongObject *)value))
+        *out = (double)PyUnstable_Long_CompactValue((PyLongObject *)value);
+    else
+        return 0;
+    return 1;
+}
+
+/* A layout is usable only after every field has passed ordinary lookup.
+ * The separate dot_index on each LOAD_ATTR survives independent branch entry. */
+static int resolve_dot(ObjectOp *op, ObjectOp *end, PyObject *left, PyObject *right)
+{
+    op->dot.left_version = op->dot.right_version = 0;
+    uint8_t lmax = 0, rmax = 0;
+    for (ObjectOp *term = op; term < end; term += term == op ? 5 : 6) {
+        PyObject **x = object_field(term + 1, left, 0);
+        PyObject **y = object_field(term + 3, right, 0);
+        if (!x || !y)
+            return 0;
+        uint8_t li = (uint8_t)(x - _PyObject_InlineValues(left)->values);
+        uint8_t ri = (uint8_t)(y - _PyObject_InlineValues(right)->values);
+        term[1].dot_index = li;
+        term[3].dot_index = ri;
+        if (li > lmax)
+            lmax = li;
+        if (ri > rmax)
+            rmax = ri;
+    }
+    op->dot.left_max = lmax;
+    op->dot.right_max = rmax;
+    op->dot.left_version = Py_TYPE(left)->tp_version_tag;
+    op->dot.right_version = Py_TYPE(right)->tp_version_tag;
+    return op->dot.left_version && op->dot.right_version;
+}
+
+static PyObject *field_dot(ObjectOp *op, ObjectOp *end, PyObject *left, PyObject *right)
+{
+    if (!op->dot.left_version || !op->dot.right_version || op->dot.left_version != Py_TYPE(left)->tp_version_tag ||
+        op->dot.right_version != Py_TYPE(right)->tp_version_tag) {
+        if (!resolve_dot(op, end, left, right))
+            return NULL;
+    }
+    PyDictValues *lv = _PyObject_InlineValues(left), *rv = _PyObject_InlineValues(right);
+    if (!lv->valid || !rv->valid || op->dot.left_max >= lv->capacity || op->dot.right_max >= rv->capacity)
+        return NULL;
+    double total = 0.0;
+    for (ObjectOp *term = op; term < end; term += term == op ? 5 : 6) {
+        PyObject *x = lv->values[term[1].dot_index], *y = rv->values[term[3].dot_index];
+        double l, r;
+        if (!x || !y || !(PyFloat_CheckExact(x) || PyFloat_CheckExact(y)) ||
+            !exact_double(x, &l) || !exact_double(y, &r))
+            return NULL;
+        /* The first product supplies the sign of zero. Every operation
+         * rounds separately as in Python, also on FMA and x87 targets. */
+        volatile double product = l * r;
+        if (term == op)
+            total = product;
+        else {
+            volatile double rounded = total + product;
+            total = rounded;
+        }
+    }
+    /* CPython's chosen NaN sign and payload can depend on operand order. */
+    return Py_IS_NAN(total) ? NULL : PyFloat_FromDouble(total);
+}
+
+static inline int double_compare(int comparison, double x, double y)
+{
+    switch (comparison) {
+    case Py_LT: return x < y;
+    case Py_LE: return x <= y;
+    case Py_EQ: return x == y;
+    case Py_NE: return x != y;
+    case Py_GT: return x > y;
+    default: return x >= y;
+    }
+}
+
+static inline int numeric_compare(int comparison, PyObject *a, PyObject *b)
+{
+    if (PyLong_CheckExact(a) && PyLong_CheckExact(b)) {
+        if (!PyUnstable_Long_IsCompact((PyLongObject *)a) || !PyUnstable_Long_IsCompact((PyLongObject *)b))
+            return -1;
+        return compact_compare(comparison, PyUnstable_Long_CompactValue((PyLongObject *)a),
+                                PyUnstable_Long_CompactValue((PyLongObject *)b));
+    }
+    double x, y;
+    return exact_double(a, &x) && exact_double(b, &y) ? double_compare(comparison, x, y) : -1;
+}
+
 static PyObject *object_binary(int arg, PyObject *a, PyObject *b)
 {
     if (arg == NB_SUBSCR && PyList_CheckExact(a) && PyLong_CheckExact(b) &&
@@ -288,6 +383,22 @@ static PyObject *object_binary(int arg, PyObject *a, PyObject *b)
         return Py_NewRef(PyList_GET_ITEM(a, i));
     }
     if (!PyLong_CheckExact(a) || !PyLong_CheckExact(b)) {
+        if (PyFloat_CheckExact(a) || PyFloat_CheckExact(b)) {
+            double x, y;
+            if (!exact_double(a, &x) || !exact_double(b, &y) || (Py_IS_NAN(x) && Py_IS_NAN(y)))
+                return NULL;
+            switch (arg) {
+            case NB_ADD:
+            case NB_INPLACE_ADD: return PyFloat_FromDouble(x + y);
+            case NB_SUBTRACT:
+            case NB_INPLACE_SUBTRACT: return PyFloat_FromDouble(x - y);
+            case NB_MULTIPLY:
+            case NB_INPLACE_MULTIPLY: return PyFloat_FromDouble(x * y);
+            case NB_TRUE_DIVIDE:
+            case NB_INPLACE_TRUE_DIVIDE:
+                return y == 0.0 ? NULL : PyFloat_FromDouble(x / y);
+            }
+        }
         if (arg == NB_MULTIPLY && PyList_CheckExact(a) && PyLong_CheckExact(b))
             return PyNumber_Multiply(a, b);
         return NULL;
@@ -432,6 +543,8 @@ static PyObject *direct_object_return(State *s, PyThreadState *ts, ObjectPlan *c
     if (ts->py_recursion_remaining <= 2)
         return NULL;
     ObjectOp *ops = caller->ops;
+    if (caller->direct_return == DIRECT_DOT)
+        return rhs ? field_dot(ops + 1, ops + ops[1].target, owner, rhs) : NULL;
     if (caller->direct_return == DIRECT_FIELDS)
         return field_arithmetic(ops + 1, owner);
     ObjectLayout *method = object_method(ops + 2, owner);
@@ -598,6 +711,7 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
         OBJECT_TARGET(STREAM_ROW),
         OBJECT_TARGET(BUILD_MAP),
         OBJECT_TARGET(FIELD_ARITHMETIC),
+        OBJECT_TARGET(FIELD_DOT),
         OBJECT_TARGET(WALK_FIELD),
         OBJECT_TARGET(VALUE_COMPARE_BRANCH),
         OBJECT_TARGET(UPDATE_LOCAL_FIELD),
@@ -917,6 +1031,19 @@ handle_UPDATE_GLOBAL_FIELD:
             Py_XDECREF(old);
             NEXT();
         }
+    handle_FIELD_DOT: {
+        a = f->localsplus[arg];
+        b = f->localsplus[op[2].arg];
+        if (PyStackRef_IsNullOrInt(a) || PyStackRef_IsNullOrInt(b))
+            goto leave;
+        ObjectOp *end = p->ops + op->target;
+        value = field_dot(op, end, OBJ(a), OBJ(b));
+        if (!value)
+            goto leave;
+        *sp++ = PyStackRef_FromPyObjectSteal(value);
+        op = end;
+        DISPATCH();
+    }
     handle_FIELD_ARITHMETIC:
         a = f->localsplus[arg];
         if (PyStackRef_IsNullOrInt(a))
@@ -1313,17 +1440,15 @@ handle_UPDATE_GLOBAL_FIELD:
             unsigned left = op->target & 15, right = op->target >> 4;
             ObjectOp *rhs = op + 1 + !!(left & VALUE_FIELD);
             PyObject *lhs_value = compare_value(op, left, f, code);
-            if (!lhs_value || !PyLong_CheckExact(lhs_value) ||
-                !PyUnstable_Long_IsCompact((PyLongObject *)lhs_value))
+            if (!lhs_value)
                 goto leave;
             PyObject *rhs_value = compare_value(rhs, right, f, code);
-            if (!rhs_value || !PyLong_CheckExact(rhs_value) ||
-                !PyUnstable_Long_IsCompact((PyLongObject *)rhs_value))
+            if (!rhs_value)
                 goto leave;
             ObjectOp *compare = rhs + 1 + !!(right & VALUE_FIELD);
-            int truth =
-                compact_compare(compare->arg >> 5, PyUnstable_Long_CompactValue((PyLongObject *)lhs_value),
-                                PyUnstable_Long_CompactValue((PyLongObject *)rhs_value));
+            int truth = numeric_compare(compare->arg >> 5, lhs_value, rhs_value);
+            if (truth < 0)
+                goto leave;
             ObjectOp *branch = compare + 1;
             op = truth == (branch->op == POP_JUMP_IF_TRUE) ? branch->taken : branch->fallthrough;
             PURE_DISPATCH();
@@ -1331,13 +1456,8 @@ handle_UPDATE_GLOBAL_FIELD:
     handle_COMPARE_OP:
         a = sp[-2];
         b = sp[-1];
-        if (!PyLong_CheckExact(OBJ(a)) || !PyLong_CheckExact(OBJ(b)))
-            goto leave;
-        if (PyUnstable_Long_IsCompact((PyLongObject *)OBJ(a)) &&
-            PyUnstable_Long_IsCompact((PyLongObject *)OBJ(b))) {
-            Py_ssize_t x = PyUnstable_Long_CompactValue((PyLongObject *)OBJ(a));
-            Py_ssize_t y = PyUnstable_Long_CompactValue((PyLongObject *)OBJ(b));
-            int truth = compact_compare(arg >> 5, x, y);
+        int truth = numeric_compare(arg >> 5, OBJ(a), OBJ(b));
+        if (truth >= 0) {
             ObjectOp *branch = op + 1;
             if (branch->op == POP_JUMP_IF_TRUE || branch->op == POP_JUMP_IF_FALSE) {
                 sp -= 2;
@@ -1348,9 +1468,10 @@ handle_UPDATE_GLOBAL_FIELD:
                 DISPATCH();
             }
             value = PyBool_FromLong(truth);
-        } else {
+        } else if (PyLong_CheckExact(OBJ(a)) && PyLong_CheckExact(OBJ(b))) {
             value = PyObject_RichCompare(OBJ(a), OBJ(b), arg >> 5);
-        }
+        } else
+            goto leave;
         goto binary_result;
     handle_BINARY_OP:
         PUBLISH();
@@ -1601,8 +1722,11 @@ handle_UPDATE_GLOBAL_FIELD:
     handle_unimplemented:
         goto leave;
 leave:
-    if (!status && state->diag.active && !PyErr_Occurred())
+    if (!status && state->diag.active && !PyErr_Occurred()) {
         state->diag.exits[op->original_opcode]++;
+        if (op->original_opcode == BINARY_OP && op->arg <= NB_OPARG_LAST)
+            state->diag.binary_exits[op->arg]++;
+    }
     f->instr_ptr = bytecode + op->offset;
     f->stackpointer = sp;
     ts->current_frame = parent;

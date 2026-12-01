@@ -117,8 +117,11 @@ value can resume in CPython even after earlier iterations updated an object.
 
 For the four-argument loop below, the native path checks the exact tuple,
 integer indices and scale at entry. It validates the entire index interval
-once. Each item still needs an integer and overflow check. Negative indices
-follow Python semantics, including intervals that cross zero.
+once, including negative indices and intervals crossing zero. For exact
+integers it sums the items and multiplies once at the end. With an exact
+float scale it preserves the order and rounding of each multiply and add.
+The same reduction supports `for item in values: total += item * scale` on an
+exact tuple. The byte-buffer path continues to handle bytes and memoryviews.
 
 ```python
 def scaled_sum(values, i, stop, scale):
@@ -128,6 +131,12 @@ def scaled_sum(values, i, stop, scale):
         i += 1
     return total
 ```
+
+On standard CPython 3.15, sums of field products such as
+`a.x * b.x + a.y * b.y` can keep the products unboxed. The evaluator checks
+the two receiver layouts once for the expression and checks each field value.
+It can also keep exact float arithmetic and comparisons in an object loop
+with ordinary Python fallback for customized operators or descriptors.
 
 Straight-line expressions such as `x * 7 - 1` can keep both an integer
 and a float variant. The float variant accepts exact floats and promotes
@@ -313,7 +322,7 @@ include its automatic JIT on the same workloads. On standard CPython 3.15,
 a separate `--diagnostics --engine psyco` run counts compilation attempts,
 compilation wall time, completed calls (including inlined calls), cached
 rejections, delayed retries, numeric and field guard misses, and the original
-opcode at object side exits. These counters cover worker warmup and samples,
+opcode at object side exits, including the operator for binary instructions. These counters cover worker warmup and samples,
 including benchmark setup executed within them. Use separate runs with the
 counters disabled for timings. `python benchmarks/call_overhead.py --cpu 2` also measures
 startup, short scripts including an invoice calculation, warm method calls, alternating numeric types and the
