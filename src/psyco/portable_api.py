@@ -6,7 +6,7 @@ import types
 import weakref
 from _thread import RLock
 
-from . import _check_depth, _psyco
+from . import _check_depth, _profile_globals, _psyco
 from ._loops import loop_plan
 from ._support import copy_function, functions
 
@@ -22,6 +22,7 @@ _counts = weakref.WeakKeyDictionary()
 _disabled = weakref.WeakValueDictionary()
 _automatic = weakref.WeakSet()
 _threshold = 0
+_scope = None
 _binding_lock = RLock()
 
 
@@ -38,11 +39,12 @@ def _monitored(code):
     return False
 
 
-def _specialize(fn):
+def _specialize(fn, plan=None):
     code = fn.__code__
     if id(code) in _disabled:
         return None
-    plan = loop_plan(code)
+    if plan is None:
+        plan = loop_plan(code)
     if plan is None:
         from .compiler import lower
         plan = lower(code)
@@ -61,16 +63,25 @@ def _specialize(fn):
 
 def _large_byte_sum(code, compiled, params, byte_arg):
     data = params[byte_arg]
-    if type(data) is not bytes or len(data) < 4 << 20:
+    is_view = type(data) is memoryview
+    if not is_view and (type(data) is not bytes or len(data) < 4 << 20):
         return NotImplemented
     if any(type(value) is not int for i, value in enumerate(params) if i != byte_arg):
         return NotImplemented
-    # All plans admitted here start at zero. Exact immutable operands allow
-    # replay if a chunk overflows or monitoring is enabled between chunks.
-    operands = list(params)
-    total = 0
-    with memoryview(data) as view:
-        for start in range(0, len(data), 1 << 20):
+    # A sibling preserves the exact slice and pins its storage between calls.
+    # A read-only view can still alias mutable bytes, so check the exporter.
+    try:
+        snapshot = memoryview(data)
+    except ValueError:
+        return NotImplemented
+    with snapshot as view:
+        if is_view and (type(view.obj) is not bytes or view.ndim != 1 or
+                        view.format not in ("B", "@B") or view.strides != (1,) or view.nbytes < 4 << 20):
+            return NotImplemented
+        # Zero-seed sums can replay if a chunk overflows or monitoring starts.
+        operands = list(params)
+        total = 0
+        for start in range(0, len(view), 1 << 20):
             if _monitored(code):
                 return NotImplemented
             operands[byte_arg] = view[start:start + (1 << 20)]
@@ -78,6 +89,12 @@ def _large_byte_sum(code, compiled, params, byte_arg):
             if part is NotImplemented:
                 return NotImplemented
             total += part
+        if is_view:
+            # Releasing the caller's view during a batch invalidates iteration.
+            try:
+                data.nbytes
+            except ValueError:
+                return NotImplemented
     return total
 
 
@@ -193,7 +210,7 @@ def unproxy(fn):
     return _originals[fn]
 
 
-def _bind(fn, automatic):
+def _bind(fn, automatic, plan=None):
     pair = _bound.get(fn)
     if pair:
         if fn.__code__ is pair[1]:
@@ -201,7 +218,7 @@ def _bind(fn, automatic):
                 _automatic.discard(fn)
             return
         _unbind(fn)
-    compiled = _specialize(fn)
+    compiled = _specialize(fn, plan)
     if compiled is None:
         return
     original = copy_function(fn, fn.__code__)
@@ -248,6 +265,9 @@ def cannotcompile(obj):
 def _discover(frame, event, arg):
     if event != "call" or not _threshold:
         return
+    scope = _scope
+    if scope is not None and frame.f_globals is not scope:
+        return
     code = frame.f_code
     fn = dict.get(frame.f_globals, code.co_name)
     if not isinstance(fn, types.FunctionType) or fn.__code__ is not code:
@@ -256,7 +276,7 @@ def _discover(frame, event, arg):
     if type(module) is str and (module == "psyco" or module.startswith("psyco.")):
         return
     with _binding_lock:
-        if not _threshold or fn.__code__ is not code:
+        if not _threshold or fn.__code__ is not code or (_scope is not None and fn.__globals__ is not _scope):
             return
         pair = _bound.get(fn)
         if pair:
@@ -274,25 +294,43 @@ def _discover(frame, event, arg):
             _bind(fn, automatic=True)
 
 
-def profile(*, threshold=8):
-    global _threshold
+def profile(*, threshold=8, module=None):
+    global _threshold, _scope
     if type(threshold) is not int or threshold < 1:
         raise ValueError("expected a positive threshold")
     if sys.getprofile() not in (None, _discover):
         raise error("another profiler is active")
+    scope = _profile_globals(module)
     with _binding_lock:
         sys.setprofile(_discover)
+        if scope is not _scope:
+            _scope = scope
+            if scope is not None:
+                for fn in list(_automatic):
+                    if fn.__globals__ is not scope:
+                        _unbind(fn)
+            _counts.clear()
         _threshold = threshold
+        if scope is not None:
+            # A profile callback cannot redirect the frame already entered.
+            # Bind known data loops before the script calls them for the first
+            # time. Matching these two templates does not import dis.
+            for fn in tuple(dict.values(scope)):
+                if type(fn) is types.FunctionType and fn.__globals__ is scope and fn not in _bound:
+                    plan = loop_plan(fn.__code__)
+                    if plan in ("filtered_bytes", "grouped_rows"):
+                        _bind(fn, automatic=True, plan=plan)
 
 
-def full():
-    profile(threshold=1)
+def full(*, module=None):
+    profile(threshold=1, module=module)
 
 
 def stop():
-    global _threshold
+    global _threshold, _scope
     with _binding_lock:
         _threshold = 0
+        _scope = None
         if sys.getprofile() is _discover:
             sys.setprofile(None)
         for fn in list(_automatic):

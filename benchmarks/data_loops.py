@@ -37,6 +37,8 @@ def worker(engine, workload, filename):
         psyco.full()
     elif engine == "profile":
         psyco.profile()
+    elif engine == "scoped":
+        psyco.profile(module=__name__)
     prepared = time.perf_counter_ns()
     stream = open(filename, "rb") if workload == "buffer" else open(filename, newline="", encoding="utf-8")
     with stream:
@@ -55,7 +57,7 @@ def worker(engine, workload, filename):
         else:
             result = fn(*args)
         done = time.perf_counter_ns()
-        if engine in ("profile", "full"):
+        if engine in ("profile", "scoped", "full"):
             psyco.stop()
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return result, loaded - start, prepared - before, done - first, rss // 1024 if sys.platform == "darwin" else rss
@@ -73,8 +75,8 @@ def compare(count, repeats, formatted=False):
     if min(count, repeats) < 1:
         raise SystemExit("row and repeat counts must be positive")
     cases = [(engine, work) for work in ("rows", "batches", "buffer")
-             for engine in ("python", "proxy", "profile")]
-    cases.extend((engine, "stream") for engine in ("python", "proxy", "full"))
+             for engine in ("python", "proxy", "profile", "scoped")]
+    cases.extend((engine, "stream") for engine in ("python", "proxy", "full", "profile", "scoped"))
     expected = {}
     measurements = {case: [] for case in cases}
     with tempfile.TemporaryDirectory() as tmp:

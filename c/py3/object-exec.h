@@ -469,7 +469,7 @@ static inline __attribute__((always_inline)) CodeState *object_callee(State *sta
         target->fields = NULL;
         target->nargs = nargs;
     }
-    return cs->selected >= 0 && (cs->selected || state->threshold) ? cs : NULL;
+    return selected_for_call(state, cs, fn->func_globals) ? cs : NULL;
 }
 
 /* The caller has checked that the opcode is +, - or *. Copy the values
@@ -784,11 +784,22 @@ static int run_objects(State *state, ObjectPlan *p, PyThreadState *ts, _PyInterp
     }
     _PyInterpreterFrame *parent = ts->current_frame, *previous = f->previous;
     _PyStackRef *base = _PyFrame_Stackbase(f), *sp = f->stackpointer;
-    if (sp != base ||
-        _Py_atomic_load_uintptr_relaxed(&ts->eval_breaker) != code->_co_instrumentation_version ||
-        _Py_EnterRecursiveCallTstate(ts, " while calling a Python object")) {
-        return PyErr_Occurred() ? -1 : 0;
+    if (sp != base)
+        return 0;
+    uintptr_t breaker = _Py_atomic_load_uintptr_relaxed(&ts->eval_breaker);
+    if (breaker != code->_co_instrumentation_version) {
+        /* A previous monitoring session can leave a fresh code object one
+         * version behind. Synchronize as RESUME would before consuming input. */
+        if ((breaker & _PY_EVAL_EVENTS_MASK) || monitored(ts, code))
+            return 0;
+        if (_Py_Instrument(code, ts->interp) < 0)
+            return -1;
+        if (_Py_atomic_load_uintptr_relaxed(&ts->eval_breaker) != code->_co_instrumentation_version ||
+            monitored(ts, code))
+            return 0;
     }
+    if (_Py_EnterRecursiveCallTstate(ts, " while calling a Python object"))
+        return -1;
     ts->py_recursion_remaining--;
     f->previous = parent;
     ts->current_frame = f;
@@ -1110,8 +1121,8 @@ handle_UPDATE_GLOBAL_FIELD:
             FieldLayout *layout = binding->fields;
             if (!layout || !binding->version || binding->version != fn->func_version ||
                 binding->nargs != 1 || layout->version != method->version || !layout->reader ||
-                ((PyCodeObject *)fn->func_code)->_co_monitoring || binding->state->selected < 0 ||
-                (!binding->state->selected && !state->threshold))
+                ((PyCodeObject *)fn->func_code)->_co_monitoring ||
+                !selected_for_call(state, binding->state, fn->func_globals))
                 goto handle_LOCAL_CALL0;
             PyDictValues *values = (PyDictValues *)((char *)owner + method->values_offset);
             if (values->capacity < layout->required)
@@ -1160,7 +1171,7 @@ handle_UPDATE_GLOBAL_FIELD:
                 if (binding->version && binding->version == fn->func_version && binding->nargs == nargs &&
                     !child->_co_monitoring) {
                     cs = binding->state;
-                    if (cs->selected < 0 || (!cs->selected && !state->threshold))
+                    if (!selected_for_call(state, cs, fn->func_globals))
                         cs = NULL;
                 } else {
                     cs = object_callee(state, ts, binding, fn, child, nargs, 0);

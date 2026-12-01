@@ -67,7 +67,20 @@ assert fast_total(100) == 5050
 specialization for existing references to a function. `psyco.full()` enables
 automatic selection. `psyco.profile(threshold=8)` normally waits for repeated
 calls. On standard CPython 3.15 it can select grouped rows and filtered byte
-buffers on their first large input.
+buffers on their first large input. A matching grouping loop over a row
+iterator such as `csv.reader` can also enter on its first call on this backend.
+
+For a one-shot analysis, use `psyco.profile(module=__name__)` before loading
+the data. Only functions defined in that module participate in automatic
+selection. Imported helpers still run normally. Use `module=globals()` for
+an isolated execution namespace, or pass a loaded module object. The same
+option is available on `psyco.full()`. Changing the scope takes effect on
+subsequent calls. Explicit bindings and proxies stay active across scopes.
+On the public call adapter, define filtered-byte or grouped-row functions
+before enabling a module scope to select those recognized templates on
+their first invocation. Other functions discovered by the profiler can
+specialize on subsequent calls. Use `psyco.proxy(f)` for explicit selection.
+
 `psyco._psyco.native_stats()` reports native compilations and calls.
 
 Psyco handles selected integer operations, comparisons, branches, loops and
@@ -186,7 +199,8 @@ The native path accepts exact bytes and contiguous unsigned-byte views,
 checks the operands once per call, and accumulates in bounded chunks. The
 unfiltered sum uses the existing CPU-dispatched kernel. Unsupported types
 and layouts use Python. On the public-API adapter, filtered and weighted
-zero-seed loops over exact immutable bytes of 4 MiB or more may combine
+zero-seed loops over exact immutable bytes or contiguous unsigned-byte views
+of those bytes can process inputs of 4 MiB or more. They combine
 1 MiB native results as Python integers, checking monitoring between batches.
 A native chunk that overflows can replay the pure loop in Python. On
 standard CPython 3.15, profiled selection can try a short loop on its first large byte buffer (4,096 bytes) or materialized input

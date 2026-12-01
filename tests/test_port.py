@@ -844,6 +844,20 @@ def test_large_immutable_byte_reduction():
     before = psyco._psyco.native_stats()[1]
     assert f(data, 2, 7) == len(data) * 21
     assert psyco._psyco.native_stats()[1] > before
+    view = memoryview(b"prefix" + data + b"suffix")[6:-6]
+    before = psyco._psyco.native_stats()[1]
+    assert f(view, 2, 7) == len(data) * 21
+    assert psyco._psyco.native_stats()[1] > before
+    if not hasattr(psyco._psyco, "_set_compiler"):
+        from psyco.portable_api import _large_byte_sum
+        for unsupported in (memoryview(bytearray(data)).toreadonly(), view[::-1],
+                            view.cast("b"), view.cast("B", (1, len(view)))):
+            assert _large_byte_sum(select.__code__, None, (unsupported, 2, 7), 0) is NotImplemented
+        def release(chunk, minimum, scale):
+            view.release()
+            return len(chunk)
+        assert _large_byte_sum(select.__code__, release, (view, 2, 7), 0) is NotImplemented
+        assert _large_byte_sum(select.__code__, None, (view, 2, 7), 0) is NotImplemented
     # Each partial sum fits int64; the end result needs a Python bigint.
     assert f(data, 2, 1 << 40) == len(data) * 3 * (1 << 40)
 
@@ -1580,6 +1594,75 @@ def auto_marker():
     return __in_psyco__
 
 
+@verify
+def test_module_selection():
+    import types
+
+    first = types.ModuleType("scope_example")
+    second = types.ModuleType("scope_example")
+    # Sharing names and the actual code objects must not share eligibility.
+    code = compile("def marker(): return __in_psyco__\ndef linear(x): return x * 9 + 1", "<scope>", "exec")
+    for mod in (first, second):
+        exec(code, vars(mod))
+    explicit = psyco.proxy(second.marker)
+    try:
+        for mod, other, scope in ((first, second, first), (second, first, vars(second))):
+            psyco.full(module=scope)
+            for _ in range(3):
+                mod.marker()
+                other.marker()
+                assert mod.linear(5) == other.linear(5) == 46
+            assert mod.marker() and not other.marker() and explicit()
+            before = psyco._psyco.native_stats()[1]
+            assert other.linear(5) == 46 and psyco._psyco.native_stats()[1] == before
+            assert mod.linear(5) == 46 and psyco._psyco.native_stats()[1] == before + 1
+        psyco.profile(threshold=1, module=__name__)
+        for _ in range(3):
+            auto_marker()
+        assert auto_marker() and not first.marker() and not second.marker()
+        for bad, error in ((object(), TypeError), ("not_a_loaded_psyco_test_module", ValueError)):
+            try:
+                psyco.full(module=bad)
+            except error:
+                pass
+            else:
+                raise AssertionError(bad)
+            assert auto_marker() and not first.marker()
+        psyco.full()
+        for _ in range(3):
+            first.marker()
+            second.marker()
+        assert first.marker() and second.marker()
+    finally:
+        psyco.stop()
+    assert not first.marker() and not second.marker() and explicit()
+
+
+@verify
+def test_scoped_first_file_loop():
+    import types
+    namespace = {}
+    exec("def filtered(data, minimum, scale):\n"
+         "    total = 0\n    for b in data:\n        if b >= minimum:\n"
+         "            total += b * scale\n    return total", namespace)
+    fn = namespace["filtered"]
+    original = fn.__code__
+    excluded = types.FunctionType(original, {})
+    namespace["imported"] = excluded
+    data = memoryview(bytes([1, 5]) * (1 << 22))[1:-1]
+    psyco.profile(threshold=100000, module=namespace)
+    try:
+        before = psyco._psyco.native_stats()[1]
+        assert fn(data, 2, 3) == ((1 << 22) - 1) * 15
+        assert psyco._psyco.native_stats()[1] > before
+        before = psyco._psyco.native_stats()[1]
+        assert excluded(b"abc", 0, 1) == 294
+        assert psyco._psyco.native_stats()[1] == before
+    finally:
+        psyco.stop()
+    assert fn.__code__ is original
+
+
 def promoted_marker():
     return __in_psyco__
 
@@ -1606,6 +1689,37 @@ def test_stop_and_restart_profiling():
 
 
 if hasattr(psyco._psyco, "_set_compiler"):
+
+    @verify
+    def test_module_selection_on_warm_inlined_calls():
+        outer = {}
+        methods = {}
+        exec("class Box:\n    def product(self): return self.x * self.y", methods)
+        exec("def add(box, rhs): return box.product() + rhs", outer)
+        box = methods["Box"]()
+        box.x, box.y = 371, 175
+        add = outer["add"]
+        counter = psyco._psyco._inlined_arithmetic
+
+        def check(inlined):
+            for _ in range(3):
+                assert add(box, 7) == 64932
+            before = counter()
+            assert add(box, 7) == 64932 and counter() - before == int(inlined)
+
+        psyco.full()
+        try:
+            check(True)
+            psyco.full(module=outer)
+            check(False)
+            psyco.bind(methods["Box"].product)
+            try:
+                check(True)
+            finally:
+                psyco.unbind(methods["Box"].product)
+            check(False)
+        finally:
+            psyco.stop()
 
     @verify
     def test_inline_scalar_method():
@@ -2372,6 +2486,17 @@ if hasattr(psyco._psyco, "_set_compiler"):
                     totals[category] = totals.get(category, 0) + int(amount)
             return totals
 
+        # A stopped monitoring session leaves new code with a stale version.
+        sys.setprofile(lambda *args: None)
+        sys.setprofile(None)
+        cold = types.FunctionType(group.__code__.replace(), globals())
+        psyco.profile(threshold=100000, module=__name__)
+        try:
+            before = psyco._psyco.native_stats()[1]
+            assert cold(csv.reader(["a,ok,2", "a,ok,3"]), "ok") == {"a": 5}
+            assert psyco._psyco.native_stats()[1] == before + 1
+        finally:
+            psyco.stop()
         fast = psyco.proxy(group)
         fast(iter(()), "ok")
         before = psyco._psyco.native_stats()[1]

@@ -37,7 +37,7 @@ typedef struct {
 typedef struct {
     Diagnostics diag;
     Py_ssize_t index;
-    PyObject *compiler, *isinstance_builtin;
+    PyObject *compiler, *isinstance_builtin, *profile_globals;
     unsigned threshold, compiling;
     Py_ssize_t grouped_bytes;
     uint32_t last_numeric_version;
@@ -46,6 +46,15 @@ typedef struct {
 } State;
 /* Each interpreter dictionary owns its module under the same immortal key. */
 static PyObject state_key = _PyObject_HEAD_INIT(&PyBaseObject_Type);
+
+/* Function objects may share their code across different globals dictionaries.
+ * Apply the scope at entry, including calls through an already warmed plan. */
+static inline int selected_for_call(State *s, CodeState *cs, PyObject *globals)
+{
+    if (cs && cs->selected)
+        return cs->selected > 0;
+    return s->threshold && (!s->profile_globals || s->profile_globals == globals);
+}
 
 static void free_code(void *ptr)
 {
@@ -214,7 +223,7 @@ static int large_batch_call(State *s, PyCodeObject *code, _PyInterpreterFrame *f
         return 0;
     PyObject *input = PyStackRef_AsPyObjectBorrow(frame->localsplus[0]);
     if (grouped)
-        return plain_rows(input) && PySequence_Fast_GET_SIZE(input) >= 128;
+        return PyIter_Check(input) || (plain_rows(input) && PySequence_Fast_GET_SIZE(input) >= 128);
     if (PyBytes_CheckExact(input))
         return PyBytes_GET_SIZE(input) >= 4096;
     if (PyMemoryView_Check(input))
@@ -234,14 +243,14 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
     CodeState *cached = NULL;
     if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cached) < 0)
         goto error;
-    if (cached && (cached->selected < 0 || (cached->attempted && !cached->return_op && !cached->program &&
-        !cached->fields && !cached->objects && !cached->method))) {
-        if (s->diag.active && cached->selected >= 0 && (s->threshold || cached->selected) && !s->compiling)
+    if (!selected_for_call(s, cached, frame->f_globals))
+        goto fallback;
+    if (cached && cached->attempted && !cached->return_op && !cached->program &&
+        !cached->fields && !cached->objects && !cached->method) {
+        if (s->diag.active && !s->compiling)
             s->diag.no_plan++;
         goto fallback;
     }
-    if ((!cached || !cached->selected) && !s->threshold)
-        goto fallback;
     if (cached && !cached->selected && cached->retry) {
         if (s->diag.active && !s->compiling)
             s->diag.backoff++;
@@ -307,7 +316,8 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             if (fn->vectorcall == _PyFunction_Vectorcall)
                 PyFunction_SetVectorcall(fn, numeric_vectorcall);
         }
-        if (monitored(ts, code) || (ts->eval_breaker & _PY_EVAL_EVENTS_MASK))
+        if (!selected_for_call(s, cached, frame->f_globals) ||
+            monitored(ts, code) || (ts->eval_breaker & _PY_EVAL_EVENTS_MASK))
             goto fallback;
     }
     PyObject *result = NULL;
@@ -454,7 +464,7 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
         s->last_numeric = cs;
         s->last_numeric_version = code->co_version;
     }
-    if (cs->selected < 0 || (!cs->selected && (!s->threshold || cs->retry)))
+    if (!selected_for_call(s, cs, fn->func_globals) || (!cs->selected && cs->retry))
         goto fallback;
     if (cs->objects) {
         ObjectPlan *plan = cs->objects;
@@ -595,9 +605,16 @@ static PyObject *select_code(PyObject *m, PyObject *args)
     Py_RETURN_NONE;
 }
 
-static PyObject *set_mode(PyObject *m, PyObject *threshold)
+static PyObject *set_mode(PyObject *m, PyObject *args)
 {
     State *s = PyModule_GetState(m);
+    PyObject *threshold, *scope = Py_None;
+    if (!PyArg_ParseTuple(args, "O|O:_mode", &threshold, &scope))
+        return NULL;
+    if (scope != Py_None && !PyDict_Check(scope)) {
+        PyErr_SetString(PyExc_TypeError, "expected a globals dictionary");
+        return NULL;
+    }
     unsigned long n = PyLong_AsUnsignedLong(threshold);
     if (PyErr_Occurred())
         return NULL;
@@ -608,6 +625,7 @@ static PyObject *set_mode(PyObject *m, PyObject *threshold)
     if (n && install_hook() < 0)
         return NULL;
     s->threshold = (unsigned)n;
+    Py_XSETREF(s->profile_globals, n && scope != Py_None ? Py_NewRef(scope) : NULL);
     Py_RETURN_NONE;
 }
 
@@ -706,7 +724,7 @@ static PyObject *code_backend(PyObject *m, PyObject *args)
 static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, NULL},
                                 {"_set_compiler", set_compiler, METH_VARARGS, NULL},
                                 {"_select", select_code, METH_VARARGS, NULL},
-                                {"_mode", set_mode, METH_O, NULL},
+                                {"_mode", set_mode, METH_VARARGS, NULL},
                                 {"native_stats", stats, METH_NOARGS, NULL},
                                 {"cpu_features", simd_info, METH_VARARGS,
                                  "Return usable dispatch features and kernels for an input length."},
@@ -719,6 +737,7 @@ static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, 
 static int traverse(PyObject *m, visitproc visit, void *arg)
 {
     State *s = PyModule_GetState(m);
+    Py_VISIT(s->profile_globals);
     Py_VISIT(s->compiler);
     Py_VISIT(s->isinstance_builtin);
     return 0;
@@ -742,6 +761,7 @@ static int clear(PyObject *m)
                 _PyInterpreterState_SetEvalFrameFunc(ts->interp, _PyEval_EvalFrameDefault);
         }
     }
+    Py_CLEAR(s->profile_globals);
     Py_CLEAR(s->compiler);
     Py_CLEAR(s->isinstance_builtin);
     return 0;

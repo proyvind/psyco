@@ -74,7 +74,12 @@ def worker(engine, task):
         jit.auto()
     elif engine != "python":
         import psyco
-        psyco.full()
+        if engine == "scoped":
+            psyco.profile(module=__name__)
+        elif engine == "profile":
+            psyco.profile()
+        else:
+            psyco.full()
     if task == "startup":
         return 0, []
     if task == "json":

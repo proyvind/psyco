@@ -1,6 +1,6 @@
 """Automatic selection for the CPython 3.15 frame evaluator."""
 
-from . import _psyco
+from . import _profile_globals, _psyco
 from ._loops import _GROUPED, loop_plan
 
 
@@ -19,16 +19,16 @@ class error(Exception):
     """A callable could not be proxied or bound."""
 
 
-def full():
+def full(*, module=None):
     """Try to specialize eligible functions at their first call."""
-    _psyco._mode(1)
+    _psyco._mode(1, _profile_globals(module))
 
 
-def profile(*, threshold=8):
+def profile(*, threshold=8, module=None):
     """Try specialization after repeated calls or on entry to a large recognized loop."""
     if type(threshold) is not int or threshold < 1:
         raise ValueError("threshold must be a positive integer")
-    _psyco._mode(threshold)
+    _psyco._mode(threshold, _profile_globals(module))
 
 
 def stop():
