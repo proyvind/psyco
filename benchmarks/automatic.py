@@ -15,7 +15,8 @@ WORKLOADS = dict(richards=2, deltablue=1, chaos=1, float=1, nbody=1,
                  fannkuch=1, nqueens=1, spectral_norm=1, json_loads=8,
                  pidigits=1, hexiom=1, raytrace=1, unpack_sequence=2048,
                  comprehensions=2, coroutines=1, decimal_pi=1, deepcopy=1,
-                 generators=1, json_dumps=1, meteor_contest=1, regex_effbot=1)
+                 generators=1, json_dumps=1, meteor_contest=1, regex_effbot=1,
+                 pathlib=1, logging=256, xml_etree=1, gc_traversal=1)
 
 
 def instrument(backend, output):
