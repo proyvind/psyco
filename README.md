@@ -137,6 +137,21 @@ For a same-wheel comparison, set `PSYCO_DISABLE_WORD_ISA=1` before starting
 Python to use the baseline scalar instructions. Byte-kernel selection remains
 controlled by `PSYCO_SIMD_MAX_BITS`.
 
+On x86-64, the CPython 3.15 GIL backend uses six integer temporaries for
+straight-line expressions in one argument. With Intel APX and OS-enabled
+extended register state it can use up to 16, enough for the current limit
+of 32 instructions per scalar expression. This keeps deeper additions,
+subtractions and multiplications in registers. Where the CPU also advertises
+APX NDD, `x + constant`, `x - constant`, `x * constant` and their `x op x`
+forms can write directly to a distinct result register. Each arithmetic
+operation still checks signed overflow before continuing.
+`psyco.cpu_features()` reports the active limit in `scalar_int_registers`
+(zero on backends without scalar leaves), and `scalar_int_ndd` reports
+whether three-operand emission is enabled. `PSYCO_DISABLE_WORD_ISA=1`
+also selects the ordinary x86-64 integer path.
+Run `python benchmarks/simd.py --group scalar` to time a simple addition
+and two nested integer expressions on the host CPU.
+
 ## Building distributions
 
 From a clean checkout with a supported Linux interpreter:

@@ -57,7 +57,23 @@ def count_fields(x):
     return (x & 4095).bit_count() + x.bit_length()
 
 
+def scalar_add(x):
+    return x + 37
+
+
+def scalar_depth_6(x):
+    return x * (2 + (x - (3 * (11 - x))))
+
+
+def scalar_depth_16(x):
+    return 17 + x * (13 + x * (11 + x * (7 + x * (5 + x * (3 + x * (2 + x * (1 - x)))))))
+
+
 def workloads(group, sizes):
+    if group == "scalar":
+        for fn in (scalar_add, scalar_depth_6, scalar_depth_16):
+            yield fn.__name__, None, fn, (5,), (5,), 1, 250000
+        return
     if group == "bitops":
         word = -((1 << 49) + 37)
         for name, kernel, fn, args in (
@@ -87,7 +103,7 @@ def workloads(group, sizes):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", choices=("psyco", "previous", "python", "cinderx"), default="psyco")
-    parser.add_argument("--group", choices=("reductions", "bitops"), default="reductions")
+    parser.add_argument("--group", choices=("reductions", "bitops", "scalar"), default="reductions")
     parser.add_argument("--sizes", type=int, nargs="+", default=(32, 128, 512, 4096, 65535))
     parser.add_argument("--repeat", type=int, default=7)
     args = parser.parse_args()
@@ -102,6 +118,9 @@ def main():
     report = dict(engine=args.engine, python=platform.python_version(), machine=platform.machine(),
                   cap=os.environ.get("PSYCO_SIMD_MAX_BITS"),
                   disable_word_isa=os.environ.get("PSYCO_DISABLE_WORD_ISA"), rows=[])
+    if args.group == "scalar" and args.engine == "psyco":
+        info = psyco.cpu_features()
+        report.update(scalar_int_registers=info["scalar_int_registers"], scalar_int_ndd=info["scalar_int_ndd"])
     for name, key, fn, operands, warm, size, calls in workloads(args.group, args.sizes):
         expected = fn(*operands)
         target = psyco.proxy(fn) if args.engine in ("psyco", "previous") else fn
