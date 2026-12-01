@@ -61,7 +61,7 @@ def worker(engine, workload, filename):
     return result, loaded - start, prepared - before, done - first, rss // 1024 if sys.platform == "darwin" else rss
 
 
-def compare(count, repeats):
+def compare(count, repeats, formatted=False):
     import ast
     import json
     import os
@@ -81,7 +81,9 @@ def compare(count, repeats):
         filename = os.path.join(tmp, "transactions.csv")
         with open(filename, "w", encoding="utf-8", newline="") as stream:
             for i in range(count):
-                print(f'group{i % 101},{"skip" if i % 4 == 0 else "paid"},{i % 2001 - 1000}', file=stream)
+                number = i % 2001 - 1000
+                amount = f" {number:+_d} " if formatted else str(number)
+                print(f'group{i % 101},{"skip" if i % 4 == 0 else "paid"},{amount}', file=stream)
         for rep in range(repeats):
             for engine, work in cases[rep % len(cases):] + cases[:rep % len(cases)]:
                 cmd = [sys.executable, *sys.orig_argv[1:sys.orig_argv.index(sys.argv[0])],
@@ -107,5 +109,10 @@ if __name__ == "__main__":
         result = worker(*sys.argv[2:])
         print(repr(result))
     else:
-        compare(int(sys.argv[1]) if len(sys.argv) > 1 else 100000,
-                int(sys.argv[2]) if len(sys.argv) > 2 else 7)
+        import argparse
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("count", type=int, nargs="?", default=100000)
+        parser.add_argument("repeats", type=int, nargs="?", default=7)
+        parser.add_argument("--formatted", action="store_true", help="use signed, padded decimal fields with digit separators")
+        args = parser.parse_args()
+        compare(args.count, args.repeats, args.formatted)

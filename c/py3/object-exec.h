@@ -1544,7 +1544,7 @@ handle_UPDATE_GLOBAL_FIELD:
                 !PyUnicode_CheckExact(fields[2]) || PyStackRef_IsNullOrInt(f->localsplus[1]) ||
                 !PyUnicode_CheckExact(OBJ(f->localsplus[1])))
                 goto leave;
-            int match = PyObject_RichCompareBool(fields[1], OBJ(f->localsplus[1]), Py_EQ);
+            int match = PyUnicode_Equal(fields[1], OBJ(f->localsplus[1]));
             if (match < 0)
                 goto leave;
             if (match) {
@@ -1576,14 +1576,27 @@ handle_UPDATE_GLOBAL_FIELD:
             }
             /* Only exact strings were ever installed here. Replacing the
              * last row cannot execute Python. Keep real locals for __next__. */
+            int move = PyList_CheckExact(row) && PyUnstable_Object_IsUniquelyReferenced(row);
+            _PyStackRef old[3];
             for (int i = 0; i < 3; i++) {
-                _PyStackRef old = f->localsplus[3 + i];
-                f->localsplus[3 + i] = PyStackRef_FromPyObjectNew(fields[i]);
-                PyStackRef_XCLOSE(old);
+                old[i] = f->localsplus[3 + i];
+                f->localsplus[3 + i] = move ? PyStackRef_FromPyObjectSteal(fields[i])
+                                              : PyStackRef_FromPyObjectNew(fields[i]);
+            }
+            /* The sole owner drops the list below. Its three owned entries
+             * now belong to the locals, so list_dealloc has no items to close. */
+            if (move)
+                Py_SET_SIZE(row, 0);
+            if (state->diag.active) {
+                state->diag.stream_rows++;
+                if (move)
+                    state->diag.moved_fields += 3;
             }
             sp--;
             PUBLISH();
             CLOSE(a);
+            for (int i = 0; i < 3; i++)
+                PyStackRef_XCLOSE(old[i]);
             op--; /* FOR_ITER, including its event check */
             DISPATCH();
         }

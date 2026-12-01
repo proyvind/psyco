@@ -23,16 +23,55 @@ static int builtin_int_binding(PyObject *globals, PyObject *builtins)
     return binding == (PyObject *)&PyLong_Type;
 }
 
-/* Plain decimal is the common CSV case. Other spellings, custom conversions
- * and large integers run the original int() at the original bytecode. */
+/* Accept the short ASCII subset of int(text, 10). Long inputs, Unicode
+ * digits and invalid separators resume at the original conversion. */
+static inline int decimal_space(unsigned ch)
+{
+    return ch == ' ' || (ch >= '\t' && ch <= '\r');
+}
+
+static int formatted_decimal(const Py_UCS1 *s, Py_ssize_t n, int64_t *out)
+{
+    if (n > 64)
+        return 0;
+    Py_ssize_t i = 0;
+    while (i < n && decimal_space(s[i]))
+        i++;
+    while (i < n && decimal_space(s[n - 1]))
+        n--;
+    if (i == n)
+        return 0;
+    int negative = s[i] == '-';
+    i += negative || s[i] == '+';
+    if (i == n)
+        return 0;
+    int64_t value = 0;
+    unsigned digits = 0;
+    for (; i < n; i++) {
+        unsigned digit = (unsigned)s[i] - '0';
+        if (digit > 9 || ++digits > 18)
+            return 0;
+        value = 10 * value + digit;
+        if (i + 1 < n && s[i + 1] == '_') {
+            i++;
+            if (i + 1 == n)
+                return 0;
+        }
+    }
+    *out = negative ? -value : value;
+    return 1;
+}
+
 static int decimal_word(PyObject *text, int64_t *out)
 {
     if (!PyUnicode_CheckExact(text) || !PyUnicode_IS_COMPACT_ASCII(text))
         return 0;
     Py_ssize_t n = PyUnicode_GET_LENGTH(text);
-    if (!n || n > 18)
+    if (!n)
         return 0;
     const Py_UCS1 *s = PyUnicode_1BYTE_DATA(text);
+    if (n > 18)
+        return formatted_decimal(s, n, out);
     int negative = s[0] == '-';
     Py_ssize_t i = negative || s[0] == '+';
     if (i == n)
@@ -41,7 +80,7 @@ static int decimal_word(PyObject *text, int64_t *out)
     for (; i < n; i++) {
         unsigned digit = (unsigned)s[i] - '0';
         if (digit > 9)
-            return 0;
+            return formatted_decimal(s, n, out);
         value = 10 * value + digit;
     }
     *out = negative ? -value : value;

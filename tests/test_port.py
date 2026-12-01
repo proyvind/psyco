@@ -768,6 +768,87 @@ def test_composed_byte_reductions():
 
 
 @verify
+def test_mask_predicates_and_match_counts():
+    from psyco.compiler import lower
+
+    def count(data, mask, limit, step):
+        total = 0
+        for b in data:
+            if (b & mask) != limit and b < 240:
+                total -= step
+        return total
+
+    def skip(data, mask):
+        total = 0
+        for b in data:
+            if b & mask:
+                continue
+            total += 1
+        return total
+
+    def masked(data, mask):
+        total = 0
+        for b in data:
+            if 4 <= (b & mask):
+                total -= b & 31
+        return total
+
+    def decrement(data):
+        total = 0
+        for b in data:
+            if not b:
+                total -= 1
+        return total
+
+    def either(data, mask):
+        total = 0
+        for b in data:
+            if b & mask or b < 12:
+                total += 1
+        return total
+
+    assert lower(either.__code__) is None
+    funcs = (count, skip, masked, decrement)
+    fast = [psyco.proxy(fn) for fn in funcs]
+    assert [lower(fn.__code__)[0] for fn in funcs] == ["byte_count", "byte_count", "byte_loop", "byte_count"]
+    for buf in (b"", bytes(range(256)) * 17, memoryview(bytes(range(130)))[1:]):
+        for mask in (0, -1, 17, -(1 << 63)):
+            for limit in (-1, 0, 1, 15, (1 << 63) - 1):
+                args = [(buf, mask, limit, -3), (buf, mask), (buf, mask), (buf,)]
+                for fn, optimized, operands in zip(funcs, fast, args):
+                    before = psyco._psyco.native_stats()[1]
+                    assert optimized(*operands) == fn(*operands)
+                    assert psyco._psyco.native_stats()[1] > before
+
+    seen = []
+    class Mask(int):
+        def __rand__(self, item):
+            seen.append(item)
+            return item & 1
+    assert fast[1](iter((0, 1, 2)), Mask(1)) == 2 and seen == [0, 1, 2]
+    assert fast[0](bytes(range(30)), -1, 1, 1 << 90) == -29 * (1 << 90)
+    assert fast[1]((256, -2, -1), 256) == skip((256, -2, -1), 256)
+
+
+@verify
+def test_large_immutable_byte_reduction():
+    def select(data, minimum, scale):
+        total = 0
+        for b in data:
+            if b >= minimum:
+                total += b * scale
+        return total
+
+    f = psyco.proxy(select)
+    data = bytes([3]) * ((4 << 20) + 1)
+    before = psyco._psyco.native_stats()[1]
+    assert f(data, 2, 7) == len(data) * 21
+    assert psyco._psyco.native_stats()[1] > before
+    # Each partial sum fits int64; the end result needs a Python bigint.
+    assert f(data, 2, 1 << 40) == len(data) * 3 * (1 << 40)
+
+
+@verify
 def test_filtered_scaled_bytes():
     def select(data, minimum, scale):
         total = 0
@@ -2297,6 +2378,38 @@ if hasattr(psyco._psyco, "_set_compiler"):
         assert fast(csv.reader(["a,ok,17", "b,skip,0", "a,ok,-9"]), "ok") == {"a": 8}
         assert psyco._psyco.native_stats()[1] == before + 1
 
+        records = ["a,ok, +1_000 ", "a,ok,-9_01", "z,skip,unused", "z,ok,  +00_2 "]
+        psyco._psyco._diagnostics(True)
+        try:
+            assert fast(csv.reader(records), "ok") == {"a": 99, "z": 2}
+        finally:
+            stats = psyco._psyco._diagnostics(False)
+        assert stats["stream_rows"] == 4 and stats["moved_fields"] == 12
+
+        row = ["a", "ok", "9"]
+        def shared():
+            yield row
+            assert row == ["a", "ok", "9"]
+            row[:] = ["b", "ok", " -2_0 "]
+            yield row
+        psyco._psyco._diagnostics(True)
+        try:
+            assert fast(shared(), "ok") == {"a": 9, "b": -20}
+        finally:
+            stats = psyco._psyco._diagnostics(False)
+        assert row == ["b", "ok", " -2_0 "]
+        assert stats["stream_rows"] == 2 and stats["moved_fields"] == 0
+
+        for amount in ("", "  ", "+_", "_1", "1__0", "9_", "1 2", "1\x1c"):
+            lines = iter([["a", "ok", "2"], ["b", "ok", amount], ["c", "ok", "5"]])
+            try:
+                fast(lines, "ok")
+            except ValueError as exc:
+                assert repr(amount) in str(exc)
+            else:
+                raise AssertionError(amount)
+            assert next(lines) == ["c", "ok", "5"]
+
         # Losing a guard after consuming input must retain the live row and the running totals.
         events = []
         class Amount:
@@ -2309,6 +2422,20 @@ if hasattr(psyco._psyco, "_set_compiler"):
                 yield ["a", "ok", amount]
         assert fast(source(), "ok") == {"a": 17 + 23 + 1000 + 12 + (1 << 83)}
         assert events == [0, 1, "int", 2, 3, 4]
+
+        def finalizers(fn):
+            seen = []
+            class Text(str):
+                def __del__(self):
+                    seen.append(str(self))
+            def rows():
+                yield ["a", "ok", " 1_0 "]
+                yield ["a", "ok", Text("3")]
+                seen.append("next")
+                yield ["b", "ok", "4"]
+            result = fn(rows(), "ok")
+            return result, seen
+        assert finalizers(fast) == finalizers(group) == ({"a": 13, "b": 4}, ["next", "3"])
 
         scope = {"__builtins__": {"int": int}}
         rebound = psyco.proxy(types.FunctionType(group.__code__, scope))
