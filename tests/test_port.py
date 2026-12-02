@@ -2300,6 +2300,57 @@ if hasattr(psyco._psyco, "_set_compiler"):
         assert change(state) is state and seen[-1] is True
 
     @verify
+    def test_slot_selections():
+        from psyco.fields import lower_frame
+
+        class Box:
+            __slots__ = ("x", "y")
+
+        def update(a, b):
+            a.x = a.x if a.x > b.x else b.x
+            a.y = a.y if a.y <= b.y else b.y
+            return a
+
+        assert lower_frame(update.__code__) == ("select_slots", (("x", ">"), ("y", "<=")), True)
+        fast = psyco.proxy(update)
+        a, b = Box(), Box()
+        for x, y in ((1., 2.), (-0., 0.), (float("nan"), 0.), (2., float("nan"))):
+            a.x = a.y = x
+            b.x = b.y = y
+            before = psyco._psyco.native_stats()[1]
+            assert fast(a, b) is a
+            assert a.x is (x if x > y else y) and a.y is (x if x <= y else y)
+            assert psyco._psyco.native_stats()[1] > before
+        a.x, b.x = 1., 4.
+        del b.y
+        try:
+            fast(a, b)
+        except AttributeError:
+            pass
+        else:
+            raise AssertionError("missing slot")
+        assert a.x is b.x  # Python completed this write before reading b.y.
+
+        class Greater(float):
+            def __gt__(self, other):
+                seen.append("compare")
+                return True
+
+        seen = []
+        a.x, b.x, b.y = Greater(1.), 9., 4.
+        fast(a, b)
+        assert seen == ["compare"] and type(a.x) is Greater
+        Box.x = property(lambda obj: 2., lambda obj, value: seen.append(value))
+        fast(a, b)
+        assert seen == ["compare", 2.]
+
+        def changed(a, b):
+            a.x = a.y if a.x > b.x else b.x
+            return a
+
+        assert lower_frame(changed.__code__) is None
+
+    @verify
     def test_argument_field_stores():
         from psyco.fields import lower_frame
         import weakref

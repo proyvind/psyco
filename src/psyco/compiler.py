@@ -1,6 +1,7 @@
 """Lower supported CPython 3 instructions to guarded native operations."""
 
 import dis
+from functools import lru_cache
 
 _BINARY = {
     "+": "add",
@@ -78,6 +79,21 @@ _FLOAT_OPS = {
     "neg": "fneg",
     "fdiv": "fdiv",
 }
+
+
+@lru_cache(maxsize=64)
+def _slot_selection_code(compares, return_self):
+    # The compiler may duplicate a store and return across the final branch.
+    # Ask this interpreter to lower the entire control flow. Only synthetic
+    # identifiers and the four validated comparison operators enter the text.
+    lines = ["def select(a, b):"]
+    for i, op in enumerate(compares):
+        if op not in ("<", "<=", ">", ">="):
+            raise ValueError(op)
+        left, right = f"a.f{i}", f"b.f{i}"
+        lines.append(f"    {left} = {left} if {left} {op} {right} else {right}")
+    lines.append("    return a" if return_self else "    return None")
+    return compile("\n".join(lines), "<psyco slot selection>", "exec").co_consts[0].co_code
 
 
 def _float_plan(ops, constants):
