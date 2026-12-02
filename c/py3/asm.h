@@ -47,6 +47,12 @@ FRAG(add,BINARY("add") GUARD("jno") INTEGER);
 FRAG(sub,BINARY("sub") GUARD("jno") INTEGER);
 FRAG(mul,POP "imul -16(%rsi),%rax\n" GUARD("jno") "mov %rax,-16(%rsi)\n" INTEGER);
 #define FLOAT_OP(n,op) FRAG(n,"sub $16,%rsi\nmovsd -16(%rsi),%xmm0\n" op " (%rsi),%xmm0\nmovsd %xmm0,-16(%rsi)\n" INTEGER)
+/* Integers in [-2**53, 2**53) convert exactly. Outside that range
+ * replay with CPython so division retains its bigint rounding semantics. */
+#define TO_DOUBLE(n,slot) FRAG(n,"mov " slot "(%rsi),%rax\nmov %rax,%r8\nsar $53,%r8\n" \
+    "inc %r8\ncmp $1,%r8\n" GUARD("jbe") "cvtsi2sdq %rax,%xmm0\nmovsd %xmm0," slot "(%rsi)\n")
+TO_DOUBLE(float_top,"-16"); TO_DOUBLE(float_left,"-32");
+#undef TO_DOUBLE
 FLOAT_OP(fadd,"addsd"); FLOAT_OP(fsub,"subsd"); FLOAT_OP(fmul,"mulsd");
 FRAG(fdiv,"mov -16(%rsi),%r8\nshl $1,%r8\n" GUARD("jnz") "sub $16,%rsi\nmovsd -16(%rsi),%xmm0\ndivsd (%rsi),%xmm0\nmovsd %xmm0,-16(%rsi)\n" INTEGER);
 FRAG(fneg,"btcq $63,-16(%rsi)\n" INTEGER);
@@ -115,6 +121,10 @@ FRAG(add,BINARY "adds x10,x10,x9\n" GUARD("vc") INTEGER);
 FRAG(sub,BINARY "subs x10,x10,x9\n" GUARD("vc") INTEGER);
 FRAG(mul,BINARY "smulh x11,x10,x9\nmul x10,x10,x9\ncmp x11,x10,asr #63\n" GUARD("eq") INTEGER);
 #define FLOAT_OP(n,op) FRAG(n,"ldr d0,[x1,#-16]!\nldr d1,[x1,#-16]\n" op " d0,d1,d0\nstr d0,[x1,#-16]\nstr xzr,[x1,#-8]")
+#define TO_DOUBLE(n,slot) FRAG(n,"ldr x8,[x1,#" slot "]\nasr x9,x8,#53\nadd x9,x9,#1\n" \
+    "cmp x9,#1\n" GUARD("ls") "scvtf d0,x8\nstr d0,[x1,#" slot "]")
+TO_DOUBLE(float_top,"-16"); TO_DOUBLE(float_left,"-32");
+#undef TO_DOUBLE
 FLOAT_OP(fadd,"fadd"); FLOAT_OP(fsub,"fsub"); FLOAT_OP(fmul,"fmul");
 FRAG(fdiv,"ldr x8,[x1,#-16]\nands x8,x8,#0x7fffffffffffffff\n" GUARD("ne") "ldr d0,[x1,#-16]!\nldr d1,[x1,#-16]\nfdiv d0,d1,d0\nstr d0,[x1,#-16]\nstr xzr,[x1,#-8]");
 FRAG(fneg,"ldr d0,[x1,#-16]\nfneg d0,d0\nstr d0,[x1,#-16]\nstr xzr,[x1,#-8]");

@@ -6,6 +6,7 @@ _BINARY = {
     "+": "add",
     "-": "sub",
     "*": "mul",
+    "//": "floordiv",
     "/": "fdiv",
     "&": "bitand",
     "|": "bitor",
@@ -52,6 +53,7 @@ for _name, _op in (
     ("SUBTRACT", "sub"),
     ("MULTIPLY", "mul"),
     ("TRUE_DIVIDE", "fdiv"),
+    ("FLOOR_DIVIDE", "floordiv"),
     ("AND", "bitand"),
     ("OR", "bitor"),
     ("XOR", "bitxor"),
@@ -110,6 +112,43 @@ def _float_variant_with_int_constants(ops, constants, nargs):
     if stack == [True]:
         return _float_plan(ops, tuple(map(float, constants)))
     return None
+
+
+def _mixed_plan(ops, constants, nargs):
+    """Keep integral subexpressions exact until Python promotes them."""
+    if len(ops) > 64 or ops[-1:] != [("ret", 0)]:
+        return None
+    stack = []
+    local_float = dict.fromkeys(range(nargs), False)
+    result = []
+    for op, arg in ops[:-1]:
+        if op == "load" and arg in local_float:
+            stack.append(local_float[arg])
+        elif op == "constant":
+            stack.append(type(constants[arg]) is float)
+        elif op == "store" and stack:
+            local_float[arg] = stack.pop()
+        elif op == "neg" and stack:
+            op = "fneg" if stack[-1] else op
+        elif op in ("add", "sub", "mul", "fdiv", "rshift") and len(stack) >= 2:
+            right = stack.pop()
+            left = stack[-1]
+            if left or right or op == "fdiv":
+                if op == "rshift":
+                    return None
+                if not left:
+                    result.append(("float_left", 0))
+                if not right:
+                    result.append(("float_top", 0))
+                op = _FLOAT_OPS[op]
+                stack[-1] = True
+        else:
+            return None
+        result.append((op, arg))
+    if stack != [True]:
+        return None
+    result.append(("ret", 0))
+    return result, constants, "mixed"
 
 
 def _store_local(ops, constants, index, block_start):
@@ -226,11 +265,10 @@ def _lower(code, match_reduction):
             "LOAD_CONST_IMMORTAL",
             "RETURN_CONST",
         ):
-            if allow_float and type(value) is float:
+            if type(value) is float:
                 allow_int = False
             elif (
-                allow_int
-                and type(value) in (int, bool)
+                type(value) in (int, bool)
                 and -(1 << 63) <= value < (1 << 63)
             ):
                 allow_float = False
@@ -258,9 +296,19 @@ def _lower(code, match_reduction):
             if binary is None:
                 return None
             if binary == "fdiv":
-                if not allow_float:
-                    return None
                 allow_int = False
+            elif binary == "floordiv":
+                # A positive power of two rounds toward minus infinity under
+                # arithmetic shift, including when the dividend is negative.
+                if len(ops) <= block_start or ops[-1][0] != "constant":
+                    return None
+                slot = ops[-1][1]
+                divisor = constants[slot]
+                if type(divisor) is not int or divisor <= 0 or divisor & (divisor - 1):
+                    return None
+                constants[slot] = divisor.bit_length() - 1
+                binary = "rshift"
+                allow_float = False
             if binary == "bitand" and len(ops) - block_start >= 3:
                 # Fuse only within one basic block and only repeated loads
                 # of the very same local, whose type the native entry guards.
@@ -317,6 +365,8 @@ def _lower(code, match_reduction):
     floats = _float_plan(ops, constants) if allow_float else None
     if integers and not allow_float:
         floats = _float_variant_with_int_constants(ops, constants, code.co_argcount + code.co_kwonlyargcount)
+    if not allow_int:
+        integers = _mixed_plan(ops, constants, code.co_argcount + code.co_kwonlyargcount)
     if integers is None and floats is None:
         return None
     return integers, floats

@@ -85,8 +85,8 @@ def test_numeric_plans():
     for fn, integer_op, float_op in (
         (lambda x, y: x - y, "sub", "fsub"),
         (lambda x: x + 1, "add", "fadd"),
-        (lambda x: x + 1.0, None, "fadd"),
-        (lambda x, y: x / y, None, "fdiv"),
+        (lambda x: x + 1.0, "fadd", "fadd"),
+        (lambda x, y: x / y, "fdiv", "fdiv"),
         (lambda x, y: x ^ y, "bitxor", None),
     ):
         plans = lower(fn.__code__)
@@ -98,7 +98,38 @@ def test_numeric_plans():
                 assert (op, 0) in plan[0]
 
     for fn in (lambda x: (x + 1) + 0.5, lambda x: (x + 0.5) + 1, lambda x: x / 2):
-        assert lower(fn.__code__) is None
+        assert lower(fn.__code__)[0][2] == "mixed"
+
+
+@verify
+def test_mixed_numeric_expressions():
+    import struct
+
+    def quotient(i, j):
+        return 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1)
+
+    def mixed(x, y):
+        t = x // 8
+        return (t - 0.5) * y / (2 + x)
+
+    for fn in (quotient, mixed, lambda a, b: a / b):
+        fast = psyco.proxy(fn)
+        for x, y in ((7, 3), (-9, 4), (False, True), (2**53 + 1, 7),
+                     (2**101, -3), (0.25, 1), (0, -2), (1, 0), (-1, 1), (-2, 9)):
+            try:
+                expected = fn(x, y)
+            except ZeroDivisionError as expected_error:
+                try:
+                    fast(x, y)
+                except ZeroDivisionError as actual:
+                    assert actual.args == expected_error.args
+                else:
+                    raise AssertionError("missing ZeroDivisionError")
+                continue
+            before = psyco._psyco.native_stats()[1]
+            assert struct.pack("d", fast(x, y)) == struct.pack("d", expected)
+            if x == 7:
+                assert psyco._psyco.native_stats()[1] > before
 
 
 @verify
@@ -2267,6 +2298,60 @@ if hasattr(psyco._psyco, "_set_compiler"):
 
         state.a, state.b = False, Previous()
         assert change(state) is state and seen[-1] is True
+
+    @verify
+    def test_argument_field_stores():
+        from psyco.fields import lower_frame
+        import weakref
+
+        def assign(obj, a, b):
+            obj.second = b
+            obj.first = a
+            return obj
+
+        class Record:
+            pass
+
+        plan = lower_frame(assign.__code__)
+        assert plan == ("write_arguments", (("second", 2), ("first", 1)), True)
+        fast = psyco.proxy(assign)
+        a, b = Record(), Record()
+        seed = assign(Record(), a, b)
+        obj = Record()
+        before = psyco._psyco.native_stats()[1]
+        assert fast(obj, a, b) is obj and obj.first is a and obj.second is b
+        assert psyco._psyco.native_stats()[1] > before
+        assert list(vars(obj)) == ["second", "first"]
+        ref = weakref.ref(a)
+        del a, seed
+        assert ref() is obj.first
+        observed = []
+
+        class Previous:
+            def __del__(self):
+                observed.append(obj.second)
+
+        obj.first = Previous()
+        assert ref() is None
+        assert fast(obj, None, 123) is obj and observed == [123]
+
+        def reject(obj, value):
+            observed.append((obj.second, value))
+            raise ValueError("setter")
+
+        Record.first = property(None, reject)
+        try:
+            fast(obj, 45, 67)
+        except ValueError as err:
+            assert err.args == ("setter",)
+        else:
+            raise AssertionError("missing setter exception")
+        assert observed == [123, (67, 45)]
+
+        def duplicate(obj, a, b):
+            obj.first = a
+            obj.first = b
+        assert lower_frame(duplicate.__code__) is None
 
     @verify
     def test_polymorphic_predicate_sites():

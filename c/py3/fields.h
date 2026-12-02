@@ -1,6 +1,7 @@
 /* Guarded object operations for the CPython 3.15 GIL frame ABI. */
 #include "internal/pycore_dict.h"
 
+enum { WRITE_CONSTANTS = 1, WRITE_ARGUMENTS };
 enum { MAX_FIELDS = 8, FIELD_CACHE_SIZE = 4 };
 enum { FIELD_NEGATE = 1, FIELD_RETURN_TRUE = 2, FIELD_RETURN_FALSE = 4 };
 
@@ -44,7 +45,8 @@ static FieldPlan *compile_fields(PyCodeObject *code, PyObject *plan)
     if (!PyArg_ParseTuple(plan, "sO!O", &kind, &PyTuple_Type, &terms, &ret))
         return NULL;
     Py_ssize_t count = PyTuple_GET_SIZE(terms);
-    int writes = strcmp(kind, "write_fields") == 0;
+    int writes = strcmp(kind, "write_fields") == 0 ? WRITE_CONSTANTS :
+                 strcmp(kind, "write_arguments") == 0 ? WRITE_ARGUMENTS : 0;
     int indexed = strcmp(kind, "index_field") == 0;
     if ((!writes && !indexed && strcmp(kind, "read_fields")) || count < 1 || count > MAX_FIELDS ||
         (writes && !PyBool_Check(ret)) || (!writes && !indexed && ret != Py_None))
@@ -73,7 +75,18 @@ static FieldPlan *compile_fields(PyCodeObject *code, PyObject *plan)
             !PyUnicode_CheckExact(PyTuple_GET_ITEM(term, 0)))
             goto reject;
         PyObject *action = PyTuple_GET_ITEM(term, 1);
-        if (writes) {
+        if (writes == WRITE_ARGUMENTS) {
+            if (!PyLong_CheckExact(action))
+                goto reject;
+            long index = PyLong_AsLong(action);
+            if (index < 0 || index > 15 || index >= code->co_argcount + code->co_kwonlyargcount)
+                goto reject;
+            for (int j = 0; j < i; j++)
+                if (PyObject_RichCompareBool(PyTuple_GET_ITEM(term, 0),
+                        PyTuple_GET_ITEM(PyTuple_GET_ITEM(terms, j), 0), Py_EQ) != 0)
+                    goto reject;
+            p->action.flags[i] = (unsigned char)index;
+        } else if (writes) {
             if (action != Py_None && !PyBool_Check(action))
                 goto reject;
             p->action.values[i] = action;
@@ -150,7 +163,7 @@ static FieldLayout *resolve_fields(FieldPlan *p, PyTypeObject *type)
 /* A hit returns a borrowed reference held by the receiver, its fields,
  * or its indexed container. The caller acquires it only if it escapes. */
 static inline PyObject *run_resolved_fields(FieldPlan *p, PyObject *obj, PyDictValues *values,
-                                            const FieldLayout *layout)
+                                            const FieldLayout *layout, const _PyStackRef *locals)
 {
     if (p->writes) {
         if (_PyObject_GetManagedDict(obj))
@@ -163,12 +176,20 @@ static inline PyObject *run_resolved_fields(FieldPlan *p, PyObject *obj, PyDictV
             if (old && old != Py_None && old != Py_True && old != Py_False)
                 return NULL;
         }
+        if (p->writes == WRITE_ARGUMENTS) {
+            for (int i = 0; i < p->count; i++)
+                if (PyStackRef_IsNullOrInt(locals[p->action.flags[i]]))
+                    return NULL;
+        }
         for (int i = 0; i < p->count; i++) {
             int k = layout->indices[i];
             if (!values->values[k])
                 _PyDictValues_AddToInsertionOrder(values, k);
-            /* The old and new values were restricted to immortal singletons. */
-            values->values[k] = p->action.values[i];
+            /* Old values are absent or immortal. The argument frame owns
+             * every source and destinations in this plan are distinct. */
+            values->values[k] = p->writes == WRITE_ARGUMENTS
+                                    ? Py_NewRef(PyStackRef_AsPyObjectBorrow(locals[p->action.flags[i]]))
+                                    : p->action.values[i];
         }
         return p->return_self ? obj : Py_None;
     }
@@ -256,5 +277,5 @@ static PyObject *run_fields(FieldPlan *p, PyObject *globals, const _PyStackRef *
         PyObject *item = PyList_CheckExact(seq) ? PyList_GET_ITEM(seq, index) : PyTuple_GET_ITEM(seq, index);
         return item == Py_None && p->guard_none ? NULL : item;
     }
-    return run_resolved_fields(p, obj, values, layout);
+    return run_resolved_fields(p, obj, values, layout, locals);
 }

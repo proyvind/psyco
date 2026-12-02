@@ -1229,7 +1229,7 @@ handle_UPDATE_GLOBAL_FIELD:
                     } else if (binding->fields && binding->fields->version == target->version) {
                         PyDictValues *values = (PyDictValues *)((char *)owner + target->values_offset);
                         value = binding->fields->required <= values->capacity
-                                    ? run_resolved_fields(cs->fields, owner, values, binding->fields)
+                                    ? run_resolved_fields(cs->fields, owner, values, binding->fields, args)
                                     : NULL;
                     } else {
                         value = run_fields(cs->fields, fn->func_globals, args);
