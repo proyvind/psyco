@@ -331,6 +331,13 @@ wheels from the same source archive on the desired targets. To test an
 installed distribution, run `python tests/test_port.py` from the checkout
 with the interpreter that installed it.
 
+GitHub Actions checks the source distribution and builds and tests manylinux
+wheels for x86-64 and AArch64. Other supported Linux architectures can build
+from the source distribution. The `publish-pypi.yml` workflow publishes only
+from matching `v<version>` tags pushed to this repository, using PyPI Trusted
+Publishing and the `pypi` environment. Pull requests and manual checks build
+artifacts without uploading to PyPI.
+
 To inspect Richards coverage on standard CPython 3.15, install Psyco and
 `pyperformance==1.14.0` and run
 `python benchmarks/compare_cinderx.py --coverage coverage.csv`. The CSV compares
