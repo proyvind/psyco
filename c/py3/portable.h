@@ -88,6 +88,17 @@ CHECKED(sub) CHECKED(mul)
         return 1;                                                                                  \
     }
         CMP(eq, ==) CMP(ne, !=) CMP(lt, <) CMP(le, <=) CMP(gt, >) CMP(ge, >=)
+static inline int exact_double_slot(Slot *slot)
+{
+    if (slot->value < -(INT64_C(1) << 53) || slot->value >= (INT64_C(1) << 53))
+        return 0;
+    double value = (double)slot->value;
+    memcpy(&slot->value, &value, sizeof(value));
+    return 1;
+}
+HELPER(float_top) { return exact_double_slot(m->top - 1); }
+HELPER(float_left) { return exact_double_slot(m->top - 2); }
+
 #define FLOAT_OP(n, op)                                                                            \
     HELPER(n)                                                                                      \
     {                                                                                              \

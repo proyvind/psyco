@@ -75,6 +75,43 @@ def _writes(ops):
     return None
 
 
+def _slot_selection(code, ops):
+    from .compiler import _slot_selection_code
+
+    compares = tuple(op.argval for op in ops if op.opname == "COMPARE_OP")
+    if not 1 <= len(compares) == len(code.co_names) <= 8:
+        return None
+    if any(op not in ("<", "<=", ">", ">=") for op in compares):
+        return None
+    ret = ops[-2]
+    return_self = _receiver(ret)
+    if not return_self and (ret.opname != "LOAD_COMMON_CONSTANT" or ret.argval is not None):
+        return None
+    if code.co_code != _slot_selection_code(compares, return_self):
+        return None
+    return "select_slots", tuple(zip(code.co_names, compares)), return_self
+
+
+def _argument_writes(ops, nargs):
+    # In 3.15 two borrowed loads occupy a single word.
+    if not 4 <= len(ops) <= 18 or len(ops) % 2:
+        return None
+    fields = []
+    for load, store in zip(ops[:-2:2], ops[1:-2:2]):
+        if (load.opname != "LOAD_FAST_BORROW_LOAD_FAST_BORROW" or load.arg & 15
+                or load.arg >> 4 >= nargs or store.opname != "STORE_ATTR"):
+            return None
+        fields.append((store.argval, load.arg >> 4))
+    if len({name for name, _ in fields}) != len(fields):
+        return None
+    ret = ops[-2]
+    if _receiver(ret):
+        return "write_arguments", tuple(fields), True
+    if ret.opname == "LOAD_COMMON_CONSTANT" and ret.argval is None:
+        return "write_arguments", tuple(fields), False
+    return None
+
+
 def _indexed(ops, nargs):
     # Compile the successful path of global.field[arg]. An optional None
     # branch can contain arbitrary Python: its first instruction is never
@@ -118,12 +155,20 @@ def lower_frame(code):
         if first in _FAST and body[6] == opmap["LOAD_ATTR"]:
             if body[7] & 1:
                 return "method_prefix"
-            if arg or len(body) <= _AFTER_ATTR or body[_AFTER_ATTR] not in _READ_TAILS:
+            if arg or len(body) <= _AFTER_ATTR:
                 return None
+            if body[_AFTER_ATTR] not in _READ_TAILS:
+                if (code.co_argcount < 2 or len(body) <= _AFTER_ATTR + 2
+                        or body[_AFTER_ATTR] not in _FAST or body[_AFTER_ATTR + 1] != 1
+                        or body[_AFTER_ATTR + 2] != opmap["LOAD_ATTR"]):
+                    return None
             if (body[0] == opmap["RESUME"] and body[1] == 0 and code.co_flags & 1
                     and not code.co_exceptiontable and len(body) == _AFTER_ATTR + 2
                     and body[_AFTER_ATTR] == opmap["RETURN_VALUE"] and body[7] >> 1 < len(names)):
                 return "read_fields", ((names[body[7] >> 1], 0),), None
+        elif first == opmap["LOAD_FAST_BORROW_LOAD_FAST_BORROW"]:
+            if arg & 15 or body[6] != opmap["STORE_ATTR"]:
+                return None
         elif first not in (opmap["LOAD_COMMON_CONSTANT"], opmap["LOAD_GLOBAL"], opmap["EXTENDED_ARG"], opmap["NOP"], opmap["NOT_TAKEN"]):
             return None
     import dis
@@ -142,4 +187,10 @@ def lower_frame(code):
         return None
     if ops[0].opname == "LOAD_GLOBAL":
         return _indexed(ops, code.co_argcount + code.co_kwonlyargcount)
-    return _reads(ops) if _receiver(ops[0]) else _writes(ops)
+    if ops[0].opname == "LOAD_FAST_BORROW_LOAD_FAST_BORROW":
+        return _argument_writes(ops, code.co_argcount + code.co_kwonlyargcount)
+    if _receiver(ops[0]):
+        if len(ops) > 5 and ops[2].opname in ("LOAD_FAST", "LOAD_FAST_BORROW"):
+            return _slot_selection(code, ops)
+        return _reads(ops)
+    return _writes(ops)

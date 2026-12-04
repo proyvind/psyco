@@ -1,6 +1,7 @@
 /* Guarded object operations for the CPython 3.15 GIL frame ABI. */
 #include "internal/pycore_dict.h"
 
+enum { WRITE_CONSTANTS = 1, WRITE_ARGUMENTS, SELECT_SLOTS };
 enum { MAX_FIELDS = 8, FIELD_CACHE_SIZE = 4 };
 enum { FIELD_NEGATE = 1, FIELD_RETURN_TRUE = 2, FIELD_RETURN_FALSE = 4 };
 
@@ -24,6 +25,8 @@ typedef struct {
 #if INLINE_NATIVE
     unsigned readers_emitted;
 #endif
+    uint32_t slot_version;
+    Py_ssize_t slot_offsets[MAX_FIELDS];
     uint32_t global_version;
     Py_ssize_t global_index;
     FieldLayout layouts[FIELD_CACHE_SIZE];
@@ -44,7 +47,9 @@ static FieldPlan *compile_fields(PyCodeObject *code, PyObject *plan)
     if (!PyArg_ParseTuple(plan, "sO!O", &kind, &PyTuple_Type, &terms, &ret))
         return NULL;
     Py_ssize_t count = PyTuple_GET_SIZE(terms);
-    int writes = strcmp(kind, "write_fields") == 0;
+    int writes = strcmp(kind, "write_fields") == 0 ? WRITE_CONSTANTS :
+                 strcmp(kind, "write_arguments") == 0 ? WRITE_ARGUMENTS :
+                 strcmp(kind, "select_slots") == 0 ? SELECT_SLOTS : 0;
     int indexed = strcmp(kind, "index_field") == 0;
     if ((!writes && !indexed && strcmp(kind, "read_fields")) || count < 1 || count > MAX_FIELDS ||
         (writes && !PyBool_Check(ret)) || (!writes && !indexed && ret != Py_None))
@@ -73,7 +78,29 @@ static FieldPlan *compile_fields(PyCodeObject *code, PyObject *plan)
             !PyUnicode_CheckExact(PyTuple_GET_ITEM(term, 0)))
             goto reject;
         PyObject *action = PyTuple_GET_ITEM(term, 1);
-        if (writes) {
+        if (writes == SELECT_SLOTS) {
+            if (code->co_argcount < 2 || !PyUnicode_CheckExact(action))
+                goto reject;
+            const char *cmp = PyUnicode_AsUTF8(action);
+            if (!cmp)
+                goto reject;
+            if (!strcmp(cmp, "<")) p->action.flags[i] = Py_LT;
+            else if (!strcmp(cmp, "<=")) p->action.flags[i] = Py_LE;
+            else if (!strcmp(cmp, ">")) p->action.flags[i] = Py_GT;
+            else if (!strcmp(cmp, ">=")) p->action.flags[i] = Py_GE;
+            else goto reject;
+        } else if (writes == WRITE_ARGUMENTS) {
+            if (!PyLong_CheckExact(action))
+                goto reject;
+            long index = PyLong_AsLong(action);
+            if (index < 0 || index > 15 || index >= code->co_argcount + code->co_kwonlyargcount)
+                goto reject;
+            for (int j = 0; j < i; j++)
+                if (PyObject_RichCompareBool(PyTuple_GET_ITEM(term, 0),
+                        PyTuple_GET_ITEM(PyTuple_GET_ITEM(terms, j), 0), Py_EQ) != 0)
+                    goto reject;
+            p->action.flags[i] = (unsigned char)index;
+        } else if (writes) {
             if (action != Py_None && !PyBool_Check(action))
                 goto reject;
             p->action.values[i] = action;
@@ -150,7 +177,7 @@ static FieldLayout *resolve_fields(FieldPlan *p, PyTypeObject *type)
 /* A hit returns a borrowed reference held by the receiver, its fields,
  * or its indexed container. The caller acquires it only if it escapes. */
 static inline PyObject *run_resolved_fields(FieldPlan *p, PyObject *obj, PyDictValues *values,
-                                            const FieldLayout *layout)
+                                            const FieldLayout *layout, const _PyStackRef *locals)
 {
     if (p->writes) {
         if (_PyObject_GetManagedDict(obj))
@@ -163,12 +190,20 @@ static inline PyObject *run_resolved_fields(FieldPlan *p, PyObject *obj, PyDictV
             if (old && old != Py_None && old != Py_True && old != Py_False)
                 return NULL;
         }
+        if (p->writes == WRITE_ARGUMENTS) {
+            for (int i = 0; i < p->count; i++)
+                if (PyStackRef_IsNullOrInt(locals[p->action.flags[i]]))
+                    return NULL;
+        }
         for (int i = 0; i < p->count; i++) {
             int k = layout->indices[i];
             if (!values->values[k])
                 _PyDictValues_AddToInsertionOrder(values, k);
-            /* The old and new values were restricted to immortal singletons. */
-            values->values[k] = p->action.values[i];
+            /* Old values are absent or immortal. The argument frame owns
+             * every source and destinations in this plan are distinct. */
+            values->values[k] = p->writes == WRITE_ARGUMENTS
+                                    ? Py_NewRef(PyStackRef_AsPyObjectBorrow(locals[p->action.flags[i]]))
+                                    : p->action.values[i];
         }
         return p->return_self ? obj : Py_None;
     }
@@ -189,6 +224,66 @@ static inline PyObject *run_resolved_fields(FieldPlan *p, PyObject *obj, PyDictV
             return truth ? Py_True : Py_False;
     }
     return NULL;
+}
+
+/* Only exact floats and ordinary writable Python slots can take this path.
+ * The comparison selects an original object, including on ties and NaNs. */
+static Py_ssize_t plain_slot_offset(PyObject *owner, PyObject *descr)
+{
+    PyTypeObject *type = Py_TYPE(owner);
+    PyMemberDef *member = Py_IS_TYPE(descr, &PyMemberDescr_Type) ?
+                          ((PyMemberDescrObject *)descr)->d_member : NULL;
+    if (!member || !PyObject_TypeCheck(owner, PyDescr_TYPE(descr)) ||
+        member->type != Py_T_OBJECT_EX || member->flags ||
+        member->offset < (Py_ssize_t)sizeof(PyObject) ||
+        member->offset > type->tp_basicsize - (Py_ssize_t)sizeof(PyObject *) ||
+        member->offset % _Alignof(PyObject *))
+        return -1;
+    return member->offset;
+}
+
+static PyObject *select_slots(FieldPlan *p, PyObject *owner, PyObject *other)
+{
+    PyTypeObject *type = Py_TYPE(owner);
+    if (type != Py_TYPE(other))
+        return NULL;
+    if (!p->slot_version || p->slot_version != type->tp_version_tag) {
+        p->slot_version = 0;
+        if (!PyType_HasFeature(type, Py_TPFLAGS_HEAPTYPE) ||
+            type->tp_getattro != PyObject_GenericGetAttr || type->tp_setattro != PyObject_GenericSetAttr)
+            return NULL;
+        unsigned version = 0;
+        for (int i = 0; i < p->count; i++) {
+            PyObject *name = PyTuple_GET_ITEM(PyTuple_GET_ITEM(p->terms, i), 0);
+            PyObject *descr = _PyType_LookupRefAndVersion(type, name, &version);
+            if (!descr)
+                return NULL;
+            Py_ssize_t offset = plain_slot_offset(owner, descr);
+            Py_DECREF(descr);
+            if (offset < 0 || !version)
+                return NULL;
+            p->slot_offsets[i] = offset;
+        }
+        p->slot_version = version;
+    }
+    for (int i = 0; i < p->count; i++) {
+        Py_ssize_t offset = p->slot_offsets[i];
+        PyObject *x = *(PyObject **)((char *)owner + offset);
+        PyObject *y = *(PyObject **)((char *)other + offset);
+        if (!x || !y || !PyFloat_CheckExact(x) || !PyFloat_CheckExact(y))
+            return NULL;
+    }
+    for (int i = 0; i < p->count; i++) {
+        Py_ssize_t offset = p->slot_offsets[i];
+        PyObject **slot = (PyObject **)((char *)owner + offset);
+        PyObject *right = *(PyObject **)((char *)other + offset);
+        double x = PyFloat_AS_DOUBLE(*slot), y = PyFloat_AS_DOUBLE(right);
+        int op = p->action.flags[i];
+        int keep = op == Py_LT ? x < y : op == Py_LE ? x <= y : op == Py_GT ? x > y : x >= y;
+        if (!keep && *slot != right)
+            Py_SETREF(*slot, Py_NewRef(right));
+    }
+    return p->return_self ? owner : Py_None;
 }
 
 /* The GIL protects the layout and the inline values for this entire call.
@@ -220,6 +315,10 @@ static PyObject *run_fields(FieldPlan *p, PyObject *globals, const _PyStackRef *
         if (PyStackRef_IsNullOrInt(ref))
             return NULL;
         obj = PyStackRef_AsPyObjectBorrow(ref);
+    }
+    if (p->writes == SELECT_SLOTS) {
+        _PyStackRef ref = locals[1];
+        return PyStackRef_IsNullOrInt(ref) ? NULL : select_slots(p, obj, PyStackRef_AsPyObjectBorrow(ref));
     }
     PyTypeObject *type = Py_TYPE(obj);
     unsigned int version = type->tp_version_tag;
@@ -256,5 +355,5 @@ static PyObject *run_fields(FieldPlan *p, PyObject *globals, const _PyStackRef *
         PyObject *item = PyList_CheckExact(seq) ? PyList_GET_ITEM(seq, index) : PyTuple_GET_ITEM(seq, index);
         return item == Py_None && p->guard_none ? NULL : item;
     }
-    return run_resolved_fields(p, obj, values, layout);
+    return run_resolved_fields(p, obj, values, layout, locals);
 }
