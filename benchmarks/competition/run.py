@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import random
+import resource
 import signal
 import subprocess
 import tempfile
@@ -30,6 +31,8 @@ def prepare(workspace):
 
 def execute(command, env, workspace, cpu, timeout):
     start = time.monotonic()
+    usage_before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    timed_out = False
     with tempfile.TemporaryFile(mode='w+') as output, tempfile.TemporaryFile(mode='w+') as errors:
         process = subprocess.Popen(['taskset', '-c', str(cpu), *command],
                                    cwd=workspace, env=env, stdout=output,
@@ -37,6 +40,7 @@ def execute(command, env, workspace, cpu, timeout):
         peak = 0
         while process.poll() is None:
             if time.monotonic() - start > timeout:
+                timed_out = True
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
                 break
@@ -48,11 +52,14 @@ def execute(command, env, workspace, cpu, timeout):
                 pass
             time.sleep(0.025)
         elapsed = time.monotonic() - start
+        usage_after = resource.getrusage(resource.RUSAGE_CHILDREN)
         output.seek(0)
         errors.seek(0)
         return dict(rc=process.returncode, stdout=output.read(),
                     stderr=errors.read()[-3000:], wall_seconds=elapsed,
-                    sampled_peak_rss_kib=peak)
+                    sampled_peak_rss_kib=peak, timed_out=timed_out,
+                    user_cpu_seconds=usage_after.ru_utime-usage_before.ru_utime,
+                    system_cpu_seconds=usage_after.ru_stime-usage_before.ru_stime)
 
 
 def main():
@@ -92,7 +99,9 @@ def main():
                                        env, workspace, args.cpu, args.timeout)
                     row = dict(engine=name, round=trial + 1, elapsed_seconds=measured['wall_seconds'],
                                sampled_peak_rss_kib=measured['sampled_peak_rss_kib'], rc=measured['rc'],
-                               stderr=measured['stderr'])
+                               stderr=measured['stderr'], timed_out=measured['timed_out'],
+                               user_cpu_seconds=measured['user_cpu_seconds'],
+                               system_cpu_seconds=measured['system_cpu_seconds'])
                     if measured['rc'] == 0:
                         try:
                             row['results'] = json.loads(measured['stdout'])

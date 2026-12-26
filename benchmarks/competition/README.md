@@ -59,3 +59,44 @@ Use `cold_summary.py` to generate per-engine/phase medians, spread and ranks:
 ```sh
 python benchmarks/competition/cold_summary.py cold.jsonl cold.csv
 ```
+
+### Float-local specialization and pyperformance manifest grid
+
+`float-locals` uses the same numeric operations as `float-literals` but
+stores intermediate values in locals. To additionally defeat the
+constant-argument repeated-call case, select the varying-input checksum
+workload. The first-result field for this workload is one initial call;
+the warmed samples are per element of a 4,096-element, checked sequence.
+
+```sh
+PSYCO_BENCHMARK_VARYING=1 \
+PSYCO_BENCHMARK_WORKLOADS=float-locals,float-locals-varying,float-literals,average-1000,richards \
+PSYCO_BENCHMARK_WARM_SECONDS=0.45 PSYCO_BENCHMARK_WARM_BATCHES=100 \
+python benchmarks/competition/run.py engines.json --workspace /tmp/focused --cpu 4 --rounds 7
+```
+
+The broader pyperformance manifest grid resolves benchmark names, aliases
+and options through the installed pyperformance manifest. It executes only
+unmodified compatible Python workers, without fetching dependencies. The
+fixed-loop pilot measures one worker-task index, not all tasks a script may
+register; use `--task` to select another. A successful worker is not an
+independent cross-engine numerical oracle. Report failed assertions, missing
+dependencies, unsupported Python versions and timeouts rather than counting
+them as losses or victories. The common Python 2.7/3 matrix covers Jython and
+the separately compiled Cython/Nuitka/Numba workloads; the Python 3
+pyperformance grid does not.
+
+```sh
+python benchmarks/competition/suite.py engines-python3.json suite.jsonl \
+    --dependencies /path/to/pure-deps --cpu 6 --rounds 2 \
+    --workloads pickle pickle_dict unpickle regex_compile sqlite_synth
+python benchmarks/competition/grid_summary.py suite.jsonl --suite \
+    --csv suite.csv --summary suite.json
+```
+
+`grid_summary.py` accepts gzip-compressed JSONL partitions as well as plain
+JSONL. It records per-case medians, spread, first-result latencies, relative
+speed and ranks separately for general interpreters and specialized
+compilers. Its JSON summary reports matched-workload geomeans and process
+RSS, startup and CPU time fields where observed; these process-level metrics
+do not imply per-workload allocation measurements.

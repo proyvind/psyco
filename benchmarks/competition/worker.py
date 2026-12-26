@@ -43,6 +43,8 @@ WORKLOADS = [
     ('collections', kernels.collections, (1000,), 40),
     ('text', kernels.text_scan, (1000,), 40),
 ]
+if os.environ.get("PSYCO_BENCHMARK_VARYING") == "1":
+    WORKLOADS.append(('float-locals-varying', kernels.scale_local, (1.125,), 4096))
 if MODE != 'numba':
     # Only pyperf's harness import is replaced; the Richards algorithm and
     # correctness checks come from the installed pyperformance release.
@@ -75,7 +77,7 @@ for name, original, args, repeats in WORKLOADS:
         continue
     target = original
     if MODE == 'numba':
-        if name not in ('average-1000', 'float-literals', 'float-locals', 'small-ratio', 'bitmix', 'float-loop'):
+        if name not in ('average-1000', 'float-literals', 'float-locals', 'float-locals-varying', 'small-ratio', 'bitmix', 'float-loop'):
             continue
         target = numba.njit(original)
     if MODE == 'psyco':
@@ -87,12 +89,29 @@ for name, original, args, repeats in WORKLOADS:
     before = CLOCK()
     result = target(*args)
     first = CLOCK() - before
+    varying = name == 'float-locals-varying'
+    if varying:
+        # Keep the call shape identical but prevent a constant-argument JIT
+        # from folding all repeated calls. The checksum uses identical
+        # left-to-right accumulation on Python 2.7 and 3.
+        inputs = tuple((i * 73 % 4093 - 2046) / 32.0 for i in range(repeats))
+        expected = 0.0
+        for sample in inputs:
+            expected += original(sample)
+        if result != original(*args):
+            raise AssertionError("first varying result differs")
+        result = expected
     if name == 'richards' and result is not True:
         raise AssertionError('Richards scheduling invariant failed')
     def batch():
         start = CLOCK()
-        for _ in range(repeats):
-            value = target(*args)
+        if varying:
+            value = 0.0
+            for sample in inputs:
+                value += target(sample)
+        else:
+            for _ in range(repeats):
+                value = target(*args)
         elapsed = CLOCK() - start
         if value != result:
             raise AssertionError((name, value, result))

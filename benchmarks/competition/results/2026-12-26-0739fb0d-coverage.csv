@@ -1,0 +1,98 @@
+workload,status,reason
+2to3,not_run,not yet scheduled in this bounded grid
+argparse,measured_current_candidate,
+argparse_subparsers,measured_current_candidate,
+async_generators,measured_current_candidate,
+async_tree,not_run,not yet scheduled in this bounded grid
+async_tree_cpu_io_mixed,not_run,not yet scheduled in this bounded grid
+async_tree_cpu_io_mixed_tg,not_run,not yet scheduled in this bounded grid
+async_tree_eager,not_run,not yet scheduled in this bounded grid
+async_tree_eager_cpu_io_mixed,not_run,not yet scheduled in this bounded grid
+async_tree_eager_cpu_io_mixed_tg,not_run,not yet scheduled in this bounded grid
+async_tree_eager_io,not_run,not yet scheduled in this bounded grid
+async_tree_eager_io_tg,not_run,not yet scheduled in this bounded grid
+async_tree_eager_memoization,not_run,not yet scheduled in this bounded grid
+async_tree_eager_memoization_tg,not_run,not yet scheduled in this bounded grid
+async_tree_eager_tg,not_run,not yet scheduled in this bounded grid
+async_tree_io,not_run,not yet scheduled in this bounded grid
+async_tree_io_tg,not_run,not yet scheduled in this bounded grid
+async_tree_memoization,not_run,not yet scheduled in this bounded grid
+async_tree_memoization_tg,not_run,not yet scheduled in this bounded grid
+async_tree_tg,not_run,not yet scheduled in this bounded grid
+asyncio_tcp,not_run,not yet scheduled in this bounded grid
+asyncio_tcp_ssl,not_run,not yet scheduled in this bounded grid
+asyncio_websockets,not_run,missing dependency in CPython 3.15: websockets
+base64,measured_current_candidate,
+bpe_tokeniser,not_run,not yet scheduled in this bounded grid
+chameleon,not_run,not yet scheduled in this bounded grid
+chaos,measured_earlier_candidate_not_refreshed,
+comprehensions,measured_earlier_candidate_not_refreshed,
+concurrent_imap,not_run,not yet scheduled in this bounded grid
+coroutines,measured_earlier_candidate_not_refreshed,
+coverage,not_run,not yet scheduled in this bounded grid
+crypto_pyaes,not_run,not yet scheduled in this bounded grid
+dask,not_run,missing dependency in CPython 3.15: dask
+deepcopy,measured_earlier_candidate_not_refreshed,
+deltablue,measured_earlier_candidate_not_refreshed,
+django_template,not_run,missing dependency in CPython 3.15: django
+docutils,not_run,missing dependency in CPython 3.15: docutils
+dulwich_log,not_run,not yet scheduled in this bounded grid
+fannkuch,measured_earlier_candidate_not_refreshed,
+fastapi,not_run,missing dependency in CPython 3.15: fastapi
+float,measured_earlier_candidate_not_refreshed,
+gc_collect,measured_current_candidate,
+gc_traversal,measured_earlier_candidate_not_refreshed,
+generators,measured_earlier_candidate_not_refreshed,
+genshi,not_run,not yet scheduled in this bounded grid
+go,not_run,not yet scheduled in this bounded grid
+hexiom,measured_earlier_candidate_not_refreshed,
+html5lib,not_run,missing dependency in CPython 3.15: html5lib
+json_dumps,measured_earlier_candidate_not_refreshed,
+json_loads,measured_earlier_candidate_not_refreshed,
+logging,measured_earlier_candidate_not_refreshed,
+mako,not_run,missing dependency in CPython 3.15: mako
+mdp,not_run,not yet scheduled in this bounded grid
+meteor_contest,measured_earlier_candidate_not_refreshed,
+nbody,measured_earlier_candidate_not_refreshed,
+networkx,not_run,missing dependency in CPython 3.15: networkx
+networkx_connected_components,not_run,missing dependency in CPython 3.15: networkx
+networkx_k_core,not_run,missing dependency in CPython 3.15: networkx
+nqueens,measured_earlier_candidate_not_refreshed,
+pathlib,measured_earlier_candidate_not_refreshed,
+pickle,measured_current_candidate,
+pickle_dict,measured_current_candidate,
+pickle_list,measured_current_candidate,
+pickle_pure_python,measured_current_candidate,
+pidigits,measured_earlier_candidate_not_refreshed,
+pprint,measured_current_candidate,
+pyflate,not_run,not yet scheduled in this bounded grid
+python_startup,not_run,not yet scheduled in this bounded grid
+python_startup_no_site,not_run,not yet scheduled in this bounded grid
+raytrace,measured_earlier_candidate_not_refreshed,
+regex_compile,measured_current_candidate,
+regex_dna,not_run,not yet scheduled in this bounded grid
+regex_effbot,measured_earlier_candidate_not_refreshed,
+regex_v8,measured_current_candidate,
+richards,measured_earlier_candidate_not_refreshed,
+richards_super,measured_earlier_candidate_not_refreshed,
+scimark,not_run,not yet scheduled in this bounded grid
+spectral_norm,measured_earlier_candidate_not_refreshed,
+sphinx,not_run,not yet scheduled in this bounded grid
+sqlalchemy_declarative,not_run,missing dependency in CPython 3.15: sqlalchemy
+sqlalchemy_imperative,not_run,missing dependency in CPython 3.15: sqlalchemy
+sqlglot_v2,not_run,missing dependency in CPython 3.15: sqlglot
+sqlglot_v2_optimize,not_run,missing dependency in CPython 3.15: sqlglot
+sqlglot_v2_parse,not_run,missing dependency in CPython 3.15: sqlglot
+sqlglot_v2_transpile,not_run,missing dependency in CPython 3.15: sqlglot
+sqlite_synth,measured_current_candidate,
+sympy,not_run,missing dependency in CPython 3.15: sympy
+telco,not_run,not yet scheduled in this bounded grid
+tomli_loads,not_run,missing dependency in CPython 3.15: tomli
+tornado_http,not_run,missing dependency in CPython 3.15: tornado
+typing_runtime_protocols,not_run,not yet scheduled in this bounded grid
+unpack_sequence,measured_earlier_candidate_not_refreshed,
+unpickle,measured_current_candidate,
+unpickle_list,measured_current_candidate,
+unpickle_pure_python,measured_current_candidate,
+xdsl,not_run,not yet scheduled in this bounded grid
+xml_etree,measured_earlier_candidate_not_refreshed,

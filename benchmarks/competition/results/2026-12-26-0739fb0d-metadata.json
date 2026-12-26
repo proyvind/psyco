@@ -1,0 +1,643 @@
+{
+  "timestamp_utc": "2026-12-26T15:14:05.081501+00:00",
+  "model_family": "GPT-6.2; exact serving variant not independently exposed",
+  "processor": "AMD EPYC 9V74 80-Core Processor",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "runtime_versions": {
+    "Numba": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "CPython 3.14 JIT": "3.14.11 (main, Dec  8 2026, 22:31:49) [Clang 23.1.3 ]",
+    "Psyco3 devel 3.12": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "PyPy 8.1.1": "3.12.15 (332f95ac5277, Dec 03 2026, 09:59:46)\n[PyPy 8.1.1 with GCC 14.2.1 20250110 (Red Hat 14.2.1-11)]",
+    "CPython 3.12": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "CinderX": "3.14.11 (main, Dec  8 2026, 22:31:49) [Clang 23.1.3 ]",
+    "Cython": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "Psyco3 PyPI 3.12": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "Nuitka": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "CPython 3.14": "3.14.11 (main, Dec  8 2026, 22:31:49) [Clang 23.1.3 ]",
+    "Psyco3 candidate 3.15": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]",
+    "Psyco3 PyPI 3.15": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]",
+    "Psyco3 devel 3.15": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]",
+    "Jython 2.7.5": "2.7.5 (tags/v2.7.5:bdf480dca, Nov 30 2026, 10:36:59)\n[OpenJDK 64-Bit Server VM (Debian)]",
+    "CPython 3.15 JIT": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]",
+    "GraalPy 25.5.5 CE Native": "3.13.14 (Wed Oct 28 12:41:47 UTC 2026)\n[Graal, GraalVM CE, Java 25.0.5.0.3 (amd64)]",
+    "CPython 3.15": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]",
+    "Psyco3 candidate 3.12": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "CinderX package": "2026.12.21.0",
+    "Numba package": "0.68.1",
+    "Cython package": "3.3.2",
+    "Nuitka package": "4.4.4",
+    "Psyco3 PyPI": "1.7.0a7",
+    "GraalPy distribution": "GraalVM CE Native 25.5.5.0.3",
+    "Jython Java": "OpenJDK 21.0.13.1",
+    "pyperformance": "1.14.0",
+    "pyperf": "2.11.0",
+    "GCC": "14.2.0",
+    "Psyco3 previous 3.12": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "Psyco3 previous 3.15": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]"
+  },
+  "source_sha": "0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4",
+  "source_tree": "a2a94343244a36c7ff6be4b418f60e47cc626db4",
+  "previous_sha": "c8fcd0d49c778944b17ef91749b03fc39c9352d7",
+  "devel_sha": "4d42329c7fca30d2252cf942de7f4f01f4123214",
+  "published_version": "1.7.0a7",
+  "correctness": {
+    "tests": {
+      "CPython 3.12.16": 47,
+      "CPython 3.14.11": 47,
+      "CPython 3.15.3": 72
+    },
+    "numeric_differential_each": 180224,
+    "total": 540672,
+    "installed_wheel_315_retest": 72,
+    "wheel_bytes": 349100,
+    "wheel_sha256": "03223f5ae5f292d750d52967193c2a75b4bfffc7f8419dbb6935ce93b2630ce9",
+    "baseline_red": "new float-local plan/native-entry assertion fails on previous checkpoint; exact numerical value still returned."
+  },
+  "protocols": {
+    "common": {
+      "cpu": 4,
+      "rounds": 3,
+      "configs": 20,
+      "workloads": 12,
+      "processes": 60,
+      "matched_workload_records": 702,
+      "min_warm_seconds": 0.2,
+      "max_warm_batches": 40
+    },
+    "focused": {
+      "cpu": 4,
+      "rounds": 7,
+      "configs": 6,
+      "workloads": 5,
+      "processes": 42,
+      "min_warm_seconds": 0.45,
+      "max_warm_batches": 100
+    },
+    "varying": {
+      "cpu": 4,
+      "rounds": 3,
+      "configs": 20,
+      "workloads": 1,
+      "processes": 60,
+      "min_warm_seconds": 0.45,
+      "max_warm_batches": 100
+    },
+    "suite": {
+      "cpu": 6,
+      "rounds": 2,
+      "configs": 9,
+      "workloads": 16,
+      "processes": 288,
+      "valid": 286,
+      "failed": 2,
+      "loops": 1,
+      "worker_task": 0,
+      "warmups": 1,
+      "values": 3,
+      "pure_pickle_protocol": 5
+    }
+  },
+  "pyperformance_coverage": {
+    "manifest_entries": 97,
+    "current_candidate_entries": 16,
+    "earlier_entries": 26,
+    "union": 42,
+    "note": "Earlier measurements from different candidate commit are stale for current code; case coverage not full current suite. Multi-task scripts need additional worker-task indices."
+  },
+  "configs": {
+    "common": {
+      "CPython 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.15 JIT": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 1
+      },
+      "Psyco3 candidate 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/float-local-review/src",
+        "jit": 0
+      },
+      "PyPy 8.1.1": {
+        "command": [
+          "$BENCH_ROOT/pypy3.12-v8.1.1-linux64/bin/pypy3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Jython 2.7.5": {
+        "command": [
+          "java",
+          "-XX:ActiveProcessorCount=1",
+          "-Xmx1g",
+          "-Dpython.cachedir.skip=true",
+          "-jar",
+          "$BENCH_ROOT/jython-2.7.5.jar"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "GraalPy 25.5.5 CE Native": {
+        "command": [
+          "$BENCH_ROOT/graalpy-community3.13-25.5.5.0.3-linux-amd64/bin/graalpy"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CinderX": {
+        "command": [
+          "$BENCH_ROOT/cp314/python/bin/python3"
+        ],
+        "mode": "cinderx",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Cython": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "cython",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Nuitka": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "nuitka",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Numba": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "numba",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.12": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Psyco3 PyPI 3.12": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "psyco",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Psyco3 previous 3.12": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/startup-review/src",
+        "jit": 0
+      },
+      "Psyco3 candidate 3.12": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/float-local-review/src",
+        "jit": 0
+      },
+      "Psyco3 devel 3.12": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/devel/src",
+        "jit": 0
+      },
+      "Psyco3 previous 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/startup-review/src",
+        "jit": 0
+      },
+      "Psyco3 devel 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/devel315/src",
+        "jit": 0
+      },
+      "CPython 3.14": {
+        "command": [
+          "$BENCH_ROOT/cp314/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Psyco3 PyPI 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.14 JIT": {
+        "command": [
+          "$BENCH_ROOT/cp314/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 1
+      }
+    },
+    "focused": {
+      "CPython 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.15 JIT": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 1
+      },
+      "Psyco3 candidate 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/float-local-installed315",
+        "jit": 0
+      },
+      "Psyco3 previous 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/startup-review/src",
+        "jit": 0
+      },
+      "Psyco3 devel 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/devel315/src",
+        "jit": 0
+      },
+      "Psyco3 PyPI 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": null,
+        "jit": 0
+      }
+    },
+    "varying": {
+      "CPython 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.15 JIT": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 1
+      },
+      "Psyco3 candidate 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/float-local-installed315",
+        "jit": 0
+      },
+      "PyPy 8.1.1": {
+        "command": [
+          "$BENCH_ROOT/pypy3.12-v8.1.1-linux64/bin/pypy3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Jython 2.7.5": {
+        "command": [
+          "java",
+          "-XX:ActiveProcessorCount=1",
+          "-Xmx1g",
+          "-Dpython.cachedir.skip=true",
+          "-jar",
+          "$BENCH_ROOT/jython-2.7.5.jar"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "GraalPy 25.5.5 CE Native": {
+        "command": [
+          "$BENCH_ROOT/graalpy-community3.13-25.5.5.0.3-linux-amd64/bin/graalpy"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CinderX": {
+        "command": [
+          "$BENCH_ROOT/cp314/python/bin/python3"
+        ],
+        "mode": "cinderx",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Cython": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "cython",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Nuitka": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "nuitka",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Numba": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "numba",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.12": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Psyco3 PyPI 3.12": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "psyco",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Psyco3 previous 3.12": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/startup-review/src",
+        "jit": 0
+      },
+      "Psyco3 candidate 3.12": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/float-local-review/src",
+        "jit": 0
+      },
+      "Psyco3 devel 3.12": {
+        "command": [
+          "$BENCH_ROOT/venv/bin/python"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/devel/src",
+        "jit": 0
+      },
+      "Psyco3 previous 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/startup-review/src",
+        "jit": 0
+      },
+      "Psyco3 devel 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/devel315/src",
+        "jit": 0
+      },
+      "CPython 3.14": {
+        "command": [
+          "$BENCH_ROOT/cp314/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Psyco3 PyPI 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.14 JIT": {
+        "command": [
+          "$BENCH_ROOT/cp314/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 1
+      }
+    },
+    "suite": {
+      "CPython 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.15 JIT": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 1
+      },
+      "Psyco3 candidate 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/float-local-review/src",
+        "jit": 0
+      },
+      "Psyco3 previous 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/startup-review/src",
+        "jit": 0
+      },
+      "Psyco3 devel 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/devel315/src",
+        "jit": 0
+      },
+      "Psyco3 PyPI 3.15": {
+        "command": [
+          "$BENCH_ROOT/cp315/python/bin/python3"
+        ],
+        "mode": "psyco",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "PyPy 8.1.1": {
+        "command": [
+          "$BENCH_ROOT/pypy3.12-v8.1.1-linux64/bin/pypy3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "GraalPy 25.5.5 CE Native": {
+        "command": [
+          "$BENCH_ROOT/graalpy-community3.13-25.5.5.0.3-linux-amd64/bin/graalpy"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CinderX": {
+        "command": [
+          "$BENCH_ROOT/cp314/python/bin/python3"
+        ],
+        "mode": "cinderx",
+        "pythonpath": null,
+        "jit": 0
+      }
+    }
+  },
+  "notes": [
+    "External standard capacity only; cpu 4 common/focused/varying and cpu 6 manifest grid overlapped on different logical CPUs; timing noise on shared host. No external inference, no Surface, no paid fallback. CPython 3.15 candidate source for common and installed wheel for focused/varying. All source builds used GCC PSYCO_PGO=0; ccache not installed. Cython/Nuitka kernels recompiled for identical new source, Richards modules copied from preceding benchmark exact source. Compilation elapsed time not captured; no claim about compile-time advantage.",
+    "Float-locals prior/current measured 7/7 wins in focused. Varying-input full matrix candidate beat ordinary CPython but not CPython JIT; focused versus CPython JIT differed, so no reproducible varying JIT win. Fixed-input PyPy may fold repeated pure expressions; varying inputs still enable cross-call inlining. Richards focused versus prior nearly parity, slower than PyPI and CPython JIT; no release claim.",
+    "For all common workload records: checked reference outputs; Jython 2.7.5 uses explicit true division, same algorithms, not Python 3 parity. Modern pyperformance worker success does not verify independent cross-runtime outputs; GraalPy gc_collect assertion failed twice, excluded. Jython and standalone specialized compilers not applicable to modern unmodified worker. Missing packages not installed.",
+    "Bare process startup, first-call time, warm timings, sampled RSS and (focused/varying) child CPU times captured; no new allocation profile or cold import rerun. The earlier cold-import and warm matrix are retained. Cinex not identified. No new release or merge."
+  ],
+  "raw_partitions": {
+    "2026-12-26-0739fb0d-common-raw-01.jsonl.gz": {
+      "sha256": "fdb5109220a22e7c52ffaee2223226c6355f119b57b41491af218f83b57e5354",
+      "bytes": 42555
+    },
+    "2026-12-26-0739fb0d-common-raw-02.jsonl.gz": {
+      "sha256": "f7a75897843790538915c5c27a1c997862690f0a99c87fdeb1b55fa84c2e1702",
+      "bytes": 42000
+    },
+    "2026-12-26-0739fb0d-common-raw-03.jsonl.gz": {
+      "sha256": "0e1778d7bebee60053503396f5fa3c4e26bc56b566e13d73aa306f7afe27339d",
+      "bytes": 41246
+    },
+    "2026-12-26-0739fb0d-common-raw-04.jsonl.gz": {
+      "sha256": "155efe3f4a9d60917acabc5d3bd88b7fa45b013da3a8d5ad60c1fad71caa22b1",
+      "bytes": 42218
+    },
+    "2026-12-26-0739fb0d-common-raw-05.jsonl.gz": {
+      "sha256": "2adff917b7955cdd8c6da6fed74eb86a5e5422a54266c26a7db6eea190d7066d",
+      "bytes": 38021
+    },
+    "2026-12-26-0739fb0d-common-raw-06.jsonl.gz": {
+      "sha256": "8f25a7aaa437643af77a554c84e0f8683c11f0cffc6a1a30bdd0c3c74605b954",
+      "bytes": 42906
+    },
+    "2026-12-26-0739fb0d-focused-raw-01.jsonl.gz": {
+      "sha256": "48c3b2aaff3c16bb2f9d99c855b4cfead5cd93b8db598959c24392bc3c75130c",
+      "bytes": 23747
+    },
+    "2026-12-26-0739fb0d-focused-raw-02.jsonl.gz": {
+      "sha256": "9d9e7d16269c6f7602432909884007ed1bb65c57ac856ad1cc696dc84a127bc3",
+      "bytes": 23598
+    },
+    "2026-12-26-0739fb0d-focused-raw-03.jsonl.gz": {
+      "sha256": "597fe8260fe7733357e1f66e2fabe59745d0ca67c499673f2d1ded023cc39d18",
+      "bytes": 23911
+    },
+    "2026-12-26-0739fb0d-focused-raw-04.jsonl.gz": {
+      "sha256": "179af1744e52120796b3d42755f87fde67339477bfb55c263e618c97c66dc94c",
+      "bytes": 23959
+    },
+    "2026-12-26-0739fb0d-focused-raw-05.jsonl.gz": {
+      "sha256": "cf0038781564264b9b612a228f17868e8f240205277d6a9713747b5461fddb96",
+      "bytes": 23926
+    },
+    "2026-12-26-0739fb0d-focused-raw-06.jsonl.gz": {
+      "sha256": "41706013f9a3f4c1f9d119b0263ea68a258fcb3aeba49ec07697af9a17f14464",
+      "bytes": 24216
+    },
+    "2026-12-26-0739fb0d-focused-raw-07.jsonl.gz": {
+      "sha256": "23077ff512c5f7da67f765ddaac4c81178567fcd0f5f49a7c12200482ee8de8b",
+      "bytes": 23917
+    },
+    "2026-12-26-0739fb0d-suite-raw-01.jsonl.gz": {
+      "sha256": "3f1a216d736569f5746fddec049f48c91a5637c34efad2a0bc7c6afd073dd756",
+      "bytes": 17743
+    },
+    "2026-12-26-0739fb0d-varying-raw-01.jsonl.gz": {
+      "sha256": "bb61221a529b9d998f5c6fa67922598bd624c21ffa5e45ed9d13765ffc590842",
+      "bytes": 21191
+    },
+    "2026-12-26-0739fb0d-varying-raw-02.jsonl.gz": {
+      "sha256": "99c8d8ecc0d47f08626401c6776ba2e0638eec2afe94707c3d248c567371b054",
+      "bytes": 21293
+    },
+    "2026-12-26-0739fb0d-varying-raw-03.jsonl.gz": {
+      "sha256": "11c1f98ef73f6e20f84812c643de01d884ff97563526d4d528f55aeebfb8a1b3",
+      "bytes": 21508
+    }
+  }
+}
