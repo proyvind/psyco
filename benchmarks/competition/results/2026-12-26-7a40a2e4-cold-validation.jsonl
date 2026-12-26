@@ -1,0 +1,320 @@
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 1, "wall_seconds": 0.026232927000819473, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 1, "wall_seconds": 0.020081364000361646, "rc": 0, "internal_seconds": 0.000512953}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 1, "wall_seconds": 0.027254605998678016, "rc": 0, "internal_seconds": 0.009277363}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 1, "wall_seconds": 0.03133165200051735, "rc": 0, "internal_seconds": 0.006291963}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 1, "wall_seconds": 0.02453876799881982, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 1, "wall_seconds": 0.037631658000464085, "rc": 0, "internal_seconds": 0.009211109}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 1, "wall_seconds": 0.03110117400137824, "rc": 0, "internal_seconds": 0.008761267}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 1, "wall_seconds": 0.04288941800041357, "rc": 0, "internal_seconds": 0.008072598}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 2, "wall_seconds": 0.03594510199945944, "rc": 0, "internal_seconds": 0.015725915}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 2, "wall_seconds": 0.040774090000923024, "rc": 0, "internal_seconds": 0.00744439}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 2, "wall_seconds": 0.03335001900086354, "rc": 0, "internal_seconds": 0.00795376}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 2, "wall_seconds": 0.025177068999255425, "rc": 0, "internal_seconds": 0.007077157}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 2, "wall_seconds": 0.029762146999928518, "rc": 0, "internal_seconds": 0.007587247}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 2, "wall_seconds": 0.019113419999484904, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 2, "wall_seconds": 0.023505354998633265, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 2, "wall_seconds": 0.019069945001319866, "rc": 0, "internal_seconds": 0.000355846}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 3, "wall_seconds": 0.025345523999931174, "rc": 0, "internal_seconds": 0.00050422}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 3, "wall_seconds": 0.0322533709986601, "rc": 0, "internal_seconds": 0.007216537}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 3, "wall_seconds": 0.02210304100117355, "rc": 0, "internal_seconds": 0.004130817}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 3, "wall_seconds": 0.03815703600048437, "rc": 0, "internal_seconds": 0.00869801}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 3, "wall_seconds": 0.01317618999928527, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 3, "wall_seconds": 0.027720026999304537, "rc": 0, "internal_seconds": 0.006364774}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 3, "wall_seconds": 0.03134914300062519, "rc": 0, "internal_seconds": 0.014405204}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 3, "wall_seconds": 0.014464718000454013, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 4, "wall_seconds": 0.016858922001119936, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 4, "wall_seconds": 0.02268824400016456, "rc": 0, "internal_seconds": 0.002731397}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 4, "wall_seconds": 0.02473362199998519, "rc": 0, "internal_seconds": 0.005969528}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 4, "wall_seconds": 0.024942445999840857, "rc": 0, "internal_seconds": 0.006238053}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 4, "wall_seconds": 0.01881091399991419, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 4, "wall_seconds": 0.03469841200057999, "rc": 0, "internal_seconds": 0.010863991}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 4, "wall_seconds": 0.027997051000056672, "rc": 0, "internal_seconds": 0.005906362}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 4, "wall_seconds": 0.026170777999141137, "rc": 0, "internal_seconds": 0.008081371}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 5, "wall_seconds": 0.01687312800095242, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 5, "wall_seconds": 0.030172329001288745, "rc": 0, "internal_seconds": 0.007073772}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 5, "wall_seconds": 0.03227126299861993, "rc": 0, "internal_seconds": 0.009826506}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 5, "wall_seconds": 0.026978740001140977, "rc": 0, "internal_seconds": 0.007445733}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 5, "wall_seconds": 0.021179539999138797, "rc": 0, "internal_seconds": 0.000536329}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 5, "wall_seconds": 0.023057724998579943, "rc": 0, "internal_seconds": 0.003565825}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 5, "wall_seconds": 0.016104334999909042, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 5, "wall_seconds": 0.03501794299882022, "rc": 0, "internal_seconds": 0.011750662}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 6, "wall_seconds": 0.01635979000093357, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 6, "wall_seconds": 0.02952967099918169, "rc": 0, "internal_seconds": 0.009004061}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 6, "wall_seconds": 0.02556049199847621, "rc": 0, "internal_seconds": 0.009431226}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 6, "wall_seconds": 0.027583637998759514, "rc": 0, "internal_seconds": 0.007279808}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 6, "wall_seconds": 0.017203305000293767, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 6, "wall_seconds": 0.02068598900041252, "rc": 0, "internal_seconds": 0.003671484}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 6, "wall_seconds": 0.027512544998899102, "rc": 0, "internal_seconds": 0.008957812}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 6, "wall_seconds": 0.035844152998834033, "rc": 0, "internal_seconds": 0.000348345}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 7, "wall_seconds": 0.021003784000640735, "rc": 0, "internal_seconds": 0.00541384}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 7, "wall_seconds": 0.016472204000820057, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 7, "wall_seconds": 0.026633790001142188, "rc": 0, "internal_seconds": 0.008431809}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 7, "wall_seconds": 0.031584213000314776, "rc": 0, "internal_seconds": 0.009209521}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 7, "wall_seconds": 0.028978979999010335, "rc": 0, "internal_seconds": 0.006755758}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 7, "wall_seconds": 0.015736945999378804, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 7, "wall_seconds": 0.02350654600013513, "rc": 0, "internal_seconds": 0.004730229}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 7, "wall_seconds": 0.01815232600165473, "rc": 0, "internal_seconds": 0.000426132}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 8, "wall_seconds": 0.031214870999974664, "rc": 0, "internal_seconds": 0.008229474}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 8, "wall_seconds": 0.0176925689993368, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 8, "wall_seconds": 0.0154590919992188, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 8, "wall_seconds": 0.02075583099940559, "rc": 0, "internal_seconds": 0.00487659}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 8, "wall_seconds": 0.025292643998909625, "rc": 0, "internal_seconds": 0.007294976}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 8, "wall_seconds": 0.015866014999119216, "rc": 0, "internal_seconds": 0.000325561}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 8, "wall_seconds": 0.02281400199899508, "rc": 0, "internal_seconds": 0.006749494}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 8, "wall_seconds": 0.024253623998447438, "rc": 0, "internal_seconds": 0.00632231}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 9, "wall_seconds": 0.01717550899957132, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 9, "wall_seconds": 0.02041340000141645, "rc": 0, "internal_seconds": 0.004169025}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 9, "wall_seconds": 0.018850975000532344, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 9, "wall_seconds": 0.035486474000208545, "rc": 0, "internal_seconds": 0.009068965}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 9, "wall_seconds": 0.028706290000627632, "rc": 0, "internal_seconds": 0.008871712}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 9, "wall_seconds": 0.0254078070011019, "rc": 0, "internal_seconds": 0.000342626}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 9, "wall_seconds": 0.13172585100073775, "rc": 0, "internal_seconds": 0.014957873}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 9, "wall_seconds": 0.01951413999995566, "rc": 0, "internal_seconds": 0.004710319}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 10, "wall_seconds": 0.02084605699928943, "rc": 0, "internal_seconds": 0.006881081}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 10, "wall_seconds": 0.022059520000766497, "rc": 0, "internal_seconds": 0.005731688}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 10, "wall_seconds": 0.027761765000832384, "rc": 0, "internal_seconds": 0.006901321}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 10, "wall_seconds": 0.014639748998888535, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 10, "wall_seconds": 0.02178689500033215, "rc": 0, "internal_seconds": 0.006271351}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 10, "wall_seconds": 0.019863010000335635, "rc": 0, "internal_seconds": 0.005499058}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 10, "wall_seconds": 0.021875943000850384, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 10, "wall_seconds": 0.02049806200011517, "rc": 0, "internal_seconds": 0.000352401}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 11, "wall_seconds": 0.024478936999003054, "rc": 0, "internal_seconds": 0.005510495}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 11, "wall_seconds": 0.016324145999533357, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 11, "wall_seconds": 0.013481006999427336, "rc": 0, "internal_seconds": 0.000392301}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 11, "wall_seconds": 0.025627017001170316, "rc": 0, "internal_seconds": 0.006969073}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 11, "wall_seconds": 0.021807480999996187, "rc": 0, "internal_seconds": 0.004495465}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 11, "wall_seconds": 0.01599688399983279, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 11, "wall_seconds": 0.02003671199963719, "rc": 0, "internal_seconds": 0.005725349}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 11, "wall_seconds": 0.019226571001127013, "rc": 0, "internal_seconds": 0.005279466}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 12, "wall_seconds": 0.023577153000587714, "rc": 0, "internal_seconds": 0.005661022}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 12, "wall_seconds": 0.028211181999722612, "rc": 0, "internal_seconds": 0.00914365}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 12, "wall_seconds": 0.02135993500087352, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 12, "wall_seconds": 0.015000052000686992, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 12, "wall_seconds": 0.032943049000095925, "rc": 0, "internal_seconds": 0.011655726}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 12, "wall_seconds": 0.025329817999590887, "rc": 0, "internal_seconds": 0.006338041}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 12, "wall_seconds": 0.01556859400079702, "rc": 0, "internal_seconds": 0.00033152}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 12, "wall_seconds": 0.025167649999275454, "rc": 0, "internal_seconds": 0.009423447}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 13, "wall_seconds": 0.026939695999317337, "rc": 0, "internal_seconds": 0.008608724}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 13, "wall_seconds": 0.030035335999855306, "rc": 0, "internal_seconds": 0.00722556}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 13, "wall_seconds": 0.0200508580001042, "rc": 0, "internal_seconds": 0.005076931}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 13, "wall_seconds": 0.012247358999957214, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 13, "wall_seconds": 0.01625527800024429, "rc": 0, "internal_seconds": 0.001117379}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 13, "wall_seconds": 0.017737820999172982, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 13, "wall_seconds": 0.02468459199917561, "rc": 0, "internal_seconds": 0.007685983}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 13, "wall_seconds": 0.01857057300003362, "rc": 0, "internal_seconds": 0.003913448}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 14, "wall_seconds": 0.032405157000539475, "rc": 0, "internal_seconds": 0.006996645}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 14, "wall_seconds": 0.022076061000916525, "rc": 0, "internal_seconds": 0.006070218}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 14, "wall_seconds": 0.02333348600041063, "rc": 0, "internal_seconds": 0.00575223}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 14, "wall_seconds": 0.019139629999699537, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 14, "wall_seconds": 0.02955126599954383, "rc": 0, "internal_seconds": 0.010333789}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 14, "wall_seconds": 0.014956256000004942, "rc": 0, "internal_seconds": 0.000477329}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 14, "wall_seconds": 0.02608608899936371, "rc": 0, "internal_seconds": 0.008346899}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 14, "wall_seconds": 0.016148456999871996, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 15, "wall_seconds": 0.030049177999899257, "rc": 0, "internal_seconds": 0.008815536}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 15, "wall_seconds": 0.015600581000398961, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 15, "wall_seconds": 0.017506423000668292, "rc": 0, "internal_seconds": 0.003170478}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 15, "wall_seconds": 0.030201405999832787, "rc": 0, "internal_seconds": 0.010519864}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 15, "wall_seconds": 0.014725032000569627, "rc": 0, "internal_seconds": 0.000356107}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 15, "wall_seconds": 0.020301096001276164, "rc": 0, "internal_seconds": 0.006015266}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 15, "wall_seconds": 0.01601550200030033, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 15, "wall_seconds": 0.02382710500023677, "rc": 0, "internal_seconds": 0.006984526}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 16, "wall_seconds": 0.02195747800033132, "rc": 0, "internal_seconds": 0.006431022}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 16, "wall_seconds": 0.019789404001130606, "rc": 0, "internal_seconds": 0.004231798}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 16, "wall_seconds": 0.02847162299985939, "rc": 0, "internal_seconds": 0.008853353}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 16, "wall_seconds": 0.02996476499902201, "rc": 0, "internal_seconds": 0.007342091}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 16, "wall_seconds": 0.018838842001059675, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 16, "wall_seconds": 0.025762952000150108, "rc": 0, "internal_seconds": 0.006926468}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 16, "wall_seconds": 0.01707787800114602, "rc": 0, "internal_seconds": 0.000393413}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 16, "wall_seconds": 0.0176581729992904, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 17, "wall_seconds": 0.014171451999573037, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 17, "wall_seconds": 0.014666383000076166, "rc": 0, "internal_seconds": 0.000341184}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 17, "wall_seconds": 0.02284746300028928, "rc": 0, "internal_seconds": 0.006421648}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 17, "wall_seconds": 0.02545765200011374, "rc": 0, "internal_seconds": 0.00774685}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 17, "wall_seconds": 0.024979035999422194, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 17, "wall_seconds": 0.03121265499976289, "rc": 0, "internal_seconds": 0.009691876}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 17, "wall_seconds": 0.03993089000141481, "rc": 0, "internal_seconds": 0.01290512}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 17, "wall_seconds": 0.029679344001124264, "rc": 0, "internal_seconds": 0.006589676}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 18, "wall_seconds": 0.01987328100040031, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 18, "wall_seconds": 0.03941322399987257, "rc": 0, "internal_seconds": 0.011245408}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 18, "wall_seconds": 0.031252955999661935, "rc": 0, "internal_seconds": 0.009784065}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 18, "wall_seconds": 0.029061006998745142, "rc": 0, "internal_seconds": 0.007130727}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 18, "wall_seconds": 0.02696057700086385, "rc": 0, "internal_seconds": 0.004698791}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 18, "wall_seconds": 0.015584927999952924, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 18, "wall_seconds": 0.023531750000984175, "rc": 0, "internal_seconds": 0.006965848}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 18, "wall_seconds": 0.022431045999837806, "rc": 0, "internal_seconds": 0.000532282}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 19, "wall_seconds": 0.015000146000602399, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 19, "wall_seconds": 0.0214352550010517, "rc": 0, "internal_seconds": 0.003481347}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 19, "wall_seconds": 0.02305984299891861, "rc": 0, "internal_seconds": 0.00668849}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 19, "wall_seconds": 0.025141375001112465, "rc": 0, "internal_seconds": 0.005180407}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 19, "wall_seconds": 0.03142735799883667, "rc": 0, "internal_seconds": 0.01119069}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 19, "wall_seconds": 0.030790248998528114, "rc": 0, "internal_seconds": 0.007383147}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 19, "wall_seconds": 0.013723031999688828, "rc": 0, "internal_seconds": 0.00039142}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 19, "wall_seconds": 0.016497939001055784, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 20, "wall_seconds": 0.03579370899933565, "rc": 0, "internal_seconds": 0.005312286}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 20, "wall_seconds": 0.02172328400047263, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 20, "wall_seconds": 0.026712622999184532, "rc": 0, "internal_seconds": 0.006693127}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 20, "wall_seconds": 0.022915890998774557, "rc": 0, "internal_seconds": 0.006379475}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 20, "wall_seconds": 0.03464562899898738, "rc": 0, "internal_seconds": 0.010984846}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 20, "wall_seconds": 0.12420882299920777, "rc": 0, "internal_seconds": 0.011353621}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 20, "wall_seconds": 0.01416834300107439, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 20, "wall_seconds": 0.016424663001089357, "rc": 0, "internal_seconds": 0.000856561}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 21, "wall_seconds": 0.020810773999983212, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 21, "wall_seconds": 0.013704724000490387, "rc": 0, "internal_seconds": 0.000414114}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 21, "wall_seconds": 0.015267959999619052, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 21, "wall_seconds": 0.021559210999839706, "rc": 0, "internal_seconds": 0.006183499}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 21, "wall_seconds": 0.02546745700055908, "rc": 0, "internal_seconds": 0.006518654}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 21, "wall_seconds": 0.025174610998874414, "rc": 0, "internal_seconds": 0.007476288}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 21, "wall_seconds": 0.02041888799976732, "rc": 0, "internal_seconds": 0.006118592}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 21, "wall_seconds": 0.018053353000141215, "rc": 0, "internal_seconds": 0.003732365}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 22, "wall_seconds": 0.029726235999987694, "rc": 0, "internal_seconds": 0.0091565}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 22, "wall_seconds": 0.026808837999851676, "rc": 0, "internal_seconds": 0.006846558}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 22, "wall_seconds": 0.02223175499966601, "rc": 0, "internal_seconds": 0.004568535}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 22, "wall_seconds": 0.03277161000005435, "rc": 0, "internal_seconds": 0.008830669}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 22, "wall_seconds": 0.016124600999319227, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 22, "wall_seconds": 0.019608967000749544, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 22, "wall_seconds": 0.018238226000903524, "rc": 0, "internal_seconds": 0.000692453}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 22, "wall_seconds": 0.0232163689997833, "rc": 0, "internal_seconds": 0.004922498}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 23, "wall_seconds": 0.026485795999178663, "rc": 0, "internal_seconds": 0.005400229}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 23, "wall_seconds": 0.027127077000841382, "rc": 0, "internal_seconds": 0.000475887}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 23, "wall_seconds": 0.02451529800055141, "rc": 0, "internal_seconds": 0.007794206}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 23, "wall_seconds": 0.020487155999944662, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 23, "wall_seconds": 0.02150625600006606, "rc": 0, "internal_seconds": 0.005843196}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 23, "wall_seconds": 0.023103329000150552, "rc": 0, "internal_seconds": 0.007273332}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 23, "wall_seconds": 0.03345592600089731, "rc": 0, "internal_seconds": 0.009947312}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 23, "wall_seconds": 0.018784153999149567, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 24, "wall_seconds": 0.013725140999667929, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 24, "wall_seconds": 0.025288187000114704, "rc": 0, "internal_seconds": 0.00526892}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 24, "wall_seconds": 0.020366714999909163, "rc": 0, "internal_seconds": 0.000467225}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 24, "wall_seconds": 0.02567440299935697, "rc": 0, "internal_seconds": 0.009165443}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 24, "wall_seconds": 0.016112943998450646, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 24, "wall_seconds": 0.025701594999191002, "rc": 0, "internal_seconds": 0.009179314}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 24, "wall_seconds": 0.022636661000433378, "rc": 0, "internal_seconds": 0.006609681}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 24, "wall_seconds": 0.03701818000081403, "rc": 0, "internal_seconds": 0.011042578}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 25, "wall_seconds": 0.02628665100019134, "rc": 0, "internal_seconds": 0.008089502}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 25, "wall_seconds": 0.03062781300104689, "rc": 0, "internal_seconds": 0.007922454}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 25, "wall_seconds": 0.02515770999889355, "rc": 0, "internal_seconds": 0.003459153}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 25, "wall_seconds": 0.01927104300011706, "rc": 0, "internal_seconds": 0.000506904}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 25, "wall_seconds": 0.021382797000114806, "rc": 0, "internal_seconds": 0.005643295}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 25, "wall_seconds": 0.013277358999403077, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 25, "wall_seconds": 0.0443011250008567, "rc": 0, "internal_seconds": 0.014557074}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 25, "wall_seconds": 0.022038203998818062, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 26, "wall_seconds": 0.032053322000137996, "rc": 0, "internal_seconds": 0.009620078}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 26, "wall_seconds": 0.02957798600073147, "rc": 0, "internal_seconds": 0.008993805}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 26, "wall_seconds": 0.03179710099902877, "rc": 0, "internal_seconds": 0.004706694}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 26, "wall_seconds": 0.024597174999144045, "rc": 0, "internal_seconds": 0.000463328}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 26, "wall_seconds": 0.037611288998959935, "rc": 0, "internal_seconds": 0.013353975}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 26, "wall_seconds": 0.031761357000505086, "rc": 0, "internal_seconds": 0.009530178}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 26, "wall_seconds": 0.017250468001293484, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 26, "wall_seconds": 0.01846974100044463, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 27, "wall_seconds": 0.015340700001615915, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 27, "wall_seconds": 0.025213990000338526, "rc": 0, "internal_seconds": 0.004791601}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 27, "wall_seconds": 0.03230201699989266, "rc": 0, "internal_seconds": 0.010590962}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 27, "wall_seconds": 0.02898130199901061, "rc": 0, "internal_seconds": 0.007592673}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 27, "wall_seconds": 0.02587492499878863, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 27, "wall_seconds": 0.03170678000060434, "rc": 0, "internal_seconds": 0.005445827}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 27, "wall_seconds": 0.030835575998935383, "rc": 0, "internal_seconds": 0.008307399}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 27, "wall_seconds": 0.023270851001143456, "rc": 0, "internal_seconds": 0.000367714}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 28, "wall_seconds": 0.033850611000161734, "rc": 0, "internal_seconds": 0.006593867}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 28, "wall_seconds": 0.02134485300121014, "rc": 0, "internal_seconds": 0.000758834}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 28, "wall_seconds": 0.02051455699984217, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 28, "wall_seconds": 0.02275550499871315, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 28, "wall_seconds": 0.027272011000604834, "rc": 0, "internal_seconds": 0.006549621}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 28, "wall_seconds": 0.02988894899863226, "rc": 0, "internal_seconds": 0.007372131}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 28, "wall_seconds": 0.02872004399978323, "rc": 0, "internal_seconds": 0.00702701}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 28, "wall_seconds": 0.025378828000611975, "rc": 0, "internal_seconds": 0.007658462}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 29, "wall_seconds": 0.03088266699887754, "rc": 0, "internal_seconds": 0.00916314}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 29, "wall_seconds": 0.028433426999981748, "rc": 0, "internal_seconds": 0.008249833}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 29, "wall_seconds": 0.0246411120006087, "rc": 0, "internal_seconds": 0.001038435}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 29, "wall_seconds": 0.020856956998613896, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 29, "wall_seconds": 0.03450708099990152, "rc": 0, "internal_seconds": 0.012088564}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 29, "wall_seconds": 0.02491581499998574, "rc": 0, "internal_seconds": 0.005413709}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 29, "wall_seconds": 0.02487262499926146, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 29, "wall_seconds": 0.03388318399993295, "rc": 0, "internal_seconds": 0.007139891}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 30, "wall_seconds": 0.02702175900049042, "rc": 0, "internal_seconds": 0.005247629}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 30, "wall_seconds": 0.0270947739991243, "rc": 0, "internal_seconds": 0.006644154}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 30, "wall_seconds": 0.0321739040009561, "rc": 0, "internal_seconds": 0.008305858}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 30, "wall_seconds": 0.023369003998595872, "rc": 0, "internal_seconds": 0.000447744}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 30, "wall_seconds": 0.048359881999203935, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 30, "wall_seconds": 0.057772177999140695, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 30, "wall_seconds": 0.032960970998829, "rc": 0, "internal_seconds": 0.006833388}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 30, "wall_seconds": 0.028645371001402964, "rc": 0, "internal_seconds": 0.012463709}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 31, "wall_seconds": 0.01768872299908253, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 31, "wall_seconds": 0.017405392000000575, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 31, "wall_seconds": 0.03967579900017881, "rc": 0, "internal_seconds": 0.020911505}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 31, "wall_seconds": 0.03758483899946441, "rc": 0, "internal_seconds": 0.006094696}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 31, "wall_seconds": 0.0212888939986442, "rc": 0, "internal_seconds": 0.000412142}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 31, "wall_seconds": 0.027270389000477735, "rc": 0, "internal_seconds": 0.006480146}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 31, "wall_seconds": 0.025003520999234752, "rc": 0, "internal_seconds": 0.004843028}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 31, "wall_seconds": 0.03204174499842338, "rc": 0, "internal_seconds": 0.00995309}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 32, "wall_seconds": 0.03731867799979227, "rc": 0, "internal_seconds": 0.011381548}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 32, "wall_seconds": 0.026665336999940337, "rc": 0, "internal_seconds": 0.004606973}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 32, "wall_seconds": 0.03810503299973789, "rc": 0, "internal_seconds": 0.007131949}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 32, "wall_seconds": 0.019353092000528704, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 32, "wall_seconds": 0.022284725000645267, "rc": 0, "internal_seconds": 0.000416467}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 32, "wall_seconds": 0.016978098001345643, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 32, "wall_seconds": 0.03453281499969307, "rc": 0, "internal_seconds": 0.013398478}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 32, "wall_seconds": 0.034260307998920325, "rc": 0, "internal_seconds": 0.009911848}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 33, "wall_seconds": 0.02846934599983797, "rc": 0, "internal_seconds": 0.006259824}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 33, "wall_seconds": 0.028996501001529396, "rc": 0, "internal_seconds": 0.007969911}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 33, "wall_seconds": 0.014499266000711941, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 33, "wall_seconds": 0.03392695100046694, "rc": 0, "internal_seconds": 0.010704363}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 33, "wall_seconds": 0.01899006499843381, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 33, "wall_seconds": 0.024573317999966093, "rc": 0, "internal_seconds": 0.005880572}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 33, "wall_seconds": 0.020852261000982253, "rc": 0, "internal_seconds": 0.000453223}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 33, "wall_seconds": 0.029448877001414075, "rc": 0, "internal_seconds": 0.010134123}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 34, "wall_seconds": 0.03987002699977893, "rc": 0, "internal_seconds": 0.012456082}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 34, "wall_seconds": 0.037120418000995414, "rc": 0, "internal_seconds": 0.007779605}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 34, "wall_seconds": 0.026105043001734884, "rc": 0, "internal_seconds": 0.006196149}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 34, "wall_seconds": 0.025467842000580276, "rc": 0, "internal_seconds": 0.006267085}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 34, "wall_seconds": 0.023593852998601506, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 34, "wall_seconds": 0.019894081999154878, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 34, "wall_seconds": 0.02615605000028154, "rc": 0, "internal_seconds": 0.000758382}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 34, "wall_seconds": 0.03578615299920784, "rc": 0, "internal_seconds": 0.006826458}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 35, "wall_seconds": 0.03670250399954966, "rc": 0, "internal_seconds": 0.012974133}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 35, "wall_seconds": 0.021984346998578985, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 35, "wall_seconds": 0.024451010000120732, "rc": 0, "internal_seconds": 0.000645623}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 35, "wall_seconds": 0.01858151400119823, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 35, "wall_seconds": 0.03243601900067006, "rc": 0, "internal_seconds": 0.01058331}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 35, "wall_seconds": 0.029007466000621207, "rc": 0, "internal_seconds": 0.008798219}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 35, "wall_seconds": 0.024534786000003805, "rc": 0, "internal_seconds": 0.006129277}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 35, "wall_seconds": 0.022882891000335803, "rc": 0, "internal_seconds": 0.004595366}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 36, "wall_seconds": 0.034558362000097986, "rc": 0, "internal_seconds": 0.010386783}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 36, "wall_seconds": 0.027120197999465745, "rc": 0, "internal_seconds": 0.006799808}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 36, "wall_seconds": 0.028026488000250538, "rc": 0, "internal_seconds": 0.001637352}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 36, "wall_seconds": 0.04376528300053906, "rc": 0, "internal_seconds": 0.009404163}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 36, "wall_seconds": 0.022629375000178698, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 36, "wall_seconds": 0.028789789001166355, "rc": 0, "internal_seconds": 0.00781608}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 36, "wall_seconds": 0.038873125000463915, "rc": 0, "internal_seconds": 0.007549658}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 36, "wall_seconds": 0.031165394000709057, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 37, "wall_seconds": 0.02086338700064516, "rc": 0, "internal_seconds": 0.000636359}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 37, "wall_seconds": 0.034603841000716784, "rc": 0, "internal_seconds": 0.012803686}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 37, "wall_seconds": 0.03020595899943146, "rc": 0, "internal_seconds": 0.00621105}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 37, "wall_seconds": 0.01572083700011717, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 37, "wall_seconds": 0.01818176600136212, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 37, "wall_seconds": 0.026136779999433202, "rc": 0, "internal_seconds": 0.007392251}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 37, "wall_seconds": 0.020506114000454545, "rc": 0, "internal_seconds": 0.005693801}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 37, "wall_seconds": 0.022305440999843995, "rc": 0, "internal_seconds": 0.005366447}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 38, "wall_seconds": 0.01864531100000022, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 38, "wall_seconds": 0.017642549000811414, "rc": 0, "internal_seconds": 0.000380483}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 38, "wall_seconds": 0.02452046899998095, "rc": 0, "internal_seconds": 0.004402234}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 38, "wall_seconds": 0.028245007999430527, "rc": 0, "internal_seconds": 0.006780499}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 38, "wall_seconds": 0.0215867340011755, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 38, "wall_seconds": 0.02127478700094798, "rc": 0, "internal_seconds": 0.00620412}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 38, "wall_seconds": 0.02285768799993093, "rc": 0, "internal_seconds": 0.005637296}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 38, "wall_seconds": 0.019141943999784417, "rc": 0, "internal_seconds": 0.005105404}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 39, "wall_seconds": 0.0217654419993778, "rc": 0, "internal_seconds": 0.006016959}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 39, "wall_seconds": 0.02141980100168439, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 39, "wall_seconds": 0.021792993999042665, "rc": 0, "internal_seconds": 0.005410194}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 39, "wall_seconds": 0.023069388000294566, "rc": 0, "internal_seconds": 0.007725623}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 39, "wall_seconds": 0.06787070099926495, "rc": 0, "internal_seconds": 0.008239898}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 39, "wall_seconds": 0.01854570999967109, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 39, "wall_seconds": 0.02330769699983648, "rc": 0, "internal_seconds": 0.000351579}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 39, "wall_seconds": 0.02241077500002575, "rc": 0, "internal_seconds": 0.003842742}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 40, "wall_seconds": 0.06429541899888136, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 40, "wall_seconds": 0.10659793299964804, "rc": 0, "internal_seconds": 0.007990182}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 40, "wall_seconds": 0.019964147999417037, "rc": 0, "internal_seconds": 0.004696328}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 40, "wall_seconds": 0.02236292300040077, "rc": 0, "internal_seconds": 0.006671715}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 40, "wall_seconds": 0.01890867699876253, "rc": 0, "internal_seconds": 0.000513254}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 40, "wall_seconds": 0.02622574899942265, "rc": 0, "internal_seconds": 0.007291759}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 40, "wall_seconds": 0.021715853001296637, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 40, "wall_seconds": 0.04892859999927168, "rc": 0, "internal_seconds": 0.005399227}

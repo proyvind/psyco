@@ -34,3 +34,28 @@ To validate results and generate summary medians, provide the exact labels used 
 python benchmarks/competition/summarize.py /tmp/psyco-bench/matrix-results.jsonl results.csv \
   --reference CPython --candidate 'Psyco3 source'
 ```
+
+### Cold import and first useful result
+
+`cold.py` accepts the same engine configuration as `run.py`, and writes
+one record per fresh process (refuses to overwrite existing runs):
+
+```sh
+python benchmarks/competition/cold.py engines.json cold.jsonl --cpu 2 --rounds 25
+```
+
+The phases are intentionally distinct: `startup` measures the wall time
+of a new process running `print(42)`; `stdlib` times importing JSON;
+`import` measures accelerator import/initialization only; `first`
+measures initialization, specialization (where applicable), and the first
+checked integer-loop result. Both wall and internal time are retained.
+Jython uses the Java monotonic clock and the same compatible workload.
+Cython and Nuitka are not ranked on the first-result probe: it does not
+build their separate compiled artifacts. Their recorded bare process
+launch is a CPython launch, not compiled application startup.
+Results of the warm, full workload matrix remain separate.
+
+Use `cold_summary.py` to generate per-engine/phase medians, spread and ranks:
+```sh
+python benchmarks/competition/cold_summary.py cold.jsonl cold.csv
+```

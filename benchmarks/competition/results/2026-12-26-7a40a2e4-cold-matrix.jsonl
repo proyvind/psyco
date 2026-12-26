@@ -1,0 +1,300 @@
+{"engine": "PyPy 8.1.1", "phase": "first", "round": 1, "wall_seconds": 0.20533720499952324, "rc": 0, "internal_seconds": 0.000144758}
+{"engine": "CPython 3.15", "phase": "stdlib", "round": 1, "wall_seconds": 0.021098638000694336, "rc": 0, "internal_seconds": 0.006554582}
+{"engine": "Psyco3 PyPI 3.12", "phase": "import", "round": 1, "wall_seconds": 0.017804480999984662, "rc": 0, "internal_seconds": 0.003320622}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 1, "wall_seconds": 0.014758899000298698, "rc": 0, "internal_seconds": 0.000389466}
+{"engine": "Psyco3 devel 3.12", "phase": "stdlib", "round": 1, "wall_seconds": 0.021984160999636515, "rc": 0, "internal_seconds": 0.007162919}
+{"engine": "Psyco3 PyPI 3.12", "phase": "first", "round": 1, "wall_seconds": 0.020351161001599394, "rc": 0, "internal_seconds": 0.005348215}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 1, "wall_seconds": 0.01847122999970452, "rc": 0, "internal_seconds": 0.003490016}
+{"engine": "Psyco3 previous 3.15", "phase": "stdlib", "round": 1, "wall_seconds": 0.02110528199955297, "rc": 0, "internal_seconds": 0.006657912}
+{"engine": "Psyco3 devel 3.15", "phase": "import", "round": 1, "wall_seconds": 0.018132571000023745, "rc": 0, "internal_seconds": 0.003490597}
+{"engine": "CinderX", "phase": "import", "round": 1, "wall_seconds": 0.06636365700069291, "rc": 0, "internal_seconds": 0.037820132}
+{"engine": "CinderX", "phase": "first", "round": 1, "wall_seconds": 0.036569930000041495, "rc": 0, "internal_seconds": 0.019815535}
+{"engine": "PyPy 8.1.1", "phase": "stdlib", "round": 1, "wall_seconds": 0.11106991099950392, "rc": 0, "internal_seconds": 0.044380113}
+{"engine": "Psyco3 candidate 3.15", "phase": "first", "round": 1, "wall_seconds": 0.023808733998521348, "rc": 0, "internal_seconds": 0.007021675}
+{"engine": "Jython 2.7.5", "phase": "stdlib", "round": 1, "wall_seconds": 5.6016681879991665, "rc": 0, "internal_seconds": 0.306276397}
+{"engine": "Jython 2.7.5", "phase": "first", "round": 1, "wall_seconds": 3.757892882998931, "rc": 0, "internal_seconds": 0.004631702}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 1, "wall_seconds": 0.012262881000424386, "rc": 0}
+{"engine": "CinderX", "phase": "stdlib", "round": 1, "wall_seconds": 0.02116174999900977, "rc": 0, "internal_seconds": 0.008571442}
+{"engine": "Psyco3 candidate 3.15", "phase": "import", "round": 1, "wall_seconds": 0.013760329000433558, "rc": 0, "internal_seconds": 0.000498081}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 1, "wall_seconds": 0.01731297399965115, "rc": 0, "internal_seconds": 0.005121841}
+{"engine": "Cython", "phase": "startup", "round": 1, "wall_seconds": 0.01463859200157458, "rc": 0}
+{"engine": "Psyco3 devel 3.15", "phase": "startup", "round": 1, "wall_seconds": 0.014515220998873701, "rc": 0}
+{"engine": "CPython 3.15 JIT", "phase": "startup", "round": 1, "wall_seconds": 0.013302523000675137, "rc": 0}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "first", "round": 1, "wall_seconds": 0.5485439660005795, "rc": 0, "internal_seconds": 0.000515317}
+{"engine": "Psyco3 PyPI 3.12", "phase": "stdlib", "round": 1, "wall_seconds": 0.019236949001424364, "rc": 0, "internal_seconds": 0.005810469}
+{"engine": "Psyco3 devel 3.12", "phase": "import", "round": 1, "wall_seconds": 0.01828606600065541, "rc": 0, "internal_seconds": 0.004846947}
+{"engine": "Psyco3 previous 3.15", "phase": "import", "round": 1, "wall_seconds": 0.013678419998541358, "rc": 0, "internal_seconds": 0.00053072}
+{"engine": "Psyco3 devel 3.15", "phase": "first", "round": 1, "wall_seconds": 0.024912434999350808, "rc": 0, "internal_seconds": 0.007948482}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "startup", "round": 1, "wall_seconds": 0.09349235799891176, "rc": 0}
+{"engine": "CPython 3.12", "phase": "startup", "round": 1, "wall_seconds": 0.012113992001104634, "rc": 0}
+{"engine": "CPython 3.12", "phase": "first", "round": 1, "wall_seconds": 0.012894108000182314, "rc": 0, "internal_seconds": 8.0401e-05}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "stdlib", "round": 1, "wall_seconds": 0.2642206479995366, "rc": 0, "internal_seconds": 0.1745232}
+{"engine": "CPython 3.12", "phase": "stdlib", "round": 1, "wall_seconds": 0.029290225000295322, "rc": 0, "internal_seconds": 0.008874147}
+{"engine": "CPython 3.15 JIT", "phase": "first", "round": 1, "wall_seconds": 0.019223609000619035, "rc": 0, "internal_seconds": 2.5228e-05}
+{"engine": "CPython 3.14", "phase": "first", "round": 1, "wall_seconds": 0.012302816001465544, "rc": 0, "internal_seconds": 2.8743e-05}
+{"engine": "Psyco3 devel 3.12", "phase": "first", "round": 1, "wall_seconds": 0.019218711999201332, "rc": 0, "internal_seconds": 0.005216874}
+{"engine": "CPython 3.14", "phase": "startup", "round": 1, "wall_seconds": 0.011159903999214293, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 1, "wall_seconds": 0.01862333399913041, "rc": 0, "internal_seconds": 0.004425431}
+{"engine": "CPython 3.15", "phase": "startup", "round": 1, "wall_seconds": 0.011709151000104612, "rc": 0}
+{"engine": "Numba", "phase": "stdlib", "round": 1, "wall_seconds": 0.01830832899941015, "rc": 0, "internal_seconds": 0.005279809}
+{"engine": "Nuitka", "phase": "stdlib", "round": 1, "wall_seconds": 0.018090531000780175, "rc": 0, "internal_seconds": 0.005539872}
+{"engine": "Numba", "phase": "first", "round": 1, "wall_seconds": 1.1364555820000533, "rc": 0, "internal_seconds": 0.958966606}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 1, "wall_seconds": 0.01707988300040597, "rc": 0, "internal_seconds": 0.004444971}
+{"engine": "CPython 3.15", "phase": "first", "round": 1, "wall_seconds": 0.013090908998492523, "rc": 0, "internal_seconds": 2.4356e-05}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 1, "wall_seconds": 0.019778395000685123, "rc": 0, "internal_seconds": 0.006680251}
+{"engine": "Cython", "phase": "stdlib", "round": 1, "wall_seconds": 0.026031612000224413, "rc": 0, "internal_seconds": 0.006807051}
+{"engine": "Psyco3 candidate 3.15", "phase": "startup", "round": 1, "wall_seconds": 0.012940377000631997, "rc": 0}
+{"engine": "Jython 2.7.5", "phase": "startup", "round": 1, "wall_seconds": 4.113830550000785, "rc": 0}
+{"engine": "CPython 3.15 JIT", "phase": "stdlib", "round": 1, "wall_seconds": 0.01952701799928036, "rc": 0, "internal_seconds": 0.005441922}
+{"engine": "Nuitka", "phase": "startup", "round": 1, "wall_seconds": 0.011661193000691128, "rc": 0}
+{"engine": "CPython 3.14", "phase": "stdlib", "round": 1, "wall_seconds": 0.01777572399987548, "rc": 0, "internal_seconds": 0.005003873}
+{"engine": "Psyco3 PyPI 3.12", "phase": "startup", "round": 1, "wall_seconds": 0.011388036000425927, "rc": 0}
+{"engine": "CinderX", "phase": "startup", "round": 1, "wall_seconds": 0.011196575998837943, "rc": 0}
+{"engine": "Numba", "phase": "startup", "round": 1, "wall_seconds": 0.011132612000437803, "rc": 0}
+{"engine": "Psyco3 candidate 3.15", "phase": "stdlib", "round": 1, "wall_seconds": 0.03220559399960621, "rc": 0, "internal_seconds": 0.00937417}
+{"engine": "Psyco3 previous 3.15", "phase": "first", "round": 1, "wall_seconds": 0.027676171999701182, "rc": 0, "internal_seconds": 0.007389518}
+{"engine": "Psyco3 previous 3.15", "phase": "startup", "round": 1, "wall_seconds": 0.017360658001052798, "rc": 0}
+{"engine": "Psyco3 devel 3.15", "phase": "stdlib", "round": 1, "wall_seconds": 0.034911900000224705, "rc": 0, "internal_seconds": 0.011572354}
+{"engine": "Psyco3 devel 3.12", "phase": "startup", "round": 1, "wall_seconds": 0.014719908000188298, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 1, "wall_seconds": 0.015565376001177356, "rc": 0}
+{"engine": "PyPy 8.1.1", "phase": "startup", "round": 1, "wall_seconds": 0.02984770200055209, "rc": 0}
+{"engine": "CPython 3.12", "phase": "stdlib", "round": 2, "wall_seconds": 0.026109436001206632, "rc": 0, "internal_seconds": 0.007775876}
+{"engine": "Psyco3 devel 3.12", "phase": "startup", "round": 2, "wall_seconds": 0.01990501399995992, "rc": 0}
+{"engine": "CinderX", "phase": "first", "round": 2, "wall_seconds": 0.0667890280001302, "rc": 0, "internal_seconds": 0.043771574}
+{"engine": "CPython 3.15", "phase": "stdlib", "round": 2, "wall_seconds": 0.02311189200008812, "rc": 0, "internal_seconds": 0.00593096}
+{"engine": "Jython 2.7.5", "phase": "startup", "round": 2, "wall_seconds": 4.156733485000586, "rc": 0}
+{"engine": "CPython 3.15 JIT", "phase": "first", "round": 2, "wall_seconds": 0.015439291000802768, "rc": 0, "internal_seconds": 2.5679e-05}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "first", "round": 2, "wall_seconds": 0.14372112799901515, "rc": 0, "internal_seconds": 6.4968e-05}
+{"engine": "Numba", "phase": "stdlib", "round": 2, "wall_seconds": 0.021388557001046138, "rc": 0, "internal_seconds": 0.006052412}
+{"engine": "Psyco3 candidate 3.15", "phase": "stdlib", "round": 2, "wall_seconds": 0.021291995000865427, "rc": 0, "internal_seconds": 0.006192829}
+{"engine": "CinderX", "phase": "import", "round": 2, "wall_seconds": 0.029626683000969933, "rc": 0, "internal_seconds": 0.014307334}
+{"engine": "Psyco3 devel 3.15", "phase": "stdlib", "round": 2, "wall_seconds": 0.020014269999592216, "rc": 0, "internal_seconds": 0.005311846}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 2, "wall_seconds": 0.018020154000623734, "rc": 0, "internal_seconds": 0.005544276}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 2, "wall_seconds": 0.0194180510006845, "rc": 0, "internal_seconds": 0.005742014}
+{"engine": "CPython 3.12", "phase": "first", "round": 2, "wall_seconds": 0.013838307000696659, "rc": 0, "internal_seconds": 0.000120742}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "stdlib", "round": 2, "wall_seconds": 0.20525862599970424, "rc": 0, "internal_seconds": 0.099328005}
+{"engine": "Psyco3 devel 3.15", "phase": "startup", "round": 2, "wall_seconds": 0.014982380000219564, "rc": 0}
+{"engine": "Psyco3 previous 3.15", "phase": "first", "round": 2, "wall_seconds": 0.02162238900018565, "rc": 0, "internal_seconds": 0.005621763}
+{"engine": "Jython 2.7.5", "phase": "stdlib", "round": 2, "wall_seconds": 4.43277623799986, "rc": 0, "internal_seconds": 0.274253609}
+{"engine": "CPython 3.14", "phase": "stdlib", "round": 2, "wall_seconds": 0.02813473499918473, "rc": 0, "internal_seconds": 0.00747147}
+{"engine": "Psyco3 devel 3.15", "phase": "import", "round": 2, "wall_seconds": 0.0182993489997898, "rc": 0, "internal_seconds": 0.000767046}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 2, "wall_seconds": 0.02360124099868699, "rc": 0, "internal_seconds": 0.006014334}
+{"engine": "PyPy 8.1.1", "phase": "first", "round": 2, "wall_seconds": 0.0324307390001195, "rc": 0, "internal_seconds": 7.998e-05}
+{"engine": "CPython 3.14", "phase": "first", "round": 2, "wall_seconds": 0.01669012500133249, "rc": 0, "internal_seconds": 2.8513e-05}
+{"engine": "PyPy 8.1.1", "phase": "stdlib", "round": 2, "wall_seconds": 0.05330060300002515, "rc": 0, "internal_seconds": 0.020396411}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "startup", "round": 2, "wall_seconds": 0.14180918000056408, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 2, "wall_seconds": 0.013435320001008222, "rc": 0, "internal_seconds": 0.00032496}
+{"engine": "CPython 3.14", "phase": "startup", "round": 2, "wall_seconds": 0.021608498000205145, "rc": 0}
+{"engine": "Cython", "phase": "stdlib", "round": 2, "wall_seconds": 0.021320714000466978, "rc": 0, "internal_seconds": 0.006914001}
+{"engine": "Psyco3 PyPI 3.12", "phase": "import", "round": 2, "wall_seconds": 0.01716788500016264, "rc": 0, "internal_seconds": 0.003366043}
+{"engine": "Psyco3 PyPI 3.12", "phase": "first", "round": 2, "wall_seconds": 0.02116621100140037, "rc": 0, "internal_seconds": 0.005140277}
+{"engine": "Numba", "phase": "first", "round": 2, "wall_seconds": 0.9122831190015859, "rc": 0, "internal_seconds": 0.612636945}
+{"engine": "CPython 3.12", "phase": "startup", "round": 2, "wall_seconds": 0.012834403998567723, "rc": 0}
+{"engine": "CPython 3.15 JIT", "phase": "startup", "round": 2, "wall_seconds": 0.017132491999291233, "rc": 0}
+{"engine": "Nuitka", "phase": "startup", "round": 2, "wall_seconds": 0.02196079399982409, "rc": 0}
+{"engine": "Psyco3 candidate 3.15", "phase": "first", "round": 2, "wall_seconds": 0.028195449000122608, "rc": 0, "internal_seconds": 0.007865776}
+{"engine": "CPython 3.15 JIT", "phase": "stdlib", "round": 2, "wall_seconds": 0.03173785899889481, "rc": 0, "internal_seconds": 0.009553669}
+{"engine": "PyPy 8.1.1", "phase": "startup", "round": 2, "wall_seconds": 0.03498583500004315, "rc": 0}
+{"engine": "Psyco3 devel 3.12", "phase": "import", "round": 2, "wall_seconds": 0.02268623099917022, "rc": 0, "internal_seconds": 0.004435134}
+{"engine": "Psyco3 devel 3.12", "phase": "first", "round": 2, "wall_seconds": 0.03408311000021058, "rc": 0, "internal_seconds": 0.010332624}
+{"engine": "Nuitka", "phase": "stdlib", "round": 2, "wall_seconds": 0.02019575799931772, "rc": 0, "internal_seconds": 0.005588593}
+{"engine": "Psyco3 PyPI 3.12", "phase": "startup", "round": 2, "wall_seconds": 0.015798029000507086, "rc": 0}
+{"engine": "Psyco3 previous 3.15", "phase": "import", "round": 2, "wall_seconds": 0.01993592800135957, "rc": 0, "internal_seconds": 0.0005705}
+{"engine": "Cython", "phase": "startup", "round": 2, "wall_seconds": 0.015289629000108107, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 2, "wall_seconds": 0.02377408699976513, "rc": 0, "internal_seconds": 0.00670812}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 2, "wall_seconds": 0.016108873000121093, "rc": 0}
+{"engine": "CPython 3.15", "phase": "first", "round": 2, "wall_seconds": 0.01831945099911536, "rc": 0, "internal_seconds": 0.000112069}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 2, "wall_seconds": 0.018082429000060074, "rc": 0, "internal_seconds": 0.003235337}
+{"engine": "CinderX", "phase": "stdlib", "round": 2, "wall_seconds": 0.020886188998701982, "rc": 0, "internal_seconds": 0.005588293}
+{"engine": "Psyco3 devel 3.15", "phase": "first", "round": 2, "wall_seconds": 0.02144696399955137, "rc": 0, "internal_seconds": 0.00597119}
+{"engine": "Psyco3 candidate 3.15", "phase": "import", "round": 2, "wall_seconds": 0.016805909001050168, "rc": 0, "internal_seconds": 0.000714577}
+{"engine": "Jython 2.7.5", "phase": "first", "round": 2, "wall_seconds": 4.851163960000122, "rc": 0, "internal_seconds": 0.001903539}
+{"engine": "Psyco3 previous 3.15", "phase": "startup", "round": 2, "wall_seconds": 0.017442671000026166, "rc": 0}
+{"engine": "Psyco3 PyPI 3.12", "phase": "stdlib", "round": 2, "wall_seconds": 0.027995837001071777, "rc": 0, "internal_seconds": 0.007446033}
+{"engine": "CPython 3.15", "phase": "startup", "round": 2, "wall_seconds": 0.015515512001002207, "rc": 0}
+{"engine": "Psyco3 devel 3.12", "phase": "stdlib", "round": 2, "wall_seconds": 0.030489840000882396, "rc": 0, "internal_seconds": 0.008111055}
+{"engine": "Psyco3 previous 3.15", "phase": "stdlib", "round": 2, "wall_seconds": 0.02957775200047763, "rc": 0, "internal_seconds": 0.008691351}
+{"engine": "Psyco3 candidate 3.15", "phase": "startup", "round": 2, "wall_seconds": 0.019996355000330368, "rc": 0}
+{"engine": "Numba", "phase": "startup", "round": 2, "wall_seconds": 0.015073890001076506, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 2, "wall_seconds": 0.013102924998747767, "rc": 0}
+{"engine": "CinderX", "phase": "startup", "round": 2, "wall_seconds": 0.018225294999865582, "rc": 0}
+{"engine": "Jython 2.7.5", "phase": "first", "round": 3, "wall_seconds": 4.47700503499982, "rc": 0, "internal_seconds": 0.001495073}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "first", "round": 3, "wall_seconds": 0.1557981820005807, "rc": 0, "internal_seconds": 6.3435e-05}
+{"engine": "CPython 3.15", "phase": "startup", "round": 3, "wall_seconds": 0.01306261399986397, "rc": 0}
+{"engine": "Psyco3 PyPI 3.12", "phase": "import", "round": 3, "wall_seconds": 0.02011114899869426, "rc": 0, "internal_seconds": 0.003880519}
+{"engine": "Psyco3 devel 3.15", "phase": "import", "round": 3, "wall_seconds": 0.04899530600050639, "rc": 0, "internal_seconds": 0.006670114}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 3, "wall_seconds": 0.039925000000948785, "rc": 0, "internal_seconds": 0.006828313}
+{"engine": "Psyco3 PyPI 3.12", "phase": "first", "round": 3, "wall_seconds": 0.018995402000655304, "rc": 0, "internal_seconds": 0.004482026}
+{"engine": "Psyco3 previous 3.15", "phase": "startup", "round": 3, "wall_seconds": 0.01527223400080402, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 3, "wall_seconds": 0.0312034800008405, "rc": 0, "internal_seconds": 0.006351834}
+{"engine": "CPython 3.15", "phase": "first", "round": 3, "wall_seconds": 0.013792134001050727, "rc": 0, "internal_seconds": 2.4406e-05}
+{"engine": "Psyco3 devel 3.15", "phase": "first", "round": 3, "wall_seconds": 0.020546415998978773, "rc": 0, "internal_seconds": 0.00593777}
+{"engine": "Psyco3 previous 3.15", "phase": "first", "round": 3, "wall_seconds": 0.02532628399967507, "rc": 0, "internal_seconds": 0.008511059}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 3, "wall_seconds": 0.013834786999723292, "rc": 0, "internal_seconds": 0.000398471}
+{"engine": "Psyco3 PyPI 3.12", "phase": "stdlib", "round": 3, "wall_seconds": 0.04526609499953338, "rc": 0, "internal_seconds": 0.008480232}
+{"engine": "PyPy 8.1.1", "phase": "startup", "round": 3, "wall_seconds": 0.0539834110004449, "rc": 0}
+{"engine": "CPython 3.15", "phase": "stdlib", "round": 3, "wall_seconds": 0.023124306000681827, "rc": 0, "internal_seconds": 0.006653779}
+{"engine": "CPython 3.14", "phase": "stdlib", "round": 3, "wall_seconds": 0.024043240999162663, "rc": 0, "internal_seconds": 0.006533659}
+{"engine": "Psyco3 devel 3.12", "phase": "first", "round": 3, "wall_seconds": 0.024969361000330537, "rc": 0, "internal_seconds": 0.005715565}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 3, "wall_seconds": 0.014845466999759083, "rc": 0}
+{"engine": "Numba", "phase": "startup", "round": 3, "wall_seconds": 0.013746639999226318, "rc": 0}
+{"engine": "CPython 3.14", "phase": "first", "round": 3, "wall_seconds": 0.015578808001009747, "rc": 0, "internal_seconds": 2.8382e-05}
+{"engine": "Psyco3 devel 3.12", "phase": "stdlib", "round": 3, "wall_seconds": 0.025220245001037256, "rc": 0, "internal_seconds": 0.007326043}
+{"engine": "Jython 2.7.5", "phase": "startup", "round": 3, "wall_seconds": 4.06819158899998, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 3, "wall_seconds": 0.01878105900141236, "rc": 0, "internal_seconds": 0.004556248}
+{"engine": "Psyco3 devel 3.12", "phase": "import", "round": 3, "wall_seconds": 0.018528777998653823, "rc": 0, "internal_seconds": 0.00300537}
+{"engine": "PyPy 8.1.1", "phase": "first", "round": 3, "wall_seconds": 0.025776562999453745, "rc": 0, "internal_seconds": 0.000102525}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 3, "wall_seconds": 0.013228260000687442, "rc": 0}
+{"engine": "CPython 3.12", "phase": "stdlib", "round": 3, "wall_seconds": 0.0199142169985862, "rc": 0, "internal_seconds": 0.006122508}
+{"engine": "Psyco3 devel 3.15", "phase": "stdlib", "round": 3, "wall_seconds": 0.021939615000519552, "rc": 0, "internal_seconds": 0.005932983}
+{"engine": "Psyco3 previous 3.15", "phase": "stdlib", "round": 3, "wall_seconds": 0.019703294999999343, "rc": 0, "internal_seconds": 0.005315122}
+{"engine": "Numba", "phase": "stdlib", "round": 3, "wall_seconds": 0.019316209998578415, "rc": 0, "internal_seconds": 0.005642085}
+{"engine": "Cython", "phase": "startup", "round": 3, "wall_seconds": 0.011614016000748961, "rc": 0}
+{"engine": "CPython 3.15 JIT", "phase": "stdlib", "round": 3, "wall_seconds": 0.03102613600094628, "rc": 0, "internal_seconds": 0.006918958}
+{"engine": "Psyco3 candidate 3.15", "phase": "startup", "round": 3, "wall_seconds": 0.014839798999673803, "rc": 0}
+{"engine": "Psyco3 candidate 3.15", "phase": "import", "round": 3, "wall_seconds": 0.015592924999509705, "rc": 0, "internal_seconds": 0.000720566}
+{"engine": "Psyco3 candidate 3.15", "phase": "first", "round": 3, "wall_seconds": 0.022594861999095883, "rc": 0, "internal_seconds": 0.006268859}
+{"engine": "CinderX", "phase": "stdlib", "round": 3, "wall_seconds": 0.02460377100032929, "rc": 0, "internal_seconds": 0.006564424}
+{"engine": "PyPy 8.1.1", "phase": "stdlib", "round": 3, "wall_seconds": 0.04999297900030797, "rc": 0, "internal_seconds": 0.020757758}
+{"engine": "Jython 2.7.5", "phase": "stdlib", "round": 3, "wall_seconds": 4.433507851001195, "rc": 0, "internal_seconds": 0.244319371}
+{"engine": "Psyco3 devel 3.12", "phase": "startup", "round": 3, "wall_seconds": 0.01363761699940369, "rc": 0}
+{"engine": "Psyco3 PyPI 3.12", "phase": "startup", "round": 3, "wall_seconds": 0.012157516999650397, "rc": 0}
+{"engine": "CinderX", "phase": "first", "round": 3, "wall_seconds": 0.029858793999665068, "rc": 0, "internal_seconds": 0.014350912}
+{"engine": "CPython 3.12", "phase": "first", "round": 3, "wall_seconds": 0.013990618999741855, "rc": 0, "internal_seconds": 3.4982e-05}
+{"engine": "Cython", "phase": "stdlib", "round": 3, "wall_seconds": 0.01977534999969066, "rc": 0, "internal_seconds": 0.006186495}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "stdlib", "round": 3, "wall_seconds": 0.23961162500017963, "rc": 0, "internal_seconds": 0.120454911}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 3, "wall_seconds": 0.01913288099967758, "rc": 0, "internal_seconds": 0.00476298}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 3, "wall_seconds": 0.01732807099870115, "rc": 0, "internal_seconds": 0.004064236}
+{"engine": "Psyco3 devel 3.15", "phase": "startup", "round": 3, "wall_seconds": 0.014416041000004043, "rc": 0}
+{"engine": "CinderX", "phase": "import", "round": 3, "wall_seconds": 0.029885456000556587, "rc": 0, "internal_seconds": 0.014026545}
+{"engine": "Psyco3 candidate 3.15", "phase": "stdlib", "round": 3, "wall_seconds": 0.020188001000860822, "rc": 0, "internal_seconds": 0.005416205}
+{"engine": "CinderX", "phase": "startup", "round": 3, "wall_seconds": 0.011835415998575627, "rc": 0}
+{"engine": "Numba", "phase": "first", "round": 3, "wall_seconds": 0.8881238610010769, "rc": 0, "internal_seconds": 0.475414019}
+{"engine": "CPython 3.15 JIT", "phase": "startup", "round": 3, "wall_seconds": 0.023513103998993756, "rc": 0}
+{"engine": "CPython 3.12", "phase": "startup", "round": 3, "wall_seconds": 0.018779064001137158, "rc": 0}
+{"engine": "Psyco3 previous 3.15", "phase": "import", "round": 3, "wall_seconds": 0.02304623500094749, "rc": 0, "internal_seconds": 0.000808038}
+{"engine": "CPython 3.15 JIT", "phase": "first", "round": 3, "wall_seconds": 0.013184994999392075, "rc": 0, "internal_seconds": 2.5458e-05}
+{"engine": "Nuitka", "phase": "stdlib", "round": 3, "wall_seconds": 0.01982289099942136, "rc": 0, "internal_seconds": 0.006027746}
+{"engine": "Nuitka", "phase": "startup", "round": 3, "wall_seconds": 0.012245889998666826, "rc": 0}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "startup", "round": 3, "wall_seconds": 0.12559920500098087, "rc": 0}
+{"engine": "CPython 3.14", "phase": "startup", "round": 3, "wall_seconds": 0.014082128000154626, "rc": 0}
+{"engine": "CPython 3.15 JIT", "phase": "stdlib", "round": 4, "wall_seconds": 0.022373331001290353, "rc": 0, "internal_seconds": 0.006708552}
+{"engine": "CPython 3.15", "phase": "stdlib", "round": 4, "wall_seconds": 0.024277376000100048, "rc": 0, "internal_seconds": 0.007080994}
+{"engine": "Jython 2.7.5", "phase": "first", "round": 4, "wall_seconds": 5.209572591000324, "rc": 0, "internal_seconds": 0.007150555}
+{"engine": "Psyco3 PyPI 3.12", "phase": "stdlib", "round": 4, "wall_seconds": 0.044736623000062536, "rc": 0, "internal_seconds": 0.028297274}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 4, "wall_seconds": 0.025185491000229376, "rc": 0, "internal_seconds": 0.008943674}
+{"engine": "CPython 3.14", "phase": "first", "round": 4, "wall_seconds": 0.017517354999654344, "rc": 0, "internal_seconds": 2.7782e-05}
+{"engine": "Jython 2.7.5", "phase": "stdlib", "round": 4, "wall_seconds": 4.5350829910003085, "rc": 0, "internal_seconds": 0.273780168}
+{"engine": "Psyco3 devel 3.12", "phase": "stdlib", "round": 4, "wall_seconds": 0.12362996999945608, "rc": 0, "internal_seconds": 0.082949534}
+{"engine": "CinderX", "phase": "startup", "round": 4, "wall_seconds": 0.020575549999193754, "rc": 0}
+{"engine": "CPython 3.15 JIT", "phase": "first", "round": 4, "wall_seconds": 0.02101633999882324, "rc": 0, "internal_seconds": 2.66e-05}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "stdlib", "round": 4, "wall_seconds": 0.25204777300132264, "rc": 0, "internal_seconds": 0.118232986}
+{"engine": "Psyco3 devel 3.15", "phase": "first", "round": 4, "wall_seconds": 0.021342116999221616, "rc": 0, "internal_seconds": 0.005710508}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 4, "wall_seconds": 0.013733206998949754, "rc": 0}
+{"engine": "Psyco3 devel 3.15", "phase": "startup", "round": 4, "wall_seconds": 0.012260311999853002, "rc": 0}
+{"engine": "CPython 3.15", "phase": "first", "round": 4, "wall_seconds": 0.012489492000895552, "rc": 0, "internal_seconds": 2.5108e-05}
+{"engine": "CPython 3.15 JIT", "phase": "startup", "round": 4, "wall_seconds": 0.012086704999092035, "rc": 0}
+{"engine": "Psyco3 candidate 3.15", "phase": "import", "round": 4, "wall_seconds": 0.014116633999947226, "rc": 0, "internal_seconds": 0.000533794}
+{"engine": "Psyco3 candidate 3.15", "phase": "stdlib", "round": 4, "wall_seconds": 0.023528081999756978, "rc": 0, "internal_seconds": 0.006253757}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 4, "wall_seconds": 0.019945907000874286, "rc": 0, "internal_seconds": 0.005467041}
+{"engine": "PyPy 8.1.1", "phase": "stdlib", "round": 4, "wall_seconds": 0.044653105000179494, "rc": 0, "internal_seconds": 0.016714886}
+{"engine": "Psyco3 PyPI 3.12", "phase": "first", "round": 4, "wall_seconds": 0.026811611000084667, "rc": 0, "internal_seconds": 0.005053998}
+{"engine": "Psyco3 candidate 3.15", "phase": "first", "round": 4, "wall_seconds": 0.019527917000232264, "rc": 0, "internal_seconds": 0.00502835}
+{"engine": "PyPy 8.1.1", "phase": "first", "round": 4, "wall_seconds": 0.024978658999316394, "rc": 0, "internal_seconds": 8.2375e-05}
+{"engine": "Psyco3 devel 3.12", "phase": "first", "round": 4, "wall_seconds": 0.019775899998421664, "rc": 0, "internal_seconds": 0.005343975}
+{"engine": "CPython 3.15", "phase": "startup", "round": 4, "wall_seconds": 0.013556940999478684, "rc": 0}
+{"engine": "Psyco3 devel 3.15", "phase": "stdlib", "round": 4, "wall_seconds": 0.021270868001010967, "rc": 0, "internal_seconds": 0.006292135}
+{"engine": "CPython 3.14", "phase": "stdlib", "round": 4, "wall_seconds": 0.027437269000074593, "rc": 0, "internal_seconds": 0.008770201}
+{"engine": "Nuitka", "phase": "startup", "round": 4, "wall_seconds": 0.022560753999641747, "rc": 0}
+{"engine": "Nuitka", "phase": "stdlib", "round": 4, "wall_seconds": 0.025340008000057423, "rc": 0, "internal_seconds": 0.006619038}
+{"engine": "Numba", "phase": "startup", "round": 4, "wall_seconds": 0.014151340999887907, "rc": 0}
+{"engine": "CinderX", "phase": "first", "round": 4, "wall_seconds": 0.04107655899861129, "rc": 0, "internal_seconds": 0.023159191}
+{"engine": "Psyco3 devel 3.12", "phase": "startup", "round": 4, "wall_seconds": 0.014564989000064088, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 4, "wall_seconds": 0.02325546099928033, "rc": 0, "internal_seconds": 0.006847232}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 4, "wall_seconds": 0.015343713999754982, "rc": 0}
+{"engine": "CPython 3.12", "phase": "stdlib", "round": 4, "wall_seconds": 0.023705650000920286, "rc": 0, "internal_seconds": 0.006184392}
+{"engine": "Psyco3 devel 3.12", "phase": "import", "round": 4, "wall_seconds": 0.022766473000956466, "rc": 0, "internal_seconds": 0.004585832}
+{"engine": "CPython 3.12", "phase": "startup", "round": 4, "wall_seconds": 0.017271310000069207, "rc": 0}
+{"engine": "Psyco3 previous 3.15", "phase": "stdlib", "round": 4, "wall_seconds": 0.023300419001316186, "rc": 0, "internal_seconds": 0.006601111}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 4, "wall_seconds": 0.02048991700030456, "rc": 0, "internal_seconds": 0.004783952}
+{"engine": "Psyco3 devel 3.15", "phase": "import", "round": 4, "wall_seconds": 0.014722081999934744, "rc": 0, "internal_seconds": 0.000526844}
+{"engine": "Psyco3 PyPI 3.12", "phase": "import", "round": 4, "wall_seconds": 0.021183552000366035, "rc": 0, "internal_seconds": 0.003908221}
+{"engine": "CinderX", "phase": "import", "round": 4, "wall_seconds": 0.03310934900036955, "rc": 0, "internal_seconds": 0.015328226}
+{"engine": "Psyco3 previous 3.15", "phase": "import", "round": 4, "wall_seconds": 0.014835883999694488, "rc": 0, "internal_seconds": 0.000702418}
+{"engine": "Cython", "phase": "startup", "round": 4, "wall_seconds": 0.014749263000339852, "rc": 0}
+{"engine": "Psyco3 candidate 3.15", "phase": "startup", "round": 4, "wall_seconds": 0.013428152000415139, "rc": 0}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "first", "round": 4, "wall_seconds": 0.12708095200105163, "rc": 0, "internal_seconds": 6.5579e-05}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 4, "wall_seconds": 0.022122767000837484, "rc": 0, "internal_seconds": 0.00667687}
+{"engine": "Psyco3 previous 3.15", "phase": "startup", "round": 4, "wall_seconds": 0.01524052899912931, "rc": 0}
+{"engine": "CinderX", "phase": "stdlib", "round": 4, "wall_seconds": 0.0203919629984739, "rc": 0, "internal_seconds": 0.005726402}
+{"engine": "Psyco3 PyPI 3.12", "phase": "startup", "round": 4, "wall_seconds": 0.012816620001103729, "rc": 0}
+{"engine": "CPython 3.14", "phase": "startup", "round": 4, "wall_seconds": 0.014575070999853779, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 4, "wall_seconds": 0.016988433999358676, "rc": 0, "internal_seconds": 0.00037825}
+{"engine": "Numba", "phase": "stdlib", "round": 4, "wall_seconds": 0.029233085999294417, "rc": 0, "internal_seconds": 0.012073385}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "startup", "round": 4, "wall_seconds": 0.13976635400103987, "rc": 0}
+{"engine": "Psyco3 previous 3.15", "phase": "first", "round": 4, "wall_seconds": 0.022078076000980218, "rc": 0, "internal_seconds": 0.00571217}
+{"engine": "Jython 2.7.5", "phase": "startup", "round": 4, "wall_seconds": 4.215549219999957, "rc": 0}
+{"engine": "PyPy 8.1.1", "phase": "startup", "round": 4, "wall_seconds": 0.023741736000374658, "rc": 0}
+{"engine": "Numba", "phase": "first", "round": 4, "wall_seconds": 0.7204153029997542, "rc": 0, "internal_seconds": 0.461687567}
+{"engine": "CPython 3.12", "phase": "first", "round": 4, "wall_seconds": 0.012185925999801839, "rc": 0, "internal_seconds": 6.1523e-05}
+{"engine": "Cython", "phase": "stdlib", "round": 4, "wall_seconds": 0.02115389600112394, "rc": 0, "internal_seconds": 0.006211584}
+{"engine": "Psyco3 PyPI 3.12", "phase": "import", "round": 5, "wall_seconds": 0.016935841000304208, "rc": 0, "internal_seconds": 0.003399079}
+{"engine": "CPython 3.14", "phase": "stdlib", "round": 5, "wall_seconds": 0.021251117999781854, "rc": 0, "internal_seconds": 0.006443364}
+{"engine": "Jython 2.7.5", "phase": "first", "round": 5, "wall_seconds": 3.9499050739996164, "rc": 0, "internal_seconds": 0.010465911}
+{"engine": "Psyco3 previous 3.15", "phase": "import", "round": 5, "wall_seconds": 0.015354522000052384, "rc": 0, "internal_seconds": 0.000611882}
+{"engine": "Psyco3 previous 3.15", "phase": "stdlib", "round": 5, "wall_seconds": 0.02246459900015907, "rc": 0, "internal_seconds": 0.00609616}
+{"engine": "Psyco3 devel 3.12", "phase": "stdlib", "round": 5, "wall_seconds": 0.02708124300079362, "rc": 0, "internal_seconds": 0.007081084}
+{"engine": "Psyco3 previous 3.12", "phase": "import", "round": 5, "wall_seconds": 0.016418830000475282, "rc": 0, "internal_seconds": 0.002763305}
+{"engine": "CPython 3.14", "phase": "startup", "round": 5, "wall_seconds": 0.012570109000080265, "rc": 0}
+{"engine": "PyPy 8.1.1", "phase": "stdlib", "round": 5, "wall_seconds": 0.04705245900004229, "rc": 0, "internal_seconds": 0.01775888}
+{"engine": "Psyco3 devel 3.15", "phase": "stdlib", "round": 5, "wall_seconds": 0.031130638000831823, "rc": 0, "internal_seconds": 0.007858146}
+{"engine": "Numba", "phase": "stdlib", "round": 5, "wall_seconds": 0.03237717699994391, "rc": 0, "internal_seconds": 0.006633931}
+{"engine": "CinderX", "phase": "startup", "round": 5, "wall_seconds": 0.012408284999764874, "rc": 0}
+{"engine": "CPython 3.15", "phase": "startup", "round": 5, "wall_seconds": 0.014894293000907055, "rc": 0}
+{"engine": "Psyco3 candidate 3.15", "phase": "stdlib", "round": 5, "wall_seconds": 0.02447306199974264, "rc": 0, "internal_seconds": 0.006769546}
+{"engine": "CPython 3.14", "phase": "first", "round": 5, "wall_seconds": 0.016975823999018758, "rc": 0, "internal_seconds": 2.8152e-05}
+{"engine": "Psyco3 candidate 3.12", "phase": "startup", "round": 5, "wall_seconds": 0.014478279999821098, "rc": 0}
+{"engine": "Psyco3 PyPI 3.12", "phase": "first", "round": 5, "wall_seconds": 0.021258877000946086, "rc": 0, "internal_seconds": 0.004735078}
+{"engine": "Numba", "phase": "first", "round": 5, "wall_seconds": 1.0067777059994114, "rc": 0, "internal_seconds": 0.66732603}
+{"engine": "Psyco3 devel 3.12", "phase": "first", "round": 5, "wall_seconds": 0.031217439000101876, "rc": 0, "internal_seconds": 0.008062343}
+{"engine": "CinderX", "phase": "stdlib", "round": 5, "wall_seconds": 0.02387830099905841, "rc": 0, "internal_seconds": 0.005790118}
+{"engine": "CPython 3.15 JIT", "phase": "first", "round": 5, "wall_seconds": 0.01332681500025501, "rc": 0, "internal_seconds": 2.5087e-05}
+{"engine": "Psyco3 devel 3.15", "phase": "startup", "round": 5, "wall_seconds": 0.013989633000164758, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "stdlib", "round": 5, "wall_seconds": 0.02513688299950445, "rc": 0, "internal_seconds": 0.007423941}
+{"engine": "Psyco3 PyPI 3.12", "phase": "stdlib", "round": 5, "wall_seconds": 0.023859165999965626, "rc": 0, "internal_seconds": 0.00696533}
+{"engine": "CPython 3.15", "phase": "stdlib", "round": 5, "wall_seconds": 0.02380335300040315, "rc": 0, "internal_seconds": 0.006329121}
+{"engine": "CPython 3.15 JIT", "phase": "stdlib", "round": 5, "wall_seconds": 0.025187799999912386, "rc": 0, "internal_seconds": 0.006300458}
+{"engine": "Psyco3 candidate 3.12", "phase": "import", "round": 5, "wall_seconds": 0.01471181700071611, "rc": 0, "internal_seconds": 0.000443509}
+{"engine": "Nuitka", "phase": "stdlib", "round": 5, "wall_seconds": 0.024850465000781696, "rc": 0, "internal_seconds": 0.007425808}
+{"engine": "Psyco3 devel 3.12", "phase": "startup", "round": 5, "wall_seconds": 0.019346373999724165, "rc": 0}
+{"engine": "CinderX", "phase": "first", "round": 5, "wall_seconds": 0.03719752399956633, "rc": 0, "internal_seconds": 0.013446555}
+{"engine": "Psyco3 devel 3.15", "phase": "first", "round": 5, "wall_seconds": 0.02505526899949473, "rc": 0, "internal_seconds": 0.006005323}
+{"engine": "PyPy 8.1.1", "phase": "startup", "round": 5, "wall_seconds": 0.02894130300046527, "rc": 0}
+{"engine": "Psyco3 devel 3.15", "phase": "import", "round": 5, "wall_seconds": 0.017996328000663198, "rc": 0, "internal_seconds": 0.000631181}
+{"engine": "Psyco3 previous 3.12", "phase": "stdlib", "round": 5, "wall_seconds": 0.023437129999365425, "rc": 0, "internal_seconds": 0.00595687}
+{"engine": "Nuitka", "phase": "startup", "round": 5, "wall_seconds": 0.013240510001196526, "rc": 0}
+{"engine": "CinderX", "phase": "import", "round": 5, "wall_seconds": 0.03161777700006496, "rc": 0, "internal_seconds": 0.015929809}
+{"engine": "Psyco3 candidate 3.15", "phase": "import", "round": 5, "wall_seconds": 0.020578170000590035, "rc": 0, "internal_seconds": 0.000758824}
+{"engine": "PyPy 8.1.1", "phase": "first", "round": 5, "wall_seconds": 0.02673173100083659, "rc": 0, "internal_seconds": 8.0091e-05}
+{"engine": "Psyco3 previous 3.15", "phase": "startup", "round": 5, "wall_seconds": 0.014995596000517253, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "first", "round": 5, "wall_seconds": 0.020003334000648465, "rc": 0, "internal_seconds": 0.004944554}
+{"engine": "Cython", "phase": "stdlib", "round": 5, "wall_seconds": 0.025209837998772855, "rc": 0, "internal_seconds": 0.00604266}
+{"engine": "Psyco3 candidate 3.15", "phase": "first", "round": 5, "wall_seconds": 0.02984290699896519, "rc": 0, "internal_seconds": 0.005858662}
+{"engine": "CPython 3.15", "phase": "first", "round": 5, "wall_seconds": 0.014969425999879604, "rc": 0, "internal_seconds": 2.4457e-05}
+{"engine": "Jython 2.7.5", "phase": "stdlib", "round": 5, "wall_seconds": 6.001076739999917, "rc": 0, "internal_seconds": 0.313210547}
+{"engine": "CPython 3.12", "phase": "stdlib", "round": 5, "wall_seconds": 0.029010719999860157, "rc": 0, "internal_seconds": 0.007843423}
+{"engine": "CPython 3.12", "phase": "first", "round": 5, "wall_seconds": 0.018458594999174238, "rc": 0, "internal_seconds": 3.5704e-05}
+{"engine": "Jython 2.7.5", "phase": "startup", "round": 5, "wall_seconds": 5.1055372540013195, "rc": 0}
+{"engine": "Numba", "phase": "startup", "round": 5, "wall_seconds": 0.016624177998892264, "rc": 0}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "first", "round": 5, "wall_seconds": 0.15470261999871582, "rc": 0, "internal_seconds": 0.004771973}
+{"engine": "Psyco3 PyPI 3.12", "phase": "startup", "round": 5, "wall_seconds": 0.018981406999955652, "rc": 0}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "stdlib", "round": 5, "wall_seconds": 0.31303235000086715, "rc": 0, "internal_seconds": 0.151435616}
+{"engine": "Cython", "phase": "startup", "round": 5, "wall_seconds": 0.014622242000768892, "rc": 0}
+{"engine": "CPython 3.15 JIT", "phase": "startup", "round": 5, "wall_seconds": 0.01532509100070456, "rc": 0}
+{"engine": "Psyco3 candidate 3.15", "phase": "startup", "round": 5, "wall_seconds": 0.01589726400015934, "rc": 0}
+{"engine": "GraalPy 25.5.5 CE Native", "phase": "startup", "round": 5, "wall_seconds": 0.11484031299914932, "rc": 0}
+{"engine": "Psyco3 devel 3.12", "phase": "import", "round": 5, "wall_seconds": 0.021296212000379455, "rc": 0, "internal_seconds": 0.004018608}
+{"engine": "Psyco3 previous 3.15", "phase": "first", "round": 5, "wall_seconds": 0.02711220799938019, "rc": 0, "internal_seconds": 0.007785877}
+{"engine": "CPython 3.12", "phase": "startup", "round": 5, "wall_seconds": 0.01919892399928358, "rc": 0}
+{"engine": "Psyco3 previous 3.12", "phase": "startup", "round": 5, "wall_seconds": 0.02372979000028863, "rc": 0}
+{"engine": "Psyco3 candidate 3.12", "phase": "first", "round": 5, "wall_seconds": 0.04273998600001505, "rc": 0, "internal_seconds": 0.011030998}
