@@ -118,7 +118,7 @@ def _float_variant_with_int_constants(ops, constants, nargs):
             stack.append(True)
         elif op == "constant":
             stack.append(False)
-        elif op in ("add", "sub", "mul") and len(stack) >= 2:
+        elif op in ("add", "sub", "mul", "fdiv") and len(stack) >= 2:
             right = stack.pop()
             if not (right or stack[-1]):
                 return None
@@ -378,8 +378,11 @@ def _lower(code, match_reduction):
         return match_reduction(ops, constants, code.co_argcount + code.co_kwonlyargcount)
     constants = tuple(constants)
     integers = (ops, constants) if allow_int else None
-    floats = _float_plan(ops, constants) if allow_float else None
-    if integers and not allow_float:
+    if allow_float:
+        floats = _float_plan(ops, constants)
+    else:
+        # True division rules out an integer result, but exact integer
+        # literals can still be promoted when the arguments are floats.
         floats = _float_variant_with_int_constants(ops, constants, code.co_argcount + code.co_kwonlyargcount)
     if not allow_int:
         integers = _mixed_plan(ops, constants, code.co_argcount + code.co_kwonlyargcount)

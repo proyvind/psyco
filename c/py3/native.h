@@ -425,7 +425,12 @@ static int read_slot(int floating, PyObject *o, Slot *slot)
         return 1;
     }
 #endif
-    long long n = PyLong_AsLongLong(o);
+    /* A wide integer is an ordinary guard miss, including for ratios whose
+     * individual operands overflow but whose quotient is representable. */
+    int overflow;
+    long long n = PyLong_AsLongLongAndOverflow(o, &overflow);
+    if (overflow)
+        return 0;
     if (n == -1 && PyErr_Occurred())
         return -1;
     *slot = (Slot){n, PyBool_Check(o) ? 1 : (uintptr_t)o};
@@ -602,12 +607,7 @@ static int run_program(Program *p, Slot *locals, Slot *stack, PollState *poll)
 
 static int unbox(Program *p, PyObject *o, Slot *slot)
 {
-    int status = read_slot(p->floating, o, slot);
-    if (status < 0 && PyErr_ExceptionMatches(PyExc_OverflowError)) {
-        PyErr_Clear();
-        return 0;
-    }
-    return status;
+    return read_slot(p->floating, o, slot);
 }
 
 

@@ -144,6 +144,9 @@ def test_integer_ratio_fallback():
         (2**53 + 1, 2**53 + 2),
         (-(2**63), -1),
         (2**1100, 2**1101),
+        (-(2**1100), 2**1101),
+        (2**63, -(2**63) - 1),
+        (1, -(2**1075)),
         (-1, 2**1075),
         (0, -(2**1100)),
         (2**1100, 1),
@@ -161,6 +164,37 @@ def test_integer_ratio_fallback():
         else:
             assert fast(x, y).hex() == expected.hex()
     assert fast(9, 2) == 4.5
+
+
+@verify
+def test_float_division_with_integer_constants():
+    from psyco.compiler import lower
+
+    for fn in (lambda x: x / 7, lambda x: 7 / x, lambda x: (x * 3 + 1) / 7,
+               lambda x: x / 9007199254740992):
+        fast = psyco.proxy(fn)
+        for x in (1.25, -4.0, 0.0, -0.0, 5e-324, float("inf"), -float("inf")):
+            try:
+                expected = fn(x)
+            except ZeroDivisionError as error:
+                try:
+                    fast(x)
+                except ZeroDivisionError as actual:
+                    assert actual.args == error.args
+                else:
+                    raise AssertionError("missing ZeroDivisionError")
+            else:
+                before = psyco._psyco.native_stats()[1]
+                assert fast(x).hex() == expected.hex()
+                assert psyco._psyco.native_stats()[1] > before
+        # Installing a float variant must preserve the original integer plan.
+        for n in (1, -(2**53 + 1), 2**63, -(2**100)):
+            assert fast(n).hex() == fn(n).hex()
+
+    # No early promotion of inexact literals or integer floor division.
+    for fn in (lambda x: x / 9007199254740993, lambda x: (x // 8) / 3):
+        assert lower(fn.__code__)[1] is None
+        assert psyco.proxy(fn)(-9.5).hex() == fn(-9.5).hex()
 
 
 @verify
