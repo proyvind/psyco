@@ -11,7 +11,7 @@ import time
 # Time only the configured import inside the process. Do not preload timeit,
 # functools or JSON, which are part of the import dependency graph.
 PROBE = """
-from __future__ import print_function
+from __future__ import division, print_function
 import time
 import sys
 clock = getattr(time, 'perf_counter', time.time)
