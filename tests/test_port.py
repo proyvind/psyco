@@ -1674,6 +1674,53 @@ def test_proxy_late_observers():
 
 
 @verify
+def test_proxy_observers_after_freeing_tool_id():
+    if not hasattr(sys, "monitoring") or hasattr(psyco._psyco, "_set_compiler"):
+        return
+
+    def ratio(x, y):
+        return (x + 1) / y
+
+    fast = psyco.proxy(ratio)
+    mon = sys.monitoring
+    slot = next(i for i in range(6) if mon.get_tool(i) is None)
+    event = mon.events.PY_START
+    for local in (False, True):
+        calls = []
+
+        def observe(code, offset):
+            if code is ratio.__code__:
+                calls.append(offset)
+
+        mon.use_tool_id(slot, "psyco released observer")
+        try:
+            mon.register_callback(slot, event, observe)
+            if local:
+                mon.set_local_events(slot, ratio.__code__, event)
+            else:
+                mon.set_events(slot, event)
+            mon.free_tool_id(slot)
+            assert mon.get_tool(slot) is None
+
+            expected = ratio(8, 2)
+            expected_calls = calls[:]
+            calls.clear()
+            assert fast(8, 2) == expected
+            assert calls == expected_calls, (local, calls, expected_calls)
+        finally:
+            if mon.get_tool(slot) is None:
+                mon.use_tool_id(slot, "psyco observer cleanup")
+            mon.set_local_events(slot, ratio.__code__, 0)
+            mon.set_events(slot, 0)
+            mon.register_callback(slot, event, None)
+            mon.free_tool_id(slot)
+
+    before = psyco._psyco.native_stats()[1]
+    assert fast(8, 2) == 4.5
+    assert psyco._psyco.native_stats()[1] == before + 1
+
+
+@verify
 def test_observability():
     calls = []
     p = psyco.proxy(xor_loop)

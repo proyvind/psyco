@@ -26,6 +26,7 @@ _automatic = weakref.WeakSet()
 _threshold = 0
 _scope = None
 _binding_lock = RLock()
+_legacy_monitoring = sys.version_info < (3, 14)
 
 
 def _monitored(code):
@@ -35,6 +36,14 @@ def _monitored(code):
         return True
     monitoring = getattr(sys, "monitoring", None)
     if monitoring is not None:
+        if _legacy_monitoring:
+            # Until 3.14, free_tool_id() leaves events and callbacks active.
+            events = monitoring.get_events
+            if events(0) or events(1) or events(2) or events(3) or events(4) or events(5):
+                return True
+            local = monitoring.get_local_events
+            return bool(local(0, code) or local(1, code) or local(2, code)
+                        or local(3, code) or local(4, code) or local(5, code))
         # The six public PEP 669 tool slots are usually empty. Probe them on
         # every call so tools attached after compilation take effect at once.
         tool = monitoring.get_tool
