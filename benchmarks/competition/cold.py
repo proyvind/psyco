@@ -1,0 +1,115 @@
+"""Fresh-process import and time-to-first-result samples, interleaved by round."""
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import random
+import subprocess
+import time
+
+# Time only the configured import inside the process. Do not preload timeit,
+# functools or JSON, which are part of the import dependency graph.
+PROBE = """
+from __future__ import print_function
+import time
+import sys
+clock = getattr(time, 'perf_counter', time.time)
+if sys.platform.startswith('java'):
+    from java.lang import System
+    clock = lambda: System.nanoTime() / 1e9
+mode, phase = sys.argv[1:3]
+start = clock()
+if phase == 'stdlib':
+    import json
+    elapsed = clock() - start
+elif phase == 'startup':
+    elapsed = 0
+else:
+    if mode == 'psyco':
+        import psyco
+    elif mode == 'cinderx':
+        import cinderx
+        import cinderx.jit as jit
+        if not cinderx.is_initialized() or not jit.is_enabled():
+            raise RuntimeError('CinderX JIT unavailable')
+        jit.auto()
+    imported = clock() - start
+    if phase == 'import':
+        elapsed = imported
+    else:
+        def work(n):
+            total = 0
+            while n > 0:
+                total += n
+                n -= 1
+            return total
+        target = psyco.proxy(work) if mode == 'psyco' else work
+        if mode == 'numba':
+            import numba
+            target = numba.njit(work)
+        result = target(1000)
+        if result != 500500:
+            raise AssertionError(result)
+        elapsed = clock() - start
+print('%.9f' % elapsed)
+"""
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('config', type=Path)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--rounds', type=int, default=7)
+    parser.add_argument('--cpu', type=int, required=True)
+    parser.add_argument('--timeout', type=float, default=25)
+    args = parser.parse_args()
+    if args.rounds < 1 or args.timeout <= 0:
+        parser.error('positive rounds and timeout required')
+    configs = json.loads(args.config.read_text())
+    jobs = []
+    for name, config in configs.items():
+        mode = config.get('mode', 'plain')
+        # Cython and Nuitka require separately precompiled kernels and are
+        # intentionally not treated as ordinary interpreters for first result.
+        phases = ['startup', 'stdlib']
+        if mode not in ('cython', 'nuitka'):
+            phases.append('first')
+        if mode in ('psyco', 'cinderx'):
+            phases.append('import')
+        jobs.extend((name, phase) for phase in phases)
+    with args.output.open('x') as ledger:
+        for round_index in range(args.rounds):
+            random.Random(20261226 + round_index).shuffle(jobs)
+            for name, phase in jobs:
+                config = configs[name]
+                env = dict(os.environ, PYTHONHASHSEED='1', PYTHONDONTWRITEBYTECODE='1',
+                           PYTHON_JIT=str(config.get('jit', 0)), OMP_NUM_THREADS='1',
+                           OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', NUMBA_NUM_THREADS='1')
+                env.pop('PYTHONPATH', None)
+                if config.get('pythonpath'):
+                    env['PYTHONPATH'] = config['pythonpath']
+                command = ['taskset', '-c', str(args.cpu), *config['command']]
+                command += (['-c', 'print(42)'] if phase == 'startup' else
+                            ['-c', PROBE, config.get('mode', 'plain'), phase])
+                start = time.perf_counter()
+                row = dict(engine=name, phase=phase, round=round_index + 1)
+                try:
+                    result = subprocess.run(command, env=env, capture_output=True,
+                                            timeout=args.timeout, text=True)
+                    row.update(wall_seconds=time.perf_counter()-start, rc=result.returncode)
+                    if result.returncode == 0:
+                        value = float(result.stdout.strip())
+                        if not math.isfinite(value) or value < 0 or (phase == 'startup' and value != 42):
+                            raise ValueError('bad probe result')
+                        if phase != 'startup':
+                            row['internal_seconds'] = value
+                    else:
+                        row['error'] = result.stderr[-1500:]
+                except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+                    row['error'] = str(exc)
+                ledger.write(json.dumps(row) + '\n')
+                ledger.flush()
+
+
+if __name__ == '__main__':
+    main()

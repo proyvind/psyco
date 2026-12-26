@@ -16,6 +16,26 @@ def verify(test):
     print("ok", test.__name__)
 
 
+
+@verify
+def test_lazy_public_api():
+    if not hasattr(psyco._psyco, "_set_compiler"):
+        assert "psyco.portable_api" not in sys.modules
+        assert "psyco._loops" not in sys.modules
+        assert {"proxy", "profile", "error", "cpu_features"}.issubset(dir(psyco))
+        assert "psyco.portable_api" not in sys.modules
+        assert "__in_psyco__" in __import__("builtins").__dict__
+        namespace = {}
+        exec("from psyco import *", namespace)
+        from psyco import portable_api
+        for name in ("proxy", "unproxy", "bind", "unbind", "profile", "full",
+                     "stop", "cannotcompile", "error"):
+            assert namespace[name] is getattr(portable_api, name)
+            assert getattr(psyco, name) is namespace[name]
+        assert "psyco.portable_api" in sys.modules
+        if started_without_gil:
+            assert not gil_enabled()
+
 def xor_loop(n):
     checksum = 0
     while n > 0:
