@@ -27,12 +27,20 @@ _binding_lock = RLock()
 
 
 def _monitored(code):
-    if sys.gettrace() or (sys.getprofile() not in (None, _discover)):
+    # Observer objects can define arbitrary __bool__ and __eq__ methods.
+    profile = sys.getprofile()
+    if sys.gettrace() is not None or (profile is not None and profile is not _discover):
         return True
     monitoring = getattr(sys, "monitoring", None)
     if monitoring is not None:
+        # The six public PEP 669 tool slots are usually empty. Probe them on
+        # every call so tools attached after compilation take effect at once.
+        tool = monitoring.get_tool
+        if (tool(0) is None and tool(1) is None and tool(2) is None
+                and tool(3) is None and tool(4) is None and tool(5) is None):
+            return False
         for i in range(6):
-            if monitoring.get_tool(i) is not None and (
+            if tool(i) is not None and (
                 monitoring.get_events(i) or monitoring.get_local_events(i, code)
             ):
                 return True

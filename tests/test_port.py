@@ -1603,6 +1603,58 @@ def test_language_versions():
 
 
 @verify
+def test_proxy_late_observers():
+    # User-defined observers can override equality and truth tests.
+    def ratio(x, y):
+        return x / y
+
+    fast = psyco.proxy(ratio)
+    assert fast(9, 2) == 4.5
+    calls = []
+
+    class Observer:
+        def __bool__(self):
+            return False
+
+        def __eq__(self, other):
+            return True
+
+        def __call__(self, frame, event, arg):
+            if event == "call" and frame.f_code.co_name == ratio.__name__:
+                calls.append(event)
+            return self
+
+    for install, current in ((sys.settrace, sys.gettrace), (sys.setprofile, sys.getprofile)):
+        previous = current()
+        calls.clear()
+        install(Observer())
+        try:
+            assert fast(9, 2) == 4.5
+        finally:
+            install(previous)
+        assert calls, install.__name__
+
+    if hasattr(sys, "monitoring") and not hasattr(psyco._psyco, "_set_compiler"):
+        mon = sys.monitoring
+        for slot in range(6):
+            if mon.get_tool(slot) is not None:
+                continue
+            calls.clear()
+            mon.use_tool_id(slot, "psyco late observer")
+            try:
+                mon.register_callback(slot, mon.events.PY_START,
+                                      lambda code, offset: calls.append(code))
+                mon.set_local_events(slot, ratio.__code__, mon.events.PY_START)
+                assert fast(9, 2) == 4.5
+                assert ratio.__code__ in calls
+            finally:
+                mon.set_local_events(slot, ratio.__code__, 0)
+                mon.register_callback(slot, mon.events.PY_START, None)
+                mon.free_tool_id(slot)
+    assert fast(9, 2) == 4.5
+
+
+@verify
 def test_observability():
     calls = []
     p = psyco.proxy(xor_loop)
