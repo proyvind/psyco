@@ -39,6 +39,17 @@ def ratio(x, y):
     return x / y
 
 
+def remainder_loop(n, state):
+    while n > 0:
+        state = (state * 3 - n) % 256
+        n -= 1
+    return state
+
+
+def remainder_mixed(x):
+    return (x % 8 + 0.25) / 3
+
+
 def bitmix(n, state):
     while n > 0:
         state = ((state << 5) ^ (state >> 3) ^ n) & 0xfffffff

@@ -10,6 +10,7 @@ _BINARY = {
     "-": "sub",
     "*": "mul",
     "//": "floordiv",
+    "%": "mod",
     "/": "fdiv",
     "&": "bitand",
     "|": "bitor",
@@ -55,6 +56,7 @@ for _name, _op in (
     ("MULTIPLY", "mul"),
     ("TRUE_DIVIDE", "fdiv"),
     ("FLOOR_DIVIDE", "floordiv"),
+    ("MODULO", "mod"),
     ("AND", "bitand"),
     ("OR", "bitor"),
     ("XOR", "bitxor"),
@@ -181,11 +183,11 @@ def _mixed_plan(ops, constants, nargs):
             stack.pop()
         elif op == "neg" and stack:
             op = "fneg" if stack[-1] else op
-        elif op in ("add", "sub", "mul", "fdiv", "rshift") and len(stack) >= 2:
+        elif op in ("add", "sub", "mul", "fdiv", "rshift", "bitand") and len(stack) >= 2:
             right = stack.pop()
             left = stack[-1]
             if left or right or op == "fdiv":
-                if op == "rshift":
+                if op in ("rshift", "bitand"):
                     return None
                 if not left:
                     result.append(("float_left", 0))
@@ -352,17 +354,22 @@ def _lower(code, match_reduction):
                 return None
             if binary == "fdiv":
                 allow_int = False
-            elif binary == "floordiv":
-                # A positive power of two rounds toward minus infinity under
-                # arithmetic shift, including when the dividend is negative.
+            elif binary in ("floordiv", "mod"):
                 if len(ops) <= block_start or ops[-1][0] != "constant":
                     return None
                 slot = ops[-1][1]
                 divisor = constants[slot]
                 if type(divisor) is not int or divisor <= 0 or divisor & (divisor - 1):
                     return None
-                constants[slot] = divisor.bit_length() - 1
-                binary = "rshift"
+                # For integers, arithmetic shift rounds toward minus infinity.
+                # The low bits then give the nonnegative remainder, even for
+                # negative dividends. Float and subclass operands still fall back.
+                if binary == "floordiv":
+                    constants[slot] = divisor.bit_length() - 1
+                    binary = "rshift"
+                else:
+                    constants[slot] = divisor - 1
+                    binary = "bitand"
                 allow_float = False
             if binary == "bitand" and len(ops) - block_start >= 3:
                 # Fuse only within one basic block and only repeated loads

@@ -186,6 +186,61 @@ def test_mixed_numeric_expressions():
 
 
 @verify
+def test_constant_power_of_two_remainder():
+    import math
+    import struct
+    from psyco.compiler import lower
+
+    def remainder(x):
+        return x % 8
+
+    def scaled(x):
+        return (x % 8 + 0.25) / 3
+
+    def dynamic(x, divisor):
+        return x % divisor
+
+    assert lower(dynamic.__code__) is None
+    plan = lower(remainder.__code__)
+    mixed_plan = lower(scaled.__code__)
+    assert plan is not None and ("bitand", 0) in plan[0][0]
+    assert mixed_plan is not None and mixed_plan[0][2] == "mixed"
+
+    class CustomInt(int):
+        def __mod__(self, divisor):
+            return 81
+
+    cases = (-(1 << 63), (1 << 63) - 1, -9, -8, -1, 0, 1, 7, 8,
+             1 << 100, -(1 << 101), False, True, -0.0, -9.5,
+             math.inf, CustomInt(4))
+    for fn in (remainder, scaled, lambda x: x % 1,
+               lambda x: x % 4611686018427387904, lambda x: x % -8,
+               lambda x: x % 7):
+        fast = psyco.proxy(fn)
+        for value in cases:
+            expected = fn(value)
+            actual = fast(value)
+            assert type(actual) is type(expected)
+            if type(expected) is float:
+                assert struct.pack("d", actual) == struct.pack("d", expected)
+            else:
+                assert actual == expected
+        if fn in (remainder, scaled):
+            before = psyco._psyco.native_stats()[1]
+            assert fast(-9) == fn(-9)
+            assert psyco._psyco.native_stats()[1] > before
+
+    def zero_division_args(fn):
+        try:
+            fn(1, 0)
+        except ZeroDivisionError as exc:
+            return exc.args
+        raise AssertionError("missing ZeroDivisionError")
+
+    assert zero_division_args(psyco.proxy(dynamic)) == zero_division_args(dynamic)
+
+
+@verify
 def test_integer_ratio_fallback():
     def divide(x, y):
         return x / y
