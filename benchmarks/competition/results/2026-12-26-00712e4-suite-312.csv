@@ -1,0 +1,6 @@
+engine,engine_class,workload,successful,failed,median_ns,min_ns,max_ns,mad_ns,first_median_ms,speedup_vs_reference,speedup_vs_candidate,speedup_vs_previous,rank_within_class,correctness
+CPython 3.12,interpreter,sqlalchemy_imperative,1,0,12752676.999980394,12752676.999980394,12752676.999980394,0.0,,1.0,2.4685985538741395,1.9695495306490192,1,manifest_worker_success
+Psyco3 PyPI 3.12,interpreter,sqlalchemy_imperative,1,0,33693543.000026695,33693543.000026695,33693543.000026695,0.0,,0.3784902347601228,0.9343404461843227,0.7454552642270369,5,manifest_worker_success
+Psyco3 candidate 3.12,interpreter,sqlalchemy_imperative,1,0,31481240.000175603,31481240.000175603,31481240.000175603,0.0,,0.40508814137909627,1.0,0.7978411587246825,4,manifest_worker_success
+Psyco3 devel 3.12,interpreter,sqlalchemy_imperative,1,0,28054765.99996837,28054765.99996837,28054765.99996837,0.0,,0.45456365595759285,1.1221351837406557,0.8952856352413792,3,manifest_worker_success
+Psyco3 previous 3.12,interpreter,sqlalchemy_imperative,1,0,25117028.999829926,25117028.999829926,25117028.999829926,0.0,,0.5077303131698716,1.2533823168492089,1.0,2,manifest_worker_success
