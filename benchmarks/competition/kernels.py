@@ -21,6 +21,11 @@ def scale_local(x):
     return (w - 2) / 5
 
 
+def scale_copied(x):
+    a = b = x * 3
+    return (a + b - 1) / 7
+
+
 def ratio(x, y):
     return x / y
 

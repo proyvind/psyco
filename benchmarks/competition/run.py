@@ -15,9 +15,10 @@ import time
 HERE = Path(__file__).resolve().parent
 
 
-def prepare(workspace):
-    source = importlib.metadata.distribution('pyperformance').locate_file(
-        'pyperformance/data-files/benchmarks/bm_richards/run_benchmark.py')
+def prepare(workspace, source=None):
+    if source is None:
+        source = importlib.metadata.distribution('pyperformance').locate_file(
+            'pyperformance/data-files/benchmarks/bm_richards/run_benchmark.py')
     # Python 2.7 needs print_function to parse the trace helper, even though
     # tracing is disabled. The benchmark algorithm and invariant are unchanged.
     target = workspace / 'richards_source.py'
@@ -70,12 +71,14 @@ def main():
     parser.add_argument('--rounds', type=int, default=3)
     parser.add_argument('--timeout', type=float, default=100)
     parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--richards-source', type=Path,
+                        help='pinned upstream pyperformance run_benchmark.py for offline use')
     args = parser.parse_args()
     if args.rounds < 1 or args.timeout <= 0:
         parser.error('positive rounds and timeout required')
     workspace = args.workspace.resolve()
     workspace.mkdir(parents=True, exist_ok=True)
-    prepare(workspace)
+    prepare(workspace, args.richards_source)
     if args.prepare_only:
         return
     engines = json.loads(args.config.read_text())

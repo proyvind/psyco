@@ -63,8 +63,18 @@ def local_mix(x, y):
     return u + v
 
 
+def copied_locals(x, y):
+    a = b = x * 3
+    return (a + b - 1) / y
+
+
+def mixed_copied_locals(x, y):
+    a = b = x + 0.25
+    return (a * b + 1) / y
+
+
 FUNCTIONS = (divide, affine, product, scaled, halves, average, with_default, add,
-             local_ratio, local_negate, local_mix)
+             local_ratio, local_negate, local_mix, copied_locals, mixed_copied_locals)
 INTS = (0, 1, -1, 2, -2, 7, -7, 31, 32, 52, 53, 62, 63, 64, 1023, 1074, 1100)
 FLOATS = (0.0, -0.0, 5e-324, -5e-324, 1.0, -1.0, float("inf"), -float("inf"),
           float.fromhex("0x1.fffffffffffffp+1023"))

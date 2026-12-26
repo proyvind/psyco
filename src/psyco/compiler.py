@@ -124,6 +124,9 @@ def _float_variant_with_int_constants(ops, constants, nargs):
             stack.append(type(constants[arg]) is float)
         elif op == "store" and stack:
             local_float[arg] = stack.pop()
+        elif op == "copy" and 0 < arg <= len(stack):
+            # COPY duplicates a stack entry without promoting its type.
+            stack.append(stack[-arg])
         elif op == "neg" and stack and stack[-1]:
             pass
         elif op in ("add", "sub", "mul", "fdiv") and len(stack) >= 2:
@@ -165,6 +168,9 @@ def _mixed_plan(ops, constants, nargs):
             stack.append(type(constants[arg]) is float)
         elif op == "store" and stack:
             local_float[arg] = stack.pop()
+        elif op == "copy" and 0 < arg <= len(stack):
+            # COPY duplicates a stack entry without promoting its type.
+            stack.append(stack[-arg])
         elif op == "neg" and stack:
             op = "fneg" if stack[-1] else op
         elif op in ("add", "sub", "mul", "fdiv", "rshift") and len(stack) >= 2:

@@ -242,6 +242,18 @@ def test_float_locals_with_integer_literals():
         y = x - 3
         return y / 7
 
+    def chained(x):
+        a = b = x * 3
+        return (a + b - 1) / 7
+
+    def copied_literal(x):
+        a = b = 2
+        return x * a + b
+
+    def mixed_chained(x):
+        a = b = x + 0.25
+        return (a * b + 1) / 7
+
     def outcome(fn, value):
         try:
             result = fn(value)
@@ -255,7 +267,8 @@ def test_float_locals_with_integer_literals():
     edge_values = (-0.0, 0.0, -1.125, 1.125, 5e-324, -5e-324,
                    float.fromhex("0x1.fffffffffffffp+1023"),
                    float("inf"), -float("inf"), float("nan"))
-    for fn in (affine, negate, float_and_int_constants, overwrite):
+    for fn in (affine, negate, float_and_int_constants, overwrite,
+               chained, copied_literal, mixed_chained):
         plan = lower(fn.__code__)
         assert plan and plan[1] is not None
         fast = psyco.proxy(fn)
@@ -266,10 +279,18 @@ def test_float_locals_with_integer_literals():
         for x in (False, True, 1, -(2**53+1), 2**63, -(2**100), 2**1100):
             assert outcome(fast, x) == outcome(fn, x)
 
+    mixed_plan = lower(mixed_chained.__code__)
+    assert mixed_plan[0][2] == "mixed"
+    fast_mixed = psyco.proxy(mixed_chained)
+    for x in (-9, 0, 9):
+        before = psyco._psyco.native_stats()[1]
+        assert outcome(fast_mixed, x) == outcome(mixed_chained, x)
+        assert psyco._psyco.native_stats()[1] > before
+
     def integer_tree(x):
-        y = 9007199254740992
-        z = y + 1
-        return x - z
+        y = copy = 9007199254740992
+        z = copy + 1
+        return x - z + y
 
     def integer_zero(x):
         y = 0

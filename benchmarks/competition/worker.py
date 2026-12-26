@@ -44,7 +44,10 @@ WORKLOADS = [
     ('text', kernels.text_scan, (1000,), 40),
 ]
 if os.environ.get("PSYCO_BENCHMARK_VARYING") == "1":
-    WORKLOADS.append(('float-locals-varying', kernels.scale_local, (1.125,), 4096))
+    WORKLOADS.extend([
+        ('float-locals-varying', kernels.scale_local, (1.125,), 4096),
+        ('float-copy-varying', kernels.scale_copied, (1.125,), 4096),
+    ])
 if MODE != 'numba':
     # Only pyperf's harness import is replaced; the Richards algorithm and
     # correctness checks come from the installed pyperformance release.
@@ -77,7 +80,7 @@ for name, original, args, repeats in WORKLOADS:
         continue
     target = original
     if MODE == 'numba':
-        if name not in ('average-1000', 'float-literals', 'float-locals', 'float-locals-varying', 'small-ratio', 'bitmix', 'float-loop'):
+        if name not in ('average-1000', 'float-literals', 'float-locals', 'float-locals-varying', 'float-copy-varying', 'small-ratio', 'bitmix', 'float-loop'):
             continue
         target = numba.njit(original)
     if MODE == 'psyco':
@@ -89,7 +92,7 @@ for name, original, args, repeats in WORKLOADS:
     before = CLOCK()
     result = target(*args)
     first = CLOCK() - before
-    varying = name == 'float-locals-varying'
+    varying = name in ('float-locals-varying', 'float-copy-varying')
     if varying:
         # Keep the call shape identical but prevent a constant-argument JIT
         # from folding all repeated calls. The checksum uses identical

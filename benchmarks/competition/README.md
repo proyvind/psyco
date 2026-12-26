@@ -100,3 +100,9 @@ speed and ranks separately for general interpreters and specialized
 compilers. Its JSON summary reports matched-workload geomeans and process
 RSS, startup and CPU time fields where observed; these process-level metrics
 do not imply per-workload allocation measurements.
+
+The varying-input matrix also includes `float-copy-varying`, which checks
+chained assignment to two locals before the arithmetic. On an offline
+runner, pass `--richards-source /path/to/run_benchmark.py` with the pinned
+upstream pyperformance worker, and record its version and checksum alongside
+the results. The runner applies the same Python 2 print compatibility line.
