@@ -55,6 +55,15 @@ if os.environ.get("PSYCO_BENCHMARK_REMAINDER") == "1":
         ('remainder-loop', kernels.remainder_loop, (1000, -7), 80),
         ('remainder-mixed-varying', kernels.remainder_mixed, (-7,), 4096),
     ])
+if os.environ.get("PSYCO_BENCHMARK_SQUARE") == "1":
+    octets = bytearray(range(256)) * 32
+    if sys.version_info[0] >= 3:
+        octets = bytes(octets)
+    WORKLOADS.extend([
+        ('square-int-varying', kernels.square_int, (-7,), 4096),
+        ('square-mixed-varying', kernels.square_mixed, (-7,), 4096),
+        ('square-bytes', kernels.square_bytes, (octets,), 40),
+    ])
 if MODE != 'numba':
     # Only pyperf's harness import is replaced; the Richards algorithm and
     # correctness checks come from the installed pyperformance release.
@@ -87,7 +96,7 @@ for name, original, args, repeats in WORKLOADS:
         continue
     target = original
     if MODE == 'numba':
-        if name not in ('average-1000', 'float-literals', 'float-locals', 'float-locals-varying', 'float-copy-varying', 'float-overwrite-varying', 'small-ratio', 'bitmix', 'float-loop', 'keyword-dispatch-varying', 'remainder-loop', 'remainder-mixed-varying'):
+        if name not in ('average-1000', 'float-literals', 'float-locals', 'float-locals-varying', 'float-copy-varying', 'float-overwrite-varying', 'small-ratio', 'bitmix', 'float-loop', 'keyword-dispatch-varying', 'remainder-loop', 'remainder-mixed-varying', 'square-int-varying', 'square-mixed-varying', 'square-bytes'):
             continue
         target = numba.njit(original)
     if MODE == 'psyco':
@@ -103,20 +112,21 @@ for name, original, args, repeats in WORKLOADS:
     else:
         result = target(*args)
     first = CLOCK() - before
-    varying = name in ('float-locals-varying', 'float-copy-varying', 'float-overwrite-varying',
-                       'remainder-mixed-varying')
+    varying_float = name in ('float-locals-varying', 'float-copy-varying', 'float-overwrite-varying')
+    varying = varying_float or name in ('remainder-mixed-varying', 'square-int-varying', 'square-mixed-varying')
     varying_loop = name == 'remainder-loop'
+    initial = 0 if name == 'square-int-varying' else 0.0
     if varying or varying_loop:
         # Keep the call shape identical but prevent a constant-argument JIT
         # from folding all repeated calls. The checksum uses identical
         # left-to-right accumulation on Python 2.7 and 3.
         inputs = tuple(i * 73 % 4093 - 2046 for i in range(repeats))
-        if varying and name != 'remainder-mixed-varying':
+        if varying_float:
             inputs = tuple(i / 32.0 for i in inputs)
         if varying_loop:
             expected = sum(original(args[0], sample) for sample in inputs)
         else:
-            expected = 0.0
+            expected = initial
             for sample in inputs:
                 expected += original(sample)
         if result != original(*args):
@@ -141,7 +151,7 @@ for name, original, args, repeats in WORKLOADS:
             for sample in inputs:
                 value += target(args[0], sample)
         elif varying:
-            value = 0.0
+            value = initial
             for sample in inputs:
                 value += target(sample)
         else:

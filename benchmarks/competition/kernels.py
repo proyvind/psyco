@@ -50,6 +50,21 @@ def remainder_mixed(x):
     return (x % 8 + 0.25) / 3
 
 
+def square_int(x):
+    return x ** 2
+
+
+def square_mixed(x):
+    return (x ** 2 + 0.25) / 3
+
+
+def square_bytes(data):
+    total = 0
+    for item in data:
+        total += item ** 2
+    return total
+
+
 def bitmix(n, state):
     while n > 0:
         state = ((state << 5) ^ (state >> 3) ^ n) & 0xfffffff

@@ -24,6 +24,7 @@ static size_t scalar_code(unsigned char *buf, const Instruction *ins, int count,
     if (!floating && count == 3 && ins[0].op->begin == vm_load_start && ins[0].arg == 0 &&
         ins[2].op->begin == vm_ret_start) {
         COPY_LEAF(1, bit_count, leaf_bit_count)
+        COPY_LEAF(1, square, leaf_square)
         COPY_LEAF(1, popcnt, leaf_popcnt)
         COPY_LEAF(1, bit_length, leaf_bit_length)
         COPY_LEAF(1, clear_low, leaf_clear_low)

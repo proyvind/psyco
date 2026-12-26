@@ -70,6 +70,15 @@ HELPER(drop)
     }
 CHECKED(add)
 CHECKED(sub) CHECKED(mul)
+HELPER(square)
+{
+    Slot *a = m->top - 1;
+    int64_t value;
+    if (__builtin_mul_overflow(a->value, a->value, &value))
+        return 0;
+    *a = (Slot){value, 0};
+    return 1;
+}
 #define BITS(n, op)                                                                                \
     HELPER(n)                                                                                      \
     {                                                                                              \

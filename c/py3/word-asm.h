@@ -22,6 +22,7 @@
 #endif
 
 #ifdef __x86_64__
+WORD_OP(square, "imul %rax,%rax\n" GUARD("jno"));
 WORD_OP(bit_count, MAGNITUDE "xor %r9d,%r9d\ntest %rax,%rax\njz 3f\n2: lea -1(%rax),%r8\n"
                    "inc %r9d\nand %r8,%rax\njnz 2b\n3: mov %r9d,%eax\n");
 WORD_OP(popcnt, MAGNITUDE "popcnt %rax,%rax\n");
@@ -46,6 +47,7 @@ FRAG(shlx, SHIFT_INPUT "shlx %rax,%r8,%r8\nsarx %rax,%r8,%r9\ncmp -16(%rsi),%r9\
 #undef RESTORE_COUNT
 #undef SHIFT_RESULT
 #else
+WORD_OP(square, "smulh x11,x10,x10\nmul x10,x10,x10\ncmp x11,x10,asr #63\n" GUARD("eq"));
 WORD_OP(bit_count, MAGNITUDE "mov x11,#0\ncbz x10,3f\n2: sub x9,x10,#1\nadd x11,x11,#1\n"
                    "ands x10,x10,x9\nb.ne 2b\n3: mov x10,x11\n");
 WORD_OP(popcnt, MAGNITUDE "fmov d0,x10\ncnt v0.8b,v0.8b\naddv b0,v0.8b\numov w10,v0.b[0]\n");

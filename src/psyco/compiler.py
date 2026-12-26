@@ -11,6 +11,7 @@ _BINARY = {
     "*": "mul",
     "//": "floordiv",
     "%": "mod",
+    "**": "power",
     "/": "fdiv",
     "&": "bitand",
     "|": "bitor",
@@ -57,6 +58,7 @@ for _name, _op in (
     ("TRUE_DIVIDE", "fdiv"),
     ("FLOOR_DIVIDE", "floordiv"),
     ("MODULO", "mod"),
+    ("POWER", "power"),
     ("AND", "bitand"),
     ("OR", "bitor"),
     ("XOR", "bitxor"),
@@ -183,6 +185,8 @@ def _mixed_plan(ops, constants, nargs):
             stack.pop()
         elif op == "neg" and stack:
             op = "fneg" if stack[-1] else op
+        elif op == "square" and stack and not stack[-1]:
+            pass
         elif op in ("add", "sub", "mul", "fdiv", "rshift", "bitand") and len(stack) >= 2:
             right = stack.pop()
             left = stack[-1]
@@ -234,7 +238,9 @@ def _reduction(ops, constants, nargs):
     accumulator, iterable, item = ops[1][1], ops[2][1], ops[5][1]
     if iterable >= nargs or min(accumulator, item) < nargs or accumulator == item:
         return None
-    if ops[8:10] == [("load", item), ("mul", 0)]:
+    if ops[8:9] == [("square", 0)]:
+        mode, transform = 4, ops[8:9]
+    elif ops[8:10] == [("load", item), ("mul", 0)]:
         mode, transform = 4, ops[8:10]
     elif ops[8:9] == [("bit_count", 0)]:
         mode, transform = 2, ops[8:9]
@@ -354,6 +360,16 @@ def _lower(code, match_reduction):
                 return None
             if binary == "fdiv":
                 allow_int = False
+            elif binary == "power":
+                if len(ops) <= block_start or ops[-1] != ("constant", len(constants) - 1):
+                    return None
+                exponent = constants[-1]
+                if type(exponent) is not int or exponent != 2:
+                    return None
+                constants.pop()
+                ops[-1] = ("square", 0)
+                allow_float = False
+                continue
             elif binary in ("floordiv", "mod"):
                 if len(ops) <= block_start or ops[-1][0] != "constant":
                     return None

@@ -241,6 +241,64 @@ def test_constant_power_of_two_remainder():
 
 
 @verify
+def test_checked_integer_square():
+    import math
+    import struct
+    from psyco.compiler import lower
+
+    def integer_square(x):
+        return x ** 2
+
+    def ratio(x):
+        return (x ** 2 + 0.25) / 3
+
+    def float_base(x):
+        return (x + 0.25) ** 2 / 3
+
+    plans = lower(integer_square.__code__)
+    assert plans is not None
+    integer, floating = plans
+    assert ("square", 0) in integer[0] and floating is None
+    assert lower(float_base.__code__) is None
+    assert lower((lambda x: x ** 2.0).__code__) is None
+    assert lower((lambda x: x ** -2).__code__) is None
+
+    class CustomInt(int):
+        def __pow__(self, exponent):
+            return 71 + exponent
+
+    def outcome(fn, x):
+        try:
+            y = fn(x)
+        except ArithmeticError as exc:
+            return type(exc), exc.args
+        return type(y), struct.pack("d", y) if type(y) is float else y
+
+    for fn in (integer_square, ratio, float_base, lambda x: (x ** 2) / 17):
+        fast = psyco.proxy(fn)
+        for x in (False, True, -119, 0, 3037000499, -3037000499, 3037000500, -3037000500,
+                  -(1 << 63), 1 << 90, -0.0, 1.25, 1e200, math.inf, math.nan,
+                  1 + 2j, CustomInt(7)):
+            assert outcome(fast, x) == outcome(fn, x)
+        if fn in (integer_square, ratio):
+            before = psyco._psyco.native_stats()[1]
+            assert fast(-19) == fn(-19)
+            assert psyco._psyco.native_stats()[1] > before
+
+    def square_bytes(items):
+        total = 0
+        for item in items:
+            total += item ** 2
+        return total
+
+    data = bytes(range(256)) * 19
+    fast_bytes = psyco.proxy(square_bytes)
+    before = psyco._psyco.native_stats()[1]
+    assert fast_bytes(data) == square_bytes(data)
+    assert psyco._psyco.native_stats()[1] > before
+
+
+@verify
 def test_integer_ratio_fallback():
     def divide(x, y):
         return x / y
