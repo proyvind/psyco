@@ -1,0 +1,98 @@
+workload,status,reason,current_successes,current_failures,current_failure_detail,last_measured_source
+2to3,not_run,not yet scheduled in this bounded grid,0,0,,
+argparse,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+argparse_subparsers,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+async_generators,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+async_tree,measured_current_candidate,,1,0,,2a73f8f7ae5a6af668f30a19f6a51a1e5552435d
+async_tree_cpu_io_mixed,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_cpu_io_mixed_tg,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_eager,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_eager_cpu_io_mixed,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_eager_cpu_io_mixed_tg,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_eager_io,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_eager_io_tg,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_eager_memoization,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_eager_memoization_tg,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_eager_tg,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_io,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_io_tg,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_memoization,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_memoization_tg,not_run,not yet scheduled in this bounded grid,0,0,,
+async_tree_tg,not_run,not yet scheduled in this bounded grid,0,0,,
+asyncio_tcp,measured_current_candidate,,1,0,,2a73f8f7ae5a6af668f30a19f6a51a1e5552435d
+asyncio_tcp_ssl,measured_current_candidate,,1,0,,2a73f8f7ae5a6af668f30a19f6a51a1e5552435d
+asyncio_websockets,attempt_failed_current_candidate,missing dependency in CPython 3.15: websockets,0,1,ModuleNotFoundError: No module named 'websockets',
+base64,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+bpe_tokeniser,not_run,not yet scheduled in this bounded grid,0,0,,
+chameleon,not_run,not yet scheduled in this bounded grid,0,0,,
+chaos,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+comprehensions,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+concurrent_imap,attempt_failed_current_candidate,not yet scheduled in this bounded grid,0,1,PermissionError: [Errno 1] Operation not permitted,
+coroutines,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+coverage,not_run,not yet scheduled in this bounded grid,0,0,,
+crypto_pyaes,not_run,not yet scheduled in this bounded grid,0,0,,
+dask,not_run,missing dependency in CPython 3.15: dask,0,0,,
+deepcopy,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+deltablue,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+django_template,attempt_failed_current_candidate,missing dependency in CPython 3.15: django,0,1,ModuleNotFoundError: No module named 'django',
+docutils,not_run,missing dependency in CPython 3.15: docutils,0,0,,
+dulwich_log,not_run,not yet scheduled in this bounded grid,0,0,,
+fannkuch,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+fastapi,not_run,missing dependency in CPython 3.15: fastapi,0,0,,
+float,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+gc_collect,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+gc_traversal,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+generators,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+genshi,not_run,not yet scheduled in this bounded grid,0,0,,
+go,not_run,not yet scheduled in this bounded grid,0,0,,
+hexiom,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+html5lib,attempt_failed_current_candidate,missing dependency in CPython 3.15: html5lib,0,1,ModuleNotFoundError: No module named 'html5lib'. Did you mean: 'tomllib'?,
+json_dumps,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+json_loads,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+logging,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+mako,not_run,missing dependency in CPython 3.15: mako,0,0,,
+mdp,not_run,not yet scheduled in this bounded grid,0,0,,
+meteor_contest,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+nbody,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+networkx,not_run,missing dependency in CPython 3.15: networkx,0,0,,
+networkx_connected_components,not_run,missing dependency in CPython 3.15: networkx,0,0,,
+networkx_k_core,not_run,missing dependency in CPython 3.15: networkx,0,0,,
+nqueens,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+pathlib,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+pickle,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+pickle_dict,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+pickle_list,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+pickle_pure_python,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+pidigits,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+pprint,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+pyflate,not_run,not yet scheduled in this bounded grid,0,0,,
+python_startup,measured_current_candidate,,1,0,,2a73f8f7ae5a6af668f30a19f6a51a1e5552435d
+python_startup_no_site,measured_current_candidate,,1,0,,2a73f8f7ae5a6af668f30a19f6a51a1e5552435d
+raytrace,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+regex_compile,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+regex_dna,measured_current_candidate,,1,0,,2a73f8f7ae5a6af668f30a19f6a51a1e5552435d
+regex_effbot,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+regex_v8,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+richards,measured_current_candidate,,1,0,,2a73f8f7ae5a6af668f30a19f6a51a1e5552435d
+richards_super,measured_current_candidate,,1,0,,2a73f8f7ae5a6af668f30a19f6a51a1e5552435d
+scimark,not_run,not yet scheduled in this bounded grid,0,0,,
+spectral_norm,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+sphinx,not_run,not yet scheduled in this bounded grid,0,0,,
+sqlalchemy_declarative,attempt_failed_current_candidate,missing dependency in CPython 3.15: sqlalchemy,0,1,ModuleNotFoundError: No module named 'sqlalchemy',
+sqlalchemy_imperative,not_run,missing dependency in CPython 3.15: sqlalchemy,0,0,,
+sqlglot_v2,not_run,missing dependency in CPython 3.15: sqlglot,0,0,,
+sqlglot_v2_optimize,not_run,missing dependency in CPython 3.15: sqlglot,0,0,,
+sqlglot_v2_parse,not_run,missing dependency in CPython 3.15: sqlglot,0,0,,
+sqlglot_v2_transpile,not_run,missing dependency in CPython 3.15: sqlglot,0,0,,
+sqlite_synth,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+sympy,not_run,missing dependency in CPython 3.15: sympy,0,0,,
+telco,not_run,not yet scheduled in this bounded grid,0,0,,
+tomli_loads,not_run,missing dependency in CPython 3.15: tomli,0,0,,
+tornado_http,not_run,missing dependency in CPython 3.15: tornado,0,0,,
+typing_runtime_protocols,measured_current_candidate,,1,0,,2a73f8f7ae5a6af668f30a19f6a51a1e5552435d
+unpack_sequence,measured_earlier_candidate_not_refreshed,,0,0,,e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8
+unpickle,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+unpickle_list,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+unpickle_pure_python,measured_previous_candidate_not_refreshed,,0,0,,0739fb0d363f3cbd2dcd9e8f346e1f5457ce07a4
+xdsl,not_run,not yet scheduled in this bounded grid,0,0,,
+xml_etree,measured_current_candidate,,1,0,,2a73f8f7ae5a6af668f30a19f6a51a1e5552435d

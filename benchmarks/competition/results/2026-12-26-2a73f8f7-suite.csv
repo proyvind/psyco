@@ -1,0 +1,151 @@
+engine,engine_class,workload,successful,failed,median_ns,min_ns,max_ns,mad_ns,first_median_ms,speedup_vs_reference,speedup_vs_candidate,speedup_vs_previous,rank_within_class,correctness
+CPython 3.15,interpreter,async_tree,1,0,509272613.0000074,509272613.0000074,509272613.0000074,0.0,,1.0,0.9285541278460151,1.133464176680348,7,manifest_worker_success
+CPython 3.15,interpreter,asyncio_tcp,1,0,682904458.9999285,682904458.9999285,682904458.9999285,0.0,,1.0,0.9574993300783164,0.9114047679691473,4,manifest_worker_success
+CPython 3.15,interpreter,asyncio_tcp_ssl,1,0,1648148613.9999788,1648148613.9999788,1648148613.9999788,0.0,,1.0,1.1849885831958185,1.0936185879655287,1,manifest_worker_success
+CPython 3.15,interpreter,asyncio_websockets,0,1,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,django_template,0,1,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,html5lib,0,1,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,python_startup,1,0,14776559.99997296,14776559.99997296,14776559.99997296,0.0,,1.0,1.0660147558066604,1.1162570990892258,5,manifest_worker_success
+CPython 3.15,interpreter,python_startup_no_site,1,0,8405654.999933176,8405654.999933176,8405654.999933176,0.0,,1.0,1.0447121610395398,1.230762623508383,2,manifest_worker_success
+CPython 3.15,interpreter,regex_dna,1,0,223922348.9999631,223922348.9999631,223922348.9999631,0.0,,1.0,1.0177079287428734,0.7089070327678765,7,manifest_worker_success
+CPython 3.15,interpreter,richards,1,0,53328311.99996235,53328311.99996235,53328311.99996235,0.0,,1.0,0.9423355458917263,0.7728185546166149,9,manifest_worker_success
+CPython 3.15,interpreter,richards_super,1,0,42684566.00004811,42684566.00004811,42684566.00004811,0.0,,1.0,1.4574169501904197,1.0892171891801392,4,manifest_worker_success
+CPython 3.15,interpreter,sqlalchemy_declarative,0,1,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,typing_runtime_protocols,2,0,122925.49996573143,122704.9999670271,123145.99996443576,220.49999870432657,,1.0,1.0074882762283803,1.9336752761471998,1,manifest_worker_success
+CPython 3.15,interpreter,xml_etree,1,0,212314361.99991548,212314361.99991548,212314361.99991548,0.0,,1.0,0.8716512263079881,0.958380319085857,8,manifest_worker_success
+CPython 3.15 JIT,interpreter,async_tree,1,0,399114254.9999722,399114254.9999722,399114254.9999722,0.0,,1.276007074716093,1.184841636388347,1.4463083083813755,2,manifest_worker_success
+CPython 3.15 JIT,interpreter,asyncio_tcp,1,0,644222778.0000849,644222778.0000849,644222778.0000849,0.0,,1.060043951131201,1.0149913730616964,0.9661291113178303,2,manifest_worker_success
+CPython 3.15 JIT,interpreter,asyncio_tcp_ssl,1,0,1823911215.9999423,1823911215.9999423,1823911215.9999423,0.0,,0.9036342336961818,1.0707962503148776,0.9882311946921308,5,manifest_worker_success
+CPython 3.15 JIT,interpreter,asyncio_websockets,0,1,,,,,,,,,,no_valid_result
+CPython 3.15 JIT,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+CPython 3.15 JIT,interpreter,django_template,0,1,,,,,,,,,,no_valid_result
+CPython 3.15 JIT,interpreter,html5lib,0,1,,,,,,,,,,no_valid_result
+CPython 3.15 JIT,interpreter,python_startup,1,0,15067249.000026096,15067249.000026096,15067249.000026096,0.0,,0.9807072279715673,1.045448376143937,1.0947214053513776,6,manifest_worker_success
+CPython 3.15 JIT,interpreter,python_startup_no_site,1,0,8855560.000029072,8855560.000029072,8855560.000029072,0.0,,0.9491951948725526,0.9916357632836513,1.1682339682628937,4,manifest_worker_success
+CPython 3.15 JIT,interpreter,regex_dna,1,0,194808668.99993998,194808668.99993998,194808668.99993998,0.0,,1.149447558722513,1.169801894186041,0.8148514581762561,4,manifest_worker_success
+CPython 3.15 JIT,interpreter,richards,1,0,29255105.00006112,29255105.00006112,29255105.00006112,0.0,,1.8228720081452772,1.717757088886327,1.4087493105859192,4,manifest_worker_success
+CPython 3.15 JIT,interpreter,richards_super,1,0,31861601.000059634,31861601.000059634,31861601.000059634,0.0,,1.3396867910048906,1.952482237156738,1.4592098808801075,3,manifest_worker_success
+CPython 3.15 JIT,interpreter,sqlalchemy_declarative,0,1,,,,,,,,,,no_valid_result
+CPython 3.15 JIT,interpreter,typing_runtime_protocols,1,0,210186.00000388687,210186.00000388687,210186.00000388687,0.0,,0.584841521145358,0.5892209760055206,1.1308935899030987,5,manifest_worker_success
+CPython 3.15 JIT,interpreter,xml_etree,1,0,174923761.00005913,174923761.00005913,174923761.00005913,0.0,,1.2137536992464033,1.0579699003839844,1.1632376575754073,3,manifest_worker_success
+CinderX,interpreter,async_tree,1,0,457942605.00008476,457942605.00008476,457942605.00008476,0.0,,1.1120882997988648,1.0326341813074926,1.2605122491273681,4,manifest_worker_success
+CinderX,interpreter,asyncio_tcp,1,0,684262939.9999396,684262939.9999396,684262939.9999396,0.0,,0.9980146798539006,0.9555983873684352,0.909595337722047,5,manifest_worker_success
+CinderX,interpreter,asyncio_tcp_ssl,1,0,1850231135.999934,1850231135.999934,1850231135.999934,0.0,,0.8907798501127578,1.0555639525245004,0.9741734018684595,6,manifest_worker_success
+CinderX,interpreter,asyncio_websockets,0,1,,,,,,,,,,no_valid_result
+CinderX,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+CinderX,interpreter,django_template,0,1,,,,,,,,,,no_valid_result
+CinderX,interpreter,html5lib,0,1,,,,,,,,,,no_valid_result
+CinderX,interpreter,python_startup,1,0,11090038.000020286,11090038.000020286,11090038.000020286,0.0,,1.332417436256389,1.4203766479433908,1.4873204221714602,1,manifest_worker_success
+CinderX,interpreter,python_startup_no_site,1,0,11027263.000073617,11027263.000073617,11027263.000073617,0.0,,0.7622612247370051,0.7963435713716428,0.9381626247560296,8,manifest_worker_success
+CinderX,interpreter,regex_dna,1,0,196647580.99997926,196647580.99997926,196647580.99997926,0.0,,1.1386987211400619,1.1588627169536112,0.8072315316199768,5,manifest_worker_success
+CinderX,interpreter,richards,1,0,26976240.000067264,26976240.000067264,26976240.000067264,0.0,,1.9768623054891779,1.862867619795921,1.5277558696042155,2,manifest_worker_success
+CinderX,interpreter,richards_super,1,0,21711914.99996894,21711914.99996894,21711914.99996894,0.0,,1.9659512300093829,2.8652106458633795,2.1413478728160573,2,manifest_worker_success
+CinderX,interpreter,sqlalchemy_declarative,0,2,,,,,,,,,,no_valid_result
+CinderX,interpreter,typing_runtime_protocols,1,0,312280.0000028292,312280.0000028292,312280.0000028292,0.0,,0.39363872154674573,0.39658639702787424,0.7611694635891343,8,manifest_worker_success
+CinderX,interpreter,xml_etree,1,0,171672937.00003937,171672937.00003937,171672937.00003937,0.0,,1.2367375179226228,1.0780037741183515,1.185264897052134,2,manifest_worker_success
+GraalPy 25.5.5 CE Native,interpreter,async_tree,0,3,,,,,,,,,,no_valid_result
+GraalPy 25.5.5 CE Native,interpreter,asyncio_tcp,0,3,,,,,,,,,,no_valid_result
+GraalPy 25.5.5 CE Native,interpreter,asyncio_tcp_ssl,0,3,,,,,,,,,,no_valid_result
+GraalPy 25.5.5 CE Native,interpreter,asyncio_websockets,0,1,,,,,,,,,,no_valid_result
+GraalPy 25.5.5 CE Native,interpreter,concurrent_imap,0,3,,,,,,,,,,no_valid_result
+GraalPy 25.5.5 CE Native,interpreter,django_template,0,1,,,,,,,,,,no_valid_result
+GraalPy 25.5.5 CE Native,interpreter,html5lib,0,1,,,,,,,,,,no_valid_result
+GraalPy 25.5.5 CE Native,interpreter,python_startup,1,0,267609246.00000003,267609246.00000003,267609246.00000003,0.0,,0.05521692624915119,0.05886205815188328,0.061636285915501236,10,manifest_worker_success
+GraalPy 25.5.5 CE Native,interpreter,python_startup_no_site,1,0,66908248.00000006,66908248.00000006,66908248.00000006,0.0,,0.12562957858249657,0.13124674853140667,0.15462018972644606,10,manifest_worker_success
+GraalPy 25.5.5 CE Native,interpreter,regex_dna,1,0,657915617.0000005,657915617.0000005,657915617.0000005,0.0,,0.34035116846901503,0.346378082707818,0.24127733693844908,10,manifest_worker_success
+GraalPy 25.5.5 CE Native,interpreter,richards,1,0,511320996.9999999,511320996.9999999,511320996.9999999,0.0,,0.10429517331157509,0.09828104907643531,0.08060124509214081,10,manifest_worker_success
+GraalPy 25.5.5 CE Native,interpreter,richards_super,1,0,547107268.9999996,547107268.9999996,547107268.9999996,0.0,,0.07801864171548438,0.11370569086698032,0.08497924563299225,10,manifest_worker_success
+GraalPy 25.5.5 CE Native,interpreter,sqlalchemy_declarative,0,1,,,,,,,,,,no_valid_result
+GraalPy 25.5.5 CE Native,interpreter,typing_runtime_protocols,1,0,1308482.0000002217,1308482.0000002217,1308482.0000002217,0.0,,0.0939451211141694,0.09464860813138094,0.18165935801312363,9,manifest_worker_success
+GraalPy 25.5.5 CE Native,interpreter,xml_etree,0,3,,,,,,,,,,no_valid_result
+Psyco3 PyPI 3.15,interpreter,async_tree,1,0,398675729.99992263,398675729.99992263,398675729.99992263,0.0,,1.277410623917604,1.1861449077930448,1.4478991811214965,1,manifest_worker_success
+Psyco3 PyPI 3.15,interpreter,asyncio_tcp,1,0,708897204.0000954,708897204.0000954,708897204.0000954,0.0,,0.9633335484277585,0.9223912272615461,0.8779867891816966,7,manifest_worker_success
+Psyco3 PyPI 3.15,interpreter,asyncio_tcp_ssl,1,0,1754617446.999987,1754617446.999987,1754617446.999987,0.0,,0.939320771498057,1.1130843901838858,1.0272586557723962,3,manifest_worker_success
+Psyco3 PyPI 3.15,interpreter,asyncio_websockets,0,1,,,,,,,,,,no_valid_result
+Psyco3 PyPI 3.15,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+Psyco3 PyPI 3.15,interpreter,django_template,0,1,,,,,,,,,,no_valid_result
+Psyco3 PyPI 3.15,interpreter,html5lib,0,1,,,,,,,,,,no_valid_result
+Psyco3 PyPI 3.15,interpreter,python_startup,1,0,12696917.999960532,12696917.999960532,12696917.999960532,0.0,,1.1637910869408539,1.240618471355222,1.2990900626544943,3,manifest_worker_success
+Psyco3 PyPI 3.15,interpreter,python_startup_no_site,1,0,7828324.99999131,7828324.99999131,7828324.99999131,0.0,,1.073748854313344,1.1217584860034233,1.3215299569238117,1,manifest_worker_success
+Psyco3 PyPI 3.15,interpreter,regex_dna,1,0,165717952.0000227,165717952.0000227,165717952.0000227,0.0,,1.351225659607068,1.375153067302932,0.9578933729518633,3,manifest_worker_success
+Psyco3 PyPI 3.15,interpreter,richards,1,0,49919435.99998194,49919435.99998194,49919435.99998194,0.0,,1.068287550363783,1.0066853319413904,0.8255924405870629,7,manifest_worker_success
+Psyco3 PyPI 3.15,interpreter,richards_super,1,0,66336839.00008691,66336839.00008691,66336839.00008691,0.0,,0.6434519136492498,0.9377777255848789,0.7008588847576175,8,manifest_worker_success
+Psyco3 PyPI 3.15,interpreter,sqlalchemy_declarative,0,1,,,,,,,,,,no_valid_result
+Psyco3 PyPI 3.15,interpreter,typing_runtime_protocols,1,0,126741.000030961,126741.000030961,126741.000030961,0.0,,0.9698952977781657,0.9771581416805358,1.8754625577650652,3,manifest_worker_success
+Psyco3 PyPI 3.15,interpreter,xml_etree,1,0,203840667.999998,203840667.999998,203840667.999998,0.0,,1.0415701836294884,0.9078859278464799,0.9982203649371437,7,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,async_tree,1,0,577242262.9999027,577242262.9999027,577242262.9999027,0.0,,0.882251085278025,0.8192178870315369,1.0,8,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,asyncio_tcp,1,0,622402379.9999259,622402379.9999259,622402379.9999259,0.0,,1.0972073387637267,1.0505752918232807,1.0,1,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,asyncio_tcp_ssl,1,0,1802445960.0,1802445960.0,1802445960.0,0.0,,0.914395577218847,1.0835483195290843,1.0,4,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,asyncio_websockets,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,django_template,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,html5lib,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,python_startup,1,0,16494440.000087706,16494440.000087706,16494440.000087706,0.0,,0.8958509655310752,0.95499034825977,1.0,8,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,python_startup_no_site,1,0,10345366.000024114,10345366.000024114,10345366.000024114,0.0,,0.81250436184796,0.8488331877202345,1.0,5,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,regex_dna,1,0,158740127.99997672,158740127.99997672,158740127.99997672,0.0,,1.4106222025976691,1.4356014000443837,1.0,2,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,richards,1,0,41213108.99995478,41213108.99995478,41213108.99995478,0.0,,1.293964791639982,1.2193490182947362,1.0,6,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,richards_super,1,0,46492762.999946535,46492762.999946535,46492762.999946535,0.0,,0.9180905423946775,1.3380407182955192,1.0,5,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,sqlalchemy_declarative,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,typing_runtime_protocols,1,0,237698.00009176834,237698.00009176834,237698.00009176834,0.0,,0.5171499125708817,0.5210224739676952,1.0,7,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,xml_etree,1,0,203477905.99998915,203477905.99998915,203477905.99998915,0.0,,1.0434271030876778,0.9095045139693658,1.0,6,manifest_worker_success
+Psyco3 devel 3.15,interpreter,async_tree,1,0,437001048.9999459,437001048.9999459,437001048.9999459,0.0,,1.1653807563287348,1.0821191118013578,1.3209173394912703,3,manifest_worker_success
+Psyco3 devel 3.15,interpreter,asyncio_tcp,1,0,743379239.9999675,743379239.9999675,743379239.9999675,0.0,,0.9186488164506159,0.879605626328703,0.8372609114023054,8,manifest_worker_success
+Psyco3 devel 3.15,interpreter,asyncio_tcp_ssl,1,0,1947088712.999971,1947088712.999971,1947088712.999971,0.0,,0.8464681670618894,1.0030551140070298,0.9257133216199928,7,manifest_worker_success
+Psyco3 devel 3.15,interpreter,asyncio_websockets,0,1,,,,,,,,,,no_valid_result
+Psyco3 devel 3.15,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+Psyco3 devel 3.15,interpreter,django_template,0,1,,,,,,,,,,no_valid_result
+Psyco3 devel 3.15,interpreter,html5lib,0,1,,,,,,,,,,no_valid_result
+Psyco3 devel 3.15,interpreter,python_startup,1,0,12091777.000023285,12091777.000023285,12091777.000023285,0.0,,1.2220337837808708,1.302706045604654,1.364103886472265,2,manifest_worker_success
+Psyco3 devel 3.15,interpreter,python_startup_no_site,1,0,10998249.000067517,10998249.000067517,10998249.000067517,0.0,,0.7642721127591833,0.7984443705429012,0.9406375505737873,7,manifest_worker_success
+Psyco3 devel 3.15,interpreter,regex_dna,1,0,216582492.0000432,216582492.0000432,216582492.0000432,0.0,,1.0338894290676017,1.052197469405541,0.7329314873703875,6,manifest_worker_success
+Psyco3 devel 3.15,interpreter,richards,1,0,37345166.0000228,37345166.0000228,37345166.0000228,0.0,,1.4279843340348197,1.345640396937535,1.1035727890439588,5,manifest_worker_success
+Psyco3 devel 3.15,interpreter,richards_super,1,0,73382973.99996918,73382973.99996918,73382973.99996918,0.0,,0.5816685216391753,0.847733562829137,0.6335633521743894,9,manifest_worker_success
+Psyco3 devel 3.15,interpreter,sqlalchemy_declarative,0,1,,,,,,,,,,no_valid_result
+Psyco3 devel 3.15,interpreter,typing_runtime_protocols,1,0,223867.0000451748,223867.0000451748,223867.0000451748,0.0,,0.5491005817781358,0.5532123986116548,1.0617822191024249,6,manifest_worker_success
+Psyco3 devel 3.15,interpreter,xml_etree,1,0,181562070.0000409,181562070.0000409,181562070.0000409,0.0,,1.1693761918437462,1.0192881916359666,1.120707127870614,4,manifest_worker_success
+Psyco3 previous 3.15,interpreter,async_tree,1,0,498030378.99994254,498030378.99994254,498030378.99994254,0.0,,1.022573390046285,0.9495147423529713,1.1590503056440447,6,manifest_worker_success
+Psyco3 previous 3.15,interpreter,asyncio_tcp,1,0,685131937.9999268,685131937.9999268,685131937.9999268,0.0,,0.9967488320475895,0.9543863389419112,0.9084416379958518,6,manifest_worker_success
+Psyco3 previous 3.15,interpreter,asyncio_tcp_ssl,1,0,1743878848.9999979,1743878848.9999979,1743878848.9999979,0.0,,0.9451049967978485,1.1199386311267712,1.0335843920772287,2,manifest_worker_success
+Psyco3 previous 3.15,interpreter,asyncio_websockets,0,1,,,,,,,,,,no_valid_result
+Psyco3 previous 3.15,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+Psyco3 previous 3.15,interpreter,django_template,0,2,,,,,,,,,,no_valid_result
+Psyco3 previous 3.15,interpreter,html5lib,0,1,,,,,,,,,,no_valid_result
+Psyco3 previous 3.15,interpreter,python_startup,1,0,13596903.999996357,13596903.999996357,13596903.999996357,0.0,,1.0867591622311166,1.1585013029464546,1.2131026298407437,4,manifest_worker_success
+Psyco3 previous 3.15,interpreter,python_startup_no_site,1,0,10406428.999999661,10406428.999999661,10406428.999999661,0.0,,0.8077367365821119,0.8438523916257236,0.9941321850198998,6,manifest_worker_success
+Psyco3 previous 3.15,interpreter,regex_dna,1,0,224350394.99998766,224350394.99998766,224350394.99998766,0.0,,0.9980920648701128,1.01576620803366,0.7075544841362346,8,manifest_worker_success
+Psyco3 previous 3.15,interpreter,richards,1,0,28469968.000081282,28469968.000081282,28469968.000081282,0.0,,1.8731426744072948,1.7651289246206863,1.4475994142261461,3,manifest_worker_success
+Psyco3 previous 3.15,interpreter,richards_super,1,0,50594360.99998038,50594360.99998038,50594360.99998038,0.0,,0.8436625180435555,1.2295680540370086,0.9189317165200399,6,manifest_worker_success
+Psyco3 previous 3.15,interpreter,sqlalchemy_declarative,0,1,,,,,,,,,,no_valid_result
+Psyco3 previous 3.15,interpreter,typing_runtime_protocols,1,0,210066.00002237974,210066.00002237974,210066.00002237974,0.0,,0.585175611249014,0.5895575678681578,1.1315396116765435,4,manifest_worker_success
+Psyco3 previous 3.15,interpreter,xml_etree,1,0,158474534.9999821,158474534.9999821,158474534.9999821,0.0,,1.3397380342522505,1.1677843004874275,1.2839785647581308,1,manifest_worker_success
+Psyco3 reviewed candidate 3.15,interpreter,async_tree,1,0,472887187.000083,472887187.000083,472887187.000083,0.0,,1.0769431420435545,1.0,1.2206764718279446,5,manifest_worker_success
+Psyco3 reviewed candidate 3.15,interpreter,asyncio_tcp,1,0,653880561.9999266,653880561.9999266,653880561.9999266,0.0,,1.0443871536893998,1.0,0.9518594314782456,3,manifest_worker_success
+Psyco3 reviewed candidate 3.15,interpreter,asyncio_tcp_ssl,1,0,1953037290.999987,1953037290.999987,1953037290.999987,0.0,,0.8438899869423896,1.0,0.9228937759181846,8,manifest_worker_success
+Psyco3 reviewed candidate 3.15,interpreter,asyncio_websockets,0,1,,,,,,,,,,no_valid_result
+Psyco3 reviewed candidate 3.15,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+Psyco3 reviewed candidate 3.15,interpreter,django_template,0,1,,,,,,,,,,no_valid_result
+Psyco3 reviewed candidate 3.15,interpreter,html5lib,0,1,,,,,,,,,,no_valid_result
+Psyco3 reviewed candidate 3.15,interpreter,python_startup,1,0,15752031.00003364,15752031.00003364,15752031.00003364,0.0,,0.9380733189225824,1.0,1.047131001713524,7,manifest_worker_success
+Psyco3 reviewed candidate 3.15,interpreter,python_startup_no_site,1,0,8781489.999933,8781489.999933,8781489.999933,0.0,,0.9572014544225761,1.0,1.1780877732711699,3,manifest_worker_success
+Psyco3 reviewed candidate 3.15,interpreter,regex_dna,1,0,227887549.99999127,227887549.99999127,227887549.99999127,0.0,,0.9826001859249076,1.0,0.69657218220119,9,manifest_worker_success
+Psyco3 reviewed candidate 3.15,interpreter,richards,1,0,50253163.99996882,50253163.99996882,50253163.99996882,0.0,,1.0611931220886996,1.0,0.8201097347816817,8,manifest_worker_success
+Psyco3 reviewed candidate 3.15,interpreter,richards_super,1,0,62209209.9999918,62209209.9999918,62209209.9999918,0.0,,0.686145443738214,1.0,0.7473614115972966,7,manifest_worker_success
+Psyco3 reviewed candidate 3.15,interpreter,sqlalchemy_declarative,0,1,,,,,,,,,,no_valid_result
+Psyco3 reviewed candidate 3.15,interpreter,typing_runtime_protocols,1,0,123846.00006498658,123846.00006498658,123846.00006498658,0.0,,0.9925673812737421,1.0,1.9193030050792064,2,manifest_worker_success
+Psyco3 reviewed candidate 3.15,interpreter,xml_etree,1,0,185064074.00002444,185064074.00002444,185064074.00002444,0.0,,1.147247855355694,1.0,1.099499765686355,5,manifest_worker_success
+PyPy 8.1.1,interpreter,async_tree,1,0,1052504979.0001049,1052504979.0001049,1052504979.0001049,0.0,,0.48386717703114696,0.4492968645614701,0.5484461114362531,9,manifest_worker_success
+PyPy 8.1.1,interpreter,asyncio_tcp,0,3,,,,,,,,,,no_valid_result
+PyPy 8.1.1,interpreter,asyncio_tcp_ssl,0,3,,,,,,,,,,no_valid_result
+PyPy 8.1.1,interpreter,asyncio_websockets,0,2,,,,,,,,,,no_valid_result
+PyPy 8.1.1,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+PyPy 8.1.1,interpreter,django_template,0,1,,,,,,,,,,no_valid_result
+PyPy 8.1.1,interpreter,html5lib,0,1,,,,,,,,,,no_valid_result
+PyPy 8.1.1,interpreter,python_startup,1,0,31836733.000091046,31836733.000091046,31836733.000091046,0.0,,0.464135563153754,0.4947753590165358,0.5180946173101536,9,manifest_worker_success
+PyPy 8.1.1,interpreter,python_startup_no_site,1,0,21114000.000011403,21114000.000011403,21114000.000011403,0.0,,0.3981081273055147,0.41590840200474843,0.48997660320254466,9,manifest_worker_success
+PyPy 8.1.1,interpreter,regex_dna,1,0,110521961.00001766,110521961.00001766,110521961.00001766,0.0,,2.0260439370952468,2.0619209787632604,1.4362767957035378,1,manifest_worker_success
+PyPy 8.1.1,interpreter,richards,1,0,5474457.999980587,5474457.999980587,5474457.999980587,0.0,,9.74129530268594,9.179568826749064,7.528253755915368,1,manifest_worker_success
+PyPy 8.1.1,interpreter,richards_super,1,0,5963113.00000707,5963113.00000707,5963113.00000707,0.0,,7.158101146162667,10.432337941594943,7.796726810290433,1,manifest_worker_success
+PyPy 8.1.1,interpreter,sqlalchemy_declarative,0,1,,,,,,,,,,no_valid_result
+PyPy 8.1.1,interpreter,typing_runtime_protocols,1,0,3821698.000024298,3821698.000024298,3821698.000024298,0.0,,0.032165152758001775,0.03240601430678174,0.062196960641645954,10,manifest_worker_success
+PyPy 8.1.1,interpreter,xml_etree,0,1,,,,,,,,,,no_valid_result
