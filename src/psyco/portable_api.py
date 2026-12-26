@@ -320,7 +320,8 @@ def profile(*, threshold=8, module=None):
     global _threshold, _scope
     if type(threshold) is not int or threshold < 1:
         raise ValueError("expected a positive threshold")
-    if sys.getprofile() not in (None, _discover):
+    profiler = sys.getprofile()
+    if profiler is not None and profiler is not _discover:
         raise error("another profiler is active")
     scope = _profile_globals(module)
     with _binding_lock:

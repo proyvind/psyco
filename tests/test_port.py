@@ -1770,6 +1770,37 @@ def test_proxy_late_observers():
 
 
 @verify
+def test_profile_preserves_external_callback_identity():
+    if hasattr(psyco._psyco, "_set_compiler"):
+        return
+
+    class Observer:
+        comparisons = 0
+
+        def __call__(self, frame, event, arg):
+            pass
+
+        def __eq__(self, other):
+            self.comparisons += 1
+            return True
+
+    previous = sys.getprofile()
+    observer = Observer()
+    sys.setprofile(observer)
+    try:
+        try:
+            psyco.profile()
+        except psyco.error:
+            assert sys.getprofile() is observer
+            assert observer.comparisons == 0
+        else:
+            raise AssertionError("Psyco replaced the external profiler")
+    finally:
+        psyco.stop()
+        sys.setprofile(previous)
+
+
+@verify
 def test_proxy_observers_after_freeing_tool_id():
     if not hasattr(sys, "monitoring") or hasattr(psyco._psyco, "_set_compiler"):
         return
