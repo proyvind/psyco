@@ -47,6 +47,28 @@ def test_lazy_public_api():
     if started_without_gil:
         assert not gil_enabled()
 
+
+@verify
+def test_lazy_frontend():
+    if hasattr(psyco._psyco, "_set_compiler"):
+        from psyco.fields import lower_frame
+
+        def both(obj):
+            return obj.ready and obj.enabled
+
+        plan = lower_frame(both.__code__)
+        assert plan == ("read_fields", (("ready", 4), ("enabled", 0)), None)
+        assert "psyco.compiler" not in sys.modules
+
+    from psyco.compiler import _crc_patterns, lower
+
+    def divide(a, b):
+        return a / b
+
+    assert lower(divide.__code__) is not None
+    assert _crc_patterns.cache_info().currsize == 0
+
+
 def xor_loop(n):
     checksum = 0
     while n > 0:
@@ -777,7 +799,9 @@ def crc(data):
             def __iter__(self):
                 return iter(b"123456789")
         assert fast(CustomBytes(b"x")) == check
-    from psyco.compiler import lower
+    from psyco.compiler import _crc_patterns, lower
+    assert _crc_patterns.cache_info().currsize == 1
+    assert _crc_patterns.cache_info().misses == 1
     for fn in (make_crc(0x04c11db7), make_crc(0xedb88320, 7), make_crc(0x82f63b78, final=0)):
         assert lower(fn.__code__) is None
         assert psyco.proxy(fn)(raw[:53]) == fn(raw[:53])

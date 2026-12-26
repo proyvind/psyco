@@ -2,6 +2,8 @@
 
 from opcode import _inline_cache_entries, opmap
 
+from ._support import _UNSUPPORTED_CODE_FLAGS
+
 # Canonical 3.15 wordcode has one cache unit after RESUME. Code objects
 # without names cannot have an object plan; a container or arbitrary call
 # in them also rules out the numeric frontend.
@@ -171,14 +173,15 @@ def lower_frame(code):
                 return None
         elif first not in (opmap["LOAD_COMMON_CONSTANT"], opmap["LOAD_GLOBAL"], opmap["EXTENDED_ARG"], opmap["NOP"], opmap["NOT_TAKEN"]):
             return None
-    import dis
-    from .compiler import _REJECT, lower
-    plan = lower(code) if numeric else None
-    if plan is not None or not code.co_names:
-        return plan
-    if (code.co_argcount < 1 or code.co_flags & _REJECT or not code.co_flags & 1 or
-            code.co_cellvars or code.co_freevars or code.co_exceptiontable or len(code.co_code) > 512):
+    if numeric:
+        from .compiler import lower
+        plan = lower(code)
+        if plan is not None:
+            return plan
+    if (code.co_argcount < 1 or code.co_flags & _UNSUPPORTED_CODE_FLAGS or not code.co_flags & 1 or
+            code.co_cellvars or code.co_freevars or code.co_exceptiontable or len(body) > 512):
         return None
+    import dis
     ops = [op for op in dis.get_instructions(code) if op.opname not in ("RESUME", "NOT_TAKEN")]
     if (len(ops) >= 3 and ops[0].opname in ("LOAD_FAST", "LOAD_FAST_BORROW") and
             ops[1].opname == "LOAD_ATTR" and ops[1].arg & 1):

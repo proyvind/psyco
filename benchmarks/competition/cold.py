@@ -38,18 +38,46 @@ else:
     if phase == 'import':
         elapsed = imported
     else:
-        def work(n):
-            total = 0
-            while n > 0:
-                total += n
-                n -= 1
-            return total
+        if phase == 'first-fields':
+            class Flags(object):
+                def __init__(self):
+                    self.ready = self.enabled = True
+            flags = Flags()
+            def work(flags):
+                return flags.ready and flags.enabled
+            args, expected = (flags,), True
+        elif phase == 'first-division':
+            def work(a, b):
+                return a * 7 / b
+            args, expected = (9, 4), 15.75
+        elif phase == 'first-crc':
+            def work(data):
+                state = 0xffffffff
+                for value in data:
+                    state ^= value
+                    bits = 8
+                    while bits:
+                        state = (state >> 1) ^ (0xedb88320 & -(state & 1))
+                        bits -= 1
+                return state ^ 0xffffffff
+            data = b'123456789'
+            if sys.version_info[0] == 2:
+                data = bytearray(data)
+            args, expected = (data,), 0xcbf43926
+        else:
+            def work(n):
+                total = 0
+                while n > 0:
+                    total += n
+                    n -= 1
+                return total
+            args, expected = (1000,), 500500
         target = psyco.proxy(work) if mode == 'psyco' else work
         if mode == 'numba':
             import numba
             target = numba.njit(work)
-        result = target(1000)
-        if result != 500500:
+        result = target(*args)
+        if result != expected:
             raise AssertionError(result)
         elapsed = clock() - start
 print('%.9f' % elapsed)
@@ -62,6 +90,8 @@ def main():
     parser.add_argument('--rounds', type=int, default=7)
     parser.add_argument('--cpu', type=int, required=True)
     parser.add_argument('--timeout', type=float, default=25)
+    parser.add_argument('--frontend-only', action='store_true',
+                        help='measure first field, mixed division and CRC results')
     args = parser.parse_args()
     if args.rounds < 1 or args.timeout <= 0:
         parser.error('positive rounds and timeout required')
@@ -69,6 +99,10 @@ def main():
     jobs = []
     for name, config in configs.items():
         mode = config.get('mode', 'plain')
+        if args.frontend_only:
+            if mode in ('plain', 'psyco', 'cinderx'):
+                jobs.extend((name, phase) for phase in ('first-fields', 'first-division', 'first-crc'))
+            continue
         # Cython and Nuitka require separately precompiled kernels and are
         # intentionally not treated as ordinary interpreters for first result.
         phases = ['startup', 'stdlib']

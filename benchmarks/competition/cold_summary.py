@@ -28,7 +28,7 @@ def summarize(rows):
         # initialization differs across accelerator products, while bare
         # startup may be identical binaries under different labels.
         rank = (1 + sum(v < median for k, v in medians.items() if k[1] == phase)
-                if median is not None and phase == 'first' else None)
+                if median is not None and phase.startswith('first') else None)
         records.append(dict(engine=engine, phase=phase, successful=len(values),
                             failed=failures[key], median_ms=median,
                             min_ms=min(values) if values else None,

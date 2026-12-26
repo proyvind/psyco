@@ -3,6 +3,8 @@
 import dis
 from functools import lru_cache
 
+from ._support import _UNSUPPORTED_CODE_FLAGS
+
 _BINARY = {
     "+": "add",
     "-": "sub",
@@ -46,8 +48,6 @@ _JUMPS = {
     "JUMP_IF_TRUE": "jtrue",
     "JUMP_IF_FALSE": "jfalse",
 }
-# CO_VARARGS, CO_VARKEYWORDS, CO_GENERATOR, CO_COROUTINE and CO_ASYNC_GENERATOR.
-_REJECT = 0x04 | 0x08 | 0x20 | 0x80 | 0x200
 _OLD_BINARY = {}
 for _name, _op in (
     ("ADD", "add"),
@@ -220,8 +220,10 @@ def _reduction(ops, constants, nargs):
     # Match the entire control-flow graph, including both loop targets.
     # CPython 3.12+ adds iterator cleanup at the exit.
     if len(constants) != 1:
-        if nargs == 1 and ops == _CRC_OPS and all(type(value) is int for value in constants):
-            mode = _CRC_MODES.get(tuple(constants))
+        if (nargs == 1 and any(poly in constants for poly in _CRC_POLYNOMIALS)
+                and all(type(value) is int for value in constants)):
+            crc_ops, modes = _crc_patterns()
+            mode = modes.get(tuple(constants)) if ops == crc_ops else None
             if mode is not None:
                 return "reduction", 0, 0, mode
         return None
@@ -257,7 +259,7 @@ def _reduction(ops, constants, nargs):
 
 def _lower(code, match_reduction):
     if (
-        code.co_flags & _REJECT
+        code.co_flags & _UNSUPPORTED_CODE_FLAGS
         or not code.co_flags & 1
         or getattr(code, "co_exceptiontable", b"")
         or code.co_cellvars
@@ -439,15 +441,21 @@ def _crc_loop(data):
     return crc ^ 0xffffffff
 
 
+_CRC_POLYNOMIALS = 0xedb88320, 0x82f63b78
+
+
 def _crc_template(ops, constants, nargs):
     # Back edges and iterator cleanup differ between minors. Match the entire
     # graph for this interpreter, allowing only the reflected generator to vary.
     ieee = tuple(constants)
-    castagnoli = tuple(0x82f63b78 if v == 0xedb88320 else v for v in ieee)
+    reflected_ieee, reflected_castagnoli = _CRC_POLYNOMIALS
+    castagnoli = tuple(reflected_castagnoli if v == reflected_ieee else v for v in ieee)
     return ops, {ieee: 5, castagnoli: 6}
 
 
-_CRC_OPS, _CRC_MODES = _lower(_crc_loop.__code__, _crc_template) or (None, {})
+@lru_cache(maxsize=1)
+def _crc_patterns():
+    return _lower(_crc_loop.__code__, _crc_template) or (None, {})
 
 
 def lower(code):
