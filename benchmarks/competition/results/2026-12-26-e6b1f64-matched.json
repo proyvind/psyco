@@ -1,0 +1,108 @@
+{
+  "reference": "CPython 3.15",
+  "candidate": "Psyco3 candidate 3.15",
+  "previous": "Psyco3 previous 3.15",
+  "all_interpreter_common_workloads": [
+    "remainder-loop",
+    "remainder-mixed-varying",
+    "richards"
+  ],
+  "engines": {
+    "Psyco3 previous 3.15 PGO": {
+      "engine_class": "interpreter",
+      "measured_workloads": 3,
+      "shared_workloads": 3,
+      "pairwise_geomean_speedup_vs_reference": 1.0601958700843648,
+      "common_geomean_speedup_vs_reference": 1.0601958700843648,
+      "failed_processes": 0,
+      "process_rss_kib_median": 13892,
+      "process_startup_seconds_median": 0.015419011999938448,
+      "process_user_cpu_seconds_median": 0.3994470000000021,
+      "process_system_cpu_seconds_median": 0.008516000000000024
+    },
+    "Psyco3 PyPI 3.15": {
+      "engine_class": "interpreter",
+      "measured_workloads": 3,
+      "shared_workloads": 3,
+      "pairwise_geomean_speedup_vs_reference": 1.0899245579786405,
+      "common_geomean_speedup_vs_reference": 1.0899245579786405,
+      "failed_processes": 0,
+      "process_rss_kib_median": 13808,
+      "process_startup_seconds_median": 0.012500325000019075,
+      "process_user_cpu_seconds_median": 0.3884749999999997,
+      "process_system_cpu_seconds_median": 0.004544999999999966
+    },
+    "CPython 3.15 JIT": {
+      "engine_class": "interpreter",
+      "measured_workloads": 3,
+      "shared_workloads": 3,
+      "pairwise_geomean_speedup_vs_reference": 1.7199084358445706,
+      "common_geomean_speedup_vs_reference": 1.7199084358445706,
+      "failed_processes": 0,
+      "process_rss_kib_median": 14228,
+      "process_startup_seconds_median": 0.013896982999995089,
+      "process_user_cpu_seconds_median": 0.3195200000000007,
+      "process_system_cpu_seconds_median": 0.006366999999999998
+    },
+    "Psyco3 candidate 3.15": {
+      "engine_class": "interpreter",
+      "measured_workloads": 3,
+      "shared_workloads": 3,
+      "pairwise_geomean_speedup_vs_reference": 2.397192324561539,
+      "common_geomean_speedup_vs_reference": 2.397192324561539,
+      "failed_processes": 0,
+      "process_rss_kib_median": 13836,
+      "process_startup_seconds_median": 0.01335853299997325,
+      "process_user_cpu_seconds_median": 0.3619669999999999,
+      "process_system_cpu_seconds_median": 0.008643999999999999
+    },
+    "CPython 3.15": {
+      "engine_class": "interpreter",
+      "measured_workloads": 3,
+      "shared_workloads": 3,
+      "pairwise_geomean_speedup_vs_reference": 1.0,
+      "common_geomean_speedup_vs_reference": 1.0,
+      "failed_processes": 0,
+      "process_rss_kib_median": 12400,
+      "process_startup_seconds_median": 0.013005500000190295,
+      "process_user_cpu_seconds_median": 0.48591799999999985,
+      "process_system_cpu_seconds_median": 0.008604999999999974
+    },
+    "Psyco3 devel 3.15": {
+      "engine_class": "interpreter",
+      "measured_workloads": 3,
+      "shared_workloads": 3,
+      "pairwise_geomean_speedup_vs_reference": 1.0639177374704465,
+      "common_geomean_speedup_vs_reference": 1.0639177374704465,
+      "failed_processes": 0,
+      "process_rss_kib_median": 13824,
+      "process_startup_seconds_median": 0.01272309499995572,
+      "process_user_cpu_seconds_median": 0.4047850000000004,
+      "process_system_cpu_seconds_median": 0.0063150000000000706
+    },
+    "Psyco3 candidate 3.15 PGO": {
+      "engine_class": "interpreter",
+      "measured_workloads": 3,
+      "shared_workloads": 3,
+      "pairwise_geomean_speedup_vs_reference": 2.517979943251897,
+      "common_geomean_speedup_vs_reference": 2.517979943251897,
+      "failed_processes": 0,
+      "process_rss_kib_median": 13824,
+      "process_startup_seconds_median": 0.01497267600007035,
+      "process_user_cpu_seconds_median": 0.3178069999999993,
+      "process_system_cpu_seconds_median": 0.011706999999999995
+    },
+    "Psyco3 previous 3.15": {
+      "engine_class": "interpreter",
+      "measured_workloads": 3,
+      "shared_workloads": 3,
+      "pairwise_geomean_speedup_vs_reference": 1.0163373304550547,
+      "common_geomean_speedup_vs_reference": 1.0163373304550547,
+      "failed_processes": 0,
+      "process_rss_kib_median": 13832,
+      "process_startup_seconds_median": 0.013918694999802028,
+      "process_user_cpu_seconds_median": 0.43041600000000013,
+      "process_system_cpu_seconds_median": 0.008331000000000005
+    }
+  }
+}
