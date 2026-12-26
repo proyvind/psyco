@@ -1,0 +1,5 @@
+engine,phase,records,failures,peak_rss_kib_median,user_cpu_seconds_median,system_cpu_seconds_median
+GraalPy 25.6.5 CE Native,first,3,0,179812,0.09697299999999842,0.028936
+GraalPy 25.6.5 CE Native,startup,3,0,174508,0.08641200000000016,0.03994900000000001
+Jython 2.7.5,first,3,0,194636,4.212931,0.21755800000000014
+Jython 2.7.5,startup,3,0,178656,4.059055,0.15136199999999977

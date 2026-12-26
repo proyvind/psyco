@@ -1,0 +1,40 @@
+{
+  "reference": "CPython 3.15",
+  "candidate": "Psyco3 candidate 3.15",
+  "previous": "Psyco3 previous 3.15",
+  "all_interpreter_common_workloads": [
+    "async_tree_eager",
+    "async_tree_memoization_tg",
+    "chaos",
+    "coroutines",
+    "gc_collect",
+    "generators",
+    "pickle_dict"
+  ],
+  "engines": {
+    "CPython 3.15": {
+      "engine_class": "interpreter",
+      "measured_workloads": 26,
+      "shared_workloads": 7,
+      "pairwise_geomean_speedup_vs_reference": 1.0,
+      "common_geomean_speedup_vs_reference": 1.0,
+      "failed_processes": 7,
+      "process_rss_kib_median": 28096,
+      "process_startup_seconds_median": null,
+      "process_user_cpu_seconds_median": 0.44672499999999893,
+      "process_system_cpu_seconds_median": 0.04048499999999999
+    },
+    "Psyco3 candidate 3.15": {
+      "engine_class": "interpreter",
+      "measured_workloads": 7,
+      "shared_workloads": 7,
+      "pairwise_geomean_speedup_vs_reference": 0.9760226440828395,
+      "common_geomean_speedup_vs_reference": 0.9760226440828395,
+      "failed_processes": 11,
+      "process_rss_kib_median": 29864,
+      "process_startup_seconds_median": null,
+      "process_user_cpu_seconds_median": 0.27741999999999933,
+      "process_system_cpu_seconds_median": 0.03708400000000012
+    }
+  }
+}

@@ -1,0 +1,11 @@
+engine,engine_class,workload,successful,failed,median_ns,min_ns,max_ns,mad_ns,first_median_ms,speedup_vs_reference,speedup_vs_candidate,speedup_vs_previous,rank_within_class,correctness
+CPython 3.12,interpreter,2to3,1,0,281817878.0000835,281817878.0000835,281817878.0000835,0.0,,1.0,0.9857170062146244,0.9805006018812134,4,manifest_worker_success
+CPython 3.12,interpreter,fastapi,0,1,,,,,,,,,,no_valid_result
+Psyco3 PyPI 3.12,interpreter,2to3,1,0,271493696.0001069,271493696.0001069,271493696.0001069,0.0,,1.0380273360011003,1.0232011980119466,1.0177864277182314,1,manifest_worker_success
+Psyco3 PyPI 3.12,interpreter,fastapi,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.12,interpreter,2to3,1,0,277792675.0000006,277792675.0000006,277792675.0000006,0.0,,1.0144899537040812,1.0,0.994708010209296,3,manifest_worker_success
+Psyco3 candidate 3.12,interpreter,fastapi,0,1,,,,,,,,,,no_valid_result
+Psyco3 devel 3.12,interpreter,2to3,1,0,296734637.99986166,296734637.99986166,296734637.99986166,0.0,,0.9497303041521391,0.9361653121201513,0.9312111348460003,5,manifest_worker_success
+Psyco3 devel 3.12,interpreter,fastapi,0,1,,,,,,,,,,no_valid_result
+Psyco3 previous 3.12,interpreter,2to3,1,0,276322598.99996823,276322598.99996823,276322598.99996823,0.0,,1.019887186281553,1.0053201439381094,1.0,2,manifest_worker_success
+Psyco3 previous 3.12,interpreter,fastapi,0,1,,,,,,,,,,no_valid_result

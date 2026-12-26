@@ -1,0 +1,71 @@
+engine,engine_class,workload,successful,failed,median_ns,min_ns,max_ns,mad_ns,first_median_ms,speedup_vs_reference,speedup_vs_candidate,speedup_vs_previous,rank_within_class,correctness
+CPython 3.15,interpreter,argparse_subparsers,1,0,7568363.000018507,7568363.000018507,7568363.000018507,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,async_tree,1,0,367117598.9998119,367117598.9998119,367117598.9998119,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,async_tree_eager,1,0,91727756.99994418,91727756.99994418,91727756.99994418,0.0,,1.0,1.47205574862319,,1,manifest_worker_success
+CPython 3.15,interpreter,async_tree_eager_cpu_io_mixed_tg,1,0,594291643.9998953,594291643.9998953,594291643.9998953,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,async_tree_io_tg,1,0,1014368258.9998661,1014368258.9998661,1014368258.9998661,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,async_tree_memoization_tg,1,0,487691561.00001967,487691561.00001967,487691561.00001967,0.0,,1.0,1.0718952280575538,,1,manifest_worker_success
+CPython 3.15,interpreter,async_tree_tg,1,0,460456252.0000854,460456252.0000854,460456252.0000854,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,asyncio_websockets,1,0,496633730.9999744,496633730.9999744,496633730.9999744,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,bpe_tokeniser,0,3,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,chaos,1,0,53633542.99993262,53633542.99993262,53633542.99993262,0.0,,1.0,1.170033350213386,,1,manifest_worker_success
+CPython 3.15,interpreter,comprehensions,1,0,16615.000049569062,16615.000049569062,16615.000049569062,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,coroutines,1,0,23311141.00002196,23311141.00002196,23311141.00002196,0.0,,1.0,1.2898991945570555,,1,manifest_worker_success
+CPython 3.15,interpreter,crypto_pyaes,0,1,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,fannkuch,1,0,344023784.9999903,344023784.9999903,344023784.9999903,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,float,1,0,63068066.999903746,63068066.999903746,63068066.999903746,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,gc_collect,1,0,7352828.999955818,7352828.999955818,7352828.999955818,0.0,,1.0,0.748559908014315,,2,manifest_worker_success
+CPython 3.15,interpreter,generators,1,0,37980825.99996633,37980825.99996633,37980825.99996633,0.0,,1.0,1.9600017124440572,,1,manifest_worker_success
+CPython 3.15,interpreter,html5lib,1,0,43235670.000058234,43235670.000058234,43235670.000058234,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,json_loads,1,0,17962.549998173927,17962.549998173927,17962.549998173927,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,mako,0,1,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,meteor_contest,1,0,80500633.99991813,80500633.99991813,80500633.99991813,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,pickle_dict,1,0,61021.99999986624,61021.99999986624,61021.99999986624,0.0,,1.0,0.33920881015185733,,2,manifest_worker_success
+CPython 3.15,interpreter,pickle_pure_python,1,0,256533.49999856803,256533.49999856803,256533.49999856803,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,pyflate,1,0,416979502.9999932,416979502.9999932,416979502.9999932,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,python_startup_no_site,1,0,8975703.000032809,8975703.000032809,8975703.000032809,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,raytrace,1,0,210692298.99990204,210692298.99990204,210692298.99990204,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,regex_compile,1,0,80689986.99991426,80689986.99991426,80689986.99991426,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,regex_dna,1,0,146200420.00001377,146200420.00001377,146200420.00001377,0.0,,1.0,,,1,manifest_worker_success
+CPython 3.15,interpreter,sphinx,0,1,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,unpickle_pure_python,1,0,182394.74999290906,182394.74999290906,182394.74999290906,0.0,,1.0,,,1,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,async_tree_eager,1,0,135028372.0000789,135028372.0000789,135028372.0000789,0.0,,0.6793220983208669,1.0,,2,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,async_tree_eager_cpu_io_mixed,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,async_tree_eager_io,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,async_tree_eager_memoization,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,async_tree_eager_tg,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,async_tree_io,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,async_tree_memoization_tg,1,0,522754256.99986047,522754256.99986047,522754256.99986047,0.0,,0.932927000535454,1.0,,2,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,asyncio_tcp_ssl,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,base64,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,chameleon,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,chaos,1,0,62753034.000024855,62753034.000024855,62753034.000024855,0.0,,0.8546764926124747,1.0,,2,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,concurrent_imap,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,coroutines,1,0,30069022.00013428,30069022.00013428,30069022.00013428,0.0,,0.775254379737321,1.0,,2,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,crypto_pyaes,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,dask,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,docutils,0,3,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,dulwich_log,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,fastapi,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,gc_collect,1,0,5504032.999851916,5504032.999851916,5504032.999851916,0.0,,1.335898422148567,1.0,,1,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,gc_traversal,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,generators,1,0,74442483.99997377,74442483.99997377,74442483.99997377,0.0,,0.510203635869804,1.0,,2,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,genshi,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,logging,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,mdp,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,nqueens,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,pathlib,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,pickle_dict,1,0,20699.200013041263,20699.200013041263,20699.200013041263,0.0,,2.9480366372333284,1.0,,1,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,pickle_list,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,pidigits,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,regex_v8,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,spectral_norm,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,sphinx,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,sqlalchemy_declarative,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,sqlglot_v2_optimize,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,sqlglot_v2_parse,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,telco,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,tomli_loads,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,unpack_sequence,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,unpickle,0,1,,,,,,,,,,no_valid_result

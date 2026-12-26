@@ -1,0 +1,114 @@
+stage,phase,engine,samples,p90_seconds,p95_seconds
+startup,first,CPython 3.15,17,2.5989e-05,0.000579783
+startup,first,CPython 3.15 JIT,17,9.285e-05,0.000373222
+startup,first,Psyco3 PyPI 3.15,17,0.013281787,0.0148409
+startup,first,Psyco3 candidate 3.15,17,0.009673725,0.010001833
+startup,first,Psyco3 candidate 3.15 PGO,17,0.018871859,0.027823201
+startup,first,Psyco3 devel 3.15,17,0.010298846,0.012263494
+startup,first,Psyco3 previous 3.15,17,0.012090804,0.014041501
+startup,first,Psyco3 previous 3.15 PGO,17,0.011662074,0.012465157
+startup,import,Psyco3 PyPI 3.15,17,0.001338696,0.003081083
+startup,import,Psyco3 candidate 3.15,17,0.000573985,0.000628426
+startup,import,Psyco3 candidate 3.15 PGO,17,0.00075011,0.000905133
+startup,import,Psyco3 devel 3.15,17,0.002453979,0.00391502
+startup,import,Psyco3 previous 3.15,17,0.001954751,0.002711222
+startup,import,Psyco3 previous 3.15 PGO,17,0.000906575,0.00147467
+startup,startup,CPython 3.15,17,0.021420670999987124,0.025187432000052468
+startup,startup,CPython 3.15 JIT,17,0.020028189999948154,0.02206715499994516
+startup,startup,Psyco3 PyPI 3.15,17,0.0243069819999846,0.027409688000034294
+startup,startup,Psyco3 candidate 3.15,17,0.024353496999992785,0.028391585999997915
+startup,startup,Psyco3 candidate 3.15 PGO,17,0.023619420000045466,0.026732904000027702
+startup,startup,Psyco3 devel 3.15,17,0.022701480000023366,0.026065731000016967
+startup,startup,Psyco3 previous 3.15,17,0.022400446000006013,0.026560581000012462
+startup,startup,Psyco3 previous 3.15 PGO,17,0.025941037999928085,0.026477029000034236
+startup,stdlib,CPython 3.15,17,0.010290363,0.011375112
+startup,stdlib,CPython 3.15 JIT,17,0.017938528,0.05874094
+startup,stdlib,Psyco3 PyPI 3.15,17,0.013186333,0.013605905
+startup,stdlib,Psyco3 candidate 3.15,17,0.007952593,0.008185524
+startup,stdlib,Psyco3 candidate 3.15 PGO,17,0.012755602,0.016896378
+startup,stdlib,Psyco3 devel 3.15,17,0.008860613,0.008898227
+startup,stdlib,Psyco3 previous 3.15,17,0.008862614,0.010167628
+startup,stdlib,Psyco3 previous 3.15 PGO,17,0.010178344,0.010640154
+cold-all,first,CPython 3.12,5,0.000168464,0.000168464
+cold-all,first,CPython 3.14,5,6.8584e-05,6.8584e-05
+cold-all,first,CPython 3.14 JIT,5,2.8944e-05,2.8944e-05
+cold-all,first,CPython 3.15,5,0.000101813,0.000101813
+cold-all,first,CPython 3.15 JIT,5,2.664e-05,2.664e-05
+cold-all,first,CinderX,5,0.032308771,0.032308771
+cold-all,first,GraalPy 25.6.5 CE Native,5,0.000178348,0.000178348
+cold-all,first,Jython 2.7.5,5,0.01000205,0.01000205
+cold-all,first,Numba,5,1.242227293,1.242227293
+cold-all,first,Psyco3 PyPI 3.12,5,0.007245309,0.007245309
+cold-all,first,Psyco3 PyPI 3.15,5,0.011882283,0.011882283
+cold-all,first,Psyco3 candidate 3.12,5,0.009843165,0.009843165
+cold-all,first,Psyco3 candidate 3.14,5,0.008237595,0.008237595
+cold-all,first,Psyco3 candidate 3.15,5,0.009105964,0.009105964
+cold-all,first,Psyco3 candidate 3.15 PGO,5,0.006685946,0.006685946
+cold-all,first,Psyco3 devel 3.12,5,0.009509515,0.009509515
+cold-all,first,Psyco3 devel 3.15,5,0.011110384,0.011110384
+cold-all,first,Psyco3 previous 3.12,5,0.010091538,0.010091538
+cold-all,first,Psyco3 previous 3.14,5,0.009821042,0.009821042
+cold-all,first,Psyco3 previous 3.15,5,0.010963251,0.010963251
+cold-all,first,Psyco3 previous 3.15 PGO,5,0.009261488,0.009261488
+cold-all,first,PyPy 8.1.1,5,0.0001397,0.0001397
+cold-all,import,CinderX,5,0.025168903,0.025168903
+cold-all,import,Psyco3 PyPI 3.12,5,0.006093588,0.006093588
+cold-all,import,Psyco3 PyPI 3.15,5,0.001298598,0.001298598
+cold-all,import,Psyco3 candidate 3.12,5,0.001634934,0.001634934
+cold-all,import,Psyco3 candidate 3.14,5,0.000905825,0.000905825
+cold-all,import,Psyco3 candidate 3.15,5,0.002683524,0.002683524
+cold-all,import,Psyco3 candidate 3.15 PGO,5,0.001095621,0.001095621
+cold-all,import,Psyco3 devel 3.12,5,0.016210153,0.016210153
+cold-all,import,Psyco3 devel 3.15,5,0.000999456,0.000999456
+cold-all,import,Psyco3 previous 3.12,5,0.000477249,0.000477249
+cold-all,import,Psyco3 previous 3.14,5,0.000624832,0.000624832
+cold-all,import,Psyco3 previous 3.15,5,0.00352371,0.00352371
+cold-all,import,Psyco3 previous 3.15 PGO,5,0.000850342,0.000850342
+cold-all,startup,CPython 3.12,5,0.015483626999980515,0.015483626999980515
+cold-all,startup,CPython 3.14,5,0.016290557000047556,0.016290557000047556
+cold-all,startup,CPython 3.14 JIT,5,0.02174136600001475,0.02174136600001475
+cold-all,startup,CPython 3.15,5,0.02085497000007308,0.02085497000007308
+cold-all,startup,CPython 3.15 JIT,5,0.017415136000067832,0.017415136000067832
+cold-all,startup,CinderX,5,0.02465411800005768,0.02465411800005768
+cold-all,startup,Cython,5,0.021471945000030246,0.021471945000030246
+cold-all,startup,GraalPy 25.6.5 CE Native,5,0.5411575659999244,0.5411575659999244
+cold-all,startup,Jython 2.7.5,5,5.212051911000003,5.212051911000003
+cold-all,startup,Nuitka,5,0.021040927999933956,0.021040927999933956
+cold-all,startup,Numba,5,0.02926820699997279,0.02926820699997279
+cold-all,startup,Psyco3 PyPI 3.12,5,0.01806662600006348,0.01806662600006348
+cold-all,startup,Psyco3 PyPI 3.15,5,0.02230148800003917,0.02230148800003917
+cold-all,startup,Psyco3 candidate 3.12,5,0.016709096999989015,0.016709096999989015
+cold-all,startup,Psyco3 candidate 3.14,5,0.017087007999975867,0.017087007999975867
+cold-all,startup,Psyco3 candidate 3.15,5,0.014827680999928816,0.014827680999928816
+cold-all,startup,Psyco3 candidate 3.15 PGO,5,0.01858505999996396,0.01858505999996396
+cold-all,startup,Psyco3 devel 3.12,5,0.022788938000076087,0.022788938000076087
+cold-all,startup,Psyco3 devel 3.15,5,0.021441465000066273,0.021441465000066273
+cold-all,startup,Psyco3 previous 3.12,5,0.016397424000047067,0.016397424000047067
+cold-all,startup,Psyco3 previous 3.14,5,0.021909461000063857,0.021909461000063857
+cold-all,startup,Psyco3 previous 3.15,5,0.02073392700003751,0.02073392700003751
+cold-all,startup,Psyco3 previous 3.15 PGO,5,0.02056218899997475,0.02056218899997475
+cold-all,startup,PyPy 8.1.1,5,0.033691028000021106,0.033691028000021106
+cold-all,stdlib,CPython 3.12,5,0.007143546,0.007143546
+cold-all,stdlib,CPython 3.14,5,0.008556866,0.008556866
+cold-all,stdlib,CPython 3.14 JIT,5,0.009835643,0.009835643
+cold-all,stdlib,CPython 3.15,5,0.010819274,0.010819274
+cold-all,stdlib,CPython 3.15 JIT,5,0.009919027,0.009919027
+cold-all,stdlib,CinderX,5,0.007798404,0.007798404
+cold-all,stdlib,Cython,5,0.014333675,0.014333675
+cold-all,stdlib,GraalPy 25.6.5 CE Native,5,0.279063393,0.279063393
+cold-all,stdlib,Jython 2.7.5,5,0.408417282,0.408417282
+cold-all,stdlib,Nuitka,5,0.008030513,0.008030513
+cold-all,stdlib,Numba,5,0.008068641,0.008068641
+cold-all,stdlib,Psyco3 PyPI 3.12,5,0.008222375,0.008222375
+cold-all,stdlib,Psyco3 PyPI 3.15,5,0.008111295,0.008111295
+cold-all,stdlib,Psyco3 candidate 3.12,5,0.01453207,0.01453207
+cold-all,stdlib,Psyco3 candidate 3.14,5,0.008111795,0.008111795
+cold-all,stdlib,Psyco3 candidate 3.15,5,0.006747069,0.006747069
+cold-all,stdlib,Psyco3 candidate 3.15 PGO,5,0.014828263,0.014828263
+cold-all,stdlib,Psyco3 devel 3.12,5,0.009499506,0.009499506
+cold-all,stdlib,Psyco3 devel 3.15,5,0.007584731,0.007584731
+cold-all,stdlib,Psyco3 previous 3.12,5,0.009793312,0.009793312
+cold-all,stdlib,Psyco3 previous 3.14,5,0.016245859,0.016245859
+cold-all,stdlib,Psyco3 previous 3.15,5,0.010917534,0.010917534
+cold-all,stdlib,Psyco3 previous 3.15 PGO,5,0.016723516,0.016723516
+cold-all,stdlib,PyPy 8.1.1,5,0.034721805,0.034721805
