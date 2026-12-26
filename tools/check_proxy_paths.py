@@ -1,6 +1,7 @@
 """Reproducible differential checks for numeric proxies, run outside timed regions."""
 
 import argparse
+import multiprocessing
 import random
 import struct
 from concurrent.futures import ProcessPoolExecutor
@@ -98,13 +99,16 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--seeds", type=int, default=32)
     parser.add_argument("--cases", type=int, default=512)
+    parser.add_argument("--start-method", choices=multiprocessing.get_all_start_methods(),
+                        help="explicit multiprocessing context for restricted runners")
     args = parser.parse_args()
     if min(args.workers, args.seeds, args.cases) < 1:
         parser.error("positive counts required")
     jobs = [(index, seed, args.cases) for index in range(len(FUNCTIONS))
             for seed in range(args.seeds)]
     hits = dict.fromkeys((fn.__name__ for fn in FUNCTIONS), 0)
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+    context = multiprocessing.get_context(args.start_method)
+    with ProcessPoolExecutor(max_workers=args.workers, mp_context=context) as pool:
         for name, entries in pool.map(check, jobs):
             hits[name] += entries
     print(len(jobs) * args.cases, "matched outcomes", hits)

@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-26",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_affinity": 4,
+  "reference": "CPython 3.15.3; PYTHON_JIT=0",
+  "candidate_sha": "e8643ac2877f9aa4d88cff0fb2bae8d5828de8c8",
+  "devel_sha": "4d42329c7fca30d2252cf942de7f4f01f4123214",
+  "source_build_pgo": "disabled; same compiler and settings for candidate/devel",
+  "published_build": "PyPI wheel as distributed",
+  "runtime_versions": {
+    "Numba": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "CPython 3.14 JIT": "3.14.11 (main, Dec  8 2026, 22:31:49) [Clang 23.1.3 ]",
+    "Psyco3 devel 3.12": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "PyPy 8.1.1": "3.12.15 (332f95ac5277, Dec 03 2026, 09:59:46)\n[PyPy 8.1.1 with GCC 14.2.1 20250110 (Red Hat 14.2.1-11)]",
+    "CPython 3.12": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "CinderX": "3.14.11 (main, Dec  8 2026, 22:31:49) [Clang 23.1.3 ]",
+    "Cython": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "Psyco3 PyPI 3.12": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "Nuitka": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "CPython 3.14": "3.14.11 (main, Dec  8 2026, 22:31:49) [Clang 23.1.3 ]",
+    "Psyco3 candidate 3.15": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]",
+    "Psyco3 PyPI 3.15": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]",
+    "Psyco3 devel 3.15": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]",
+    "Jython 2.7.5": "2.7.5 (tags/v2.7.5:bdf480dca, Nov 30 2026, 10:36:59)\n[OpenJDK 64-Bit Server VM (Debian)]",
+    "CPython 3.15 JIT": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]",
+    "GraalPy 25.5.5 CE Native": "3.13.14 (Wed Oct 28 12:41:47 UTC 2026)\n[Graal, GraalVM CE, Java 25.0.5.0.3 (amd64)]",
+    "CPython 3.15": "3.15.3 (main, Dec  8 2026, 22:31:45) [Clang 23.1.3 ]",
+    "Psyco3 candidate 3.12": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "CinderX package": "2026.12.21.0",
+    "Numba package": "0.68.1",
+    "Cython package": "3.3.2",
+    "Nuitka package": "4.4.4",
+    "Psyco3 PyPI": "1.7.0a7",
+    "GraalPy distribution": "GraalVM CE Native 25.5.5.0.3",
+    "Jython Java": "OpenJDK 21.0.13.1",
+    "pyperformance": "1.14.0",
+    "pyperf": "2.11.0",
+    "GCC": "14.2.0"
+  },
+  "jython_flags": [
+    "-XX:ActiveProcessorCount=1",
+    "-Xmx1g",
+    "-Dpython.cachedir.skip=true"
+  ],
+  "short_protocol": {
+    "processes": 3,
+    "processes_total": 54,
+    "workload_process_records": 576,
+    "correctness_rejected": 0,
+    "warmup": "4-40 batches, stop at 0.45 s after >=4, 5 sample batches",
+    "startup": "fresh process print(42), no accelerator import"
+  },
+  "long_protocol": {
+    "processes": 2,
+    "processes_total": 14,
+    "workload_process_records": 42,
+    "warmup": "100 fixed warmup batches, 5 measured batches",
+    "workloads": [
+      "average-1000",
+      "float-loop",
+      "richards"
+    ]
+  },
+  "richards_source_sha256": "19c4fce07178a56ca75c991f3bdd40d3c55f000608c52f909cbd0d8e60ca4d63",
+  "notes": [
+    "GraalPy Community Edition native launcher, not standalone JVM build",
+    "Jython Python 2.7-compatible subset only; print_function added to pyperformance Richards for parsing",
+    "Numba njit numeric subset, no ranking for unsupported object workloads",
+    "Nuitka and Cython compile identical unannotated sources as modules",
+    "Repeated fixed inputs may allow JIT specialization; results are workload-specific",
+    "Peak RSS is sampled from Linux process status; not guaranteed exact peak",
+    "CPU pinned; host shared, elapsed wall time",
+    "Short protocol can underwarm some JVM workloads; use long protocol for targeted cross-check"
+  ],
+  "pyperformance_protocol": {
+    "version": "1.14.0",
+    "distinct_workloads": 26,
+    "engines": 8,
+    "successful_pairs": 208,
+    "attempts": 210,
+    "timeouts_resolved": 2,
+    "warmups": 1,
+    "values": 3,
+    "worker": "benchmarks/automatic.py; added richards_super=2 to workload mapping",
+    "notes": [
+      "One process per engine/workload, fixed loops, standard benchmark source; exploratory low-warmup comparison, unsuitable for ranking warmed JVM steady-state.",
+      "Engine-specific Psyco module-scoped profiling; Jython not compatible with these Python 3 workers.",
+      "Not full pyperformance suite."
+    ]
+  },
+  "correctness": {
+    "CPython 3.12.16 test_functions": 45,
+    "CPython 3.15.3 test_functions": 70,
+    "numeric_outcomes_per_interpreter": 131072,
+    "fresh_harness_smoke": "6 configurations, 11 matched workload results; Nuitka detection fixed after smoke",
+    "explicit_fork_cli": "131072 matched outcomes on CPython 3.15.3"
+  }
+}
