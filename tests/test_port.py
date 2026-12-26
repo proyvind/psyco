@@ -133,6 +133,37 @@ def test_mixed_numeric_expressions():
 
 
 @verify
+def test_integer_ratio_fallback():
+    def divide(x, y):
+        return x / y
+
+    fast = psyco.proxy(divide)
+    assert fast(9, 2) == 4.5
+    # Converting operands separately can round twice or overflow.
+    for x, y in (
+        (2**53 + 1, 2**53 + 2),
+        (-(2**63), -1),
+        (2**1100, 2**1101),
+        (-1, 2**1075),
+        (0, -(2**1100)),
+        (2**1100, 1),
+        (2**1100, 0),
+    ):
+        try:
+            expected = divide(x, y)
+        except (OverflowError, ZeroDivisionError) as error:
+            try:
+                fast(x, y)
+            except type(error) as actual:
+                assert actual.args == error.args
+            else:
+                raise AssertionError((x, y, error))
+        else:
+            assert fast(x, y).hex() == expected.hex()
+    assert fast(9, 2) == 4.5
+
+
+@verify
 def test_tuple_reductions():
     def add(values):
         total = 10001
