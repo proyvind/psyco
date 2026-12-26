@@ -198,6 +198,54 @@ def test_float_division_with_integer_constants():
 
 
 @verify
+def test_integer_loop_final_division():
+    def average(n, total):
+        i = n
+        while i > 0:
+            total += i
+            i -= 1
+        return total / n
+
+    fast = psyco.proxy(average)
+    for n, initial in ((1000, 0), (-2, 0), (3, 2**53), (2, 2**63 - 1), (1, -1)):
+        before = psyco._psyco.native_stats()[1]
+        assert fast(n, initial).hex() == average(n, initial).hex()
+        if n == 1000:
+            assert psyco._psyco.native_stats()[1] > before
+    try:
+        fast(0, 1)
+    except ZeroDivisionError as error:
+        assert error.args == ("division by zero",)
+    else:
+        raise AssertionError("missing ZeroDivisionError")
+    assert fast(3, 0) == 2.0
+
+    # Both branches join at the division, including its conversion guards.
+    def choose(x, y):
+        return x / (y if y else 1)
+
+    select = psyco.proxy(choose)
+    for x, y in ((9, 0), (0, -2), (2**53 + 1, 7)):
+        assert select(x, y).hex() == choose(x, y).hex()
+
+    # A different exit must not box an integer result as a float.
+    def early(n):
+        if n < 0:
+            return n + 1
+        return 1 / n
+
+    result = psyco.proxy(early)(-3)
+    assert type(result) is int and result == -2
+
+    def repeated(n):
+        while n > 1:
+            n = n / 2
+        return n / 3
+
+    assert psyco.proxy(repeated)(7) == repeated(7)
+
+
+@verify
 def test_tuple_reductions():
     def add(values):
         total = 10001

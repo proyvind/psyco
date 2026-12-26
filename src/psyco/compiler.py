@@ -134,6 +134,19 @@ def _mixed_plan(ops, constants, nargs):
     """Keep integral subexpressions exact until Python promotes them."""
     if len(ops) > 64 or ops[-1:] != [("ret", 0)]:
         return None
+    # With a single terminal division and integer-only inputs, every path
+    # stays integral until the last two operands are on the stack. Branches
+    # targeting the division now land on its first guard at the same index.
+    # Reject other exits and jumps bypassing the guards. The native verifier
+    # still checks stack depth and control flow before emission.
+    if (ops[-2:] == [("fdiv", 0), ("ret", 0)]
+            and all(type(c) in (int, bool) for c in constants)
+            and all(op not in ("ret", "fdiv") and
+                    (op not in ("jump", "jtrue", "jfalse") or arg <= len(ops) - 2)
+                    for op, arg in ops[:-2])):
+        guards = [("float_left", 0), ("float_top", 0)]
+        return ops[:-2] + guards + ops[-2:], constants, "mixed"
+
     stack = []
     local_float = dict.fromkeys(range(nargs), False)
     result = []
