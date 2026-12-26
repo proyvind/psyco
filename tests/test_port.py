@@ -1478,6 +1478,25 @@ def test_function_defaults_and_builtins():
 
 
 @verify
+def test_late_numeric_proxy_exclusion():
+    def divide(x, y):
+        return x / y
+
+    fast = psyco.proxy(divide)
+    sibling = psyco.proxy(divide)
+    before = psyco._psyco.native_stats()[1]
+    assert fast(9, 2) == 4.5 and sibling(6, 2) == 3.0
+    assert psyco._psyco.native_stats()[1] > before
+    psyco.cannotcompile(fast)
+    before = psyco._psyco.native_stats()[1]
+    assert fast(9, 2) == 4.5
+    assert psyco._psyco.native_stats()[1] == before
+    assert sibling(9, 2) == 4.5
+    assert psyco._psyco.native_stats()[1] > before
+    assert psyco.unproxy(fast) is divide and psyco.unproxy(sibling) is divide
+
+
+@verify
 def test_disable_one_proxy():
     def marker():
         return __in_psyco__
