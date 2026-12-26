@@ -1,5 +1,6 @@
 """Run a configured matrix with fresh, interleaved processes on one CPU."""
 import argparse
+from contextlib import suppress
 import importlib.metadata
 import json
 import os
@@ -13,6 +14,21 @@ import time
 
 
 HERE = Path(__file__).resolve().parent
+_termination = 0
+
+
+def _request_stop(signum, _frame):
+    global _termination
+    _termination = signum
+
+
+def install_shutdown_handler():
+    signal.signal(signal.SIGTERM, _request_stop)
+
+
+def _check_shutdown():
+    if _termination:
+        raise SystemExit(128 + _termination)
 
 
 def prepare(workspace, source=None):
@@ -31,6 +47,7 @@ def prepare(workspace, source=None):
 
 
 def execute(command, env, workspace, cpu, timeout):
+    _check_shutdown()
     start = time.monotonic()
     usage_before = resource.getrusage(resource.RUSAGE_CHILDREN)
     timed_out = False
@@ -39,19 +56,26 @@ def execute(command, env, workspace, cpu, timeout):
                                    cwd=workspace, env=env, stdout=output,
                                    stderr=errors, start_new_session=True)
         peak = 0
-        while process.poll() is None:
-            if time.monotonic() - start > timeout:
-                timed_out = True
-                os.killpg(process.pid, signal.SIGKILL)
+        try:
+            while process.poll() is None:
+                _check_shutdown()
+                if time.monotonic() - start > timeout:
+                    timed_out = True
+                    break
+                try:
+                    for line in Path('/proc/%d/status' % process.pid).read_text().splitlines():
+                        if line.startswith(('VmRSS:', 'VmHWM:')):
+                            peak = max(peak, int(line.split()[1]))
+                except (FileNotFoundError, ProcessLookupError):
+                    pass
+                time.sleep(0.025)
+        finally:
+            # Until we reap the leader, its PID cannot name another group.
+            if process.returncode is None:
+                with suppress(ProcessLookupError):
+                    os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
-                break
-            try:
-                for line in Path('/proc/%d/status' % process.pid).read_text().splitlines():
-                    if line.startswith(('VmRSS:', 'VmHWM:')):
-                        peak = max(peak, int(line.split()[1]))
-            except (FileNotFoundError, ProcessLookupError):
-                pass
-            time.sleep(0.025)
+        _check_shutdown()
         elapsed = time.monotonic() - start
         usage_after = resource.getrusage(resource.RUSAGE_CHILDREN)
         output.seek(0)
@@ -122,6 +146,7 @@ def main():
                                                   else None)
                     except subprocess.TimeoutExpired:
                         row['startup_seconds'] = None
+                    _check_shutdown()
                 except OSError as exc:
                     row = dict(engine=name, round=trial + 1, error=str(exc))
                 ledger.write(json.dumps(row) + '\n')
@@ -130,4 +155,5 @@ def main():
 
 
 if __name__ == '__main__':
+    install_shutdown_handler()
     main()

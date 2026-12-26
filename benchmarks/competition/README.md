@@ -110,3 +110,7 @@ the results. The runner applies the same Python 2 print compatibility line.
 The varying-input case `float-overwrite-varying` measures a numeric value
 discarded by a repeated assignment target. The interpreter decides whether
 the bytecode uses a stack swap or an explicit discard.
+
+The varying-input workload `keyword-dispatch-varying` passes twelve explicit
+keywords. Its integer checksum is verified against a positional-call oracle.
+The first observed call includes both argument binding and any lazy setup.

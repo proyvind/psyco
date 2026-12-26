@@ -1558,6 +1558,59 @@ def test_binding_and_python_semantics():
 
 
 @verify
+def test_keyword_dispatch_matches_python_binding():
+    def total(a, /, b, c=3, *, d, e=5):
+        return a + b * 2 + c * 3 + d * 5 + e * 7
+
+    class Key(str):
+        pass
+
+    fast = psyco.proxy(total)
+
+    def outcome(fn, args, kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except TypeError as error:
+            return type(error), error.args
+
+    calls = [
+        ((1,), {"e": 6, "d": 4, "c": 3, "b": 2}),
+        ((1,), {"b": 2, "d": 4}),
+        ((1, 2, 3), {"e": 6, "d": 4}),
+        ((1,), {Key("b"): 2, "d": 4}),
+        ((), {"a": 1, "b": 2, "d": 4}),
+        ((1, 2), {"b": 9, "d": 4}),
+        ((1,), {"b": 2, "d": 4, "extra": 0}),
+        ((1,), {"b": 2}),
+        ((1, 2, 3, 4), {"d": 4}),
+    ]
+    for args, kwargs in calls:
+        assert outcome(fast, args, kwargs) == outcome(total, args, kwargs)
+
+    fast.__defaults__ = total.__defaults__ = (20,)
+    fast.__kwdefaults__ = total.__kwdefaults__ = {"e": 30}
+    for args, kwargs in calls:
+        assert outcome(fast, args, kwargs) == outcome(total, args, kwargs)
+
+    events = []
+
+    def record(frame, event, arg):
+        if frame.f_code is total.__code__ and event == "call":
+            events.append(event)
+        return record
+
+    previous = sys.gettrace()
+    sys.settrace(record)
+    try:
+        assert fast(1, b=2, d=4) == total(1, b=2, d=4)
+    finally:
+        sys.settrace(previous)
+    # The frame JIT proxies clone the code object; check the portable guard.
+    if not hasattr(psyco._psyco, "_set_compiler"):
+        assert len(events) == 2
+
+
+@verify
 def test_function_defaults_and_builtins():
     class Defaults(tuple):
         def __getitem__(self, key):

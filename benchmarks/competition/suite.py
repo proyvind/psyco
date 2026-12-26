@@ -13,7 +13,7 @@ import statistics
 import sys
 import tempfile
 
-from run import execute
+from run import execute, install_shutdown_handler
 
 
 def manifest():
@@ -124,4 +124,5 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["--worker"]:
         worker(*sys.argv[2:5], *map(int, sys.argv[5:7]))
     else:
+        install_shutdown_handler()
         main()

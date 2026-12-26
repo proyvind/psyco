@@ -31,6 +31,10 @@ def scale_overwritten(x):
     return (a + x) / 7 + 0.25
 
 
+def keyword_sum(a, b, c, d, e, f, g, h, i, j, k, l):
+    return a + b * 2 + c * 3 + d + e + f + g + h + i + j + k + l
+
+
 def ratio(x, y):
     return x / y
 

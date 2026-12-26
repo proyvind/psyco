@@ -48,6 +48,7 @@ if os.environ.get("PSYCO_BENCHMARK_VARYING") == "1":
         ('float-locals-varying', kernels.scale_local, (1.125,), 4096),
         ('float-copy-varying', kernels.scale_copied, (1.125,), 4096),
         ('float-overwrite-varying', kernels.scale_overwritten, (1.125,), 4096),
+        ('keyword-dispatch-varying', kernels.keyword_sum, (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12), 4096),
     ])
 if MODE != 'numba':
     # Only pyperf's harness import is replaced; the Richards algorithm and
@@ -81,7 +82,7 @@ for name, original, args, repeats in WORKLOADS:
         continue
     target = original
     if MODE == 'numba':
-        if name not in ('average-1000', 'float-literals', 'float-locals', 'float-locals-varying', 'float-copy-varying', 'float-overwrite-varying', 'small-ratio', 'bitmix', 'float-loop'):
+        if name not in ('average-1000', 'float-literals', 'float-locals', 'float-locals-varying', 'float-copy-varying', 'float-overwrite-varying', 'small-ratio', 'bitmix', 'float-loop', 'keyword-dispatch-varying'):
             continue
         target = numba.njit(original)
     if MODE == 'psyco':
@@ -90,8 +91,12 @@ for name, original, args, repeats in WORKLOADS:
         else:
             target = psyco.proxy(original)
         entries = psyco._psyco.native_stats()[1]
+    keywords = name == 'keyword-dispatch-varying'
     before = CLOCK()
-    result = target(*args)
+    if keywords:
+        result = target(a=1, b=2, c=3, d=4, e=5, f=6, g=7, h=8, i=9, j=10, k=11, l=12)
+    else:
+        result = target(*args)
     first = CLOCK() - before
     varying = name in ('float-locals-varying', 'float-copy-varying', 'float-overwrite-varying')
     if varying:
@@ -107,9 +112,19 @@ for name, original, args, repeats in WORKLOADS:
         result = expected
     if name == 'richards' and result is not True:
         raise AssertionError('Richards scheduling invariant failed')
+    if keywords:
+        if result != original(*args):
+            raise AssertionError('keyword call differs from positional oracle')
+        inputs = tuple((i * 73 % 4093) - 2046 for i in range(repeats))
+        result = sum(original(sample, *args[1:]) for sample in inputs)
+
     def batch():
         start = CLOCK()
-        if varying:
+        if keywords:
+            value = 0
+            for sample in inputs:
+                value += target(a=sample, b=2, c=3, d=4, e=5, f=6, g=7, h=8, i=9, j=10, k=11, l=12)
+        elif varying:
             value = 0.0
             for sample in inputs:
                 value += target(sample)

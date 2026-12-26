@@ -128,8 +128,10 @@ def _dispatcher(original, compiled, owner=None):
     nparams = positional + code.co_kwonlyargcount
     names = code.co_varnames[:nparams]
     missing = object()
+    keyword_indices = None
 
     def invoke(*args, **kwargs):
+        nonlocal keyword_indices
         target = invoke if owner is None else owner()
         if target is not None:
             defaults = target.__defaults__
@@ -156,28 +158,38 @@ def _dispatcher(original, compiled, owner=None):
             params = args
             if kwargs or len(args) != nparams:
                 values = list(args) + [missing] * (nparams - len(args))
-                for key, value in kwargs.items():
-                    if type(key) is not str or key not in names:
-                        return original(*args, **kwargs)
-                    i = names.index(key)
-                    if i < positional_only or values[i] is not missing:
-                        return original(*args, **kwargs)
-                    values[i] = value
-                defaults = original.__defaults__
-                first = (
-                    positional
-                    if defaults is None
-                    else positional - tuple.__len__(defaults)
-                )
-                kwdefaults = original.__kwdefaults__
-                for i in range(len(args), nparams):
-                    if values[i] is missing:
-                        if first <= i < positional:
-                            values[i] = tuple.__getitem__(defaults, i - first)
-                        elif i >= positional and kwdefaults is not None:
-                            values[i] = dict.get(kwdefaults, names[i], missing)
-                        if values[i] is missing:
+                if kwargs:
+                    if keyword_indices is None:
+                        indices = {}
+                        for i, name in enumerate(names):
+                            if type(name) is not str:
+                                return original(*args, **kwargs)
+                            # Preserve CPython's first matching position.
+                            indices.setdefault(name, i)
+                        keyword_indices = indices
+                    for key, value in kwargs.items():
+                        if type(key) is not str:
                             return original(*args, **kwargs)
+                        i = keyword_indices.get(key, -1)
+                        if i < positional_only or values[i] is not missing:
+                            return original(*args, **kwargs)
+                        values[i] = value
+                if len(args) + len(kwargs) < nparams:
+                    defaults = original.__defaults__
+                    first = (
+                        positional
+                        if defaults is None
+                        else positional - tuple.__len__(defaults)
+                    )
+                    kwdefaults = original.__kwdefaults__
+                    for i in range(len(args), nparams):
+                        if values[i] is missing:
+                            if first <= i < positional:
+                                values[i] = tuple.__getitem__(defaults, i - first)
+                            elif i >= positional and kwdefaults is not None:
+                                values[i] = dict.get(kwdefaults, names[i], missing)
+                            if values[i] is missing:
+                                return original(*args, **kwargs)
                 params = values
             answer = compiled(*params)
             if answer is NotImplemented and byte_arg is not None:
