@@ -45,7 +45,26 @@ def add(x, y):
     return x + y
 
 
-FUNCTIONS = (divide, affine, product, scaled, halves, average, with_default, add)
+def local_ratio(x, y):
+    u = x * 3
+    v = y / 7
+    return (u + v - 1) / 2
+
+
+def local_negate(x, y):
+    u = -x
+    k = 2
+    return (u + y) / k
+
+
+def local_mix(x, y):
+    u = x + 0.5
+    v = y * 3
+    return u + v
+
+
+FUNCTIONS = (divide, affine, product, scaled, halves, average, with_default, add,
+             local_ratio, local_negate, local_mix)
 INTS = (0, 1, -1, 2, -2, 7, -7, 31, 32, 52, 53, 62, 63, 64, 1023, 1074, 1100)
 FLOATS = (0.0, -0.0, 5e-324, -5e-324, 1.0, -1.0, float("inf"), -float("inf"),
           float.fromhex("0x1.fffffffffffffp+1023"))

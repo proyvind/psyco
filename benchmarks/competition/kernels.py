@@ -14,6 +14,13 @@ def scale(x):
     return ((x * 3 + 1) / 7 - 2) / 5
 
 
+def scale_local(x):
+    u = x * 3
+    v = u + 1
+    w = v / 7
+    return (w - 2) / 5
+
+
 def ratio(x, y):
     return x / y
 

@@ -33,6 +33,7 @@ if sys.platform.startswith('java'):
 WORKLOADS = [
     ('average-1000', kernels.average, (1000, 0), 250),
     ('float-literals', kernels.scale, (1.125,), 12000),
+    ('float-locals', kernels.scale_local, (1.125,), 12000),
     ('small-ratio', kernels.ratio, (9, 2), 12000),
     ('wide-ratio', kernels.ratio, (2**1100, 2**1101), 5000),
     ('bitmix', kernels.bitmix, (1000, 7), 100),
@@ -74,7 +75,7 @@ for name, original, args, repeats in WORKLOADS:
         continue
     target = original
     if MODE == 'numba':
-        if name not in ('average-1000', 'float-literals', 'small-ratio', 'bitmix', 'float-loop'):
+        if name not in ('average-1000', 'float-literals', 'float-locals', 'small-ratio', 'bitmix', 'float-loop'):
             continue
         target = numba.njit(original)
     if MODE == 'psyco':

@@ -218,6 +218,82 @@ def test_float_division_with_integer_constants():
 
 
 @verify
+def test_float_locals_with_integer_literals():
+    from psyco.compiler import lower
+    import math
+    import struct
+
+    def affine(x):
+        y = x * 3
+        return (y - 1) / 2
+
+    def negate(x):
+        y = -x
+        divisor = 2
+        return y / divisor
+
+    def float_and_int_constants(x):
+        y = x + 0.5
+        return y * 3
+
+    def overwrite(x):
+        y = 2
+        x = x * y
+        y = x - 3
+        return y / 7
+
+    def outcome(fn, value):
+        try:
+            result = fn(value)
+        except ArithmeticError as error:
+            return type(error), error.args
+        if type(result) is float:
+            # NaN payloads are not specified by Python; signed zeros are.
+            return float, "nan" if math.isnan(result) else struct.pack("!d", result)
+        return type(result), result
+
+    edge_values = (-0.0, 0.0, -1.125, 1.125, 5e-324, -5e-324,
+                   float.fromhex("0x1.fffffffffffffp+1023"),
+                   float("inf"), -float("inf"), float("nan"))
+    for fn in (affine, negate, float_and_int_constants, overwrite):
+        plan = lower(fn.__code__)
+        assert plan and plan[1] is not None
+        fast = psyco.proxy(fn)
+        for x in edge_values:
+            before = psyco._psyco.native_stats()[1]
+            assert outcome(fast, x) == outcome(fn, x)
+            assert psyco._psyco.native_stats()[1] > before
+        for x in (False, True, 1, -(2**53+1), 2**63, -(2**100), 2**1100):
+            assert outcome(fast, x) == outcome(fn, x)
+
+    def integer_tree(x):
+        y = 9007199254740992
+        z = y + 1
+        return x - z
+
+    def integer_zero(x):
+        y = 0
+        z = -y
+        return z * x
+
+    def integer_return(x):
+        y = x + 3
+        return 2
+
+    def unbound_local(x):
+        if x:
+            y = 2
+        return y * x
+
+    for fn in (integer_tree, integer_zero, integer_return, unbound_local):
+        plan = lower(fn.__code__)
+        assert plan is None or plan[1] is None
+        fast = psyco.proxy(fn)
+        for x in edge_values[2:]:
+            assert outcome(fast, x) == outcome(fn, x)
+
+
+@verify
 def test_integer_loop_final_division():
     def average(n, total):
         i = n

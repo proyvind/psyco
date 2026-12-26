@@ -107,17 +107,25 @@ def _float_plan(ops, constants):
 
 
 def _float_variant_with_int_constants(ops, constants, nargs):
-    # Every arithmetic operation must have a float operand under the entry
-    # guards. Promoting an integer-only subtree could lose intermediate bits.
-    if (len(ops) > 32 or ops[-1:] != [("ret", 0)] or not constants or
-            any(type(n) is not int or abs(n) > 2**53 for n in constants)):
+    # Entry guards give every argument an exact float. Integer literals may
+    # travel through locals, but never perform arithmetic until an operand
+    # is a float. Returning an integer literal or negating an integer zero
+    # after promotion would change Python's result type or signed zero.
+    if (len(ops) > 64 or ops[-1:] != [("ret", 0)] or not constants or
+            any(type(n) is not float and
+                (type(n) is not int or abs(n) > 2**53) for n in constants)):
         return None
     stack = []
+    local_float = dict.fromkeys(range(nargs), True)
     for op, arg in ops[:-1]:
-        if op == "load" and arg < nargs:
-            stack.append(True)
+        if op == "load" and arg in local_float:
+            stack.append(local_float[arg])
         elif op == "constant":
-            stack.append(False)
+            stack.append(type(constants[arg]) is float)
+        elif op == "store" and stack:
+            local_float[arg] = stack.pop()
+        elif op == "neg" and stack and stack[-1]:
+            pass
         elif op in ("add", "sub", "mul", "fdiv") and len(stack) >= 2:
             right = stack.pop()
             if not (right or stack[-1]):
