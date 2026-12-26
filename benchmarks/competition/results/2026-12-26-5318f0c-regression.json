@@ -1,0 +1,59 @@
+{
+  "reference": "Psyco3 previous 3.14",
+  "candidate": "Psyco3 candidate 3.14",
+  "previous": "Psyco3 previous 3.14",
+  "all_interpreter_common_workloads": [
+    "richards",
+    "small-ratio"
+  ],
+  "engines": {
+    "Psyco3 candidate 3.12": {
+      "engine_class": "interpreter",
+      "measured_workloads": 2,
+      "shared_workloads": 2,
+      "pairwise_geomean_speedup_vs_reference": 0.7271838408400506,
+      "common_geomean_speedup_vs_reference": 0.7271838408400506,
+      "failed_processes": 0,
+      "process_rss_kib_median": 9472,
+      "process_startup_seconds_median": 0.019900594000091587,
+      "process_user_cpu_seconds_median": 2.9126559999999984,
+      "process_system_cpu_seconds_median": 0.017207000000000028
+    },
+    "Psyco3 previous 3.14": {
+      "engine_class": "interpreter",
+      "measured_workloads": 2,
+      "shared_workloads": 2,
+      "pairwise_geomean_speedup_vs_reference": 1.0,
+      "common_geomean_speedup_vs_reference": 1.0,
+      "failed_processes": 0,
+      "process_rss_kib_median": 13416,
+      "process_startup_seconds_median": 0.0189421489999404,
+      "process_user_cpu_seconds_median": 2.380165999999999,
+      "process_system_cpu_seconds_median": 0.009388000000000007
+    },
+    "Psyco3 previous 3.12": {
+      "engine_class": "interpreter",
+      "measured_workloads": 2,
+      "shared_workloads": 2,
+      "pairwise_geomean_speedup_vs_reference": 0.7573994992426335,
+      "common_geomean_speedup_vs_reference": 0.7573994992426335,
+      "failed_processes": 0,
+      "process_rss_kib_median": 9524,
+      "process_startup_seconds_median": 0.017560445000071923,
+      "process_user_cpu_seconds_median": 2.9639810000000004,
+      "process_system_cpu_seconds_median": 0.015707
+    },
+    "Psyco3 candidate 3.14": {
+      "engine_class": "interpreter",
+      "measured_workloads": 2,
+      "shared_workloads": 2,
+      "pairwise_geomean_speedup_vs_reference": 0.9060160119591776,
+      "common_geomean_speedup_vs_reference": 0.9060160119591776,
+      "failed_processes": 0,
+      "process_rss_kib_median": 13420,
+      "process_startup_seconds_median": 0.017982438999979422,
+      "process_user_cpu_seconds_median": 2.4484839999999988,
+      "process_system_cpu_seconds_median": 0.017876999999999976
+    }
+  }
+}
