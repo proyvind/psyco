@@ -19,22 +19,33 @@ def verify(test):
 
 @verify
 def test_lazy_public_api():
-    if not hasattr(psyco._psyco, "_set_compiler"):
-        assert "psyco.portable_api" not in sys.modules
-        assert "psyco._loops" not in sys.modules
-        assert {"proxy", "profile", "error", "cpu_features"}.issubset(dir(psyco))
-        assert "psyco.portable_api" not in sys.modules
-        assert "__in_psyco__" in __import__("builtins").__dict__
-        namespace = {}
-        exec("from psyco import *", namespace)
-        from psyco import portable_api
-        for name in ("proxy", "unproxy", "bind", "unbind", "profile", "full",
-                     "stop", "cannotcompile", "error"):
-            assert namespace[name] is getattr(portable_api, name)
-            assert getattr(psyco, name) is namespace[name]
-        assert "psyco.portable_api" in sys.modules
-        if started_without_gil:
-            assert not gil_enabled()
+    has_frame_evaluator = hasattr(psyco._psyco, "_set_compiler")
+    lazy_modules = {"psyco.portable_api", "psyco.frame", "psyco._frame_mode",
+                    "psyco._loops"}
+    assert lazy_modules.isdisjoint(sys.modules)
+    assert set(psyco.__all__).issubset(dir(psyco))
+    assert lazy_modules.isdisjoint(sys.modules)
+    assert "__in_psyco__" in __import__("builtins").__dict__
+
+    if has_frame_evaluator:
+        from psyco import error, profile
+        assert issubclass(error, Exception)
+        assert callable(profile)
+        assert "psyco._frame_mode" in sys.modules
+        assert "psyco.frame" not in sys.modules
+
+    namespace = {}
+    exec("from psyco import *", namespace)
+    if has_frame_evaluator:
+        from psyco import frame as api
+    else:
+        from psyco import portable_api as api
+    for name in ("proxy", "unproxy", "bind", "unbind", "profile", "full",
+                 "stop", "cannotcompile", "error"):
+        assert namespace[name] is getattr(api, name)
+        assert getattr(psyco, name) is namespace[name]
+    if started_without_gil:
+        assert not gil_enabled()
 
 def xor_loop(n):
     checksum = 0
