@@ -26,6 +26,11 @@ def scale_copied(x):
     return (a + b - 1) / 7
 
 
+def scale_overwritten(x):
+    a, a = x + 0.25, 2
+    return (a + x) / 7 + 0.25
+
+
 def ratio(x, y):
     return x / y
 

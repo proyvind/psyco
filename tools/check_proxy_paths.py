@@ -73,8 +73,18 @@ def mixed_copied_locals(x, y):
     return (a * b + 1) / y
 
 
+def overwritten_local(x, y):
+    a, a = x + 0.25, 2
+    return (a + y) / 7 + 0.25
+
+
+def discarded_result(x, y):
+    a, a = 1 / x, y + 1
+    return a / 7
+
+
 FUNCTIONS = (divide, affine, product, scaled, halves, average, with_default, add,
-             local_ratio, local_negate, local_mix, copied_locals, mixed_copied_locals)
+             local_ratio, local_negate, local_mix, copied_locals, mixed_copied_locals, overwritten_local, discarded_result)
 INTS = (0, 1, -1, 2, -2, 7, -7, 31, 32, 52, 53, 62, 63, 64, 1023, 1074, 1100)
 FLOATS = (0.0, -0.0, 5e-324, -5e-324, 1.0, -1.0, float("inf"), -float("inf"),
           float.fromhex("0x1.fffffffffffffp+1023"))

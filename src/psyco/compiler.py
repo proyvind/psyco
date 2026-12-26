@@ -127,6 +127,10 @@ def _float_variant_with_int_constants(ops, constants, nargs):
         elif op == "copy" and 0 < arg <= len(stack):
             # COPY duplicates a stack entry without promoting its type.
             stack.append(stack[-arg])
+        elif op == "swap" and 0 < arg <= len(stack):
+            stack[-1], stack[-arg] = stack[-arg], stack[-1]
+        elif op == "drop" and stack:
+            stack.pop()
         elif op == "neg" and stack and stack[-1]:
             pass
         elif op in ("add", "sub", "mul", "fdiv") and len(stack) >= 2:
@@ -171,6 +175,10 @@ def _mixed_plan(ops, constants, nargs):
         elif op == "copy" and 0 < arg <= len(stack):
             # COPY duplicates a stack entry without promoting its type.
             stack.append(stack[-arg])
+        elif op == "swap" and 0 < arg <= len(stack):
+            stack[-1], stack[-arg] = stack[-arg], stack[-1]
+        elif op == "drop" and stack:
+            stack.pop()
         elif op == "neg" and stack:
             op = "fneg" if stack[-1] else op
         elif op in ("add", "sub", "mul", "fdiv", "rshift") and len(stack) >= 2:
@@ -323,6 +331,8 @@ def _lower(code, match_reduction):
                 ops.append(("ret", 0))
         elif op == "DUP_TOP":
             ops.append(("copy", 1))
+        elif op == "ROT_TWO":
+            ops.append(("swap", 2))
         elif op == "ROT_THREE":
             # Python 3.10 rotates [a, b, c] into [c, a, b].
             ops.extend((("swap", 3), ("swap", 2)))

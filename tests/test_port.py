@@ -254,6 +254,14 @@ def test_float_locals_with_integer_literals():
         a = b = x + 0.25
         return (a * b + 1) / 7
 
+    def repeated_target(x):
+        value, value = x + 0.25, 2
+        return (value + x) / 7 + 0.25
+
+    def discarded_division(x):
+        value, value = 1 / x, x + 1
+        return value / 7
+
     def outcome(fn, value):
         try:
             result = fn(value)
@@ -268,7 +276,7 @@ def test_float_locals_with_integer_literals():
                    float.fromhex("0x1.fffffffffffffp+1023"),
                    float("inf"), -float("inf"), float("nan"))
     for fn in (affine, negate, float_and_int_constants, overwrite,
-               chained, copied_literal, mixed_chained):
+               chained, copied_literal, mixed_chained, repeated_target):
         plan = lower(fn.__code__)
         assert plan and plan[1] is not None
         fast = psyco.proxy(fn)
@@ -279,13 +287,24 @@ def test_float_locals_with_integer_literals():
         for x in (False, True, 1, -(2**53+1), 2**63, -(2**100), 2**1100):
             assert outcome(fast, x) == outcome(fn, x)
 
-    mixed_plan = lower(mixed_chained.__code__)
-    assert mixed_plan[0][2] == "mixed"
-    fast_mixed = psyco.proxy(mixed_chained)
-    for x in (-9, 0, 9):
-        before = psyco._psyco.native_stats()[1]
-        assert outcome(fast_mixed, x) == outcome(mixed_chained, x)
-        assert psyco._psyco.native_stats()[1] > before
+    for fn in (mixed_chained, repeated_target):
+        mixed_plan = lower(fn.__code__)
+        assert mixed_plan[0][2] == "mixed"
+        fast_mixed = psyco.proxy(fn)
+        for x in (-9, 0, 9):
+            before = psyco._psyco.native_stats()[1]
+            assert outcome(fast_mixed, x) == outcome(fn, x)
+            assert psyco._psyco.native_stats()[1] > before
+
+    plan = lower(discarded_division.__code__)
+    assert plan and plan[1] is not None
+    fast = psyco.proxy(discarded_division)
+    for x in edge_values:
+        assert outcome(fast, x) == outcome(discarded_division, x)
+    assert outcome(fast, 0.0)[0] is ZeroDivisionError
+    before = psyco._psyco.native_stats()[1]
+    assert outcome(fast, 2.0) == outcome(discarded_division, 2.0)
+    assert psyco._psyco.native_stats()[1] > before
 
     def integer_tree(x):
         y = copy = 9007199254740992
@@ -293,7 +312,7 @@ def test_float_locals_with_integer_literals():
         return x - z + y
 
     def integer_zero(x):
-        y = 0
+        y, y = x + 0.25, 0
         z = -y
         return z * x
 

@@ -106,3 +106,7 @@ chained assignment to two locals before the arithmetic. On an offline
 runner, pass `--richards-source /path/to/run_benchmark.py` with the pinned
 upstream pyperformance worker, and record its version and checksum alongside
 the results. The runner applies the same Python 2 print compatibility line.
+
+The varying-input case `float-overwrite-varying` measures a numeric value
+discarded by a repeated assignment target. The interpreter decides whether
+the bytecode uses a stack swap or an explicit discard.
