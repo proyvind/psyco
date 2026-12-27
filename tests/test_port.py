@@ -50,6 +50,43 @@ if hasattr(psyco._psyco, "_set_compiler"):
         flags.pending = True
         assert run(flags) is True
 
+    @verify
+    def test_cold_guarded_global_index():
+        from psyco.fields import lower_frame
+
+        class Holder:
+            pass
+
+        scope = {"holder": Holder()}
+        exec(
+            "def lookup(self, index):\n"
+            "    item = holder.items[index]\n"
+            "    if item is None:\n"
+            "        raise ValueError('Missing item %d' % index)\n"
+            "    return item\n",
+            scope,
+        )
+        lookup = scope["lookup"]
+        dis_before = "dis" in sys.modules
+        assert lower_frame(lookup.__code__) == (
+            "index_field", (("items", 0),), ("holder", 1, True))
+        assert ("dis" in sys.modules) == dis_before
+
+        token = object()
+        scope["holder"].items = [None, token]
+        fast = psyco.proxy(lookup)
+        assert fast(None, -1) is token
+        try:
+            fast(None, 0)
+        except ValueError as error:
+            assert str(error) == "Missing item 0"
+        else:
+            raise AssertionError("missing item should run the Python branch")
+
+        scope["holder"] = Holder()
+        scope["holder"].items = (False,)
+        assert fast(None, 0) is False
+
 
 def xor_loop(n):
     checksum = 0

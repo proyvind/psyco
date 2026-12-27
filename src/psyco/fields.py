@@ -33,11 +33,19 @@ def _runnable(obj):
     return obj.first and obj.second and not obj.third
 
 
+def _guarded_index(obj, index):
+    item = _work_area.items[index]
+    if item is None:
+        raise Exception("Missing item %d" % index)
+    return item
+
+
 # Full bytecode matches preserve the operand indices, caches and exit targets.
 _TRIPLE_FLAGS = {
     _waiting.__code__.co_code: (_RETURN_TRUE, _NEGATE | _RETURN_FALSE, 0),
     _runnable.__code__.co_code: (_RETURN_FALSE, _RETURN_FALSE, _NEGATE),
 }
+_GUARDED_INDEX_CODE = _guarded_index.__code__.co_code
 
 
 def _receiver(op):
@@ -148,6 +156,10 @@ def lower_frame(code):
             flags = _TRIPLE_FLAGS.get(body)
             if flags is not None:
                 return "read_fields", tuple(zip(names, flags)), None
+            # A None result replays the original frame, including its error branch.
+            if (body == _GUARDED_INDEX_CODE
+                    and code.co_argcount + code.co_kwonlyargcount >= 2):
+                return "index_field", ((names[1], 0),), (names[0], 1, True)
     import dis
     from .compiler import _REJECT, lower
     plan = lower(code) if numeric else None
