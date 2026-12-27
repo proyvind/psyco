@@ -465,6 +465,17 @@ static inline __attribute__((always_inline)) CodeState *object_callee(State *sta
     return selected_for_call(state, cs, fn->func_globals) ? cs : NULL;
 }
 
+static inline int cached_object_callee(const ObjectCallTarget *target, const PyFunctionObject *fn,
+                                       const PyCodeObject *code, int nargs)
+{
+    /* Installing our field entry invalidates CPython's function version.
+     * The entry still honors the same code, binding and monitoring guards. */
+    uint32_t version = target->version;
+    return version && target->nargs == nargs && !code->_co_monitoring &&
+           (version == fn->func_version ||
+            (fn->vectorcall == field_vectorcall && version == code->co_version));
+}
+
 /* The caller has checked that the opcode is +, - or *. Copy the values
  * out of their owners before allocating the result or reaching a callback. */
 static PyObject *compact_arithmetic(int binary, PyObject *x, PyObject *y)
@@ -1112,9 +1123,8 @@ handle_UPDATE_GLOBAL_FIELD:
             ObjectCallTarget *binding = &op[2].cache->calls[method->way];
             PyFunctionObject *fn = (PyFunctionObject *)method->target;
             FieldLayout *layout = binding->fields;
-            if (!layout || !binding->version || binding->version != fn->func_version ||
-                binding->nargs != 1 || layout->version != method->version || !layout->reader ||
-                ((PyCodeObject *)fn->func_code)->_co_monitoring ||
+            if (!layout || layout->version != method->version || !layout->reader ||
+                !cached_object_callee(binding, fn, (PyCodeObject *)fn->func_code, 1) ||
                 !selected_for_call(state, binding->state, fn->func_globals))
                 goto handle_LOCAL_CALL0;
             PyDictValues *values = (PyDictValues *)((char *)owner + method->values_offset);
@@ -1161,8 +1171,7 @@ handle_UPDATE_GLOBAL_FIELD:
                 PyFunctionObject *fn = (PyFunctionObject *)method;
                 PyCodeObject *child = (PyCodeObject *)fn->func_code;
                 CodeState *cs;
-                if (binding->version && binding->version == fn->func_version && binding->nargs == nargs &&
-                    !child->_co_monitoring) {
+                if (cached_object_callee(binding, fn, child, nargs)) {
                     cs = binding->state;
                     if (!selected_for_call(state, cs, fn->func_globals))
                         cs = NULL;

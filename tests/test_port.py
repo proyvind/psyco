@@ -2921,6 +2921,24 @@ if hasattr(psyco._psyco, "_set_compiler"):
         assert fast(box) is box.value
         assert psyco._psyco.native_stats()[1] == before
 
+        class Flags:
+            def ready(self):
+                return self.a and self.b
+
+        def dispatch(flags):
+            if flags.ready():
+                return 1
+            return 0
+
+        flags = Flags()
+        flags.a = flags.b = True
+        psyco.bind(Flags.ready)
+        assert flags.ready() is True
+        fast_dispatch = psyco.proxy(dispatch)
+        assert fast_dispatch(flags) == fast_dispatch(flags) == 1
+        Flags.ready.__code__ = (lambda self: False).__code__
+        assert fast_dispatch(flags) == 0
+
     @verify
     def test_object_field_plans():
         class State:
