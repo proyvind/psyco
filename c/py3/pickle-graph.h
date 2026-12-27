@@ -5,6 +5,7 @@
 #include <emmintrin.h>
 #include "../ivm/asm-fragment.h"
 
+#define RECORD_SPILL 14
 #define ROWS 64
 #define KEYS 16
 #define SLOTS 256
@@ -25,6 +26,11 @@ typedef struct {
      * shapes then reuse both code pages instead of compiling on misses.
      * Hits never reorder entries or transfer ownership. */
     Graph *plans[2], *previous[2];
+    /* A small FIFO for displaced standalone records only. A key hint
+     * filters misses but never substitutes for a complete shape check. */
+    Graph *records[RECORD_SPILL];
+    uint16_t hints[RECORD_SPILL];
+    unsigned used, next, probes;
     unsigned misses[2];
     int busy;
     unsigned long long compiled, written, read;
@@ -194,6 +200,13 @@ static int graph_shape(Graph *g, PyObject *x, int proto)
     return 1;
 }
 
+/* A canonical scalar dictionary begins with the frame header, } memo
+ * mark and SHORT_BINUNICODE. Its first key length is at byte 15. */
+static inline uint16_t record_hint(const unsigned char *key, unsigned len)
+{
+    return (uint16_t)((len << 8) | (len ? key[len - 1] : 0));
+}
+
 static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
 {
     if (!PyBytes_CheckExact(data) || !graph_candidate(x)) return;
@@ -203,8 +216,15 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
     if (b[0] != 0x80 || (b[1] != 4 && b[1] != 5) || b[2] != 0x95) return;
     int list = PyList_CheckExact(x);
     if (++cache->misses[list] % 16) return;
-    Graph *g = PyMem_Calloc(1, sizeof(Graph));
+    Graph *g = PyMem_Malloc(sizeof(Graph));
     if (!g) return;
+    /* Shape construction fills the active row, slot, frame and mask
+     * ranges. Only counters and ownership need initialization on entry,
+     * including partial failure before the first key is retained. */
+    g->unique = g->fields = g->slots = 0;
+    memset(g->outer, 0, sizeof(g->outer));
+    memset(g->keys, 0, sizeof(g->keys));
+    g->page = NULL;
     if (!graph_shape(g, x, b[1]) || g->size != size || memcmp(g->bytes, b, size)) {
         graph_free(g);
         return;
@@ -226,7 +246,9 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
     /* A new scalar key layout can evict a plan with exactly the same
      * transfers. graph_compile emits only slot offsets and widths, never
      * key bytes. Move the immutable mapping, keeping one owner throughout. */
-    Graph *old = cache->previous[list];
+    Graph *displaced = cache->previous[list];
+    int retain = displaced && !displaced->collection;
+    Graph *old = retain ? cache->records[cache->next] : displaced;
     if (old && !g->collection && !old->collection &&
         old->slots == g->slots &&
         !memcmp(old->kind, g->kind, g->slots) &&
@@ -240,7 +262,14 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
         graph_free(g);
         return;
     }
-    graph_free(cache->previous[list]);
+    graph_free(old);
+    if (retain) {
+        unsigned slot = cache->next;
+        cache->records[slot] = displaced;
+        cache->hints[slot] = record_hint(displaced->bytes + 16, displaced->bytes[15]);
+        cache->next = (slot + 1) % RECORD_SPILL;
+        if (cache->used < RECORD_SPILL) ++cache->used;
+    }
     cache->previous[list] = cache->plans[list];
     cache->plans[list] = g;
     ++cache->compiled;
@@ -457,4 +486,45 @@ done:
     for (int i = 0; i < g->fields; ++i) Py_XDECREF(keys[i]);
     for (int i = 0; i < g->unique; ++i) Py_XDECREF(rows[i]);
     return result;
+}
+
+/* Stop scanning a cold FIFO on every unsupported record. Probe again
+ * periodically even if CPython rejects the input without learning. Also
+ * check before the sixteenth learnable miss to avoid duplicate plans. */
+static inline int record_probe(GraphCache *cache)
+{
+    if (!cache->used) return 0;
+    unsigned n = cache->probes++;
+    return n < 32 || n % 16 == 15 || cache->misses[0] % 16 == 15;
+}
+
+static PyObject *record_encode_miss(GraphCache *cache, PyObject *d, int proto)
+{
+    Py_ssize_t pos = 0;
+    PyObject *key;
+    if (!PyDict_Next(d, &pos, &key, NULL) || !PyUnicode_CheckExact(key) ||
+        !PyUnicode_IS_COMPACT_ASCII(key) || PyUnicode_GET_LENGTH(key) > 63)
+        return NULL;
+    uint16_t hint = record_hint(PyUnicode_1BYTE_DATA(key), PyUnicode_GET_LENGTH(key));
+    for (unsigned i = 0; i < cache->used; ++i) {
+        if (cache->hints[i] != hint) continue;
+        Graph *g = cache->records[i];
+        PyObject *r = graph_encode(g, d, proto);
+        if (!r && !PyErr_Occurred()) r = graph_retry_record(g, d, proto);
+        if (r || PyErr_Occurred()) return r;
+    }
+    return NULL;
+}
+
+static PyObject *record_decode_miss(GraphCache *cache, const unsigned char *b,
+                                    Py_ssize_t len)
+{
+    if (len < 16 || b[15] > 63 || len - 16 < b[15]) return NULL;
+    uint16_t hint = record_hint(b + 16, b[15]);
+    for (unsigned i = 0; i < cache->used; ++i) {
+        if (cache->hints[i] != hint) continue;
+        PyObject *r = graph_decode(cache->records[i], b, len);
+        if (r || PyErr_Occurred()) return r;
+    }
+    return NULL;
 }

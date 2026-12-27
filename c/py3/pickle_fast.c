@@ -223,7 +223,13 @@ static PyObject *dumps(PyObject *mod, PyObject *const *args,
                 r = graph_retry_record(cache->plans[0], args[0], proto);
                 if (!r && cache->previous[0] && !PyErr_Occurred())
                     r = graph_retry_record(cache->previous[0], args[0], proto);
+                if (!r && !PyErr_Occurred() && record_probe(cache)) {
+                    r = record_encode_miss(cache, args[0], proto);
+                }
             }
+            /* Re-enable probing when a plan actually pays off. Merely
+             * learning a new shape is common on streams with no reuse. */
+            if (r && cache->probes && !list) cache->probes = 0;
             cache->busy = 0;
             if (r) ++cache->written;
             if (r || PyErr_Occurred()) return r;
@@ -264,6 +270,12 @@ static PyObject *loads(PyObject *mod, PyObject *const *args,
             PyObject *r = graph_decode(cache->plans[list], b, len);
             if (!r && cache->previous[list] && !PyErr_Occurred())
                 r = graph_decode(cache->previous[list], b, len);
+            if (!r && !list && !PyErr_Occurred() && record_probe(cache)) {
+                r = record_decode_miss(cache, b, len);
+            }
+            /* Re-enable probing when a plan actually pays off. Merely
+             * learning a new shape is common on streams with no reuse. */
+            if (r && cache->probes && !list) cache->probes = 0;
             cache->busy = 0;
             if (r) ++cache->read;
             if (r || PyErr_Occurred()) return r;
@@ -305,6 +317,11 @@ static int clear(PyObject *mod)
 {
     State *s = PyModule_GetState(mod);
 #ifdef GRAPH_JIT
+    for (unsigned i = 0; i < s->graph.used; ++i) {
+        graph_free(s->graph.records[i]);
+        s->graph.records[i] = NULL;
+    }
+    s->graph.used = s->graph.next = s->graph.probes = 0;
     for (int i = 0; i < 2; ++i) {
         graph_free(s->graph.plans[i]);
         s->graph.plans[i] = NULL;

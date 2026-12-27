@@ -289,8 +289,49 @@ assert pickle.dumps is pickle._dumps
                 self.assertEqual(fast.dumps(other, proto), _pickle.dumps(other, proto))
                 self.assertEqual(fast.dumps(record, proto), wire)
 
+    def test_polymorphic_records(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            # Deliberately collide on both first-key length and final byte.
+            keys = ["", "x", "z" * 63] + ["field%02dx" % i for i in range(13)]
+            records = [{key: i, "price": -0.0, "enabled": True}
+                       for i, key in enumerate(keys)]
+            frames = [_pickle.dumps(d, proto) for d in records]
+            for d, wire in zip(records, frames):
+                for _ in range(20):
+                    self.assertEqual(fast.dumps(d, proto), wire)
+            before = native._graph_stats()
+            for d, wire in zip(records, frames):
+                a, b = fast.loads(wire), fast.loads(wire)
+                self.assertEqual(a, d)
+                self.assertEqual(fast.dumps(a, proto), wire)
+                self.assertEqual(fast.dumps(d, proto), wire)
+                for left, right in zip(a, b):
+                    if len(left) > 1:
+                        self.assertIsNot(left, right)
+            if before and before[0]:
+                after = native._graph_stats()
+                self.assertEqual(tuple(b-a for a, b in zip(before, after)), (0, 32, 32))
+            for d, wire in zip(records, frames):
+                changed = dict(d, enabled=None)
+                self.assertEqual(fast.dumps(changed, proto), _pickle.dumps(changed, proto))
+                self.assertEqual(fast.loads(wire[:-3] + b"N" + wire[-2:]), changed)
+                for length in (0, 1, 63, 64, 255):
+                    short = wire[:15] + bytes([length])
+                    with self.assertRaises(_pickle.UnpicklingError):
+                        fast.loads(short)
+
+            # A long run of unsupported inputs must not permanently
+            # suppress a previously cached shape.
+            for _ in range(80):
+                self.assertEqual(fast.dumps(changed, proto), _pickle.dumps(changed, proto))
+            for _ in range(32):
+                self.assertEqual(fast.loads(frames[0]), records[0])
+            if before and before[0]:
+                self.assertGreater(native._graph_stats()[2], after[2])
+
     def test_scalar_plan_eviction(self):
-        # Every third shape evicts a plan. First vary only the key bytes,
+        # Exceed the secondary cache capacity. First vary only the key bytes,
         # then vary the transfer offsets and the widths independently.
         for proto in (4, 5):
             for j in range(24):
