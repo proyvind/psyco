@@ -51,13 +51,32 @@ def test_lazy_public_api():
 @verify
 def test_lazy_frontend():
     if hasattr(psyco._psyco, "_set_compiler"):
+        dis_before = "dis" in sys.modules
         from psyco.fields import lower_frame
 
         def both(obj):
             return obj.ready and obj.enabled
 
+        def either(obj):
+            return obj.ready or obj.enabled
+
         plan = lower_frame(both.__code__)
         assert plan == ("read_fields", (("ready", 4), ("enabled", 0)), None)
+        plan = lower_frame(either.__code__)
+        assert plan == ("read_fields", (("ready", 2), ("enabled", 0)), None)
+        class Flags:
+            ready = False
+
+        flags = Flags()
+        token = object()
+        flags.ready, flags.enabled = False, token
+        fast = psyco.proxy(both)
+        assert fast(flags) is False
+        flags.ready = True
+        assert fast(flags) is token
+        del flags.enabled
+        assert psyco.proxy(either)(flags) is True
+        assert ("dis" in sys.modules) == dis_before
         assert "psyco.compiler" not in sys.modules
 
     from psyco.compiler import _crc_patterns, lower

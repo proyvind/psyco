@@ -25,6 +25,22 @@ _RETURN_TRUE = 2
 _RETURN_FALSE = 4
 
 
+def _both(obj):
+    return obj.first and obj.second
+
+
+def _either(obj):
+    return obj.first or obj.second
+
+
+# Match the complete canonical stream so operand indices, jump destinations
+# and inline caches follow the CPython minor used to build these templates.
+_PAIR_EXITS = {
+    _both.__code__.co_code: _RETURN_FALSE,
+    _either.__code__.co_code: _RETURN_TRUE,
+}
+
+
 def _receiver(op):
     return op.opname in ("LOAD_FAST", "LOAD_FAST_BORROW") and op.arg == 0
 
@@ -181,6 +197,10 @@ def lower_frame(code):
     if (code.co_argcount < 1 or code.co_flags & _UNSUPPORTED_CODE_FLAGS or not code.co_flags & 1 or
             code.co_cellvars or code.co_freevars or code.co_exceptiontable or len(body) > 512):
         return None
+    if len(names) == 2:
+        exit_flag = _PAIR_EXITS.get(body)
+        if exit_flag is not None:
+            return "read_fields", ((names[0], exit_flag), (names[1], 0)), None
     import dis
     ops = [op for op in dis.get_instructions(code) if op.opname not in ("RESUME", "NOT_TAKEN")]
     if (len(ops) >= 3 and ops[0].opname in ("LOAD_FAST", "LOAD_FAST_BORROW") and
