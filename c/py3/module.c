@@ -423,9 +423,7 @@ static inline int word_argument(PyObject *arg, int64_t *out)
         return 1;
     }
     if (_PyLong_DigitCount(n) == 2) {
-        const digit *d = n->long_value.ob_digit;
-        int64_t magnitude = ((int64_t)d[1] << PyLong_SHIFT) | d[0];
-        *out = _PyLong_IsNegative(n) ? -magnitude : magnitude;
+        *out = two_digit_value(n);
         return 1;
     }
     int overflow;
