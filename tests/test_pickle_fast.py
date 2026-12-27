@@ -236,6 +236,79 @@ assert pickle.dumps is pickle._dumps
                 for wire in data:
                     self.assertEqual(_pickle.dumps(fast.loads(wire), proto), wire)
 
+    def test_independent_record_keys(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            original = {"a\0b": 7, "price": -0.0, "x" * 63: True}
+            wire = _pickle.dumps(original, proto)
+            for _ in range(48):
+                fast.dumps(original, proto)
+            before = native._graph_stats()
+            for _ in range(32):
+                fresh = _pickle.loads(wire)
+                self.assertIsNot(next(iter(fresh)), next(iter(original)))
+                self.assertEqual(fast.dumps(fresh, proto), wire)
+            if before and before[0]:
+                after = native._graph_stats()
+                self.assertEqual(tuple(b-a for a, b in zip(before, after)), (0, 32, 0))
+            class Text(str):
+                def __reduce__(self):
+                    return str, ("subclass",)
+            for key in ("a\0c", "a\0b!", "a\0é", Text("a\0b")):
+                different = {key: 7, "price": -0.0, "x" * 63: True}
+                self.assertEqual(fast.dumps(different, proto), _pickle.dumps(different, proto))
+            same = [original, original.copy()]
+            for _ in range(48):
+                fast.dumps(same, proto)
+            separate = [original, _pickle.loads(wire)]
+            self.assertNotEqual(_pickle.dumps(same, proto), _pickle.dumps(separate, proto))
+            self.assertEqual(fast.dumps(separate, proto), _pickle.dumps(separate, proto))
+
+    def test_load_trained_record_reuse(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            record = {"column%d" % j: j for j in range(16)}
+            wire = _pickle.dumps(record, proto)
+            for _ in range(48):
+                fast.loads(wire)
+            before = native._graph_stats()
+            for _ in range(8):
+                fresh = _pickle.loads(wire)
+                for _ in range(4):
+                    self.assertEqual(fast.dumps(fresh, proto), wire)
+                decoded = fast.loads(wire)
+                self.assertEqual(decoded, fresh)
+                for a, b in zip(decoded, fresh):
+                    self.assertIsNot(a, b)
+            if before and before[0]:
+                after = native._graph_stats()
+                self.assertEqual(tuple(b-a for a, b in zip(before, after)), (0, 32, 8))
+            # Equal prefix followed by a mismatched key, order or value.
+            for other in (dict(record, column15=-1), dict(reversed(record.items())),
+                          {**dict(list(record.items())[:-1]), "column16": 15}):
+                self.assertEqual(fast.dumps(other, proto), _pickle.dumps(other, proto))
+                self.assertEqual(fast.dumps(record, proto), wire)
+
+    def test_scalar_plan_eviction(self):
+        # Every third shape evicts a plan. First vary only the key bytes,
+        # then vary the transfer offsets and the widths independently.
+        for proto in (4, 5):
+            for j in range(24):
+                key = "key%02d" % j
+                record = {key: j, "amount": -1.25, "enabled": True}
+                if j >= 8:
+                    record = {key + "x" * (j % 3): j, "amount": -1.25, "enabled": True}
+                if j >= 16:
+                    record = {key: -1.25, "amount": j, "enabled": False}
+                wire = _pickle.dumps(record, proto)
+                for _ in range(20):
+                    if j % 2:
+                        self.assertEqual(fast.dumps(record, proto), wire)
+                    else:
+                        self.assertEqual(fast.loads(wire), record)
+                self.assertEqual(fast.dumps(record, proto), wire)
+                self.assertEqual(_pickle.dumps(fast.loads(wire), proto), wire)
+
     def test_fresh_record_keys(self):
         import psyco._pickle_fast as native
         for proto in (4, 5):

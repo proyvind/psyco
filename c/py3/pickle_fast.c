@@ -217,6 +217,13 @@ static PyObject *dumps(PyObject *mod, PyObject *const *args,
             PyObject *r = graph_encode(cache->plans[list], args[0], proto);
             if (!r && cache->previous[list] && !PyErr_Occurred())
                 r = graph_encode(cache->previous[list], args[0], proto);
+            /* Keep content checks off the identity path. Only retry
+             * standalone dictionaries after both identity guards miss. */
+            if (!r && !list && !PyErr_Occurred()) {
+                r = graph_retry_record(cache->plans[0], args[0], proto);
+                if (!r && cache->previous[0] && !PyErr_Occurred())
+                    r = graph_retry_record(cache->previous[0], args[0], proto);
+            }
             cache->busy = 0;
             if (r) ++cache->written;
             if (r || PyErr_Occurred()) return r;
