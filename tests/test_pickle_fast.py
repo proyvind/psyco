@@ -175,6 +175,89 @@ assert pickle.dumps is pickle._dumps
             for data in (b[:i], b[:i]+b'!'+b[i+1:], b+b[:i]):
                 self.assertEqual(outcome(fast.loads, data), outcome(_pickle.loads, data))
 
+    def test_record_graphs(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            for form in ("record", "records", "shared", "nested"):
+                row = {"id": 4, "price": 3.75, "ok": True}
+                other = row.copy()
+                obj = {"record": row, "records": [row, other],
+                       "shared": [row, other, row],
+                       "nested": {"left": row, "right": other, "again": row}}[form]
+                for i in range(72):
+                    row.update(id=i, price=-0.0 if i == 68 else i/7, ok=i % 2 == 0)
+                    other.update(id=255-i, price=-i/11, ok=i % 3 == 0)
+                    if i == 64:
+                        before = native._graph_stats()
+                    data = _pickle.dumps(obj, proto)
+                    self.assertEqual(fast.dumps(obj, proto), data)
+                    fresh = fast.loads(data)
+                    self.assertEqual(fresh, obj)
+                    self.assertEqual(_pickle.dumps(fresh, proto), data)
+                    if form == "shared":
+                        self.assertIs(fresh[0], fresh[2])
+                        self.assertIsNot(fresh[0], fresh[1])
+                    elif form == "nested":
+                        self.assertIs(fresh["left"], fresh["again"])
+                        self.assertIsNot(fresh["right"], fresh["left"])
+                if before and before[0]:
+                    after = native._graph_stats()
+                    self.assertEqual((after[1]-before[1], after[2]-before[2]), (8, 8))
+
+    def test_graph_guards(self):
+        a = {"id": 1, "price": 3.0, "ok": True}
+        b = a.copy()
+        objs = [[a, b], [a, a], {"a": a, "b": b}, {"a": a, "b": a}]
+        for trained in objs:
+            for _ in range(48):
+                fast.loads(fast.dumps(trained, 5))
+            for obj in objs:
+                data = _pickle.dumps(obj, 5)
+                self.assertEqual(fast.dumps(obj, 5), data)
+                x = fast.loads(data)
+                self.assertEqual(_pickle.dumps(x, 5), data)
+            for new in (256, -1, 1 << 200, True, 6.5, "str", [], None):
+                a["id"] = new
+                self.assertEqual(fast.dumps(trained, 5), _pickle.dumps(trained, 5))
+            a["id"] = 1
+        for _ in range(48):
+            data = fast.dumps([a, b], 5)
+            fast.loads(data)
+        b["id"] = b.pop("id")
+        self.assertEqual(fast.dumps([a, b], 5), _pickle.dumps([a, b], 5))
+        b["id"] = b
+        self.assertEqual(fast.dumps([a, b], 5), _pickle.dumps([a, b], 5))
+        decoded = fast.loads(fast.dumps([a, b], 5))
+        self.assertIs(decoded[1]["id"], decoded[1])
+        b.clear()
+
+    def test_graph_frame_validation(self):
+        row = {"id": 4, "price": 3.75, "ok": True}
+        data = _pickle.dumps([row] * 8, 5)
+        for _ in range(64):
+            fast.loads(data)
+        def outcome(fn, value):
+            try:
+                return fn(value)
+            except Exception as exc:
+                return type(exc), str(exc)
+        for i in range(len(data)):
+            for value in (data[:i], data[:i]+b'!'+data[i+1:]):
+                self.assertEqual(outcome(fast.loads, value), outcome(_pickle.loads, value))
+        for value in (data.replace(b"id", b"ix"), data.replace(b"\x88", b"\x89"),
+                      data + b"extra", data.replace(b"h\x01", b"h\x02")):
+            self.assertEqual(outcome(fast.loads, value), outcome(_pickle.loads, value))
+
+    def test_graph_boundaries(self):
+        for n in (1, 2, 16, 17):
+            keys = ["k" + str(i) for i in range(n)]
+            for count in (1, 2, 16, 17, 64, 65):
+                obj = [dict.fromkeys(keys, i) for i in range(count)]
+                data = _pickle.dumps(obj, 5)
+                for _ in range(40):
+                    self.assertEqual(fast.dumps(obj, 5), data)
+                    self.assertEqual(fast.loads(data), obj)
+
     def test_args(self):
         for fn, args, kwargs in [(fast.dumps, ([1, 2],), {"protocol": 6}),
                                   (fast.loads, (), {"data": b''}),

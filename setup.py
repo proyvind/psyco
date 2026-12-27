@@ -117,6 +117,7 @@ setup(
             extra_link_args=["-pthread"],
         ),
         Extension("psyco._pickle_fast", ["c/py3/pickle_fast.c"],
+                  depends=["c/py3/pickle-graph.h", "c/ivm/asm-fragment.h"],
                   extra_compile_args=compile_args),
     ],
     cmdclass={"build_ext": BuildExt},

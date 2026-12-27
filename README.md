@@ -406,9 +406,27 @@ levels below the root, with exact signed 32-bit integers, no repeated lists,
 at most 256 distinct lists and one frame fitting an 8192-byte workspace.
 The decoder recognizes a bounded subset of complete frames, with no global
 lookups or class construction in the fast path. Everything else uses
-CPython, including streams, external buffers, custom reducers, shared
-references, cycles, additional options and free-threaded builds. This
+CPython, including streams, external buffers, custom reducers, cycles,
+additional options and free-threaded builds. This
 preserves pickle's trust model. Never load data from an untrusted source.
+
+On Linux x86-64 with the GIL, repeated calls can also compile two native
+transfer functions for a record layout. The module learns from a byte-exact
+CPython example. It accepts exact dictionaries with 2–16 compact ASCII keys
+(up to 63 characters each) and byte-range unsigned integers, doubles or
+booleans. A list of 2–64 records or a dictionary of 2–16 records can share
+the same ordered key objects. Repeated references to a record retain their
+identity. The limits are 256 scalar fields and a 4096-byte frame.
+The module retains up to two layouts per interpreter. Their templates keep
+the keys, with data slots cleared. Each load reconstructs fresh containers.
+The generated functions only transfer scalar slots at checked offsets.
+The JIT never executes input bytes. On a guard miss or if executable memory
+is unavailable, the original CPython operation handles the call.
+
+Run `python benchmarks/pickle_graph.py` with msgspec and orjson installed
+for a randomized-order comparison. JSON and MessagePack expand shared
+records and do not preserve aliases. The `jit_delta` counters report plans
+compiled and actual dump/load hits during the timed part of each case.
 
 Run `python tests/test_pickle_fast.py` against an installed wheel.
 `benchmarks/pickle_confirm.py` compares against the original C functions
