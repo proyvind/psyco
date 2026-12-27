@@ -1,0 +1,579 @@
+stage,group,metric,comparator,cases,speedup_tested
+dual-post,Richards-controls,cpu_ns,base,2,0.9744896311808079
+dual-post,Richards-controls,wall_ns,base,2,0.9713366491425286
+dual-post,alternate-warmed-P2,dumps_wall_us,CPython-3.14 pickle,1,0.7603379270812589
+dual-post,alternate-warmed-P2,dumps_wall_us,CPython-3.15 pickle,1,0.5300528818441911
+dual-post,alternate-warmed-P2,dumps_wall_us,CPython-3.15-JIT pickle,1,0.5248935962751001
+dual-post,alternate-warmed-P2,dumps_wall_us,CinderX pickle,1,1.0351090061021193
+dual-post,alternate-warmed-P2,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,1,2.1636269958345022
+dual-post,alternate-warmed-P2,dumps_wall_us,Jython-2.7.5 cPickle,1,73.78452255621949
+dual-post,alternate-warmed-P2,dumps_wall_us,Jython-2.7.5 pickle,1,1739.8347065338726
+dual-post,alternate-warmed-P2,dumps_wall_us,PyPy-8.1.1 pickle,1,2.3810396173219783
+dual-post,alternate-warmed-P2,dumps_wall_us,_pickle,1,0.8558364667281427
+dual-post,alternate-warmed-P2,dumps_wall_us,base,1,0.5570617894257334
+dual-post,alternate-warmed-P2,dumps_wall_us,previous,1,0.5863665933971881
+dual-post,alternate-warmed-P2,dumps_wall_us,published pickle,1,0.6230620360556408
+dual-post,alternate-warmed-P2,dumps_wall_us,pure pure Python,1,44.64787851356118
+dual-post,alternate-warmed-P2,dumps_wall_us,third cloudpickle 3.1.3,1,4.9377531405428225
+dual-post,alternate-warmed-P2,dumps_wall_us,third dill 0.4.1,1,68.16398854710022
+dual-post,alternate-warmed-P2,loads_wall_us,CPython-3.14 pickle,1,0.7026720431362841
+dual-post,alternate-warmed-P2,loads_wall_us,CPython-3.15 pickle,1,0.5628799303939762
+dual-post,alternate-warmed-P2,loads_wall_us,CPython-3.15-JIT pickle,1,0.525875779615346
+dual-post,alternate-warmed-P2,loads_wall_us,CinderX pickle,1,0.9037596058571463
+dual-post,alternate-warmed-P2,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,1,1.8608244140553287
+dual-post,alternate-warmed-P2,loads_wall_us,Jython-2.7.5 cPickle,1,31.766458103840094
+dual-post,alternate-warmed-P2,loads_wall_us,Jython-2.7.5 pickle,1,1265.3424508216915
+dual-post,alternate-warmed-P2,loads_wall_us,PyPy-8.1.1 pickle,1,66.34526898912087
+dual-post,alternate-warmed-P2,loads_wall_us,_pickle,1,0.908247944634394
+dual-post,alternate-warmed-P2,loads_wall_us,base,1,0.5650131086604768
+dual-post,alternate-warmed-P2,loads_wall_us,previous,1,0.5602658466713889
+dual-post,alternate-warmed-P2,loads_wall_us,published pickle,1,0.5414616605577252
+dual-post,alternate-warmed-P2,loads_wall_us,pure pure Python,1,37.91394447958734
+dual-post,alternate-warmed-P2,loads_wall_us,third cloudpickle 3.1.3,1,0.5374665408924287
+dual-post,alternate-warmed-P2,loads_wall_us,third dill 0.4.1,1,9.02512972683175
+dual-post,alternate-warmed-P5,dumps_wall_us,CPython-3.14 pickle,1,6.14480067542646
+dual-post,alternate-warmed-P5,dumps_wall_us,CPython-3.15 pickle,1,5.277905104987328
+dual-post,alternate-warmed-P5,dumps_wall_us,CPython-3.15-JIT pickle,1,5.320112090082761
+dual-post,alternate-warmed-P5,dumps_wall_us,CinderX pickle,1,8.613018424148297
+dual-post,alternate-warmed-P5,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,1,680.4502017806998
+dual-post,alternate-warmed-P5,dumps_wall_us,PyPy-8.1.1 pickle,1,150.98068439422173
+dual-post,alternate-warmed-P5,dumps_wall_us,_pickle,1,5.330663894168388
+dual-post,alternate-warmed-P5,dumps_wall_us,base,1,12.600305847382943
+dual-post,alternate-warmed-P5,dumps_wall_us,previous,1,11.274345981238
+dual-post,alternate-warmed-P5,dumps_wall_us,published pickle,1,5.747775576562555
+dual-post,alternate-warmed-P5,dumps_wall_us,pure pure Python,1,463.6364347343285
+dual-post,alternate-warmed-P5,dumps_wall_us,third cloudpickle 3.1.3,1,24.729342640873984
+dual-post,alternate-warmed-P5,dumps_wall_us,third dill 0.4.1,1,689.9495666314169
+dual-post,alternate-warmed-P5,loads_wall_us,CPython-3.14 pickle,1,3.3690680779136395
+dual-post,alternate-warmed-P5,loads_wall_us,CPython-3.15 pickle,1,2.280198421293005
+dual-post,alternate-warmed-P5,loads_wall_us,CPython-3.15-JIT pickle,1,2.2993420484739477
+dual-post,alternate-warmed-P5,loads_wall_us,CinderX pickle,1,4.785159542160846
+dual-post,alternate-warmed-P5,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,1,10.203461848819893
+dual-post,alternate-warmed-P5,loads_wall_us,PyPy-8.1.1 pickle,1,323.33627536030593
+dual-post,alternate-warmed-P5,loads_wall_us,_pickle,1,2.3562337267937603
+dual-post,alternate-warmed-P5,loads_wall_us,base,1,5.292277770192116
+dual-post,alternate-warmed-P5,loads_wall_us,previous,1,5.3045728199985245
+dual-post,alternate-warmed-P5,loads_wall_us,published pickle,1,2.3184317259054534
+dual-post,alternate-warmed-P5,loads_wall_us,pure pure Python,1,201.04254379150217
+dual-post,alternate-warmed-P5,loads_wall_us,third cloudpickle 3.1.3,1,2.3630824022587484
+dual-post,alternate-warmed-P5,loads_wall_us,third dill 0.4.1,1,17.74153332250415
+dual-post,checks,wall_us,CPython,9,1.269540949957548
+dual-post,checks,wall_us,base,9,0.8843576792509092
+dual-post,cold-plan,dumps_wall_ns,base,2,0.9624603831014085
+dual-post,cold-plan,loads_wall_ns,base,2,0.9673122690791669
+dual-post,confirm-P2,dumps_wall_us,_pickle,7,0.9755629239981546
+dual-post,confirm-P2,loads_wall_us,_pickle,7,1.0224190572249605
+dual-post,confirm-P5,dumps_wall_us,_pickle,7,2.5956753946490303
+dual-post,confirm-P5,loads_wall_us,_pickle,7,1.5696200626239998
+dual-post,extended,wall_us,CPython,21,0.8530842608529865
+dual-post,extended,wall_us,base,21,1.041252746521206
+dual-post,format-context,dumps_cpu_ns,msgspec,5,1.609395787945478
+dual-post,format-context,dumps_cpu_ns,orjson,5,2.0598714136916563
+dual-post,format-context,dumps_wall_ns,msgspec,5,1.701422956580043
+dual-post,format-context,dumps_wall_ns,orjson,5,2.155831451941154
+dual-post,format-context,loads_cpu_ns,msgspec,5,0.7264439902808506
+dual-post,format-context,loads_cpu_ns,orjson,5,1.210917285557594
+dual-post,format-context,loads_wall_ns,msgspec,5,0.6897626929789887
+dual-post,format-context,loads_wall_ns,orjson,5,1.1490744363258696
+dual-post,fresh-P5,dumps_cpu_ns,_pickle,1,0.15709499424104614
+dual-post,fresh-P5,dumps_cpu_ns,base,1,0.9762404712788322
+dual-post,fresh-P5,dumps_wall_ns,_pickle,1,0.156372683060216
+dual-post,fresh-P5,dumps_wall_ns,base,1,0.9728803296939393
+dual-post,fresh-P5,loads_cpu_ns,_pickle,1,3.0098659003831423
+dual-post,fresh-P5,loads_cpu_ns,base,1,10.026492656449552
+dual-post,fresh-P5,loads_wall_ns,_pickle,1,3.02782368486184
+dual-post,fresh-P5,loads_wall_ns,base,1,10.047024821760754
+dual-post,interleaved-P5,dumps_cpu_ns,base,2,0.987135546909708
+dual-post,interleaved-P5,dumps_wall_ns,base,2,1.0171830239552988
+dual-post,interleaved-P5,loads_cpu_ns,base,2,1.0152107964686399
+dual-post,interleaved-P5,loads_wall_ns,base,2,1.017270180704468
+dual-post,matched,batch_cpu_ms,base,5,0.9832369921938418
+dual-post,pickle-P5,dumps_cpu_ns,_pickle,5,7.195115099736416
+dual-post,pickle-P5,dumps_cpu_ns,base,5,0.994876410963722
+dual-post,pickle-P5,dumps_wall_ns,_pickle,5,7.804058574598723
+dual-post,pickle-P5,dumps_wall_ns,base,5,0.980336073452573
+dual-post,pickle-P5,loads_cpu_ns,_pickle,5,1.778077169881206
+dual-post,pickle-P5,loads_cpu_ns,base,5,1.0031036509399016
+dual-post,pickle-P5,loads_wall_ns,_pickle,5,1.7556843376340145
+dual-post,pickle-P5,loads_wall_ns,base,5,0.9602588642686344
+dual-post,repeated,wall_us,CPython,2,1.0942302928678527
+dual-post,repeated,wall_us,base,2,0.8697446238719737
+dual-post,restart,inside_us,CPython,2,0.04279610753713935
+dual-post,restart,inside_us,base,3,1.0421826492073893
+dual-post,restart,wall_us,CPython,3,0.8704064227786095
+dual-post,restart,wall_us,base,4,0.9996243575879571
+dual-post,reversed,wall_us,base,4,1.0051963524105028
+dual-post,shapes-P5,dumps_cpu_ns,_pickle,4,2.6561754119382353
+dual-post,shapes-P5,dumps_cpu_ns,base,4,2.2564281095636134
+dual-post,shapes-P5,dumps_wall_ns,_pickle,4,2.662943094712381
+dual-post,shapes-P5,dumps_wall_ns,base,4,2.262611208319575
+dual-post,shapes-P5,loads_cpu_ns,_pickle,4,1.2716119138673838
+dual-post,shapes-P5,loads_cpu_ns,base,4,1.6295563371438508
+dual-post,shapes-P5,loads_wall_ns,_pickle,4,1.2736236028961294
+dual-post,shapes-P5,loads_wall_ns,base,4,1.6238238907399525
+dual-post,startup,inside_us,CPython,2,0.03451873565814972
+dual-post,startup,inside_us,base,3,1.024445784503231
+dual-post,startup,wall_us,CPython,3,0.8883045845371568
+dual-post,startup,wall_us,base,4,0.9809006340848829
+dual-post,warmed-P2,dumps_wall_us,CPython-3.14 pickle,2,1.2288417987798628
+dual-post,warmed-P2,dumps_wall_us,CPython-3.15 pickle,2,1.0694495733895166
+dual-post,warmed-P2,dumps_wall_us,CPython-3.15-JIT pickle,2,1.110580061260665
+dual-post,warmed-P2,dumps_wall_us,CinderX pickle,2,1.0989504868100988
+dual-post,warmed-P2,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,3.209184513132738
+dual-post,warmed-P2,dumps_wall_us,Jython-2.7.5 cPickle,2,27.707670465287716
+dual-post,warmed-P2,dumps_wall_us,Jython-2.7.5 pickle,2,564.4057428566673
+dual-post,warmed-P2,dumps_wall_us,PyPy-8.1.1 pickle,2,1.3689046667948772
+dual-post,warmed-P2,dumps_wall_us,_pickle,2,1.0345522020402738
+dual-post,warmed-P2,dumps_wall_us,base,2,0.9115959286363363
+dual-post,warmed-P2,dumps_wall_us,previous,2,1.1047370444338716
+dual-post,warmed-P2,dumps_wall_us,published pickle,2,0.8597490481083003
+dual-post,warmed-P2,dumps_wall_us,pure pure Python,2,32.03692246585896
+dual-post,warmed-P2,dumps_wall_us,third cloudpickle 3.1.3,2,1.4709873153878215
+dual-post,warmed-P2,dumps_wall_us,third dill 0.4.1,2,36.9321059066435
+dual-post,warmed-P2,loads_wall_us,CPython-3.14 pickle,2,1.0218372339496713
+dual-post,warmed-P2,loads_wall_us,CPython-3.15 pickle,2,0.9923638829650278
+dual-post,warmed-P2,loads_wall_us,CPython-3.15-JIT pickle,2,0.7944126117044576
+dual-post,warmed-P2,loads_wall_us,CinderX pickle,2,1.1365001276402116
+dual-post,warmed-P2,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,2.4886367460793912
+dual-post,warmed-P2,loads_wall_us,Jython-2.7.5 cPickle,2,16.400656224716894
+dual-post,warmed-P2,loads_wall_us,Jython-2.7.5 pickle,2,278.10430368088635
+dual-post,warmed-P2,loads_wall_us,PyPy-8.1.1 pickle,2,2.37353942628578
+dual-post,warmed-P2,loads_wall_us,_pickle,2,0.999949872712224
+dual-post,warmed-P2,loads_wall_us,base,2,0.883237009738118
+dual-post,warmed-P2,loads_wall_us,previous,2,0.7974808183088857
+dual-post,warmed-P2,loads_wall_us,published pickle,2,0.8196322149887568
+dual-post,warmed-P2,loads_wall_us,pure pure Python,2,18.54943315976208
+dual-post,warmed-P2,loads_wall_us,third cloudpickle 3.1.3,2,0.37237844941380893
+dual-post,warmed-P2,loads_wall_us,third dill 0.4.1,2,3.1048777804769543
+dual-post,warmed-P5,dumps_wall_us,CPython-3.14 pickle,2,11.943250470439096
+dual-post,warmed-P5,dumps_wall_us,CPython-3.15 pickle,2,11.293539084720942
+dual-post,warmed-P5,dumps_wall_us,CPython-3.15-JIT pickle,2,11.782349852020525
+dual-post,warmed-P5,dumps_wall_us,CinderX pickle,2,11.684174757212542
+dual-post,warmed-P5,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,40.3825941655821
+dual-post,warmed-P5,dumps_wall_us,PyPy-8.1.1 pickle,2,63.257923751037495
+dual-post,warmed-P5,dumps_wall_us,_pickle,2,11.822139830188396
+dual-post,warmed-P5,dumps_wall_us,base,2,1.0541842140477233
+dual-post,warmed-P5,dumps_wall_us,previous,2,1.0535293741759173
+dual-post,warmed-P5,dumps_wall_us,published pickle,2,9.750093118286518
+dual-post,warmed-P5,dumps_wall_us,pure pure Python,2,308.66354405953604
+dual-post,warmed-P5,dumps_wall_us,third cloudpickle 3.1.3,2,9.773262297761176
+dual-post,warmed-P5,dumps_wall_us,third dill 0.4.1,2,411.3046193572899
+dual-post,warmed-P5,loads_wall_us,CPython-3.14 pickle,2,3.6584038906283194
+dual-post,warmed-P5,loads_wall_us,CPython-3.15 pickle,2,3.0290541316723254
+dual-post,warmed-P5,loads_wall_us,CPython-3.15-JIT pickle,2,2.6743226962052313
+dual-post,warmed-P5,loads_wall_us,CinderX pickle,2,2.8894684259594032
+dual-post,warmed-P5,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,8.00334500806988
+dual-post,warmed-P5,loads_wall_us,PyPy-8.1.1 pickle,2,31.97948468512795
+dual-post,warmed-P5,loads_wall_us,_pickle,2,3.1581565264768208
+dual-post,warmed-P5,loads_wall_us,base,2,0.7751170263288722
+dual-post,warmed-P5,loads_wall_us,previous,2,1.4508782825823514
+dual-post,warmed-P5,loads_wall_us,published pickle,2,1.8669412663718108
+dual-post,warmed-P5,loads_wall_us,pure pure Python,2,66.35249115726154
+dual-post,warmed-P5,loads_wall_us,third cloudpickle 3.1.3,2,1.4107218580788714
+dual-post,warmed-P5,loads_wall_us,third dill 0.4.1,2,5.364707299080484
+dual-pre,checks,wall_us,CPython,9,1.2225982489565541
+dual-pre,checks,wall_us,base,9,1.0137728448370282
+dual-pre,cold-plan,dumps_wall_ns,base,2,0.974523844460654
+dual-pre,cold-plan,loads_wall_ns,base,2,0.987049705574774
+dual-pre,confirm-P2,dumps_wall_us,_pickle,7,0.9785110372168216
+dual-pre,confirm-P2,loads_wall_us,_pickle,7,1.032426685033467
+dual-pre,confirm-P5,dumps_wall_us,_pickle,7,2.6042442916117463
+dual-pre,confirm-P5,loads_wall_us,_pickle,7,1.663446843608154
+dual-pre,format-context,dumps_cpu_ns,msgspec,5,1.2892131059800325
+dual-pre,format-context,dumps_cpu_ns,orjson,5,1.7480091079980997
+dual-pre,format-context,dumps_wall_ns,msgspec,5,1.2889487653918015
+dual-pre,format-context,dumps_wall_ns,orjson,5,1.7474704956268765
+dual-pre,format-context,loads_cpu_ns,msgspec,5,0.8267055895850014
+dual-pre,format-context,loads_cpu_ns,orjson,5,1.1710136815664078
+dual-pre,format-context,loads_wall_ns,msgspec,5,0.8290257558032654
+dual-pre,format-context,loads_wall_ns,orjson,5,1.1704761461954487
+dual-pre,matched,batch_cpu_ms,base,5,1.0112622013597135
+dual-pre,pickle-P5,dumps_cpu_ns,_pickle,5,5.56291513370764
+dual-pre,pickle-P5,dumps_cpu_ns,base,5,0.9273910436126235
+dual-pre,pickle-P5,dumps_wall_ns,_pickle,5,5.564941888172217
+dual-pre,pickle-P5,dumps_wall_ns,base,5,0.9272650458827624
+dual-pre,pickle-P5,loads_cpu_ns,_pickle,5,1.9138677227920344
+dual-pre,pickle-P5,loads_cpu_ns,base,5,1.0833274809996927
+dual-pre,pickle-P5,loads_wall_ns,_pickle,5,1.9158478214637895
+dual-pre,pickle-P5,loads_wall_ns,base,5,1.0956717639115496
+dual-pre,repeated,wall_us,CPython,2,1.3250091991669857
+dual-pre,repeated,wall_us,base,2,0.974297975641761
+dual-pre,restart,inside_us,CPython,2,0.04364305440823344
+dual-pre,restart,inside_us,base,3,1.0485630414217577
+dual-pre,restart,wall_us,CPython,3,0.8671535103539808
+dual-pre,restart,wall_us,base,4,0.9960614538288828
+dual-pre,shapes-P5,dumps_cpu_ns,_pickle,4,2.5741160362097597
+dual-pre,shapes-P5,dumps_cpu_ns,base,4,2.297900286085163
+dual-pre,shapes-P5,dumps_wall_ns,_pickle,4,2.6041933363996437
+dual-pre,shapes-P5,dumps_wall_ns,base,4,2.29505664763213
+dual-pre,shapes-P5,loads_cpu_ns,_pickle,4,1.3183686626099322
+dual-pre,shapes-P5,loads_cpu_ns,base,4,1.6080480346072075
+dual-pre,shapes-P5,loads_wall_ns,_pickle,4,1.3145530257335247
+dual-pre,shapes-P5,loads_wall_ns,base,4,1.6014107735795653
+dual-pre,startup,inside_us,CPython,2,0.034265454696472596
+dual-pre,startup,inside_us,base,3,0.6612469251612112
+dual-pre,startup,wall_us,CPython,3,0.8939833105719631
+dual-pre,startup,wall_us,base,4,0.8910919675153952
+dual-pre,warmed-P2,dumps_wall_us,CPython-3.14 pickle,2,1.0368366121358503
+dual-pre,warmed-P2,dumps_wall_us,CPython-3.15 pickle,2,0.8313503352323433
+dual-pre,warmed-P2,dumps_wall_us,CPython-3.15-JIT pickle,2,1.0143670488196366
+dual-pre,warmed-P2,dumps_wall_us,CinderX pickle,2,1.0281302713582088
+dual-pre,warmed-P2,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,3.4494803723732224
+dual-pre,warmed-P2,dumps_wall_us,Jython-2.7.5 cPickle,2,34.22701589512138
+dual-pre,warmed-P2,dumps_wall_us,Jython-2.7.5 pickle,2,710.0961564618584
+dual-pre,warmed-P2,dumps_wall_us,PyPy-8.1.1 pickle,2,1.6480997640366533
+dual-pre,warmed-P2,dumps_wall_us,_pickle,2,0.7756657463434982
+dual-pre,warmed-P2,dumps_wall_us,base,2,0.6475220581266607
+dual-pre,warmed-P2,dumps_wall_us,previous,2,0.9654776238083634
+dual-pre,warmed-P2,dumps_wall_us,published pickle,2,1.000969123234223
+dual-pre,warmed-P2,dumps_wall_us,pure pure Python,2,42.59016417882446
+dual-pre,warmed-P2,dumps_wall_us,third cloudpickle 3.1.3,2,1.4814359089152243
+dual-pre,warmed-P2,dumps_wall_us,third dill 0.4.1,2,37.48441551432699
+dual-pre,warmed-P2,loads_wall_us,CPython-3.14 pickle,2,0.993957573789658
+dual-pre,warmed-P2,loads_wall_us,CPython-3.15 pickle,2,0.5475850640764811
+dual-pre,warmed-P2,loads_wall_us,CPython-3.15-JIT pickle,2,0.7961619887534452
+dual-pre,warmed-P2,loads_wall_us,CinderX pickle,2,1.2285020250610421
+dual-pre,warmed-P2,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,3.9967187021670423
+dual-pre,warmed-P2,loads_wall_us,Jython-2.7.5 cPickle,2,28.376061645191925
+dual-pre,warmed-P2,loads_wall_us,Jython-2.7.5 pickle,2,391.6246423490567
+dual-pre,warmed-P2,loads_wall_us,PyPy-8.1.1 pickle,2,3.33705196191215
+dual-pre,warmed-P2,loads_wall_us,_pickle,2,0.8551715323590512
+dual-pre,warmed-P2,loads_wall_us,base,2,1.0713877589538239
+dual-pre,warmed-P2,loads_wall_us,previous,2,0.4880227528129215
+dual-pre,warmed-P2,loads_wall_us,published pickle,2,0.6393111183124836
+dual-pre,warmed-P2,loads_wall_us,pure pure Python,2,30.494922494665804
+dual-pre,warmed-P2,loads_wall_us,third cloudpickle 3.1.3,2,0.5231575124421646
+dual-pre,warmed-P2,loads_wall_us,third dill 0.4.1,2,5.960842678569931
+dual-pre,warmed-P5,dumps_wall_us,CPython-3.14 pickle,2,5.467399677105833
+dual-pre,warmed-P5,dumps_wall_us,CPython-3.15 pickle,2,6.472354754043959
+dual-pre,warmed-P5,dumps_wall_us,CPython-3.15-JIT pickle,2,5.255660582208902
+dual-pre,warmed-P5,dumps_wall_us,CinderX pickle,2,8.052146627707387
+dual-pre,warmed-P5,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,52.022225979541126
+dual-pre,warmed-P5,dumps_wall_us,PyPy-8.1.1 pickle,2,88.41027402801461
+dual-pre,warmed-P5,dumps_wall_us,_pickle,2,8.16703027871952
+dual-pre,warmed-P5,dumps_wall_us,base,2,1.6957988307763696
+dual-pre,warmed-P5,dumps_wall_us,previous,2,0.7332959817577946
+dual-pre,warmed-P5,dumps_wall_us,published pickle,2,6.592679037959525
+dual-pre,warmed-P5,dumps_wall_us,pure pure Python,2,274.77484391767166
+dual-pre,warmed-P5,dumps_wall_us,third cloudpickle 3.1.3,2,21.775432250101705
+dual-pre,warmed-P5,dumps_wall_us,third dill 0.4.1,2,331.5235303600831
+dual-pre,warmed-P5,loads_wall_us,CPython-3.14 pickle,2,3.2825896985739367
+dual-pre,warmed-P5,loads_wall_us,CPython-3.15 pickle,2,1.9625228630220954
+dual-pre,warmed-P5,loads_wall_us,CPython-3.15-JIT pickle,2,3.428561909649229
+dual-pre,warmed-P5,loads_wall_us,CinderX pickle,2,3.5723850415690253
+dual-pre,warmed-P5,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,14.243772280991841
+dual-pre,warmed-P5,loads_wall_us,PyPy-8.1.1 pickle,2,78.91107045820934
+dual-pre,warmed-P5,loads_wall_us,_pickle,2,4.049764418492377
+dual-pre,warmed-P5,loads_wall_us,base,2,1.3915023735834742
+dual-pre,warmed-P5,loads_wall_us,previous,2,1.6883669185520402
+dual-pre,warmed-P5,loads_wall_us,published pickle,2,3.0669795718211437
+dual-pre,warmed-P5,loads_wall_us,pure pure Python,2,90.07177757853923
+dual-pre,warmed-P5,loads_wall_us,third cloudpickle 3.1.3,2,1.8586615654119536
+dual-pre,warmed-P5,loads_wall_us,third dill 0.4.1,2,6.037845699593221
+fresh-pre,checks,wall_us,CPython,9,1.3693597488549114
+fresh-pre,checks,wall_us,base,9,1.004881974351075
+fresh-pre,cold-plan,dumps_wall_ns,base,2,0.9675856422468561
+fresh-pre,cold-plan,loads_wall_ns,base,2,0.9885596657280532
+fresh-pre,confirm-P2,dumps_wall_us,_pickle,7,0.9576713581590777
+fresh-pre,confirm-P2,loads_wall_us,_pickle,7,0.994529514054051
+fresh-pre,confirm-P5,dumps_wall_us,_pickle,7,2.55698934408169
+fresh-pre,confirm-P5,loads_wall_us,_pickle,7,1.6192999077888008
+fresh-pre,format-context,dumps_cpu_ns,msgspec,5,1.2099558228388632
+fresh-pre,format-context,dumps_cpu_ns,orjson,5,1.2284243626317783
+fresh-pre,format-context,dumps_wall_ns,msgspec,5,1.210608767054402
+fresh-pre,format-context,dumps_wall_ns,orjson,5,1.2298082981699174
+fresh-pre,format-context,loads_cpu_ns,msgspec,5,0.7503419003009169
+fresh-pre,format-context,loads_cpu_ns,orjson,5,1.194883436615553
+fresh-pre,format-context,loads_wall_ns,msgspec,5,0.7530892287012317
+fresh-pre,format-context,loads_wall_ns,orjson,5,1.1976233040399267
+fresh-pre,fresh-P5,dumps_cpu_ns,_pickle,1,6.172552369216982
+fresh-pre,fresh-P5,dumps_cpu_ns,base,1,38.98658563907247
+fresh-pre,fresh-P5,dumps_wall_ns,_pickle,1,6.163193814461766
+fresh-pre,fresh-P5,dumps_wall_ns,base,1,39.504821984340765
+fresh-pre,fresh-P5,loads_cpu_ns,_pickle,1,3.587218487655277
+fresh-pre,fresh-P5,loads_cpu_ns,base,1,1.0239976043699597
+fresh-pre,fresh-P5,loads_wall_ns,_pickle,1,3.5171147170420602
+fresh-pre,fresh-P5,loads_wall_ns,base,1,0.9981936707838863
+fresh-pre,fresh19-P5,dumps_cpu_ns,_pickle,1,6.1539083176758185
+fresh-pre,fresh19-P5,dumps_cpu_ns,base,1,36.33961654241672
+fresh-pre,fresh19-P5,dumps_wall_ns,_pickle,1,6.022702574539132
+fresh-pre,fresh19-P5,dumps_wall_ns,base,1,36.71057675208947
+fresh-pre,fresh19-P5,loads_cpu_ns,_pickle,1,3.8551780264496434
+fresh-pre,fresh19-P5,loads_cpu_ns,base,1,0.9838318073923363
+fresh-pre,fresh19-P5,loads_wall_ns,_pickle,1,3.845832881760052
+fresh-pre,fresh19-P5,loads_wall_ns,base,1,0.9813048661536794
+fresh-pre,matched,batch_cpu_ms,base,5,0.9917183119872195
+fresh-pre,pickle-P5,dumps_cpu_ns,_pickle,5,5.0390584213232525
+fresh-pre,pickle-P5,dumps_cpu_ns,base,5,0.792278358177897
+fresh-pre,pickle-P5,dumps_wall_ns,_pickle,5,5.045826688341361
+fresh-pre,pickle-P5,dumps_wall_ns,base,5,0.785673587715152
+fresh-pre,pickle-P5,loads_cpu_ns,_pickle,5,1.8054495371178958
+fresh-pre,pickle-P5,loads_cpu_ns,base,5,0.9710728417006186
+fresh-pre,pickle-P5,loads_wall_ns,_pickle,5,1.80510739825436
+fresh-pre,pickle-P5,loads_wall_ns,base,5,0.9759742085504569
+fresh-pre,shapes-P5,dumps_cpu_ns,_pickle,4,2.4833743804483137
+fresh-pre,shapes-P5,dumps_cpu_ns,base,4,0.9487326874628125
+fresh-pre,shapes-P5,dumps_wall_ns,_pickle,4,2.5169690350653693
+fresh-pre,shapes-P5,dumps_wall_ns,base,4,0.9488589351220428
+fresh-pre,shapes-P5,loads_cpu_ns,_pickle,4,1.2802822627405077
+fresh-pre,shapes-P5,loads_cpu_ns,base,4,1.1214575855428428
+fresh-pre,shapes-P5,loads_wall_ns,_pickle,4,1.2635102320459175
+fresh-pre,shapes-P5,loads_wall_ns,base,4,1.1035150284833997
+fresh-pre,startup,inside_us,CPython,2,0.037564812132222
+fresh-pre,startup,inside_us,base,3,1.1294068624628923
+fresh-pre,startup,wall_us,CPython,3,0.8989407013937165
+fresh-pre,startup,wall_us,base,4,1.0170062158152042
+fresh-pre,warmed-P2,dumps_wall_us,CPython-3.14 pickle,2,0.9367738742186277
+fresh-pre,warmed-P2,dumps_wall_us,CPython-3.15 pickle,2,0.8121402386395808
+fresh-pre,warmed-P2,dumps_wall_us,CPython-3.15-JIT pickle,2,0.8620050704684448
+fresh-pre,warmed-P2,dumps_wall_us,CinderX pickle,2,0.8284953350663657
+fresh-pre,warmed-P2,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,2.4379420863979626
+fresh-pre,warmed-P2,dumps_wall_us,Jython-2.7.5 cPickle,2,23.925483908098258
+fresh-pre,warmed-P2,dumps_wall_us,Jython-2.7.5 pickle,2,913.8240289755873
+fresh-pre,warmed-P2,dumps_wall_us,PyPy-8.1.1 pickle,2,1.931594192113033
+fresh-pre,warmed-P2,dumps_wall_us,_pickle,2,0.9232451637773978
+fresh-pre,warmed-P2,dumps_wall_us,base,2,0.9578391445612547
+fresh-pre,warmed-P2,dumps_wall_us,previous,2,0.8789763129270379
+fresh-pre,warmed-P2,dumps_wall_us,published pickle,2,0.7388171074535047
+fresh-pre,warmed-P2,dumps_wall_us,pure pure Python,2,32.57202593229497
+fresh-pre,warmed-P2,dumps_wall_us,third cloudpickle 3.1.3,2,1.3351591648577084
+fresh-pre,warmed-P2,dumps_wall_us,third dill 0.4.1,2,43.45352216090324
+fresh-pre,warmed-P2,loads_wall_us,CPython-3.14 pickle,2,1.6390052689727448
+fresh-pre,warmed-P2,loads_wall_us,CPython-3.15 pickle,2,0.9548340059947023
+fresh-pre,warmed-P2,loads_wall_us,CPython-3.15-JIT pickle,2,0.8893030271243243
+fresh-pre,warmed-P2,loads_wall_us,CinderX pickle,2,1.0294097093292331
+fresh-pre,warmed-P2,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,7.622417943434267
+fresh-pre,warmed-P2,loads_wall_us,Jython-2.7.5 cPickle,2,29.452338263848
+fresh-pre,warmed-P2,loads_wall_us,Jython-2.7.5 pickle,2,397.4318061862388
+fresh-pre,warmed-P2,loads_wall_us,PyPy-8.1.1 pickle,2,5.26818930050312
+fresh-pre,warmed-P2,loads_wall_us,_pickle,2,0.9698111005911971
+fresh-pre,warmed-P2,loads_wall_us,base,2,1.3022122698583878
+fresh-pre,warmed-P2,loads_wall_us,previous,2,1.0961046952385096
+fresh-pre,warmed-P2,loads_wall_us,published pickle,2,0.9448899159304721
+fresh-pre,warmed-P2,loads_wall_us,pure pure Python,2,29.899758936467116
+fresh-pre,warmed-P2,loads_wall_us,third cloudpickle 3.1.3,2,0.8992032118009331
+fresh-pre,warmed-P2,loads_wall_us,third dill 0.4.1,2,4.784401858050468
+fresh-pre,warmed-P5,dumps_wall_us,CPython-3.14 pickle,2,8.570974182306234
+fresh-pre,warmed-P5,dumps_wall_us,CPython-3.15 pickle,2,3.9713002720504487
+fresh-pre,warmed-P5,dumps_wall_us,CPython-3.15-JIT pickle,2,4.241188943765685
+fresh-pre,warmed-P5,dumps_wall_us,CinderX pickle,2,7.568819202695174
+fresh-pre,warmed-P5,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,29.882760123584294
+fresh-pre,warmed-P5,dumps_wall_us,PyPy-8.1.1 pickle,2,63.74178571601923
+fresh-pre,warmed-P5,dumps_wall_us,_pickle,2,6.7059592091136215
+fresh-pre,warmed-P5,dumps_wall_us,base,2,0.7970465313973739
+fresh-pre,warmed-P5,dumps_wall_us,previous,2,0.8420456317076165
+fresh-pre,warmed-P5,dumps_wall_us,published pickle,2,6.5417861997492395
+fresh-pre,warmed-P5,dumps_wall_us,pure pure Python,2,423.530896520432
+fresh-pre,warmed-P5,dumps_wall_us,third cloudpickle 3.1.3,2,13.17597250959202
+fresh-pre,warmed-P5,dumps_wall_us,third dill 0.4.1,2,368.8334401272196
+fresh-pre,warmed-P5,loads_wall_us,CPython-3.14 pickle,2,5.077257787071825
+fresh-pre,warmed-P5,loads_wall_us,CPython-3.15 pickle,2,3.97078219185922
+fresh-pre,warmed-P5,loads_wall_us,CPython-3.15-JIT pickle,2,3.4683197474653675
+fresh-pre,warmed-P5,loads_wall_us,CinderX pickle,2,3.685189996948183
+fresh-pre,warmed-P5,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,16.20598077281551
+fresh-pre,warmed-P5,loads_wall_us,PyPy-8.1.1 pickle,2,79.46559071147301
+fresh-pre,warmed-P5,loads_wall_us,_pickle,2,3.830638004300807
+fresh-pre,warmed-P5,loads_wall_us,base,2,0.9174973755465368
+fresh-pre,warmed-P5,loads_wall_us,previous,2,1.0713843915841974
+fresh-pre,warmed-P5,loads_wall_us,published pickle,2,4.052679273713992
+fresh-pre,warmed-P5,loads_wall_us,pure pure Python,2,163.83791696332176
+fresh-pre,warmed-P5,loads_wall_us,third cloudpickle 3.1.3,2,3.1247030460085012
+fresh-pre,warmed-P5,loads_wall_us,third dill 0.4.1,2,7.570949346846323
+record-post,checks,wall_us,CPython,9,1.3968088762351403
+record-post,checks,wall_us,base,9,1.035487356806859
+record-post,cold-plan,dumps_wall_ns,base,2,1.0356856960440988
+record-post,cold-plan,loads_wall_ns,base,2,1.0059329133205634
+record-post,confirm-P2,dumps_wall_us,_pickle,7,0.9809175098082703
+record-post,confirm-P2,loads_wall_us,_pickle,7,0.9858710842102046
+record-post,confirm-P5,dumps_wall_us,_pickle,7,2.5986733602410657
+record-post,confirm-P5,loads_wall_us,_pickle,7,1.7189171015771527
+record-post,format-context,dumps_cpu_ns,msgspec,5,1.4963341022062977
+record-post,format-context,dumps_cpu_ns,orjson,5,1.8365949434749624
+record-post,format-context,dumps_wall_ns,msgspec,5,1.5366089502174638
+record-post,format-context,dumps_wall_ns,orjson,5,1.8517718715163396
+record-post,format-context,loads_cpu_ns,msgspec,5,0.8467588458374891
+record-post,format-context,loads_cpu_ns,orjson,5,1.2018046552110822
+record-post,format-context,loads_wall_ns,msgspec,5,0.8360255546193865
+record-post,format-context,loads_wall_ns,orjson,5,1.1519762904914899
+record-post,interleaved-P5,dumps_cpu_ns,base,2,1.0278199874197131
+record-post,interleaved-P5,dumps_wall_ns,base,2,1.0249491235949837
+record-post,interleaved-P5,loads_cpu_ns,base,2,1.0740030213692775
+record-post,interleaved-P5,loads_wall_ns,base,2,1.017089323520458
+record-post,matched,batch_cpu_ms,base,5,1.0497931268858443
+record-post,pickle-P5,dumps_cpu_ns,_pickle,5,5.935756585381923
+record-post,pickle-P5,dumps_cpu_ns,base,5,1.1794744585055645
+record-post,pickle-P5,dumps_wall_ns,_pickle,5,5.988578116180594
+record-post,pickle-P5,dumps_wall_ns,base,5,1.152176496069077
+record-post,pickle-P5,loads_cpu_ns,_pickle,5,1.8545936334214659
+record-post,pickle-P5,loads_cpu_ns,base,5,1.040516122401559
+record-post,pickle-P5,loads_wall_ns,_pickle,5,1.7511651505177765
+record-post,pickle-P5,loads_wall_ns,base,5,1.0151945436595369
+record-post,shapes-P5,dumps_cpu_ns,_pickle,4,1.1911012285190525
+record-post,shapes-P5,dumps_cpu_ns,base,4,1.0719324226157332
+record-post,shapes-P5,dumps_wall_ns,_pickle,4,1.1855521712019075
+record-post,shapes-P5,dumps_wall_ns,base,4,1.0617211230577497
+record-post,shapes-P5,loads_cpu_ns,_pickle,4,0.8393212372450815
+record-post,shapes-P5,loads_cpu_ns,base,4,1.1807063051369604
+record-post,shapes-P5,loads_wall_ns,_pickle,4,0.8398015308308774
+record-post,shapes-P5,loads_wall_ns,base,4,1.1805367448051702
+record-post,startup,inside_us,CPython,2,0.04404572991801041
+record-post,startup,inside_us,base,3,0.9424010934991824
+record-post,startup,wall_us,CPython,3,0.9058646577669512
+record-post,startup,wall_us,base,4,0.9805497194453554
+record-post,warmed-P2,dumps_wall_us,CPython-3.14 pickle,2,0.9296630964928301
+record-post,warmed-P2,dumps_wall_us,CPython-3.15 pickle,2,0.7716995755448471
+record-post,warmed-P2,dumps_wall_us,CPython-3.15-JIT pickle,2,1.101086360906712
+record-post,warmed-P2,dumps_wall_us,CinderX pickle,2,0.883321441284269
+record-post,warmed-P2,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,1.0010324371606485
+record-post,warmed-P2,dumps_wall_us,Jython-2.7.5 cPickle,2,32.93215230167594
+record-post,warmed-P2,dumps_wall_us,Jython-2.7.5 pickle,2,791.0024881238223
+record-post,warmed-P2,dumps_wall_us,PyPy-8.1.1 pickle,2,0.9910634092211407
+record-post,warmed-P2,dumps_wall_us,_pickle,2,0.9760744653908855
+record-post,warmed-P2,dumps_wall_us,base,2,0.787817736000682
+record-post,warmed-P2,dumps_wall_us,previous,2,0.7149154922678216
+record-post,warmed-P2,dumps_wall_us,published pickle,2,0.6398652653957739
+record-post,warmed-P2,dumps_wall_us,pure pure Python,2,40.335532499743934
+record-post,warmed-P2,dumps_wall_us,third cloudpickle 3.1.3,2,1.2064611909699985
+record-post,warmed-P2,dumps_wall_us,third dill 0.4.1,2,33.605372258698914
+record-post,warmed-P2,loads_wall_us,CPython-3.14 pickle,2,1.0987106071406787
+record-post,warmed-P2,loads_wall_us,CPython-3.15 pickle,2,0.9415102745523225
+record-post,warmed-P2,loads_wall_us,CPython-3.15-JIT pickle,2,1.001901893581606
+record-post,warmed-P2,loads_wall_us,CinderX pickle,2,0.9904411190747954
+record-post,warmed-P2,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,1.9821178906925843
+record-post,warmed-P2,loads_wall_us,Jython-2.7.5 cPickle,2,44.73399040205055
+record-post,warmed-P2,loads_wall_us,Jython-2.7.5 pickle,2,387.9365510258402
+record-post,warmed-P2,loads_wall_us,PyPy-8.1.1 pickle,2,3.404887907574313
+record-post,warmed-P2,loads_wall_us,_pickle,2,1.4334040470127152
+record-post,warmed-P2,loads_wall_us,base,2,0.9478277504244548
+record-post,warmed-P2,loads_wall_us,previous,2,0.9830585675857871
+record-post,warmed-P2,loads_wall_us,published pickle,2,0.903784692840781
+record-post,warmed-P2,loads_wall_us,pure pure Python,2,32.556865256813026
+record-post,warmed-P2,loads_wall_us,third cloudpickle 3.1.3,2,0.43140087846485203
+record-post,warmed-P2,loads_wall_us,third dill 0.4.1,2,4.995662659442511
+record-post,warmed-P5,dumps_wall_us,CPython-3.14 pickle,2,12.240490604716262
+record-post,warmed-P5,dumps_wall_us,CPython-3.15 pickle,2,8.314166353631583
+record-post,warmed-P5,dumps_wall_us,CPython-3.15-JIT pickle,2,9.722088225971913
+record-post,warmed-P5,dumps_wall_us,CinderX pickle,2,17.35614851555834
+record-post,warmed-P5,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,43.702004856096856
+record-post,warmed-P5,dumps_wall_us,PyPy-8.1.1 pickle,2,57.56796836470145
+record-post,warmed-P5,dumps_wall_us,_pickle,2,13.109473348636097
+record-post,warmed-P5,dumps_wall_us,base,2,1.2851567201336422
+record-post,warmed-P5,dumps_wall_us,previous,2,1.2898737839584138
+record-post,warmed-P5,dumps_wall_us,published pickle,2,11.947534745331888
+record-post,warmed-P5,dumps_wall_us,pure pure Python,2,702.5019201185398
+record-post,warmed-P5,dumps_wall_us,third cloudpickle 3.1.3,2,13.301684702493901
+record-post,warmed-P5,dumps_wall_us,third dill 0.4.1,2,462.1450799487106
+record-post,warmed-P5,loads_wall_us,CPython-3.14 pickle,2,4.12607119381067
+record-post,warmed-P5,loads_wall_us,CPython-3.15 pickle,2,2.6408660233861303
+record-post,warmed-P5,loads_wall_us,CPython-3.15-JIT pickle,2,2.53020885278151
+record-post,warmed-P5,loads_wall_us,CinderX pickle,2,2.6782313281483283
+record-post,warmed-P5,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,5.587562765634899
+record-post,warmed-P5,loads_wall_us,PyPy-8.1.1 pickle,2,24.58306469813524
+record-post,warmed-P5,loads_wall_us,_pickle,2,3.5878621426455153
+record-post,warmed-P5,loads_wall_us,base,2,0.7666200943301965
+record-post,warmed-P5,loads_wall_us,previous,2,0.625704635211117
+record-post,warmed-P5,loads_wall_us,published pickle,2,2.074845202385421
+record-post,warmed-P5,loads_wall_us,pure pure Python,2,86.15984716054666
+record-post,warmed-P5,loads_wall_us,third cloudpickle 3.1.3,2,1.2279621723879455
+record-post,warmed-P5,loads_wall_us,third dill 0.4.1,2,2.8627964464082676
+record-pre,checks,wall_us,CPython,9,1.2525278519785992
+record-pre,checks,wall_us,base,9,0.9861794885972021
+record-pre,cold-plan,dumps_wall_ns,base,2,1.011677056874161
+record-pre,cold-plan,loads_wall_ns,base,2,1.0054667047484673
+record-pre,confirm-P2,dumps_wall_us,_pickle,7,0.990449517409838
+record-pre,confirm-P2,loads_wall_us,_pickle,7,0.9564438482667647
+record-pre,confirm-P5,dumps_wall_us,_pickle,7,2.5158711645176908
+record-pre,confirm-P5,loads_wall_us,_pickle,7,1.638086686439132
+record-pre,cpu,batch_cpu_ms,base,5,1.064821321129215
+record-pre,format-context,dumps_cpu_ns,msgspec,5,1.3511922133123089
+record-pre,format-context,dumps_cpu_ns,orjson,5,1.4938023712302169
+record-pre,format-context,dumps_wall_ns,msgspec,5,1.3609123465677726
+record-pre,format-context,dumps_wall_ns,orjson,5,1.4987717535315201
+record-pre,format-context,loads_cpu_ns,msgspec,5,0.7186510516611511
+record-pre,format-context,loads_cpu_ns,orjson,5,1.2483667963935334
+record-pre,format-context,loads_wall_ns,msgspec,5,0.7153260517065875
+record-pre,format-context,loads_wall_ns,orjson,5,1.2426491336640997
+record-pre,interleaved-P5,dumps_cpu_ns,base,2,0.8991971534522616
+record-pre,interleaved-P5,dumps_wall_ns,base,2,0.92327310337434
+record-pre,interleaved-P5,loads_cpu_ns,base,2,1.144402740910589
+record-pre,interleaved-P5,loads_wall_ns,base,2,1.1445895673644872
+record-pre,matched,batch_cpu_ms,base,5,1.0105067751382137
+record-pre,pickle-P5,dumps_cpu_ns,_pickle,5,5.2715509389798525
+record-pre,pickle-P5,dumps_cpu_ns,base,5,1.004938487253608
+record-pre,pickle-P5,dumps_wall_ns,_pickle,5,5.279536779273931
+record-pre,pickle-P5,dumps_wall_ns,base,5,1.004784877339624
+record-pre,pickle-P5,loads_cpu_ns,_pickle,5,1.8866896320910584
+record-pre,pickle-P5,loads_cpu_ns,base,5,1.0502145566927863
+record-pre,pickle-P5,loads_wall_ns,_pickle,5,1.8800153111848772
+record-pre,pickle-P5,loads_wall_ns,base,5,1.0496642036893091
+record-pre,repeated,wall_us,CPython,7,1.3045446506265324
+record-pre,repeated,wall_us,base,7,0.9790742385718366
+record-pre,reversed,wall_us,base,4,0.9364072820651752
+record-pre,shapes-P5,dumps_cpu_ns,_pickle,4,1.1004700982815183
+record-pre,shapes-P5,dumps_cpu_ns,base,4,1.0292016918257236
+record-pre,shapes-P5,dumps_wall_ns,_pickle,4,1.1000641110416487
+record-pre,shapes-P5,dumps_wall_ns,base,4,1.0282356457591895
+record-pre,shapes-P5,loads_cpu_ns,_pickle,4,0.7374358818972513
+record-pre,shapes-P5,loads_cpu_ns,base,4,1.0165049215427393
+record-pre,shapes-P5,loads_wall_ns,_pickle,4,0.7424225123764684
+record-pre,shapes-P5,loads_wall_ns,base,4,1.019169839914802
+record-pre,startup,inside_us,CPython,2,0.04089918877591465
+record-pre,startup,inside_us,base,3,1.071963133446933
+record-pre,startup,wall_us,CPython,3,0.8929625498486383
+record-pre,startup,wall_us,base,4,0.992865463700965
+record-pre,warmed-P2,dumps_wall_us,CPython-3.14 pickle,2,0.513969675316718
+record-pre,warmed-P2,dumps_wall_us,CPython-3.15 pickle,2,0.6573441522269551
+record-pre,warmed-P2,dumps_wall_us,CPython-3.15-JIT pickle,2,0.6319030176894591
+record-pre,warmed-P2,dumps_wall_us,CinderX pickle,2,0.5948650623051053
+record-pre,warmed-P2,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,1.8127507755961403
+record-pre,warmed-P2,dumps_wall_us,Jython-2.7.5 cPickle,2,13.714381564374285
+record-pre,warmed-P2,dumps_wall_us,Jython-2.7.5 pickle,2,448.22541078142086
+record-pre,warmed-P2,dumps_wall_us,PyPy-8.1.1 pickle,2,1.4297109277736926
+record-pre,warmed-P2,dumps_wall_us,_pickle,2,0.8971794233634635
+record-pre,warmed-P2,dumps_wall_us,base,2,0.6280174418563711
+record-pre,warmed-P2,dumps_wall_us,previous,2,0.70801703768531
+record-pre,warmed-P2,dumps_wall_us,published pickle,2,0.7587091828937411
+record-pre,warmed-P2,dumps_wall_us,pure pure Python,2,30.833155448515626
+record-pre,warmed-P2,dumps_wall_us,third cloudpickle 3.1.3,2,1.378400206076473
+record-pre,warmed-P2,dumps_wall_us,third dill 0.4.1,2,57.535391373897326
+record-pre,warmed-P2,loads_wall_us,CPython-3.14 pickle,2,0.7641213542783364
+record-pre,warmed-P2,loads_wall_us,CPython-3.15 pickle,2,0.6231208812400392
+record-pre,warmed-P2,loads_wall_us,CPython-3.15-JIT pickle,2,0.6376243620174152
+record-pre,warmed-P2,loads_wall_us,CinderX pickle,2,0.5343609152471992
+record-pre,warmed-P2,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,2.54628264344278
+record-pre,warmed-P2,loads_wall_us,Jython-2.7.5 cPickle,2,13.848317536624254
+record-pre,warmed-P2,loads_wall_us,Jython-2.7.5 pickle,2,225.24872894973106
+record-pre,warmed-P2,loads_wall_us,PyPy-8.1.1 pickle,2,2.3400362445357894
+record-pre,warmed-P2,loads_wall_us,_pickle,2,0.7751208837628351
+record-pre,warmed-P2,loads_wall_us,base,2,0.39486084451718195
+record-pre,warmed-P2,loads_wall_us,previous,2,0.649792115939523
+record-pre,warmed-P2,loads_wall_us,published pickle,2,0.5942627519900195
+record-pre,warmed-P2,loads_wall_us,pure pure Python,2,22.664501829048287
+record-pre,warmed-P2,loads_wall_us,third cloudpickle 3.1.3,2,0.6177940380204862
+record-pre,warmed-P2,loads_wall_us,third dill 0.4.1,2,4.94420155063045
+record-pre,warmed-P5,dumps_wall_us,CPython-3.14 pickle,2,5.615587587133761
+record-pre,warmed-P5,dumps_wall_us,CPython-3.15 pickle,2,3.2381062130121063
+record-pre,warmed-P5,dumps_wall_us,CPython-3.15-JIT pickle,2,5.317195062477856
+record-pre,warmed-P5,dumps_wall_us,CinderX pickle,2,5.521259566943218
+record-pre,warmed-P5,dumps_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,23.854561686816293
+record-pre,warmed-P5,dumps_wall_us,PyPy-8.1.1 pickle,2,55.983002486094186
+record-pre,warmed-P5,dumps_wall_us,_pickle,2,7.123709154861349
+record-pre,warmed-P5,dumps_wall_us,base,2,0.7970991540376561
+record-pre,warmed-P5,dumps_wall_us,previous,2,0.7639024234100618
+record-pre,warmed-P5,dumps_wall_us,published pickle,2,5.991863480960356
+record-pre,warmed-P5,dumps_wall_us,pure pure Python,2,253.5542985440089
+record-pre,warmed-P5,dumps_wall_us,third cloudpickle 3.1.3,2,12.286497289464316
+record-pre,warmed-P5,dumps_wall_us,third dill 0.4.1,2,288.84238928543147
+record-pre,warmed-P5,loads_wall_us,CPython-3.14 pickle,2,2.6030706442224845
+record-pre,warmed-P5,loads_wall_us,CPython-3.15 pickle,2,2.0877886907080363
+record-pre,warmed-P5,loads_wall_us,CPython-3.15-JIT pickle,2,2.2499167797179913
+record-pre,warmed-P5,loads_wall_us,CinderX pickle,2,3.621022267885906
+record-pre,warmed-P5,loads_wall_us,GraalPy-Oracle-Native-25.6.5.1 pickle,2,18.250987737777386
+record-pre,warmed-P5,loads_wall_us,PyPy-8.1.1 pickle,2,48.576461193005485
+record-pre,warmed-P5,loads_wall_us,_pickle,2,3.99114831309965
+record-pre,warmed-P5,loads_wall_us,base,2,1.287751911789872
+record-pre,warmed-P5,loads_wall_us,previous,2,1.9297430279432897
+record-pre,warmed-P5,loads_wall_us,published pickle,2,2.744738947760773
+record-pre,warmed-P5,loads_wall_us,pure pure Python,2,88.47914571992092
+record-pre,warmed-P5,loads_wall_us,third cloudpickle 3.1.3,2,2.3677786393653064
+record-pre,warmed-P5,loads_wall_us,third dill 0.4.1,2,8.737347421872638

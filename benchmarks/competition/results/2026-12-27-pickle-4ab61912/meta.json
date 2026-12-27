@@ -1,0 +1,161 @@
+{
+  "created": 1798385237.0729587,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "isa": "x86_64",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+  "flags": "gcc PSYCO_PGO=1 core, default extension flags, PYTHON_JIT=0 unless specified, CPython 3.15.3",
+  "versions": {
+    "deps": [
+      "msgspec-0.23.0.dist-info",
+      "orjson-3.13.0.dist-info"
+    ],
+    "pickle-deps": [
+      "cloudpickle-3.1.3.dist-info",
+      "dill-0.4.1.dist-info",
+      "msgspec-0.23.0.dist-info",
+      "orjson-3.13.0.dist-info"
+    ]
+  },
+  "sites": {
+    "psite-pre": {
+      "installed_bytes_no_cache": 875283,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685376,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 107496,
+        "size": [
+          "18428",
+          "1232",
+          "8",
+          "19668"
+        ],
+        "text_sha256": "e744462896674302b0ed7405c696e1498372e2235ed7d1cac43035d635061210"
+      }
+    },
+    "psite-post": {
+      "installed_bytes_no_cache": 875284,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685376,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 107496,
+        "size": [
+          "18428",
+          "1232",
+          "8",
+          "19668"
+        ],
+        "text_sha256": "e744462896674302b0ed7405c696e1498372e2235ed7d1cac43035d635061210"
+      }
+    },
+    "run/psite-tramp-final": {
+      "installed_bytes_no_cache": 867943,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685392,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 100128,
+        "size": [
+          "17484",
+          "1224",
+          "8",
+          "18716"
+        ],
+        "text_sha256": "3f1e45fb4b4d5dcd4b3e19cf7fd28f30222b60b070d95c0678aed9e2114a2d55"
+      }
+    },
+    "dual/psite-pre": {
+      "installed_bytes_no_cache": 874846,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 107048,
+        "size": [
+          "18532",
+          "1232",
+          "8",
+          "19772"
+        ],
+        "text_sha256": "a5e9b0b1253a3a699f765a32489c27b958b5f04d162fd099ec7dedefdcb8d4c2"
+      }
+    },
+    "dual/psite-post": {
+      "installed_bytes_no_cache": 874849,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 107048,
+        "size": [
+          "18532",
+          "1232",
+          "8",
+          "19772"
+        ],
+        "text_sha256": "a5e9b0b1253a3a699f765a32489c27b958b5f04d162fd099ec7dedefdcb8d4c2"
+      }
+    },
+    "fresh/psite-pre": {
+      "installed_bytes_no_cache": 878217,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 110416,
+        "size": [
+          "18752",
+          "1232",
+          "8",
+          "19992"
+        ],
+        "text_sha256": "7f538ba340f99aa63f537fdad16eec13e093202c481f871e105c16a398ec36f2"
+      }
+    }
+  }
+}
