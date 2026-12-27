@@ -19,6 +19,26 @@ def verify(test):
 if hasattr(psyco._psyco, "_set_compiler"):
 
     @verify
+    def test_cold_binary_plans():
+        loaded = "dis" in sys.modules
+        from psyco.fields import lower_frame
+        for fn, integer, floating in (
+            (lambda a, b: a + b, "add", "fadd"),
+            (lambda a, b: a - b, "sub", "fsub"),
+            (lambda a, b: a * b, "mul", "fmul"),
+            (lambda a, b: a / b, None, "fdiv"),
+        ):
+            first, second = lower_frame(fn.__code__)
+            if integer is None:
+                assert first is None
+            else:
+                assert first[0][2] == (integer, 0)
+            assert second[0][2] == (floating, 0)
+            second[0].clear()
+            assert len(lower_frame(fn.__code__)[1][0]) == 4
+        assert ("dis" in sys.modules) == loaded
+
+    @verify
     def test_frame_proxy_metadata_without_functools():
         loaded = "functools" in sys.modules
         weakref_loaded = "weakref" in sys.modules
@@ -165,6 +185,16 @@ if hasattr(psyco._psyco, "_set_compiler"):
                 pass
             else:
                 raise AssertionError("accepted an unproxied method")
+
+    @verify
+    def test_binary_plan_guards():
+        from psyco.compiler import lower
+        from psyco.fields import lower_frame
+
+        for fn in (lambda a, b: a / b, lambda a, b: b - a, lambda a, b: a * a,
+                   lambda a, b, *args: a + b, lambda a, *, b: a - b,
+                   lambda a, b: a // b, lambda a, b: a % b):
+            assert lower_frame(fn.__code__) == lower(fn.__code__)
 
     @verify
     def test_cold_three_field_predicates():
