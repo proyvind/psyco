@@ -64,6 +64,10 @@ else:
                 flags.marker = None
                 return flags
             args, expected = (flags,), flags
+        elif phase == 'first-xor':
+            def work(a, b):
+                return a ^ b
+            args, expected = (9, 2), 11
         elif phase == 'first-compound':
             def work(a, b, c):
                 return (a + b) / c
@@ -125,8 +129,10 @@ def main():
                         help='measure import through the first true division of two parameters')
     parser.add_argument('--compound-only', action='store_true',
                         help='measure import through first checked (a + b) / c')
+    parser.add_argument('--xor-only', action='store_true',
+                        help='measure import through first checked x ^ y')
     args = parser.parse_args()
-    if sum((args.ratio_only, args.frontend_only, args.compound_only)) > 1:
+    if sum((args.ratio_only, args.frontend_only, args.compound_only, args.xor_only)) > 1:
         parser.error('select one first-result mode')
     if args.rounds < 1 or args.timeout <= 0:
         parser.error('positive rounds and timeout required')
@@ -134,6 +140,10 @@ def main():
     jobs = []
     for name, config in configs.items():
         mode = config.get('mode', 'plain')
+        if args.xor_only:
+            if mode in ('plain', 'psyco', 'cinderx', 'numba'):
+                jobs.append((name, 'first-xor'))
+            continue
         if args.ratio_only or args.compound_only:
             if mode in ('plain', 'psyco', 'cinderx', 'numba'):
                 jobs.append((name, 'first-compound' if args.compound_only else 'first-ratio'))

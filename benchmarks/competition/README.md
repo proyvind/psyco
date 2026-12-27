@@ -199,3 +199,37 @@ first position. Set `PSYCO_BENCHMARK_PROCESS_TIME=1` only on Python versions
 that implement time.process_time. This measures CPU consumed by the worker
 in place of elapsed time for the timed batches. Startup and process wall
 time are still elapsed time. Keep those panels in separate files.
+
+## Binary bitwise startup
+
+Use CPython 3.15 with a GIL build for the frame compiler. Set PYTHONPATH to
+this directory for the harness. Keep the engine sites separate. In an empty
+stage directory, create cold-engines.json mapping "Integrated devel PGO"
+and "Tested PGO" to their installed site paths. Run
+
+```sh
+python frame_proxy/bitwise_first.py STAGE
+PYTHONPATH=SITE python -S frame_proxy/bitwise_oracle.py
+python cold.py STAGE/broad-engines.json STAGE/xor.jsonl --cpu 3 --rounds 5 --timeout 95 --xor-only
+```
+
+The first command uses CPU 2, 24 alternating pairs per expression and
+a new process with site disabled for each measurement. The second checks
+five warmed operations and their tracing behavior. The third compares the
+time from just before import to the first checked XOR. It excludes process
+launch. For the SciMark, XML and logging task panels, run suite.py with
+--rounds 3 --loops 1 and one --task index per output. Use 0 through 4 for
+scimark, 0 through 3 for xml_etree and 0 through 2 for logging. Compare
+the actual registered benchmark names before aggregating any times.
+
+Recompute cold medians, paired ratios and dispersion from either the raw
+JSONL or a compressed archive with the command below. The check rejects
+missing pairs, duplicates, wrong answers and inconsistent phase totals.
+
+```sh
+python frame_proxy/bitwise_summary.py results/2026-12-27-bitwise-post-other.json.gz
+```
+
+To check unrelated startup paths, run the first-result driver with
+`--controls` on CPU 0. Pass the resulting arithmetic-control.jsonl to
+bitwise_summary.py with `--controls`. This uses 60 pairs per operation.
