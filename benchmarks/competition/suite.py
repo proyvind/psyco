@@ -5,6 +5,7 @@ pyperformance runs. Each worker runs the installed, unmodified benchmark
 script with its manifest's extra options. No dependency installation occurs.
 """
 import argparse
+import builtins
 import json
 import os
 from pathlib import Path
@@ -37,6 +38,7 @@ def worker(engine, name, output, loops, task):
     main.__file__ = str(source)
     main.__package__ = ""
     main.__cached__ = None
+    main.__builtins__ = builtins  # Match the globals of a script run by Python.
     if engine == "cinderx":
         import cinderx
         import cinderx.jit as jit

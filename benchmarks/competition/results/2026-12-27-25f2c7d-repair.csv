@@ -1,0 +1,13 @@
+engine,engine_class,workload,successful,failed,median_ns,min_ns,max_ns,mad_ns,first_median_ms,speedup_vs_reference,speedup_vs_candidate,speedup_vs_previous,rank_within_class,correctness
+CPython 3.15,interpreter,dask,0,3,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,mako,0,1,,,,,,,,,,no_valid_result
+CPython 3.15,interpreter,richards,1,0,35185235.0001991,35185235.0001991,35185235.0001991,0.0,,1.0,0.883493544944711,0.9739461737237781,3,manifest_worker_success
+CPython 3.15,interpreter,sphinx,1,0,417209492.999973,417209492.999973,417209492.999973,0.0,,1.0,1.0738490722693435,1.1057873843729409,1,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,dask,0,3,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,mako,0,1,,,,,,,,,,no_valid_result
+Psyco3 candidate 3.15,interpreter,richards,1,0,31085928.00003862,31085928.00003862,31085928.00003862,0.0,,1.1318701825519053,1.0,1.1023806334484625,1,manifest_worker_success
+Psyco3 candidate 3.15,interpreter,sphinx,1,0,448020026.9999841,448020026.9999841,448020026.9999841,0.0,,0.9312295608606528,1.0,1.0297419003548636,2,manifest_worker_success
+Psyco3 previous 3.15,interpreter,dask,0,3,,,,,,,,,,no_valid_result
+Psyco3 previous 3.15,interpreter,mako,0,1,,,,,,,,,,no_valid_result
+Psyco3 previous 3.15,interpreter,richards,1,0,34268525.00001587,34268525.00001587,34268525.00001587,0.0,,1.0267507866236671,0.9071276922489142,1.0,2,manifest_worker_success
+Psyco3 previous 3.15,interpreter,sphinx,1,0,461344994.00000095,461344994.00000095,461344994.00000095,0.0,,0.9043329794968408,0.9711171310552537,1.0,3,manifest_worker_success

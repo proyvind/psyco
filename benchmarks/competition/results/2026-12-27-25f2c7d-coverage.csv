@@ -1,0 +1,98 @@
+workload,status,current_worker_success,current_worker_failure,current_error,prior_error,last_measured_source,last_measured_at,age_at_recording
+2to3,not_run_current_candidate,0,0,,previous run recorded a worker or dependency failure,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+argparse,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+argparse_subparsers,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+async_generators,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+async_tree,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+async_tree_cpu_io_mixed,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_cpu_io_mixed_tg,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_eager,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_eager_cpu_io_mixed,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_eager_cpu_io_mixed_tg,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_eager_io,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_eager_io_tg,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_eager_memoization,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_eager_memoization_tg,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_eager_tg,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_io,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_io_tg,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_memoization,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_memoization_tg,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+async_tree_tg,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+asyncio_tcp,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+asyncio_tcp_ssl,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+asyncio_websockets,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+base64,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+bpe_tokeniser,not_run_current_candidate,0,0,,previous run recorded a worker or dependency failure,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+chameleon,measured_current_candidate,1,0,,previous run recorded a worker or dependency failure,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+chaos,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+comprehensions,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+concurrent_imap,error_current_candidate,0,1,worker IPC unavailable,previous run recorded a worker or dependency failure,,,
+coroutines,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+coverage,measured_current_candidate,1,0,,previous run recorded a worker or dependency failure,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+crypto_pyaes,measured_current_candidate,1,0,,previous run recorded a worker or dependency failure,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+dask,error_current_candidate,0,4,scheduler connection timeout,previous run recorded a worker or dependency failure,,,
+deepcopy,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+deltablue,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+django_template,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+docutils,not_run_current_candidate,0,0,,previous run recorded a worker or dependency failure,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+dulwich_log,measured_current_candidate,1,0,,previous run recorded a worker or dependency failure,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+fannkuch,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+fastapi,not_run_current_candidate,0,0,,previous run recorded a worker or dependency failure,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+float,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+gc_collect,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+gc_traversal,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+generators,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+genshi,measured_current_candidate,1,0,,previous run recorded a worker or dependency failure,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+go,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+hexiom,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+html5lib,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+json_dumps,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+json_loads,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+logging,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+mako,error_current_candidate,0,2,benchmark and dependency incompatible,previous run recorded a worker or dependency failure,,,
+mdp,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+meteor_contest,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+nbody,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+networkx,not_run_current_candidate,0,0,,previous run recorded a worker or dependency failure,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+networkx_connected_components,not_run_current_candidate,0,0,,previous run recorded a worker or dependency failure,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+networkx_k_core,not_run_current_candidate,0,0,,previous run recorded a worker or dependency failure,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+nqueens,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+pathlib,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+pickle,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+pickle_dict,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+pickle_list,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+pickle_pure_python,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+pidigits,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+pprint,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+pyflate,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+python_startup,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+python_startup_no_site,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+raytrace,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+regex_compile,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+regex_dna,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+regex_effbot,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+regex_v8,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+richards,measured_current_candidate,2,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+richards_super,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+scimark,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+spectral_norm,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+sphinx,measured_current_candidate,1,1,initial harness mismatch repaired,previous run recorded a worker or dependency failure,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+sqlalchemy_declarative,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+sqlalchemy_imperative,not_run_current_candidate,0,0,,previous run recorded a worker or dependency failure,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+sqlglot_v2,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+sqlglot_v2_optimize,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+sqlglot_v2_parse,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+sqlglot_v2_transpile,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+sqlite_synth,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+sympy,not_run_current_candidate,0,0,,previous run recorded a worker or dependency failure,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+telco,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+tomli_loads,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+tornado_http,measured_current_candidate,1,0,,previous run recorded a worker or dependency failure,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+typing_runtime_protocols,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+unpack_sequence,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+unpickle,not_run_current_candidate,0,0,,,1d68d7d11c28be139936e0c4e86e52e2b3409d77,2026-12-27T01:37:02.026779+00:00,2.72 h
+unpickle_list,not_run_current_candidate,0,0,,,2ec0d2cf3c7f142bc9ac70cd73a457262ccd4fbb,2026-12-27T02:16:45.583061+00:00,2.06 h
+unpickle_pure_python,not_run_current_candidate,0,0,,,2b4baca64c2daa8e984c92b21338dfce3e3d834b,2026-12-27T03:12:23.680634+00:00,1.13 h
+xdsl,measured_current_candidate,1,0,,previous run recorded a worker or dependency failure,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
+xml_etree,measured_current_candidate,1,0,,,25f2c7d17ec7f1a5170fa3456b69896edd2cd745,2026-12-27T04:20:22.077234+00:00,0.00 h
