@@ -19,6 +19,40 @@ def verify(test):
 if hasattr(psyco._psyco, "_set_compiler"):
 
     @verify
+    def test_frame_proxy_metadata_without_functools():
+        loaded = "functools" in sys.modules
+        annotations_called = []
+
+        def annotations(format):
+            annotations_called.append(format)
+            return {"value": int}
+
+        def target(value):
+            return value
+
+        target.__name__ = "custom_name"
+        target.__qualname__ = "custom_qualname"
+        target.__module__ = "custom_module"
+        target.__doc__ = "custom doc"
+        target.__annotate__ = annotations
+        target.__type_params__ = (object(),)
+        target.__wrapped__ = object()
+        target.extra = object()
+
+        result = psyco.proxy(target)
+        assert ("functools" in sys.modules) == loaded
+        for name in ("__name__", "__qualname__", "__module__", "__doc__",
+                     "__annotate__", "__type_params__", "extra"):
+            assert getattr(result, name) is getattr(target, name)
+        assert annotations_called == []
+        assert result.__annotations__ == {"value": int}
+        assert len(annotations_called) == 1
+        assert result.__wrapped__ is target
+        assert result.__dict__ is not target.__dict__
+        assert psyco.unproxy(result) is target
+        assert result(17) == 17
+
+    @verify
     def test_cold_three_field_predicates():
         dis_before = "dis" in sys.modules
         from psyco.fields import lower_frame

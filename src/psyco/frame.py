@@ -1,6 +1,5 @@
 """Psyco specializing compiler for CPython 3.15 on Linux."""
 
-import functools
 import types
 import weakref
 
@@ -48,7 +47,15 @@ def proxy(fn, rec=None):
         raise TypeError("expected a Python function or method")
     original = fn.__code__
     p = copy_function(fn, original.replace())
-    functools.update_wrapper(p, fn)
+    # Match the CPython 3.15 wrapper metadata without loading functools.
+    # copy_function already sets __qualname__. Keep annotations lazy.
+    p.__module__ = fn.__module__
+    p.__name__ = fn.__name__
+    p.__doc__ = fn.__doc__
+    p.__annotate__ = fn.__annotate__
+    p.__type_params__ = fn.__type_params__
+    p.__dict__.update(fn.__dict__)
+    p.__wrapped__ = fn
     _psyco._select(p.__code__, 1, original)
     _originals[p] = fn
     return p
