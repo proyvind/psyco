@@ -125,3 +125,14 @@ uses 4,096 varying signed inputs with a checked checksum.
 Run `python tools/check_signed_divisor_paths.py` with an installed candidate
 to check all 64 negative divisors. The probe compares result types and float
 bits against CPython and verifies which backend handles each expression.
+
+### Guarded field calls
+
+Run `taskset -c 7 python benchmarks/competition/field_call.py plain` for
+an unaccelerated control or use `psyco` to measure explicitly proxied
+predicates with an installed Psyco3 build. Select a CPU available on the
+runner and interleave fresh processes across configurations. The probe
+checks a single field read and a short-circuit predicate over the same 96
+receivers. Post-warmup samples include the common caller loop, and initial
+samples include proxy setup where applicable. Use the Richards workload
+in the common grid to measure automatic selection in a larger program.
