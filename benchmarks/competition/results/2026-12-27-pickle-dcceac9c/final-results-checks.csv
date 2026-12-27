@@ -1,0 +1,28 @@
+workload,engine,n,median,mad,p95,rank,ratio
+pickle,Integrated devel PGO,5,28.865463,14.036537,42.902,1,1.51236
+pickle,CPython 3.15,5,34.38045,1.608762,37.855437,2,1.26976
+pickle,Tested PGO,5,43.655025,15.1315,103.185613,3,1.0
+pickle_dict,Integrated devel PGO,5,53.19045,23.4597,76.65015,3,0.43476
+pickle_dict,Tested PGO,5,23.1249,0.303,112.3502,1,1.0
+pickle_dict,CPython 3.15,5,24.4052,1.53335,74.93765,2,0.94754
+pickle_list,Integrated devel PGO,5,1.135175,0.083775,1.99565,2,0.95446
+pickle_list,CPython 3.15,5,3.486225,0.112025,4.1713,3,0.31079
+pickle_list,Tested PGO,5,1.083475,0.022725,1.13815,1,1.0
+pickle_pure_python,Integrated devel PGO,5,1022.488737,50.97375,2210.831537,3,0.9955
+pickle_pure_python,CPython 3.15,5,811.193187,40.31195,1087.521,1,1.2548
+pickle_pure_python,Tested PGO,5,1017.886788,146.006887,1317.072325,2,1.0
+richards,Tested PGO,5,56939.36325,7322.73875,95989.772,1,1.0
+richards,Integrated devel PGO,5,67399.04875,8563.77975,86993.97675,2,0.84481
+richards,CPython 3.15,5,115004.69925,4740.88775,119745.587,3,0.4951
+richards_super,CPython 3.15,5,139545.12975,21956.529,195162.02075,3,0.74299
+richards_super,Tested PGO,5,103680.434,684.8365,116028.5425,2,1.0
+richards_super,Integrated devel PGO,5,95257.47375,1101.372,109734.1125,1,1.08842
+unpickle,Tested PGO,5,40.1837,7.13945,72.551412,1,1.0
+unpickle,CPython 3.15,5,40.33115,4.659,44.99015,2,0.99634
+unpickle,Integrated devel PGO,5,55.916513,5.3065,61.223013,3,0.71864
+unpickle_list,Tested PGO,5,1.489475,0.056225,6.50875,2,1.0
+unpickle_list,CPython 3.15,5,2.7894,0.04315,3.433,3,0.53398
+unpickle_list,Integrated devel PGO,5,1.433175,0.008425,1.451725,1,1.03928
+unpickle_pure_python,CPython 3.15,5,705.142325,106.845763,1176.962675,2,0.81971
+unpickle_pure_python,Integrated devel PGO,5,864.484688,60.345,924.829687,3,0.66862
+unpickle_pure_python,Tested PGO,5,578.009538,56.2174,669.372875,1,1.0

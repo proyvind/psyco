@@ -1,0 +1,74 @@
+{
+  "measured": "2026-12-27 Europe/Oslo",
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "kernel": "6.18.64",
+  "processor": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "pyperformance": "1.14.0",
+  "build": {
+    "CC": "gcc",
+    "PSYCO_PGO": 1,
+    "PYTHON_JIT": 0
+  },
+  "sizes": {
+    "1af5795d": {
+      "installed_bytes_excluding_pyc": 860585,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "text": 113215,
+        "data": 7464,
+        "bss": 2568,
+        "file": 685384
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "text": 16652,
+        "data": 1224,
+        "bss": 8,
+        "file": 92992
+      }
+    },
+    "e6121b8f": {
+      "installed_bytes_excluding_pyc": 860797,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "text": 113215,
+        "data": 7464,
+        "bss": 2568,
+        "file": 685384
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "text": 16652,
+        "data": 1224,
+        "bss": 8,
+        "file": 92992
+      }
+    },
+    "dcccce27": {
+      "installed_bytes_excluding_pyc": 867934,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "text": 113215,
+        "data": 7464,
+        "bss": 2568,
+        "file": 685384
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "text": 17484,
+        "data": 1224,
+        "bss": 8,
+        "file": 100128
+      }
+    },
+    "dcceac9c": {
+      "installed_bytes_excluding_pyc": 867943,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "text": 113215,
+        "data": 7464,
+        "bss": 2568,
+        "file": 685392
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "text": 17484,
+        "data": 1224,
+        "bss": 8,
+        "file": 100128
+      }
+    }
+  }
+}

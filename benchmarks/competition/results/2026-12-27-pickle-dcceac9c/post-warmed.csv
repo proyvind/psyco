@@ -1,0 +1,89 @@
+series,engine,n,median,mad,p95,rank,ratio
+adapter/2/dumps,numba adapter,21,14.226305,9.633305,55.512508,1,
+adapter/2/dumps,cython adapter,21,20.83493,7.828117,30.620977,3,
+adapter/2/dumps,nuitka adapter,21,16.605453,11.658781,51.751797,2,
+adapter/2/loads,numba adapter,21,25.083977,19.262062,67.771539,3,
+adapter/2/loads,cython adapter,21,17.979922,13.146312,37.322109,2,
+adapter/2/loads,nuitka adapter,21,9.874523,5.481164,49.470008,1,
+adapter/5/dumps,numba adapter,21,17.947703,13.020453,59.211234,1,
+adapter/5/dumps,cython adapter,21,20.180687,10.061297,78.541688,3,
+adapter/5/dumps,nuitka adapter,21,18.677805,12.92518,47.261391,2,
+adapter/5/loads,numba adapter,21,21.026859,9.641937,155.551508,2,
+adapter/5/loads,cython adapter,21,24.112937,9.911164,125.620773,3,
+adapter/5/loads,nuitka adapter,21,9.208867,4.652695,50.398094,1,
+format/None/dumps,formats MessagePack 1.2.4,21,19.551453,11.779133,43.931641,4,
+format/None/dumps,formats msgspec 0.23.0,21,2.657586,1.517367,17.780812,2,
+format/None/dumps,formats orjson 3.13.0,21,1.062492,0.053398,12.165766,1,
+format/None/dumps,formats marshal,21,17.605117,11.343844,50.101867,3,
+format/None/dumps,array NumPy 2.3.5,21,112.294016,23.151211,198.867664,5,
+format/None/dumps,array Arrow 25.0.1,21,254.685742,33.317367,357.122734,6,
+format/None/loads,formats MessagePack 1.2.4,21,12.724453,10.229445,90.834195,4,
+format/None/loads,formats msgspec 0.23.0,21,3.560148,1.053344,27.913328,1,
+format/None/loads,formats orjson 3.13.0,21,8.105742,5.334406,21.712516,3,
+format/None/loads,formats marshal,21,5.786469,3.159555,27.64182,2,
+format/None/loads,array NumPy 2.3.5,21,212.480117,45.590516,313.93525,6,
+format/None/loads,array Arrow 25.0.1,21,101.606578,22.967672,206.739352,5,
+pickle/2/dumps,tramp _pickle,21,3.523937,0.434922,21.371391,1,1.14921
+pickle/2/dumps,tramp psyco.pickle,21,4.049734,0.88332,16.247438,4,1.0
+pickle/2/dumps,base _pickle,21,8.062008,4.7385,17.42282,10,0.50232
+pickle/2/dumps,base psyco.pickle,21,5.015844,1.742469,17.953094,5,0.80739
+pickle/2/dumps,previous pickle,21,3.581141,0.460172,16.485336,2,1.13085
+pickle/2/dumps,published pickle,21,5.422859,2.241992,17.442484,6,0.74679
+pickle/2/dumps,CPython-3.15 pickle,21,6.221078,2.690977,14.104422,8,0.65097
+pickle/2/dumps,CPython-3.15-JIT pickle,21,3.711242,0.510812,15.298156,3,1.09121
+pickle/2/dumps,CPython-3.14 pickle,21,5.469711,2.553875,16.217953,7,0.74039
+pickle/2/dumps,CinderX pickle,21,7.368742,4.24882,17.752281,9,0.54958
+pickle/2/dumps,PyPy-8.1.1 pickle,21,13.022227,5.018227,23.023852,12,0.31099
+pickle/2/dumps,GraalPy-Oracle-Native-25.6.5.1 pickle,21,11.162727,7.097203,55.415836,11,0.36279
+pickle/2/dumps,Jython-2.7.5 cPickle,21,285.893195,45.054492,439.035891,14,0.01417
+pickle/2/dumps,Jython-2.7.5 pickle,21,8438.5465,1111.5255,11072.735938,17,0.00048
+pickle/2/dumps,pure pure Python,21,1279.738445,76.669695,1608.728367,15,0.00316
+pickle/2/dumps,third cloudpickle 3.1.3,21,26.173641,8.336891,43.484289,13,0.15473
+pickle/2/dumps,third dill 0.4.1,21,1315.920797,49.300328,1424.629781,16,0.00308
+pickle/2/loads,tramp _pickle,21,3.192883,0.213664,18.317164,4,1.31205
+pickle/2/loads,tramp psyco.pickle,21,4.189234,1.127164,21.303773,6,1.0
+pickle/2/loads,base _pickle,21,3.143805,0.409859,16.541195,2,1.33254
+pickle/2/loads,base psyco.pickle,21,4.100984,1.361555,12.732664,5,1.02152
+pickle/2/loads,previous pickle,21,5.583273,2.799156,20.193,8,0.75032
+pickle/2/loads,published pickle,21,3.173187,0.398156,12.586016,3,1.3202
+pickle/2/loads,CPython-3.15 pickle,21,7.03075,4.106352,17.254062,10,0.59584
+pickle/2/loads,CPython-3.15-JIT pickle,21,2.9545,0.272445,28.813,1,1.41792
+pickle/2/loads,CPython-3.14 pickle,21,4.239234,1.092391,14.934523,7,0.98821
+pickle/2/loads,CinderX pickle,21,6.98525,3.776211,15.980359,9,0.59973
+pickle/2/loads,PyPy-8.1.1 pickle,21,27.284508,7.88982,44.804586,12,0.15354
+pickle/2/loads,GraalPy-Oracle-Native-25.6.5.1 pickle,21,44.216969,22.017164,138.865477,13,0.09474
+pickle/2/loads,Jython-2.7.5 cPickle,21,363.649484,66.647469,644.602305,15,0.01152
+pickle/2/loads,Jython-2.7.5 pickle,21,3189.212062,849.715187,4982.111937,17,0.00131
+pickle/2/loads,pure pure Python,21,770.716156,43.661008,878.604187,16,0.00544
+pickle/2/loads,third cloudpickle 3.1.3,21,19.163281,11.343836,73.576898,11,0.21861
+pickle/2/loads,third dill 0.4.1,21,82.367625,16.520008,133.909953,14,0.05086
+pickle/5/dumps,tramp _pickle,21,11.040719,6.449477,25.878047,11,0.11289
+pickle/5/dumps,tramp psyco.pickle,21,1.246375,0.208977,10.37143,3,1.0
+pickle/5/dumps,base _pickle,21,8.872437,4.555836,14.694,10,0.14048
+pickle/5/dumps,base psyco.pickle,21,1.238422,0.197477,6.213805,2,1.00642
+pickle/5/dumps,previous pickle,21,1.027281,0.02093,11.019328,1,1.21328
+pickle/5/dumps,published pickle,21,4.994563,1.430734,20.726117,4,0.24955
+pickle/5/dumps,CPython-3.15 pickle,21,5.139789,1.606367,21.789305,5,0.2425
+pickle/5/dumps,CPython-3.15-JIT pickle,21,6.493836,2.904211,13.762734,7,0.19193
+pickle/5/dumps,CPython-3.14 pickle,21,8.553234,5.050437,16.393828,9,0.14572
+pickle/5/dumps,CinderX pickle,21,7.920617,4.133477,17.396,8,0.15736
+pickle/5/dumps,PyPy-8.1.1 pickle,21,6.414578,2.470203,29.325023,6,0.1943
+pickle/5/dumps,GraalPy-Oracle-Native-25.6.5.1 pickle,21,14.203266,9.71418,61.671945,12,0.08775
+pickle/5/dumps,pure pure Python,21,1468.178484,87.083703,1756.197539,15,0.00085
+pickle/5/dumps,third cloudpickle 3.1.3,21,35.308047,11.684117,56.636805,13,0.0353
+pickle/5/dumps,third dill 0.4.1,21,1317.387836,58.861445,1559.24975,14,0.00095
+pickle/5/loads,tramp _pickle,21,5.65025,2.79293,19.004305,8,0.31066
+pickle/5/loads,tramp psyco.pickle,21,1.755281,0.286289,8.549828,3,1.0
+pickle/5/loads,base _pickle,21,7.261258,4.170195,13.76668,9,0.24173
+pickle/5/loads,base psyco.pickle,21,1.630805,0.209023,15.272555,1,1.07633
+pickle/5/loads,previous pickle,21,1.730273,0.291734,17.28932,2,1.01445
+pickle/5/loads,published pickle,21,3.398734,0.740633,20.140977,5,0.51645
+pickle/5/loads,CPython-3.15 pickle,21,2.989188,0.311656,23.586477,4,0.58721
+pickle/5/loads,CPython-3.15-JIT pickle,21,3.797578,1.041766,19.472844,6,0.46221
+pickle/5/loads,CPython-3.14 pickle,21,8.076539,4.505781,17.812305,10,0.21733
+pickle/5/loads,CinderX pickle,21,5.171586,1.939859,26.384758,7,0.33941
+pickle/5/loads,PyPy-8.1.1 pickle,21,9.312195,2.359938,25.073914,11,0.18849
+pickle/5/loads,GraalPy-Oracle-Native-25.6.5.1 pickle,21,42.20093,14.420672,85.854422,14,0.04159
+pickle/5/loads,pure pure Python,21,661.567961,50.70168,1062.67232,15,0.00265
+pickle/5/loads,third cloudpickle 3.1.3,21,17.695766,8.15432,42.17818,12,0.09919
+pickle/5/loads,third dill 0.4.1,21,29.367977,11.746617,62.372016,13,0.05977

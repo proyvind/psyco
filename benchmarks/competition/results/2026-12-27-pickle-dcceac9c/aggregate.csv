@@ -1,0 +1,71 @@
+table,kind,engine,n,engine_over_tested,slower_tested_over_10pct
+manifest,,CPython 3.15,97,0.849052,53
+manifest,,Integrated devel PGO,97,0.949293,41
+manifest,,Tested PGO,97,1.0,0
+combo-results-checks,,CPython 3.15,9,1.283208,4
+combo-results-checks,,Integrated devel PGO,9,0.97921,3
+combo-results-checks,,Tested PGO,9,1.0,0
+final-results-checks,,CPython 3.15,9,1.332966,2
+final-results-checks,,Integrated devel PGO,9,1.148835,1
+final-results-checks,,Tested PGO,9,1.0,0
+combo-results-startup,,CPython 3.14,3,1.042519,1
+combo-results-startup,,CPython 3.15,3,1.118262,1
+combo-results-startup,,CPython 3.15 JIT,3,1.029855,0
+combo-results-startup,,CinderX,4,1.405525,0
+combo-results-startup,,Cython,2,1.031826,0
+combo-results-startup,,GraalPy Oracle Native 25.6.5.1,3,5.677744,0
+combo-results-startup,,Integrated devel PGO,4,1.220545,0
+combo-results-startup,,Jython 2.7.5,3,204.403334,0
+combo-results-startup,,Nuitka,2,1.019,1
+combo-results-startup,,Numba,3,3.517403,1
+combo-results-startup,,Previous integrated PGO,4,1.046305,1
+combo-results-startup,,Psyco3 PyPI 3.15,4,1.115727,1
+combo-results-startup,,PyPy 8.1.1,3,1.621544,0
+combo-results-startup,,Tested PGO,4,1.0,0
+post-warmed,pickle,CPython-3.14 pickle,4,2.563084,0
+post-warmed,pickle,CPython-3.15 pickle,4,2.062771,0
+post-warmed,pickle,CPython-3.15-JIT pickle,4,1.642912,1
+post-warmed,pickle,CinderX pickle,4,2.745355,0
+post-warmed,pickle,GraalPy-Oracle-Native-25.6.5.1 pickle,4,9.449173,0
+post-warmed,pickle,Jython-2.7.5 cPickle,2,78.268829,0
+post-warmed,pickle,Jython-2.7.5 pickle,2,1261.083181,0
+post-warmed,pickle,PyPy-8.1.1 pickle,4,4.8901,0
+post-warmed,pickle,base _pickle,4,2.575423,1
+post-warmed,pickle,base psyco.pickle,4,1.028576,0
+post-warmed,pickle,previous pickle,4,0.989212,2
+post-warmed,pickle,published pickle,4,1.67492,1
+post-warmed,pickle,pure pure Python,4,400.878075,0
+post-warmed,pickle,third cloudpickle 3.1.3,4,9.585797,0
+post-warmed,pickle,third dill 0.4.1,4,102.971376,0
+post-warmed,pickle,tramp _pickle,4,2.085342,2
+post-warmed,pickle,tramp psyco.pickle,4,1.0,0
+post-results-confirm,,_pickle,28,1.398702,2
+post-results-confirm,,psyco,28,1.0,0
+records64-warmed,pickle,CPython-3.14 pickle,4,1.415276,2
+records64-warmed,pickle,CPython-3.15 pickle,4,1.121039,2
+records64-warmed,pickle,CPython-3.15-JIT pickle,4,1.22921,2
+records64-warmed,pickle,CinderX pickle,4,1.399823,2
+records64-warmed,pickle,GraalPy-Oracle-Native-25.6.5.1 pickle,4,5.332895,0
+records64-warmed,pickle,Jython-2.7.5 cPickle,2,10.141193,0
+records64-warmed,pickle,Jython-2.7.5 pickle,2,110.345033,0
+records64-warmed,pickle,PyPy-8.1.1 pickle,4,4.175038,0
+records64-warmed,pickle,base _pickle,4,2.086562,1
+records64-warmed,pickle,base psyco.pickle,4,1.287038,0
+records64-warmed,pickle,final _pickle,4,1.832437,2
+records64-warmed,pickle,final psyco.pickle,4,1.0,0
+records64-warmed,pickle,gate _pickle,4,2.041765,1
+records64-warmed,pickle,gate psyco.pickle,4,0.624358,1
+records64-warmed,pickle,previous pickle,4,1.35016,2
+records64-warmed,pickle,published pickle,4,1.211889,2
+records64-warmed,pickle,pure pure Python,4,50.043245,0
+records64-warmed,pickle,third cloudpickle 3.1.3,4,1.513205,2
+records64-warmed,pickle,third dill 0.4.1,4,17.15875,0
+final-results-confirm,,_pickle,28,1.414895,3
+final-results-confirm,,psyco,28,1.0,0
+outliers,,CPython 3.15,8,1.047432,2
+outliers,,Final PGO,8,1.041613,1
+outliers,,Integrated devel PGO,8,1.107346,0
+outliers,,Tested PGO,8,1.0,0
+richards-repeat,,CPython 3.15,2,1.154932,0
+richards-repeat,,Integrated devel PGO,2,0.964527,1
+richards-repeat,,Tested PGO,2,1.0,0
