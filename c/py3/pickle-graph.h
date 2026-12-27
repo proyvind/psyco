@@ -226,7 +226,7 @@ static PyObject *graph_encode(Graph *g, PyObject *x, int proto)
     if (g->collection && (g->list ? PyList_GET_SIZE(x) : PyDict_GET_SIZE(x)) != g->count)
         return NULL;
     PyObject *seen[ROWS], *k, *v;
-    uint64_t values[SLOTS];
+    uint64_t values[SLOTS], occupied[4] = {0};
     int unique = 0, n = 0;
     Py_ssize_t pos = 0;
     for (int i = 0; i < g->count; ++i) {
@@ -240,8 +240,16 @@ static PyObject *graph_encode(Graph *g, PyObject *x, int proto)
             continue;
         }
         if (!PyDict_CheckExact(d) || PyDict_GET_SIZE(d) != g->fields) return NULL;
-        for (int j = 0; j < unique; ++j)
-            if (d == seen[j]) return NULL;
+        /* A clear bit proves the row is new. A hit may just be a
+         * collision, so always resolve it by exact pointer identity.
+         * All earlier rows stay alive through the input container. */
+        unsigned bucket = ((uintptr_t)d >> 6) & 255;
+        uint64_t bit = UINT64_C(1) << (bucket & 63);
+        if (occupied[bucket >> 6] & bit) {
+            for (int j = 0; j < unique; ++j)
+                if (d == seen[j]) return NULL;
+        }
+        occupied[bucket >> 6] |= bit;
         seen[unique++] = d;
         Py_ssize_t it = 0;
         for (int j = 0; j < g->fields; ++j, ++n) {

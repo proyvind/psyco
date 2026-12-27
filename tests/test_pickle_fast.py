@@ -204,6 +204,29 @@ assert pickle.dumps is pickle._dumps
                     after = native._graph_stats()
                     self.assertEqual((after[1]-before[1], after[2]-before[2]), (8, 8))
 
+    def test_record_identity_collisions(self):
+        # Retain 257 objects to force a collision in the 256-way filter.
+        pool = [{"id": 1, "value": 2} for _ in range(257)]
+        seen = {}
+        for item in pool:
+            bucket = (id(item) >> 6) & 255
+            if bucket in seen:
+                first, last = seen[bucket], item
+                break
+            seen[bucket] = item
+        else:
+            self.fail("expected a colliding pair")
+        rows = [first] + [first.copy() for _ in range(62)] + [last]
+        for protocol in (4, 5):
+            for left, right in ((first, last), (first, first), (last, first)):
+                rows[0], rows[-1] = left, right
+                expected = _pickle.dumps(rows, protocol)
+                for _ in range(40):
+                    self.assertEqual(fast.dumps(rows, protocol), expected)
+                decoded = fast.loads(expected)
+                self.assertEqual(decoded[0] is decoded[-1], left is right)
+                self.assertIsNot(decoded[0], decoded[1])
+
     def test_graph_guards(self):
         a = {"id": 1, "price": 3.0, "ok": True}
         b = a.copy()
