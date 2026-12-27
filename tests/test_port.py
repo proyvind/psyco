@@ -21,6 +21,7 @@ if hasattr(psyco._psyco, "_set_compiler"):
     @verify
     def test_frame_proxy_metadata_without_functools():
         loaded = "functools" in sys.modules
+        weakref_loaded = "weakref" in sys.modules
         annotations_called = []
 
         def annotations(format):
@@ -41,6 +42,7 @@ if hasattr(psyco._psyco, "_set_compiler"):
 
         result = psyco.proxy(target)
         assert ("functools" in sys.modules) == loaded
+        assert ("weakref" in sys.modules) == weakref_loaded
         for name in ("__name__", "__qualname__", "__module__", "__doc__",
                      "__annotate__", "__type_params__", "extra"):
             assert getattr(result, name) is getattr(target, name)
@@ -51,6 +53,49 @@ if hasattr(psyco._psyco, "_set_compiler"):
         assert result.__dict__ is not target.__dict__
         assert psyco.unproxy(result) is target
         assert result(17) == 17
+
+    @verify
+    def test_frame_weak_keys():
+        def target(x):
+            return x + 1
+
+        from _weakref import ref
+        import gc
+        from psyco import frame
+
+        proxy = psyco.proxy(target)
+        other = psyco.proxy(target)
+        del proxy.__wrapped__
+        assert psyco.unproxy(proxy) is target
+        before = len(frame._originals)
+        proxy_ref = ref(proxy)
+        proxy.cycle = proxy
+        del proxy
+        gc.collect()
+        assert proxy_ref() is None and len(frame._originals) == before - 1
+        assert psyco.unproxy(other) is target
+
+        for invalid in (target, None, []):
+            try:
+                psyco.unproxy(invalid)
+            except psyco.error:
+                pass
+            else:
+                raise AssertionError("unexpected proxy")
+
+        before = len(frame._bound)
+        psyco.bind(target)
+        psyco.bind(target)
+        assert len(frame._bound) == before + 1
+        psyco.unbind(target)
+        assert len(frame._bound) == before
+        psyco.bind(target)
+        target_ref = ref(target)
+        del target
+        assert target_ref() is psyco.unproxy(other)
+        del other
+        gc.collect()
+        assert target_ref() is None and len(frame._bound) == before
 
     @verify
     def test_cold_three_field_predicates():

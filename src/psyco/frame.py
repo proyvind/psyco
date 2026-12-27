@@ -1,14 +1,24 @@
 """Psyco specializing compiler for CPython 3.15 on Linux."""
 
 import types
-import weakref
+from _weakref import ref
 
 from . import _check_depth, _psyco
 from ._frame_mode import error, full, profile, stop
 from ._support import copy_function, functions
 
-_originals = weakref.WeakKeyDictionary()
-_bound = weakref.WeakKeyDictionary()
+# Both tables only have function keys and are never iterated. Use bare
+# weak references to avoid importing weakref and its ABCs on first use.
+_originals = {}
+_bound = {}
+
+
+def _discard_original(key, table=_originals):
+    table.pop(key, None)
+
+
+def _discard_binding(key, table=_bound):
+    table.pop(key, None)
 
 
 def bind(obj, rec=None):
@@ -16,7 +26,7 @@ def bind(obj, rec=None):
     _check_depth(rec)
     for fn in functions(obj):
         original = fn.__code__
-        pair = _bound.get(fn)
+        pair = _bound.get(ref(fn))
         if pair and original is pair[1]:
             continue
         if pair:
@@ -24,13 +34,13 @@ def bind(obj, rec=None):
         selected = original.replace()
         _psyco._select(selected, 1, original)
         fn.__code__ = selected
-        _bound[fn] = original, selected
+        _bound[ref(fn, _discard_binding)] = original, selected
 
 
 def unbind(obj):
     """Remove an explicit binding while preserving later code replacements."""
     for fn in functions(obj):
-        pair = _bound.pop(fn, None)
+        pair = _bound.pop(ref(fn), None)
         if pair is not None:
             original, selected = pair
             _psyco._select(selected, 0)
@@ -57,16 +67,18 @@ def proxy(fn, rec=None):
     p.__dict__.update(fn.__dict__)
     p.__wrapped__ = fn
     _psyco._select(p.__code__, 1, original)
-    _originals[p] = fn
+    _originals[ref(p, _discard_original)] = fn
     return p
 
 
 def unproxy(fn):
     if isinstance(fn, types.MethodType):
         return types.MethodType(unproxy(fn.__func__), fn.__self__)
-    if fn not in _originals:
-        raise error("function is not a Psyco proxy")
-    return _originals[fn]
+    if type(fn) is types.FunctionType:
+        original = _originals.get(ref(fn))
+        if original is not None:
+            return original
+    raise error("function is not a Psyco proxy")
 
 
 def cannotcompile(obj):
@@ -76,6 +88,6 @@ def cannotcompile(obj):
         for fn in functions(obj):
             code = fn.__code__
             _psyco._select(code, -1)
-            pair = _bound.get(fn)
+            pair = _bound.get(ref(fn))
             if pair and code is pair[1]:
                 _psyco._select(pair[0], -1)
