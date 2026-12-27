@@ -1,0 +1,170 @@
+{
+ "ended": "2026-12-27T11:14:23+01:00",
+ "cpu": 5,
+ "records": [
+  {
+   "engine": "CPython 3.15",
+   "engine_class": "interpreter",
+   "workload": "richards",
+   "successful": 25,
+   "failed": 0,
+   "median_ns": 34744616.00126233,
+   "min_ns": 33039064.99968434,
+   "max_ns": 40304123.00016905,
+   "mad_ns": 923914.9985660333,
+   "first_median_ms": 34.730582001429866,
+   "speedup_vs_reference": 1.0,
+   "speedup_vs_candidate": 0.5180210654512756,
+   "speedup_vs_previous": 0.5138174789226958,
+   "rank_within_class": 4,
+   "correctness": "matched_reference_result"
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "engine_class": "interpreter",
+   "workload": "richards",
+   "successful": 25,
+   "failed": 0,
+   "median_ns": 17852390.999905765,
+   "min_ns": 16806555.000584923,
+   "max_ns": 26248349.000525195,
+   "mad_ns": 633978.9997582557,
+   "first_median_ms": 30.193841999789583,
+   "speedup_vs_reference": 1.9462163920477504,
+   "speedup_vs_candidate": 1.008181089007313,
+   "speedup_vs_previous": 1.0,
+   "rank_within_class": 1,
+   "correctness": "matched_reference_result"
+  },
+  {
+   "engine": "Same-binary overlay",
+   "engine_class": "interpreter",
+   "workload": "richards",
+   "successful": 25,
+   "failed": 0,
+   "median_ns": 18032853.999102373,
+   "min_ns": 17151322.99977995,
+   "max_ns": 33822852.00132173,
+   "mad_ns": 377515.9984797938,
+   "first_median_ms": 30.337547999806702,
+   "speedup_vs_reference": 1.9267397164637292,
+   "speedup_vs_candidate": 0.9980917607698296,
+   "speedup_vs_previous": 0.989992543653623,
+   "rank_within_class": 3,
+   "correctness": "matched_reference_result"
+  },
+  {
+   "engine": "Tested PGO",
+   "engine_class": "interpreter",
+   "workload": "richards",
+   "successful": 25,
+   "failed": 0,
+   "median_ns": 17998442.99966935,
+   "min_ns": 16701053.000360843,
+   "max_ns": 33040295.00031902,
+   "mad_ns": 631734.9998425925,
+   "first_median_ms": 29.341317998841987,
+   "speedup_vs_reference": 1.9304234261763988,
+   "speedup_vs_candidate": 1.0,
+   "speedup_vs_previous": 0.99188529809127,
+   "rank_within_class": 2,
+   "correctness": "matched_reference_result"
+  }
+ ],
+ "overview": {
+  "reference": "CPython 3.15",
+  "candidate": "Tested PGO",
+  "previous": "Integrated devel PGO",
+  "all_interpreter_common_workloads": [
+   "richards"
+  ],
+  "engines": {
+   "CPython 3.15": {
+    "engine_class": "interpreter",
+    "measured_workloads": 1,
+    "shared_workloads": 1,
+    "pairwise_geomean_speedup_vs_reference": 1.0,
+    "common_geomean_speedup_vs_reference": 1.0,
+    "failed_processes": 0,
+    "process_rss_kib_median": 12532,
+    "process_startup_seconds_median": 0.016044181000324897,
+    "process_user_cpu_seconds_median": 0.37619899999999973,
+    "process_system_cpu_seconds_median": 0.00805699999999998
+   },
+   "Integrated devel PGO": {
+    "engine_class": "interpreter",
+    "measured_workloads": 1,
+    "shared_workloads": 1,
+    "pairwise_geomean_speedup_vs_reference": 1.9462163920477504,
+    "common_geomean_speedup_vs_reference": 1.9462163920477504,
+    "failed_processes": 0,
+    "process_rss_kib_median": 13508,
+    "process_startup_seconds_median": 0.015227670999593101,
+    "process_user_cpu_seconds_median": 0.29409600000000324,
+    "process_system_cpu_seconds_median": 0.007556000000000007
+   },
+   "Same-binary overlay": {
+    "engine_class": "interpreter",
+    "measured_workloads": 1,
+    "shared_workloads": 1,
+    "pairwise_geomean_speedup_vs_reference": 1.9267397164637292,
+    "common_geomean_speedup_vs_reference": 1.9267397164637292,
+    "failed_processes": 0,
+    "process_rss_kib_median": 13564,
+    "process_startup_seconds_median": 0.015685416999986046,
+    "process_user_cpu_seconds_median": 0.29044700000000034,
+    "process_system_cpu_seconds_median": 0.004546999999999968
+   },
+   "Tested PGO": {
+    "engine_class": "interpreter",
+    "measured_workloads": 1,
+    "shared_workloads": 1,
+    "pairwise_geomean_speedup_vs_reference": 1.9304234261763988,
+    "common_geomean_speedup_vs_reference": 1.9304234261763988,
+    "failed_processes": 0,
+    "process_rss_kib_median": 13504,
+    "process_startup_seconds_median": 0.015555455998764955,
+    "process_user_cpu_seconds_median": 0.2888459999999995,
+    "process_system_cpu_seconds_median": 0.008011000000000101
+   }
+  }
+ },
+ "paired": {
+  "CPython 3.15": {
+   "richards": {
+    "ratio": 0.5162500426416097,
+    "wins": 0,
+    "n": 25,
+    "median_ns": 34744616.00126233,
+    "mad_ns": 923914.9985660315
+   }
+  },
+  "Integrated devel PGO": {
+   "richards": {
+    "ratio": 1.0,
+    "wins": 0,
+    "n": 25,
+    "median_ns": 17852390.999905765,
+    "mad_ns": 633978.9997582547
+   }
+  },
+  "Same-binary overlay": {
+   "richards": {
+    "ratio": 0.9685610461124977,
+    "wins": 9,
+    "n": 25,
+    "median_ns": 18032853.999102373,
+    "mad_ns": 377515.9984797947
+   }
+  },
+  "Tested PGO": {
+   "richards": {
+    "ratio": 0.9976696023060188,
+    "wins": 12,
+    "n": 25,
+    "median_ns": 17998442.99966935,
+    "mad_ns": 631734.9998425916
+   }
+  }
+ }
+}
