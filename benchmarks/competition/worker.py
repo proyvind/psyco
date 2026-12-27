@@ -55,6 +55,11 @@ if os.environ.get("PSYCO_BENCHMARK_REMAINDER") == "1":
         ('remainder-loop', kernels.remainder_loop, (1000, -7), 80),
         ('remainder-mixed-varying', kernels.remainder_mixed, (-7,), 4096),
     ])
+if os.environ.get("PSYCO_BENCHMARK_NEGATIVE_DIVISOR") == "1":
+    WORKLOADS.extend([
+        ('negative-divisor-loop', kernels.negative_divisor_loop, (1000, -7), 80),
+        ('negative-divisor-mixed-varying', kernels.negative_divisor_mixed, (-7,), 4096),
+    ])
 if os.environ.get("PSYCO_BENCHMARK_SQUARE") == "1":
     octets = bytearray(range(256)) * 32
     if sys.version_info[0] >= 3:
@@ -96,7 +101,7 @@ for name, original, args, repeats in WORKLOADS:
         continue
     target = original
     if MODE == 'numba':
-        if name not in ('average-1000', 'float-literals', 'float-locals', 'float-locals-varying', 'float-copy-varying', 'float-overwrite-varying', 'small-ratio', 'bitmix', 'float-loop', 'keyword-dispatch-varying', 'remainder-loop', 'remainder-mixed-varying', 'square-int-varying', 'square-mixed-varying', 'square-bytes'):
+        if name not in ('average-1000', 'float-literals', 'float-locals', 'float-locals-varying', 'float-copy-varying', 'float-overwrite-varying', 'small-ratio', 'bitmix', 'float-loop', 'keyword-dispatch-varying', 'remainder-loop', 'remainder-mixed-varying', 'negative-divisor-loop', 'negative-divisor-mixed-varying', 'square-int-varying', 'square-mixed-varying', 'square-bytes'):
             continue
         target = numba.njit(original)
     if MODE == 'psyco':
@@ -113,8 +118,8 @@ for name, original, args, repeats in WORKLOADS:
         result = target(*args)
     first = CLOCK() - before
     varying_float = name in ('float-locals-varying', 'float-copy-varying', 'float-overwrite-varying')
-    varying = varying_float or name in ('remainder-mixed-varying', 'square-int-varying', 'square-mixed-varying')
-    varying_loop = name == 'remainder-loop'
+    varying = varying_float or name in ('remainder-mixed-varying', 'negative-divisor-mixed-varying', 'square-int-varying', 'square-mixed-varying')
+    varying_loop = name in ('remainder-loop', 'negative-divisor-loop')
     initial = 0 if name == 'square-int-varying' else 0.0
     if varying or varying_loop:
         # Keep the call shape identical but prevent a constant-argument JIT

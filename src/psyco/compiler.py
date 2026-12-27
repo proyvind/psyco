@@ -322,6 +322,7 @@ def _lower(code, match_reduction):
                 ops.append(("load", arg & 15))
         elif op in (
             "LOAD_SMALL_INT",
+            "LOAD_COMMON_CONSTANT",
             "LOAD_CONST",
             "LOAD_CONST_IMMORTAL",
             "RETURN_CONST",
@@ -375,17 +376,27 @@ def _lower(code, match_reduction):
                     return None
                 slot = ops[-1][1]
                 divisor = constants[slot]
-                if type(divisor) is not int or divisor <= 0 or divisor & (divisor - 1):
+                if type(divisor) is not int or not divisor:
                     return None
-                # For integers, arithmetic shift rounds toward minus infinity.
-                # The low bits then give the nonnegative remainder, even for
-                # negative dividends. Float and subclass operands still fall back.
+                magnitude = abs(divisor)
+                if magnitude & (magnitude - 1):
+                    return None
+                # Reflect the dividend for a negative divisor. Checked negation
+                # falls back to Python if the dividend is the smallest int64.
+                if divisor < 0:
+                    ops.insert(len(ops) - 1, ("neg", 0))
+                # Arithmetic shift rounds down. The remainder has the sign of
+                # the divisor, so reflect the masked result for a negative one.
                 if binary == "floordiv":
-                    constants[slot] = divisor.bit_length() - 1
+                    constants[slot] = magnitude.bit_length() - 1
                     binary = "rshift"
                 else:
-                    constants[slot] = divisor - 1
+                    constants[slot] = magnitude - 1
                     binary = "bitand"
+                    if divisor < 0:
+                        ops.extend((("bitand", 0), ("neg", 0)))
+                        allow_float = False
+                        continue
                 allow_float = False
             if binary == "bitand" and len(ops) - block_start >= 3:
                 # Fuse only within one basic block and only repeated loads

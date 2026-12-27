@@ -114,3 +114,10 @@ the bytecode uses a stack swap or an explicit discard.
 The varying-input workload `keyword-dispatch-varying` passes twelve explicit
 keywords. Its integer checksum is verified against a positional-call oracle.
 The first observed call includes both argument binding and any lazy setup.
+
+Set `PSYCO_BENCHMARK_NEGATIVE_DIVISOR=1` to add `negative-divisor-loop`
+and `negative-divisor-mixed-varying`. Both use the same signed integer
+floor-division and remainder semantics with Python 2.7 and Python 3. The
+second case converts the integer result to a float using true division.
+Each loop sample starts with a different seed, and each mixed-call batch
+uses 4,096 varying signed inputs with a checked checksum.

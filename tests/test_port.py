@@ -241,6 +241,63 @@ def test_constant_power_of_two_remainder():
 
 
 @verify
+def test_negative_power_of_two_division():
+    import math
+    import struct
+    from psyco.compiler import lower
+
+    def quotient(x):
+        return x // -8
+
+    def remainder(x):
+        return x % -8
+
+    def mixed(x):
+        return (x // -8 + x % -8 + 0.25) / 3
+
+    def branched(x, count):
+        while count > 0:
+            x = (x // -8) if count & 1 else (x % -8)
+            count -= 1
+        return x
+
+    for fn, op in ((quotient, "rshift"), (remainder, "bitand")):
+        integer, floating = lower(fn.__code__)
+        assert (op, 0) in integer[0] and floating is None
+    assert lower(mixed.__code__)[0][2] == "mixed"
+    for fn in (lambda x: x // -3, lambda x: x % -8.0, lambda x: (x + 0.25) % -8):
+        assert lower(fn.__code__) is None
+
+    class CustomInt(int):
+        def __floordiv__(self, divisor):
+            return 70 + divisor
+
+        def __mod__(self, divisor):
+            return 90 + divisor
+
+    def outcome(fn, x):
+        value = fn(x)
+        return type(value), struct.pack("d", value) if type(value) is float else value
+
+    values = (-(1 << 63), -(1 << 63) + 1, (1 << 63) - 1, -(1 << 90), 1 << 90,
+              -9, -8, -7, -1, 0, 1, 7, 8, 9, False, True, -0.0, 0.0,
+              9.5, -9.5, math.inf, -math.inf, math.nan, CustomInt(4))
+    for fn in (quotient, remainder, mixed, lambda x: x // -1, lambda x: x % -1,
+               lambda x: x // -9223372036854775808, lambda x: x % -9223372036854775808):
+        fast = psyco.proxy(fn)
+        for x in values:
+            assert outcome(fast, x) == outcome(fn, x)
+        before = psyco._psyco.native_stats()[1]
+        assert fast(-9) == fn(-9)
+        assert psyco._psyco.native_stats()[1] > before
+
+    fast = psyco.proxy(branched)
+    before = psyco._psyco.native_stats()[1]
+    assert fast(215, 7) == branched(215, 7)
+    assert psyco._psyco.native_stats()[1] > before
+
+
+@verify
 def test_checked_integer_square():
     import math
     import struct

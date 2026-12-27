@@ -50,6 +50,18 @@ def remainder_mixed(x):
     return (x % 8 + 0.25) / 3
 
 
+def negative_divisor_loop(n, state):
+    while n > 0:
+        value = state * 3 - n
+        state = value // -8 + value % -256
+        n -= 1
+    return state
+
+
+def negative_divisor_mixed(x):
+    return (x // -8 + x % -256 + 0.25) / 3
+
+
 def square_int(x):
     return x ** 2
 
