@@ -135,6 +135,24 @@ _BINARY_PLANS = {
 }
 
 
+# Keep both operations separate. In particular, do not contract the product
+# and sum or convert an integer intermediate before true division.
+_COMPOUND_PLANS = {
+    (lambda a, b, c: a * b + c).__code__.co_code: (("mul", "add"), ("fmul", "fadd")),
+    (lambda a, b, c: a * b - c).__code__.co_code: (("mul", "sub"), ("fmul", "fsub")),
+    (lambda a, b, c: (a + b) / c).__code__.co_code: (None, ("fadd", "fdiv")),
+    (lambda a, b, c: (a - b) / c).__code__.co_code: (None, ("fsub", "fdiv")),
+    (lambda a, b, c: a * b / c).__code__.co_code: (None, ("fmul", "fdiv")),
+}
+
+
+def _compound_plan(ops):
+    if ops is None:
+        return None
+    first, second = ops
+    return [("load", 0), ("load", 1), (first, 0), ("load", 2), (second, 0), ("ret", 0)], ()
+
+
 def _binary_plan(op):
     if op is None:
         return None
@@ -145,13 +163,19 @@ def lower_frame(code):
     names = code.co_names
     body = code.co_code
     if not names:
-        if (code.co_argcount == 2 and code.co_nlocals == 2 and code.co_stacksize == 2
+        if (code.co_argcount in (2, 3) and code.co_nlocals == code.co_argcount
+                and code.co_stacksize == 2
                 and not code.co_kwonlyargcount and not code.co_cellvars and not code.co_freevars
                 and code.co_flags & 1 and not code.co_flags & _UNSUPPORTED_CODE_FLAGS
                 and not code.co_exceptiontable):
-            pair = _BINARY_PLANS.get(body)
-            if pair is not None:
-                return _binary_plan(pair[0]), _binary_plan(pair[1])
+            if code.co_argcount == 2:
+                pair = _BINARY_PLANS.get(body)
+                if pair is not None:
+                    return _binary_plan(pair[0]), _binary_plan(pair[1])
+            else:
+                pair = _COMPOUND_PLANS.get(body)
+                if pair is not None:
+                    return _compound_plan(pair[0]), _compound_plan(pair[1])
         opcodes = body[::2]
         if len(opcodes.translate(None, _IMPOSSIBLE_NUMERIC)) < len(opcodes):
             return None

@@ -38,6 +38,21 @@ if hasattr(psyco._psyco, "_set_compiler"):
             assert len(lower_frame(fn.__code__)[1][0]) == 4
         assert ("dis" in sys.modules) == loaded
 
+    def compound_cases():
+        return (lambda a, b, c: a * b + c, lambda a, b, c: a * b - c,
+                lambda a, b, c: (a + b) / c, lambda a, b, c: (a - b) / c,
+                lambda a, b, c: a * b / c)
+
+    @verify
+    def test_cold_compound_plans():
+        loaded = "dis" in sys.modules
+        from psyco.fields import lower_frame
+        for fn in compound_cases():
+            _, floating = lower_frame(fn.__code__)
+            floating[0].clear()
+            assert len(lower_frame(fn.__code__)[1][0]) == 6
+        assert ("dis" in sys.modules) == loaded
+
     @verify
     def test_frame_proxy_metadata_without_functools():
         loaded = "functools" in sys.modules
@@ -185,6 +200,26 @@ if hasattr(psyco._psyco, "_set_compiler"):
                 pass
             else:
                 raise AssertionError("accepted an unproxied method")
+
+    @verify
+    def test_compound_lowering():
+        from psyco.compiler import lower
+        from psyco.fields import lower_frame
+        for fn in compound_cases() + (
+            lambda a, b, c: a + b * c, lambda a, b, c: a * c - b,
+            lambda a, b, c: a * b + a, lambda a, b, *, c: a * b + c,
+            lambda a, b, c, *rest: a * b + c, lambda a, b, c: a * b // c,
+        ):
+            assert lower_frame(fn.__code__) == lower(fn.__code__)
+            proxy = psyco.proxy(fn)
+            if fn.__code__.co_kwonlyargcount:
+                assert proxy(3, 4, c=2) == fn(3, 4, c=2)
+                continue
+            for args in ((2**53 + 1, -2**53, 2.0), (1.5, -3.25, 7),
+                         (2**27 + 1.0, 2**27 - 1.0, -2.0**54)):
+                expected = fn(*args)
+                result = proxy(*args)
+                assert type(result) is type(expected) and result == expected
 
     @verify
     def test_binary_plan_guards():
