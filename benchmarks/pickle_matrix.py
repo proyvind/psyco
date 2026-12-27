@@ -29,6 +29,10 @@ if mode == 'cinder':
     assert cinderx.is_initialized() and cinderx.jit.is_enabled()
     cinderx.jit.auto()
 
+# Longer mode for tiered runtimes. Keep the short screen as the default.
+warmed = '--warmed' in sys.argv[2:]
+
+
 def picklers(proto):
     if mode == 'psyco':
         import _pickle
@@ -99,11 +103,14 @@ def run(protocol, workload, obj):
                 return (clock()-t)/count
             first=batch(8)
             count=max(4,min(5000,int(0.003/max(first,1e-9))))
-            for _ in range(4):
+            if warmed:
+                count = 16 if name == 'pickle' and sys.version_info[0] == 2 else 128
+            row['warmup_batches'] = 24 if warmed else 4
+            for _ in range(row['warmup_batches']):
                 batch(count)
             row[key+'_loops']=count
             bench.append((row,key,batch,count))
-    for i in range(15 if mode == 'psyco' else 7):
+    for i in range(21 if warmed else (15 if mode == 'psyco' else 7)):
         for row,key,batch,count in (bench if i%2==0 else reversed(bench)):
             row[key].append(batch(count))
     for row,_,_,_ in bench[::2]:
@@ -114,7 +121,7 @@ def run(protocol, workload, obj):
 
 for proto in ([None] if mode in ('formats','array') else
               [2] if pickle.HIGHEST_PROTOCOL < 5 else [5,2]):
-    for label, value in cases:
+    for label, value in (cases[:1] if warmed else cases):
         if mode == 'array' and label=='records':
             continue
         run(proto,label,value)

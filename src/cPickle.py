@@ -3,5 +3,5 @@ import sys
 import pickle
 from psyco import pickle as _accelerator
 
-_accelerator.install()
+# The first import installs the routes. Respect a later uninstall().
 sys.modules[__name__] = pickle
