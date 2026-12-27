@@ -220,7 +220,12 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
     ++cache->compiled;
 }
 
-static PyObject *graph_encode(Graph *g, PyObject *x, int proto)
+/* Specialize the two loops once per call, outside the row walk. */
+#if defined(__GNUC__) && defined(__OPTIMIZE__)
+__attribute__((always_inline))
+#endif
+static inline PyObject *graph_encode_rows(Graph *g, PyObject *x,
+                                          int proto, int distinct)
 {
     if (!g || proto != g->protocol) return NULL;
     if (g->collection && (g->list ? PyList_GET_SIZE(x) : PyDict_GET_SIZE(x)) != g->count)
@@ -235,21 +240,24 @@ static PyObject *graph_encode(Graph *g, PyObject *x, int proto)
         else if (g->collection) {
             if (!PyDict_Next(x, &pos, &k, &d) || k != g->outer[i] || d == x) return NULL;
         }
-        if (g->row[i] < unique) {
+        if (!distinct && g->row[i] < unique) {
             if (d != seen[g->row[i]]) return NULL;
             continue;
         }
         if (!PyDict_CheckExact(d) || PyDict_GET_SIZE(d) != g->fields) return NULL;
-        /* A clear bit proves the row is new. A hit may just be a
-         * collision, so always resolve it by exact pointer identity.
-         * All earlier rows stay alive through the input container. */
-        unsigned bucket = ((uintptr_t)d >> 6) & 255;
-        uint64_t bit = UINT64_C(1) << (bucket & 63);
-        if (occupied[bucket >> 6] & bit) {
+        int scan = 1;
+        if (distinct) {
+            /* A clear bit proves this row is new. Resolve collisions
+             * by identity while all rows are live in the container. */
+            unsigned bucket = ((uintptr_t)d >> 6) & 255;
+            uint64_t bit = UINT64_C(1) << (bucket & 63);
+            scan = (occupied[bucket >> 6] & bit) != 0;
+            occupied[bucket >> 6] |= bit;
+        }
+        if (scan) {
             for (int j = 0; j < unique; ++j)
                 if (d == seen[j]) return NULL;
         }
-        occupied[bucket >> 6] |= bit;
         seen[unique++] = d;
         Py_ssize_t it = 0;
         for (int j = 0; j < g->fields; ++j, ++n) {
@@ -273,6 +281,15 @@ static PyObject *graph_encode(Graph *g, PyObject *x, int proto)
     PyObject *out = PyBytes_FromStringAndSize((const char *)g->bytes, g->size);
     if (out) g->write(values, PyBytes_AS_STRING(out));
     return out;
+}
+
+static PyObject *graph_encode(Graph *g, PyObject *x, int proto)
+{
+    /* Short and shared plans benefit from the direct identity loop.
+     * A plan with no aliases must still reject aliases in new input. */
+    if (g && g->count >= 16 && g->unique == g->count)
+        return graph_encode_rows(g, x, proto, 1);
+    return graph_encode_rows(g, x, proto, 0);
 }
 
 /* Validate every fixed byte, including the memo indices, before allocating.
