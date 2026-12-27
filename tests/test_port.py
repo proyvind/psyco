@@ -98,6 +98,44 @@ if hasattr(psyco._psyco, "_set_compiler"):
         assert target_ref() is None and len(frame._bound) == before
 
     @verify
+    def test_frame_bound_proxy_creation():
+        import gc
+        from _weakref import ref
+        from types import MethodType
+
+        class Receiver:
+            def ratio(self, n=7, *, scale=2.0):
+                return self, n / scale
+
+        Receiver.ratio.marker = object()
+        receiver = Receiver()
+        alive = ref(receiver)
+        bound = psyco.proxy(receiver.ratio)
+        assert bound.__self__ is receiver
+        assert bound.__func__.__wrapped__ is Receiver.ratio
+        assert bound.__func__.marker is Receiver.ratio.marker
+        assert bound.__func__.__dict__ is not Receiver.ratio.__dict__
+        assert bound() == (receiver, 3.5)
+        assert bound(-7, scale=4) == (receiver, -1.75)
+        del receiver
+        gc.collect()
+        assert alive() is bound.__self__
+        del bound
+        gc.collect()
+        assert alive() is None
+
+        nested = MethodType(MethodType(Receiver.ratio, False), 9)
+        assert psyco.proxy(nested)(scale=2.0) == (False, 4.5)
+        assert psyco.proxy(nested, 0)() == (False, 4.5)
+        for depth, expected in ((None, TypeError), (1, NotImplementedError)):
+            try:
+                psyco.proxy(MethodType(len, False), depth)
+            except expected:
+                pass
+            else:
+                raise AssertionError("accepted invalid method or depth")
+
+    @verify
     def test_frame_unproxy_receivers():
         from types import MethodType
 
