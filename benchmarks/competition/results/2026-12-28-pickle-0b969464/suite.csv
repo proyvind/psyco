@@ -1,0 +1,7 @@
+stage,comparator,workloads,faster,geomean
+ready,base,97,39,0.97667
+ready,CPython,97,26,0.90309
+clean,base,97,47,0.96436
+clean,CPython,97,37,0.91551
+integrated,base,9,4,0.88476
+integrated,CPython,9,5,1.37199
