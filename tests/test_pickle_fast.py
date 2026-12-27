@@ -10,6 +10,24 @@ import psyco.pickle as fast
 
 
 class PickleTests(unittest.TestCase):
+    def test_list_integer_widths(self):
+        # Exercise the main loop and both rejection probes. Noncompact
+        # values can still fit BININT, and larger ints require fallback.
+        edge = 1 << sys.int_info.bits_per_digit
+        values = (0, -1, 255, 256, 65535, 65536, edge - 1, edge,
+                  1 - edge, -edge, 2**31 - 1, 2**31, -2**31,
+                  -2**31 - 1, 2**100, -2**100, True)
+        for proto in (4, 5):
+            for value in values:
+                for index in (0, 16, 31):
+                    with self.subTest(proto=proto, value=value, index=index):
+                        row = [0] * 32
+                        row[index] = value
+                        obj = [row, [value, 1]]
+                        wire = _pickle.dumps(obj, proto)
+                        self.assertEqual(fast.dumps(obj, proto), wire)
+                        self.assertEqual(fast.loads(wire), obj)
+
     def test_list_writer_stop_boundary(self):
         # Header + three lists + 1633 BININTs + STOP take 8189 bytes.
         # Vary the first payload to place STOP on either side of the limit.

@@ -24,6 +24,33 @@ typedef struct {
     size_t pos;
 } Writer;
 
+static inline int list_int32(PyObject *v, uint32_t *out)
+{
+    int overflow = 0;
+    long value = PyLong_AsLongAndOverflow(v, &overflow);
+    if (overflow || value < INT32_MIN || value > INT32_MAX) return 0;
+    *out = (uint32_t)value;
+    return 1;
+}
+
+/* Caller reserves five bytes for the longest encoding. */
+static inline unsigned char *put_int32(unsigned char *p, uint32_t u)
+{
+    if (u <= 255) {
+        *p++ = 'K';
+        *p++ = (unsigned char)u;
+    } else if (u <= 65535) {
+        *p++ = 'M';
+        *p++ = (unsigned char)u;
+        *p++ = (unsigned char)(u >> 8);
+    } else {
+        *p++ = 'J';
+        for (int j = 0; j < 4; ++j)
+            *p++ = (unsigned char)(u >> (8*j));
+    }
+    return p;
+}
+
 static int put_list(Writer *w, PyObject *x, unsigned depth) {
     if (depth > 16 || !PyList_CheckExact(x)) return 0;
     Py_ssize_t n = PyList_GET_SIZE(x);
@@ -37,9 +64,8 @@ static int put_list(Writer *w, PyObject *x, unsigned depth) {
                 if (!PyList_CheckExact(v)) return 0;
                 continue;
             }
-            int overflow = 0;
-            long value = PyLong_AsLongAndOverflow(v, &overflow);
-            if (overflow || value < INT32_MIN || value > INT32_MAX) return 0;
+            uint32_t u;
+            if (!list_int32(v, &u)) return 0;
         }
     }
     size_t index = ((uintptr_t)x >> 6) & 255;
@@ -50,26 +76,32 @@ static int put_list(Writer *w, PyObject *x, unsigned depth) {
     w->bytes[w->pos++] = ']';
     w->bytes[w->pos++] = 0x94;
     w->bytes[w->pos++] = '(';
-    for (Py_ssize_t i = 0; i < n; ++i) {
+    Py_ssize_t i = 0;
+#if PY_VERSION_HEX >= 0x030c0000
+    /* Reserve the worst case plus APPENDS for the integer prefix.
+     * Compact digits fit signed BININT. Keep checked conversion for
+     * wider values, including those interleaved with compact ints. */
+    if (5 * (size_t)n + 1 <= sizeof(w->bytes) - w->pos) {
+        unsigned char *p = w->bytes + w->pos;
+        for (; i < n; ++i) {
+            PyObject *v = PyList_GET_ITEM(x, i);
+            if (!PyLong_CheckExact(v)) break;
+            uint32_t u;
+            if (PyUnstable_Long_IsCompact((PyLongObject *)v)) {
+                u = (uint32_t)PyUnstable_Long_CompactValue((PyLongObject *)v);
+            } else if (!list_int32(v, &u)) return 0;
+            p = put_int32(p, u);
+        }
+        w->pos = (size_t)(p - w->bytes);
+    }
+#endif
+    for (; i < n; ++i) {
         PyObject *v = PyList_GET_ITEM(x, i);
         if (PyLong_CheckExact(v)) {
             if (w->pos + 5 > sizeof(w->bytes)) return 0;
-            int overflow = 0;
-            long value = PyLong_AsLongAndOverflow(v, &overflow);
-            if (overflow || value < INT32_MIN || value > INT32_MAX) return 0;
-            uint32_t u = (uint32_t)value;
-            if (u <= 255) {
-                w->bytes[w->pos++] = 'K';
-                w->bytes[w->pos++] = (unsigned char)u;
-            } else if (u <= 65535) {
-                w->bytes[w->pos++] = 'M';
-                w->bytes[w->pos++] = (unsigned char)u;
-                w->bytes[w->pos++] = (unsigned char)(u >> 8);
-            } else {
-                w->bytes[w->pos++] = 'J';
-                for (int j = 0; j < 4; ++j)
-                    w->bytes[w->pos++] = (unsigned char)(u >> (8*j));
-            }
+            uint32_t u;
+            if (!list_int32(v, &u)) return 0;
+            w->pos = (size_t)(put_int32(w->bytes + w->pos, u) - w->bytes);
         } else if (!put_list(w, v, depth + 1)) return 0;
     }
     if (w->pos >= sizeof(w->bytes)) return 0;
