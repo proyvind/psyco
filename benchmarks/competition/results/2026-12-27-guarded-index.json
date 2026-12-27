@@ -1,0 +1,613 @@
+{
+  "measured_at": "2026-12-27T08:09:58+01:00",
+  "revisions": {
+    "candidate": "fc423ee25d59b5d1e2e83cc45c62ded7b87c5d43",
+    "integrated_devel": "a678a356f3c859b4a77538da4e48ae43d5db77d3",
+    "prior_integrated": "aac38f5d26c2f7407884fe4d217c05cc3b913c0e",
+    "published": "1.7.0a7"
+  },
+  "pr": 35,
+  "platform": "Linux 6.18.64 x86_64",
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "affinity": [
+    5
+  ],
+  "jit_flags": "PYTHON_JIT per engine, default GC, PYTHONHASHSEED=1",
+  "interleave": "seeded shuffle in each round; matched CPU and input",
+  "source": {
+    "pyperformance": "1.14.0",
+    "hash_sha256": "19c4fce07178a56ca75c991f3bdd40d3c55f000608c52f909cbd0d8e60ca4d63"
+  },
+  "runtime_versions": {
+    "PyPy 8.1.1": "3.12.15 (332f95ac5277, Dec 03 2026, 09:59:46)\n[PyPy 8.1.1 with GCC 14.2.1 20250110 (Red Hat 14.2.1-11)]",
+    "GraalPy Oracle Native 25.6.5.1": "3.13.14 (Thu Nov 19 17:52:44 UTC 2026)\n[Graal, Oracle GraalVM, Java 25.0.5.1 (amd64)]",
+    "Integrated devel PGO": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+    "Psyco3 prior integrated 3.15": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+    "Jython 2.7.5": "2.7.5 (tags/v2.7.5:bdf480dca, Nov 30 2026, 10:36:59)\n[OpenJDK 64-Bit Server VM (Debian)]",
+    "Candidate PGO": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+    "CPython 3.15": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+    "Numba": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "Psyco3 PyPI 3.15": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+    "CinderX": "3.14.11 (main, Dec 11 2026, 14:43:08) [Clang 23.1.3 ]",
+    "CPython 3.15 JIT": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+    "Nuitka": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "Cython": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "CPython 3.14": "3.14.11 (main, Dec 11 2026, 14:43:08) [Clang 23.1.3 ]",
+    "Same-binary overlay": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+  },
+  "jdk": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+  "compiled_artifacts": {
+    "source_compilation": "reused the existing workspace artifacts",
+    "dependencies": {
+      "Cython": "3.3.2",
+      "Nuitka": "4.4.4",
+      "llvmlite": "0.50.0",
+      "numba": "0.68.1",
+      "numpy": "2.5.5"
+    },
+    "cython_compilation_seconds": 8.043863296508789,
+    "nuitka_compilation_seconds": null
+  },
+  "engine_configs": {
+    "cold": {
+      "CPython 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.15 JIT": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 1
+      },
+      "Psyco3 PyPI 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/deps/published",
+        "jit": 0
+      },
+      "Candidate PGO": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-guarded-index-315-pgo",
+        "jit": 0
+      },
+      "Integrated devel PGO": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-p1-merged-315-pgo",
+        "jit": 0
+      },
+      "Same-binary overlay": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-guarded-index-overlay",
+        "jit": 0
+      }
+    },
+    "warm": {
+      "Candidate PGO": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-guarded-index-315-pgo",
+        "jit": 0
+      },
+      "Integrated devel PGO": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-p1-merged-315-pgo",
+        "jit": 0
+      },
+      "Same-binary overlay": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-guarded-index-overlay",
+        "jit": 0
+      },
+      "CPython 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.15 JIT": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 1
+      },
+      "Psyco3 PyPI 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/deps/published",
+        "jit": 0
+      }
+    },
+    "broad": {
+      "CPython 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CPython 3.15 JIT": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 1
+      },
+      "CPython 3.14": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.14.11-linux-x86_64-gnu/bin/python3.14"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Psyco3 prior integrated 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-integrated-pr-315",
+        "jit": 0
+      },
+      "Psyco3 PyPI 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/deps/published",
+        "jit": 0
+      },
+      "PyPy 8.1.1": {
+        "command": [
+          "$BENCH_ROOT/runtimes/pypy-3.12.15-linux-x86_64-gnu/bin/pypy3"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "CinderX": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.14.11-linux-x86_64-gnu/bin/python3.14"
+        ],
+        "mode": "cinderx",
+        "pythonpath": "$BENCH_ROOT/deps/cinder",
+        "jit": 0
+      },
+      "Jython 2.7.5": {
+        "command": [
+          "/usr/bin/java",
+          "-XX:ActiveProcessorCount=1",
+          "-Xmx1g",
+          "-Dpython.cachedir.skip=true",
+          "-jar",
+          "$BENCH_ROOT/runtime-dist/jython.jar"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "GraalPy Oracle Native 25.6.5.1": {
+        "command": [
+          "$BENCH_ROOT/runtimes/graalpy-3.13.0-linux-x86_64-gnu/bin/graalpy"
+        ],
+        "mode": "plain",
+        "pythonpath": null,
+        "jit": 0
+      },
+      "Numba": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+        ],
+        "mode": "numba",
+        "pythonpath": "$BENCH_ROOT/deps/compilers",
+        "jit": 0
+      },
+      "Cython": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+        ],
+        "mode": "cython",
+        "pythonpath": "$BENCH_ROOT/deps/compilers",
+        "jit": 0
+      },
+      "Nuitka": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+        ],
+        "mode": "nuitka",
+        "pythonpath": "$BENCH_ROOT/deps/compilers",
+        "jit": 0
+      },
+      "Candidate PGO": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-guarded-index-315-pgo",
+        "jit": 0
+      },
+      "Integrated devel PGO": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-p1-merged-315-pgo",
+        "jit": 0
+      }
+    }
+  },
+  "timing": {
+    "cold_rounds": 25,
+    "warm_rounds": 7,
+    "broad_rounds": 3,
+    "divisor_rounds": 3,
+    "warm_minimum_seconds": 0.35,
+    "warm_maximum_batches": 60,
+    "broad_minimum_seconds": 0.12,
+    "broad_maximum_batches": 32
+  },
+  "cold_medians": {
+    "CPython 3.15": {
+      "first_result_including_setup_ns": 1241,
+      "first_call_ns": 531,
+      "wall_seconds": 0.025719501999901695,
+      "sampled_peak_rss_kib": 16,
+      "user_cpu_seconds": 0.01513399999999998,
+      "system_cpu_seconds": 0.004230000000000001,
+      "loaded_dis": 0
+    },
+    "CPython 3.15 JIT": {
+      "first_result_including_setup_ns": 1282,
+      "first_call_ns": 541,
+      "wall_seconds": 0.0257069950002915,
+      "sampled_peak_rss_kib": 12,
+      "user_cpu_seconds": 0.014108999999999927,
+      "system_cpu_seconds": 0.004376999999999992,
+      "loaded_dis": 0
+    },
+    "Candidate PGO": {
+      "first_result_including_setup_ns": 3043576,
+      "first_call_ns": 597540,
+      "import_psyco_ns": 540013,
+      "wall_seconds": 0.025754547000360617,
+      "sampled_peak_rss_kib": 40,
+      "user_cpu_seconds": 0.018072000000000088,
+      "system_cpu_seconds": 0.004508000000000012,
+      "loaded_dis": 0
+    },
+    "Integrated devel PGO": {
+      "first_result_including_setup_ns": 4463305,
+      "first_call_ns": 1985872,
+      "import_psyco_ns": 569589,
+      "wall_seconds": 0.02575171600028625,
+      "sampled_peak_rss_kib": 16,
+      "user_cpu_seconds": 0.018841000000000108,
+      "system_cpu_seconds": 0.0044800000000000395,
+      "loaded_dis": 25
+    },
+    "Psyco3 PyPI 3.15": {
+      "first_result_including_setup_ns": 4588203,
+      "first_call_ns": 2190811,
+      "import_psyco_ns": 526824,
+      "wall_seconds": 0.025722427999880892,
+      "sampled_peak_rss_kib": 16,
+      "user_cpu_seconds": 0.022079999999999995,
+      "system_cpu_seconds": 0.0,
+      "loaded_dis": 25
+    },
+    "Same-binary overlay": {
+      "first_result_including_setup_ns": 2980671,
+      "first_call_ns": 547705,
+      "import_psyco_ns": 537180,
+      "wall_seconds": 0.025753368999630766,
+      "sampled_peak_rss_kib": 8,
+      "user_cpu_seconds": 0.016724000000000183,
+      "system_cpu_seconds": 0.004368999999999956,
+      "loaded_dis": 0
+    }
+  },
+  "cold_pairs": {
+    "Candidate PGO": [
+      2.545635692428669,
+      1.5044744501368847,
+      0.34182598687666965,
+      1.1338393495371861,
+      1.289844303272958,
+      1.3564878807490206,
+      1.0676647365034801,
+      1.5175905008236308,
+      1.3923358632949574,
+      1.8333662952045169,
+      1.3970628628954886,
+      1.491697464454707,
+      1.3120830883076697,
+      1.3643970745972733,
+      1.7201876932323792,
+      1.55584385157645,
+      1.7144888002861958,
+      1.5562657150834687,
+      2.549562737473387,
+      1.340671746401247,
+      1.431261798664393,
+      1.6619030064395692,
+      1.3567463164879985,
+      1.2322552419350352,
+      1.5741614649395455
+    ],
+    "Same-binary overlay": [
+      2.7656928436102426,
+      1.5791808891309165,
+      1.5051420716252917,
+      1.6832822486793189,
+      1.2822758820583844,
+      1.300422139959487,
+      1.4894761613496417,
+      1.5041355639746428,
+      1.2494556743317085,
+      1.8552538338438542,
+      1.2649634157043983,
+      1.5616516337790542,
+      1.2581092772527618,
+      1.4518786854565469,
+      1.9667040846015238,
+      1.3861895543458964,
+      1.643791482434752,
+      1.4649220306809743,
+      2.3711541143921337,
+      1.5147283213806346,
+      1.4595502291503921,
+      1.798914507999625,
+      1.3608361926246348,
+      1.6405983269950712,
+      1.4169138425542436
+    ]
+  },
+  "full_richards_warm_pairs": {
+    "Candidate PGO": [
+      0.9676044598669925,
+      1.0910809921253115,
+      1.3029166175718798,
+      1.1963977979191864,
+      0.8534128394104854,
+      1.0767363724727719,
+      1.0097355989243177
+    ],
+    "Same-binary overlay": [
+      1.0652358663274224,
+      0.6672953798110739,
+      1.0528526914217624,
+      1.060904602994833,
+      0.7376078736653605,
+      0.919602802351109,
+      1.052123945437725
+    ]
+  },
+  "common_grid": {
+    "reference": "CPython 3.15",
+    "candidate": "Candidate PGO",
+    "previous": "Integrated devel PGO",
+    "all_interpreter_common_workloads": [
+      "bitmix",
+      "float-loop",
+      "keyword-dispatch-varying",
+      "negative-divisor-mixed-varying",
+      "richards",
+      "small-ratio"
+    ],
+    "engines": {
+      "PyPy 8.1.1": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 37.18284401421088,
+        "common_geomean_speedup_vs_reference": 37.18284401421088,
+        "failed_processes": 0,
+        "process_rss_kib_median": 65130.0,
+        "process_startup_seconds_median": 0.023623104000080275,
+        "process_user_cpu_seconds_median": 0.11434550000000065,
+        "process_system_cpu_seconds_median": 0.01991799999999988
+      },
+      "GraalPy Oracle Native 25.6.5.1": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 0.4063502925235675,
+        "common_geomean_speedup_vs_reference": 0.4063502925235675,
+        "failed_processes": 0,
+        "process_rss_kib_median": 256804.0,
+        "process_startup_seconds_median": 0.07376123949984503,
+        "process_user_cpu_seconds_median": 1.671011500000004,
+        "process_system_cpu_seconds_median": 0.1192654999999998
+      },
+      "Integrated devel PGO": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 1.3731313139954167,
+        "common_geomean_speedup_vs_reference": 1.3731313139954167,
+        "failed_processes": 0,
+        "process_rss_kib_median": 13596.0,
+        "process_startup_seconds_median": 0.011800365999988571,
+        "process_user_cpu_seconds_median": 0.29876450000000077,
+        "process_system_cpu_seconds_median": 0.0018119999999999248
+      },
+      "Psyco3 prior integrated 3.15": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 1.36929369676588,
+        "common_geomean_speedup_vs_reference": 1.36929369676588,
+        "failed_processes": 0,
+        "process_rss_kib_median": 13694.0,
+        "process_startup_seconds_median": 0.0118615230001069,
+        "process_user_cpu_seconds_median": 0.3221040000000004,
+        "process_system_cpu_seconds_median": 0.004163500000000014
+      },
+      "Jython 2.7.5": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 0.16162541902229263,
+        "common_geomean_speedup_vs_reference": 0.16162541902229263,
+        "failed_processes": 0,
+        "process_rss_kib_median": 198000.0,
+        "process_startup_seconds_median": 3.651183001999925,
+        "process_user_cpu_seconds_median": 5.736507,
+        "process_system_cpu_seconds_median": 0.3456235
+      },
+      "Candidate PGO": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 1.417155536448768,
+        "common_geomean_speedup_vs_reference": 1.417155536448768,
+        "failed_processes": 0,
+        "process_rss_kib_median": 13572.0,
+        "process_startup_seconds_median": 0.0124869915000545,
+        "process_user_cpu_seconds_median": 0.2916595000000015,
+        "process_system_cpu_seconds_median": 0.0062629999999999075
+      },
+      "CPython 3.15": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 1.0,
+        "common_geomean_speedup_vs_reference": 1.0,
+        "failed_processes": 0,
+        "process_rss_kib_median": 12344.0,
+        "process_startup_seconds_median": 0.012113940499830278,
+        "process_user_cpu_seconds_median": 0.3840674999999987,
+        "process_system_cpu_seconds_median": 0.007736000000000021
+      },
+      "Numba": {
+        "engine_class": "specialized_compiler",
+        "measured_workloads": 5,
+        "shared_workloads": 5,
+        "pairwise_geomean_speedup_vs_reference": 2.80591066553964,
+        "common_geomean_speedup_vs_reference": 2.80591066553964,
+        "failed_processes": 0,
+        "process_rss_kib_median": 159686.0,
+        "process_startup_seconds_median": 0.012538322999944285,
+        "process_user_cpu_seconds_median": 1.5182080000000004,
+        "process_system_cpu_seconds_median": 0.07384000000000002
+      },
+      "Psyco3 PyPI 3.15": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 1.4509466082585494,
+        "common_geomean_speedup_vs_reference": 1.4509466082585494,
+        "failed_processes": 0,
+        "process_rss_kib_median": 13652.0,
+        "process_startup_seconds_median": 0.011884282000210078,
+        "process_user_cpu_seconds_median": 0.2997235000000007,
+        "process_system_cpu_seconds_median": 0.0059214999999999685
+      },
+      "CinderX": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 1.7224240444300816,
+        "common_geomean_speedup_vs_reference": 1.7224240444300816,
+        "failed_processes": 0,
+        "process_rss_kib_median": 21612.0,
+        "process_startup_seconds_median": 0.012546911499839553,
+        "process_user_cpu_seconds_median": 0.3024679999999993,
+        "process_system_cpu_seconds_median": 0.010419000000000178
+      },
+      "CPython 3.15 JIT": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 1.6547348419820573,
+        "common_geomean_speedup_vs_reference": 1.6547348419820573,
+        "failed_processes": 0,
+        "process_rss_kib_median": 13790.0,
+        "process_startup_seconds_median": 0.011717755000063335,
+        "process_user_cpu_seconds_median": 0.27539600000000064,
+        "process_system_cpu_seconds_median": 0.008086499999999885
+      },
+      "Nuitka": {
+        "engine_class": "specialized_compiler",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 1.1131297744991924,
+        "common_geomean_speedup_vs_reference": 1.1131297744991924,
+        "failed_processes": 0,
+        "process_rss_kib_median": 12310.0,
+        "process_startup_seconds_median": 0.012760037500129329,
+        "process_user_cpu_seconds_median": 0.40399799999999964,
+        "process_system_cpu_seconds_median": 0.008863500000000135
+      },
+      "Cython": {
+        "engine_class": "specialized_compiler",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 1.3421540200954536,
+        "common_geomean_speedup_vs_reference": 1.3421540200954536,
+        "failed_processes": 0,
+        "process_rss_kib_median": 9410.0,
+        "process_startup_seconds_median": 0.01313166199997795,
+        "process_user_cpu_seconds_median": 0.33144600000000324,
+        "process_system_cpu_seconds_median": 0.006087999999999871
+      },
+      "CPython 3.14": {
+        "engine_class": "interpreter",
+        "measured_workloads": 6,
+        "shared_workloads": 6,
+        "pairwise_geomean_speedup_vs_reference": 0.9665921577215396,
+        "common_geomean_speedup_vs_reference": 0.9665921577215396,
+        "failed_processes": 0,
+        "process_rss_kib_median": 12126.0,
+        "process_startup_seconds_median": 0.012005573499891398,
+        "process_user_cpu_seconds_median": 0.387839500000001,
+        "process_system_cpu_seconds_median": 0.008212500000000067
+      }
+    }
+  },
+  "tests": {
+    "regression": 63,
+    "numeric_comparisons": 245760,
+    "predicate_comparisons": 1372
+  },
+  "not_measured": [
+    "allocation counts",
+    "new compiler builds",
+    "full pyperformance rerun",
+    "Jython on Python 3-only manifest workloads",
+    "Cinex unavailable"
+  ]
+}
