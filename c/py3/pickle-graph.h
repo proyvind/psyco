@@ -361,8 +361,13 @@ static inline PyObject *graph_key(PyObject *key)
     if (len < 2)
         return PyUnicode_FromStringAndSize((const char *)PyUnicode_1BYTE_DATA(key), len);
     PyObject *copy = PyUnicode_New(len, 127);
-    if (copy)
+    if (copy) {
         memcpy(PyUnicode_1BYTE_DATA(copy), PyUnicode_1BYTE_DATA(key), len);
+        /* Same-interpreter exact compact ASCII, identical bytes. Transfer
+         * only the cached hash to the unpublished, freshly allocated copy.
+         * An unset hash (-1) still takes the normal dict hashing path. */
+        ((PyASCIIObject *)copy)->hash = ((PyASCIIObject *)key)->hash;
+    }
     return copy;
 }
 
