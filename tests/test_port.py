@@ -60,6 +60,16 @@ def test_lazy_frontend():
         def either(obj):
             return obj.ready or obj.enabled
 
+        def update(obj):
+            obj.ready = True
+            obj.enabled = False
+            obj.marker = None
+            return obj
+
+        def reset(obj):
+            obj.ready = False
+            obj.ready = True
+
         plan = lower_frame(both.__code__)
         assert plan == ("read_fields", (("ready", 4), ("enabled", 0)), None)
         plan = lower_frame(either.__code__)
@@ -76,6 +86,13 @@ def test_lazy_frontend():
         assert fast(flags) is token
         del flags.enabled
         assert psyco.proxy(either)(flags) is True
+        assert lower_frame(update.__code__) == (
+            "write_fields", (("ready", True), ("enabled", False), ("marker", None)), True)
+        assert lower_frame(reset.__code__) == (
+            "write_fields", (("ready", False), ("ready", True)), False)
+        assert psyco.proxy(update)(flags) is flags
+        assert (flags.ready, flags.enabled, flags.marker) == (True, False, None)
+        assert psyco.proxy(reset)(flags) is None and flags.ready is True
         assert ("dis" in sys.modules) == dis_before
         assert "psyco.compiler" not in sys.modules
 

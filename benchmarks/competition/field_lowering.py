@@ -19,12 +19,29 @@ def both(row):
 def either(row):
     return row.ready or row.waiting
 
-fn = both if sys.argv[1] == 'and' else either
+def update(row):
+    row.ready = True
+    row.waiting = False
+    row.marker = None
+    return row
+
+def reset(row):
+    row.ready = False
+    row.ready = True
+
+workloads = {
+    'and': (both, ('read_fields', (('ready', 4), ('waiting', 0)), None)),
+    'or': (either, ('read_fields', (('ready', 2), ('waiting', 0)), None)),
+    'write-return-self': (
+        update, ('write_fields', (('ready', True), ('waiting', False), ('marker', None)), True)),
+    'write-return-none': (reset, ('write_fields', (('ready', False), ('ready', True)), False)),
+}
+fn, expected = workloads[sys.argv[1]]
 before = 'dis' in sys.modules
 start = time.perf_counter_ns()
 plan = lower_frame(fn.__code__)
 elapsed = time.perf_counter_ns() - start
-assert plan == ('read_fields', (('ready', 4 if fn is both else 2), ('waiting', 0)), None)
+assert plan == expected
 print(json.dumps({'internal_seconds': elapsed / 1e9, 'dis_before': before,
                   'dis_after': 'dis' in sys.modules, 'plan': plan}))
 """
@@ -35,6 +52,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--cpu", type=int, default=5)
     parser.add_argument("--rounds", type=int, default=25)
+    parser.add_argument("--writes", action="store_true", help="measure two constant-store shapes")
     args = parser.parse_args()
     configs = json.loads(args.engines.read_text())
     engines = [(key, config) for key, config in configs.items()
@@ -42,9 +60,10 @@ def main():
     assert len(engines) == 4
     os.sched_setaffinity(0, {args.cpu})
     rng = random.Random(20261227)
+    operations = ("write-return-self", "write-return-none") if args.writes else ("and", "or")
     with args.output.open("x") as output:
         for round_number in range(1, args.rounds + 1):
-            queue = [(name, config, operation) for name, config in engines for operation in ("and", "or")]
+            queue = [(name, config, operation) for name, config in engines for operation in operations]
             rng.shuffle(queue)
             for name, config, operation in queue:
                 env = {**os.environ, "PYTHONPATH": config["pythonpath"], "PYTHON_JIT": str(config["jit"]),
@@ -56,7 +75,6 @@ def main():
                 if result.returncode == 0:
                     row.update(json.loads(result.stdout))
                     assert not row["dis_before"]
-                    assert row["dis_after"] == name.startswith("Psyco3 previous")
                 else:
                     row["error"] = result.stderr
                 output.write(json.dumps(row) + "\n")

@@ -1,6 +1,6 @@
 """Lower side-effect-free field reads and simple state updates for the 3.15 frame backend."""
 
-from opcode import _inline_cache_entries, opmap
+from opcode import _common_constants, _inline_cache_entries, opmap
 
 from ._support import _UNSUPPORTED_CODE_FLAGS
 
@@ -39,6 +39,38 @@ _PAIR_EXITS = {
     _both.__code__.co_code: _RETURN_FALSE,
     _either.__code__.co_code: _RETURN_TRUE,
 }
+
+_LOAD_COMMON = opmap["LOAD_COMMON_CONSTANT"]
+_WRITE_CONSTANTS = {index: value for index, value in enumerate(_common_constants)
+                    if value is None or type(value) is bool}
+_NONE_INDEX = next(index for index, value in _WRITE_CONSTANTS.items() if value is None)
+_RETURN = bytes((opmap["RETURN_VALUE"], 0))
+_RETURN_NONE = bytes((_LOAD_COMMON, _NONE_INDEX)) + _RETURN
+_RETURN_SELF = tuple(bytes((load, 0)) + _RETURN for load in _FAST)
+_RESUME = bytes((opmap["RESUME"], 0)) + bytes(2 * _inline_cache_entries["RESUME"])
+_STORE_ATTR = opmap["STORE_ATTR"]
+_STORE_CACHE = bytes(2 * _inline_cache_entries["STORE_ATTR"])
+_STORE_SIZE = 6 + len(_STORE_CACHE)
+
+
+def _constant_writes(body, names):
+    """Decode canonical constant stores to the first argument in bytecode order."""
+    count, tail = divmod(len(body) - len(_RESUME) - len(_RETURN_NONE), _STORE_SIZE)
+    if tail or not 1 <= count <= 8 or not body.startswith(_RESUME):
+        return None
+    end = body[-4:]
+    return_self = end in _RETURN_SELF
+    if not return_self and end != _RETURN_NONE:
+        return None
+    fields = []
+    for offset in range(len(_RESUME), len(body) - 4, _STORE_SIZE):
+        load, constant, receiver, arg, store, name = body[offset:offset + 6]
+        if (load != _LOAD_COMMON or constant not in _WRITE_CONSTANTS or receiver not in _FAST
+                or arg or store != _STORE_ATTR or name >= len(names)
+                or body[offset + 6:offset + _STORE_SIZE] != _STORE_CACHE):
+            return None
+        fields.append((names[name], _WRITE_CONSTANTS[constant]))
+    return "write_fields", tuple(fields), return_self
 
 
 def _receiver(op):
@@ -201,6 +233,10 @@ def lower_frame(code):
         exit_flag = _PAIR_EXITS.get(body)
         if exit_flag is not None:
             return "read_fields", ((names[0], exit_flag), (names[1], 0)), None
+    if len(body) > 4 and body[4] == _LOAD_COMMON:
+        plan = _constant_writes(body, names)
+        if plan is not None:
+            return plan
     import dis
     ops = [op for op in dis.get_instructions(code) if op.opname not in ("RESUME", "NOT_TAKEN")]
     if (len(ops) >= 3 and ops[0].opname in ("LOAD_FAST", "LOAD_FAST_BORROW") and
