@@ -1,0 +1,339 @@
+/* Bounded trace for a dictionary or a collection of dictionaries sharing
+ * ordered keys. Learn only after CPython has produced the exact same frame.
+ * A plan owns a few exact key strings, never a record or its scalar values. */
+#include <sys/mman.h>
+#include "../ivm/asm-fragment.h"
+
+#define ROWS 64
+#define KEYS 16
+#define SLOTS 256
+#define FRAME 4096
+typedef void (*Transfer)(const void *, void *);
+typedef struct {
+    int list, collection, count, unique, fields, slots, size, protocol;
+    unsigned char row[ROWS], kind[SLOTS];
+    uint16_t offset[SLOTS];
+    PyObject *outer[KEYS], *keys[KEYS];
+    unsigned char bytes[FRAME], mask[FRAME];
+    Transfer write, read;
+    void *page;
+    size_t length;
+} Graph;
+typedef struct {
+    Graph *plans[2];
+    unsigned misses[2];
+    int busy;
+    unsigned long long compiled, written, read;
+} GraphCache;
+
+/* SysV (src, dst). Specialize offsets only. No object pointers, opcodes
+ * from the pickle stream, or user values ever become machine code. */
+VM_ASM_FRAGMENT(pg_enter, "endbr64");
+VM_ASM_FRAGMENT(pg_byte, "movzbl 0x12345678(%rdi),%eax\nmov %al,0x12345678(%rsi)");
+VM_ASM_FRAGMENT(pg_float, "mov 0x12345678(%rdi),%rax\nbswap %rax\nmov %rax,0x12345678(%rsi)");
+VM_ASM_FRAGMENT(pg_exit, "ret");
+#undef VM_ASM_FRAGMENT
+
+static void graph_free(Graph *g)
+{
+    if (!g) return;
+    if (g->page) munmap(g->page, g->length);
+    for (int i = 0; i < KEYS; ++i) {
+        Py_XDECREF(g->outer[i]);
+        Py_XDECREF(g->keys[i]);
+    }
+    PyMem_Free(g);
+}
+
+#define PART(name) vm_pg_##name##_start, vm_pg_##name##_end
+static unsigned char *emit_part(unsigned char *p, const unsigned char *first,
+                                const unsigned char *last)
+{
+    size_t n = (uintptr_t)last - (uintptr_t)first;
+    memcpy(p, first, n);
+    return p + n;
+}
+
+static int graph_compile(Graph *g)
+{
+    /* entry + up to 256 load/store pairs + return, in each direction */
+    size_t b = (uintptr_t)vm_pg_byte_end - (uintptr_t)vm_pg_byte_start;
+    size_t f = (uintptr_t)vm_pg_float_end - (uintptr_t)vm_pg_float_start;
+    if (b != 13 || f != 17) return 0;
+    size_t size = 2 * (16 + g->slots * 17);
+    unsigned char *page = mmap(NULL, size, PROT_READ | PROT_WRITE,
+                              MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (page == MAP_FAILED) return 0;
+    g->page = page;
+    g->length = size;
+    unsigned char *p = page;
+    for (int read = 0; read < 2; ++read) {
+        if (read) g->read = (Transfer)p;
+        else g->write = (Transfer)p;
+        p = emit_part(p, PART(enter));
+        for (int i = 0; i < g->slots; ++i) {
+            uint32_t slot = i * sizeof(uint64_t), pos = g->offset[i];
+            unsigned char *before = p;
+            if (g->kind[i] == 'G') p = emit_part(p, PART(float));
+            else p = emit_part(p, PART(byte));
+            memcpy(before + 3, read ? &pos : &slot, 4);
+            memcpy(p - 4, read ? &slot : &pos, 4);
+        }
+        p = emit_part(p, PART(exit));
+    }
+    __builtin___clear_cache((char *)page, (char *)p);
+    return mprotect(page, size, PROT_READ | PROT_EXEC) == 0;
+}
+#undef PART
+
+static int graph_candidate(PyObject *x)
+{
+    return PyDict_CheckExact(x) ||
+        (PyList_CheckExact(x) && PyList_GET_SIZE(x) >= 2 &&
+         PyList_GET_SIZE(x) <= ROWS && PyDict_CheckExact(PyList_GET_ITEM(x, 0)));
+}
+
+/* Build a canonical protocol 4/5 frame from a narrow set of exact builtins.
+ * This is never a general unpickler. All unrecognized shapes stay in CPython. */
+static int graph_shape(Graph *g, PyObject *x, int proto)
+{
+    if (!graph_candidate(x)) return 0;
+    g->protocol = proto;
+    g->list = PyList_CheckExact(x);
+    Py_ssize_t count = g->list ? PyList_GET_SIZE(x) : PyDict_GET_SIZE(x);
+    if (count < 2 || count > (g->list ? ROWS : KEYS)) return 0;
+    PyObject *k, *v, *seen[ROWS];
+    Py_ssize_t pos = 0;
+    g->collection = g->list || (PyDict_Next(x, &pos, &k, &v) && PyDict_CheckExact(v));
+    g->count = g->collection ? (int)count : 1;
+    int memo = 0, key_ids[KEYS], ids[ROWS];
+    unsigned char *p = g->bytes;
+#define EMIT(c) do { if (p == g->bytes + FRAME) return 0; *p++ = (c); } while (0)
+#define KEY(dest, key) do { \
+    if (!PyUnicode_CheckExact(key) || !PyUnicode_IS_COMPACT_ASCII(key) || \
+        PyUnicode_GET_LENGTH(key) > 63) return 0; \
+    (dest) = Py_NewRef(key); \
+    EMIT(0x8c); EMIT((unsigned char)PyUnicode_GET_LENGTH(key)); \
+    for (int t = 0; t < PyUnicode_GET_LENGTH(key); ++t) EMIT(PyUnicode_1BYTE_DATA(key)[t]); \
+    EMIT(0x94); ++memo; \
+} while (0)
+    EMIT(0x80); EMIT(proto); EMIT(0x95);
+    p += 8;
+    if (g->collection) {
+        EMIT(g->list ? ']' : '}'); EMIT(0x94); EMIT('('); ++memo;
+    }
+    pos = 0;
+    for (int i = 0; i < g->count; ++i) {
+        PyObject *d = x;
+        if (g->list) d = PyList_GET_ITEM(x, i);
+        else if (g->collection) {
+            if (!PyDict_Next(x, &pos, &k, &d) || d == x) return 0;
+            for (int j = 0; j < g->fields; ++j)
+                if (k == g->keys[j]) return 0;
+            KEY(g->outer[i], k);
+        }
+        if (!PyDict_CheckExact(d)) return 0;
+        int r = 0;
+        while (r < g->unique && seen[r] != d) ++r;
+        g->row[i] = r;
+        if (r < g->unique) {
+            EMIT('h'); EMIT(ids[r]); continue;
+        }
+        ids[r] = memo++;
+        seen[g->unique++] = d;
+        Py_ssize_t fields = PyDict_GET_SIZE(d);
+        if (fields < 2 || fields > KEYS || (r && fields != g->fields)) return 0;
+        g->fields = (int)fields;
+        EMIT('}'); EMIT(0x94); EMIT('(');
+        Py_ssize_t it = 0;
+        for (int j = 0; j < g->fields; ++j) {
+            if (!PyDict_Next(d, &it, &k, &v)) return 0;
+            if (!r) {
+                if (k == g->outer[0]) return 0;
+                key_ids[j] = memo;
+                KEY(g->keys[j], k);
+            } else {
+                if (k != g->keys[j]) return 0;
+                EMIT('h'); EMIT(key_ids[j]);
+            }
+            if (g->slots == SLOTS) return 0;
+            int n = g->slots++;
+            if (PyLong_CheckExact(v)) {
+                int overflow;
+                long val = PyLong_AsLongAndOverflow(v, &overflow);
+                if (overflow || (unsigned long)val > 255) return 0;
+                EMIT('K'); g->kind[n] = 'K';
+                g->offset[n] = p - g->bytes;
+                EMIT((unsigned char)val);
+            } else if (PyFloat_CheckExact(v)) {
+                uint64_t bits;
+                double val = PyFloat_AS_DOUBLE(v);
+                memcpy(&bits, &val, 8);
+                EMIT('G'); g->kind[n] = 'G';
+                g->offset[n] = p - g->bytes;
+                for (int t = 7; t >= 0; --t) EMIT((unsigned char)(bits >> (8*t)));
+            } else if (PyBool_Check(v)) {
+                g->kind[n] = 'B';
+                g->offset[n] = p - g->bytes;
+                EMIT(v == Py_True ? 0x88 : 0x89);
+            } else return 0;
+        }
+        EMIT('u');
+    }
+    if (g->collection) EMIT(g->list ? 'e' : 'u');
+    EMIT('.');
+    g->size = p - g->bytes;
+    uint64_t len = g->size - 11;
+    memcpy(g->bytes + 3, &len, 8);
+#undef EMIT
+#undef KEY
+    return 1;
+}
+
+static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
+{
+    if (!PyBytes_CheckExact(data) || !graph_candidate(x)) return;
+    Py_ssize_t size = PyBytes_GET_SIZE(data);
+    if (size < 16 || size > FRAME) return;
+    const unsigned char *b = (const unsigned char *)PyBytes_AS_STRING(data);
+    if (b[0] != 0x80 || (b[1] != 4 && b[1] != 5) || b[2] != 0x95) return;
+    int list = PyList_CheckExact(x);
+    if (++cache->misses[list] % 16) return;
+    Graph *g = PyMem_Calloc(1, sizeof(Graph));
+    if (!g) return;
+    if (!graph_shape(g, x, b[1]) || g->size != size || memcmp(g->bytes, b, size)) {
+        graph_free(g);
+        return;
+    }
+    memset(g->mask, 0xff, size);
+    for (int i = 0; i < g->slots; ++i) {
+        int width = g->kind[i] == 'G' ? 8 : 1;
+        memset(g->bytes + g->offset[i], 0, width);
+        memset(g->mask + g->offset[i], 0, width);
+    }
+    if (!graph_compile(g)) {
+        graph_free(g);
+        return;
+    }
+    graph_free(cache->plans[list]);
+    cache->plans[list] = g;
+    ++cache->compiled;
+}
+
+static PyObject *graph_encode(Graph *g, PyObject *x, int proto)
+{
+    if (!g || proto != g->protocol) return NULL;
+    if (g->collection && (g->list ? PyList_GET_SIZE(x) : PyDict_GET_SIZE(x)) != g->count)
+        return NULL;
+    PyObject *seen[ROWS], *k, *v;
+    uint64_t values[SLOTS];
+    int unique = 0, n = 0;
+    Py_ssize_t pos = 0;
+    for (int i = 0; i < g->count; ++i) {
+        PyObject *d = x;
+        if (g->list) d = PyList_GET_ITEM(x, i);
+        else if (g->collection) {
+            if (!PyDict_Next(x, &pos, &k, &d) || k != g->outer[i] || d == x) return NULL;
+        }
+        if (g->row[i] < unique) {
+            if (d != seen[g->row[i]]) return NULL;
+            continue;
+        }
+        if (!PyDict_CheckExact(d) || PyDict_GET_SIZE(d) != g->fields) return NULL;
+        for (int j = 0; j < unique; ++j)
+            if (d == seen[j]) return NULL;
+        seen[unique++] = d;
+        Py_ssize_t it = 0;
+        for (int j = 0; j < g->fields; ++j, ++n) {
+            if (!PyDict_Next(d, &it, &k, &v) || k != g->keys[j]) return NULL;
+            if (g->kind[n] == 'K') {
+                if (!PyLong_CheckExact(v)) return NULL;
+                int overflow;
+                long val = PyLong_AsLongAndOverflow(v, &overflow);
+                if (overflow || (unsigned long)val > 255) return NULL;
+                values[n] = val;
+            } else if (g->kind[n] == 'G') {
+                if (!PyFloat_CheckExact(v)) return NULL;
+                double val = PyFloat_AS_DOUBLE(v);
+                memcpy(values + n, &val, 8);
+            } else {
+                if (!PyBool_Check(v)) return NULL;
+                values[n] = v == Py_True ? 0x88 : 0x89;
+            }
+        }
+    }
+    PyObject *out = PyBytes_FromStringAndSize((const char *)g->bytes, g->size);
+    if (out) g->write(values, PyBytes_AS_STRING(out));
+    return out;
+}
+
+/* Validate every fixed byte, including the memo indices, before allocating.
+ * Key strings are created anew once per stream, as in CPython. */
+static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t size)
+{
+    if (!g || g->size != size) return NULL;
+    int at = 0;
+    for (; at + 8 <= size; at += 8) {
+        uint64_t word, mask, pattern;
+        memcpy(&word, data + at, 8);
+        memcpy(&mask, g->mask + at, 8);
+        memcpy(&pattern, g->bytes + at, 8);
+        if ((word & mask) != pattern) return NULL;
+    }
+    for (; at < size; ++at)
+        if ((data[at] & g->mask[at]) != g->bytes[at]) return NULL;
+    uint64_t values[SLOTS];
+    g->read(data, values);
+    for (int i = 0; i < g->slots; ++i)
+        if (g->kind[i] == 'B' && (((unsigned char *)values)[8*i] & 0xfe) != 0x88)
+            return NULL;
+    PyObject *keys[KEYS] = {NULL}, *rows[ROWS] = {NULL}, *result = NULL;
+    int n = 0;
+    for (int j = 0; j < g->fields; ++j) {
+        PyObject *key = g->keys[j];
+        keys[j] = PyUnicode_FromStringAndSize((const char *)PyUnicode_1BYTE_DATA(key),
+                                               PyUnicode_GET_LENGTH(key));
+        if (!keys[j]) goto done;
+    }
+    for (int i = 0; i < g->unique; ++i) {
+        rows[i] = _PyDict_NewPresized(g->fields);
+        if (!rows[i]) goto done;
+        for (int j = 0; j < g->fields; ++j, ++n) {
+            PyObject *v;
+            if (g->kind[n] == 'G') {
+                double val;
+                memcpy(&val, values + n, 8);
+                v = PyFloat_FromDouble(val);
+            } else {
+                unsigned char val = ((unsigned char *)values)[8*n];
+                v = g->kind[n] == 'K' ? PyLong_FromLong(val) : PyBool_FromLong(val == 0x88);
+            }
+            if (!v) goto done;
+            int rc = PyDict_SetItem(rows[i], keys[j], v);
+            Py_DECREF(v);
+            if (rc < 0) goto done;
+        }
+    }
+    if (!g->collection) result = Py_NewRef(rows[0]);
+    else if (g->list) {
+        result = PyList_New(g->count);
+        if (result)
+            for (int i = 0; i < g->count; ++i)
+                PyList_SET_ITEM(result, i, Py_NewRef(rows[g->row[i]]));
+    } else {
+        result = _PyDict_NewPresized(g->count);
+        if (!result) goto done;
+        for (int i = 0; i < g->count; ++i) {
+            PyObject *k = g->outer[i];
+            PyObject *key = PyUnicode_FromStringAndSize((const char *)PyUnicode_1BYTE_DATA(k),
+                                                         PyUnicode_GET_LENGTH(k));
+            int rc = key ? PyDict_SetItem(result, key, rows[g->row[i]]) : -1;
+            Py_XDECREF(key);
+            if (rc < 0) { Py_CLEAR(result); break; }
+        }
+    }
+done:
+    for (int i = 0; i < g->fields; ++i) Py_XDECREF(keys[i]);
+    for (int i = 0; i < g->unique; ++i) Py_XDECREF(rows[i]);
+    return result;
+}
