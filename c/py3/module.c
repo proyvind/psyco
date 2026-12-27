@@ -207,6 +207,12 @@ static void retry_after_miss(CodeState *cs)
 
 static PyObject *numeric_vectorcall(PyObject *, PyObject *const *, size_t, PyObject *);
 
+static PyObject *field_vectorcall(PyObject *callable, PyObject *const *args, size_t nargsf,
+                                 PyObject *keywords)
+{
+    return numeric_vectorcall(callable, args, nargsf, keywords);
+}
+
 static inline int direct_field_read(const FieldPlan *plan)
 {
     return plan && !plan->writes && !plan->global;
@@ -345,7 +351,7 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
             code->co_nlocals + code->co_stacksize < 48) {
             PyFunctionObject *fn = _PyFrame_GetFunction(frame);
             if (fn->vectorcall == _PyFunction_Vectorcall)
-                PyFunction_SetVectorcall(fn, numeric_vectorcall);
+                PyFunction_SetVectorcall(fn, field_vectorcall);
         }
     } else if (cached->objects) {
         if (cached->objects->direct_return) {

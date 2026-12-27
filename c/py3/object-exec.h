@@ -444,7 +444,8 @@ static inline __attribute__((always_inline)) CodeState *object_callee(State *sta
                                                                       PyCodeObject *child, int nargs,
                                                                       int allow_numeric)
 {
-    if ((fn->vectorcall != _PyFunction_Vectorcall && !(allow_numeric && fn->vectorcall == numeric_vectorcall)) ||
+    if ((fn->vectorcall != _PyFunction_Vectorcall && fn->vectorcall != field_vectorcall &&
+         !(allow_numeric && fn->vectorcall == numeric_vectorcall)) ||
         (child->_co_monitoring && monitored(ts, child)))
         return NULL;
     CodeState *cs = NULL;
