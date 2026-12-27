@@ -41,6 +41,7 @@ typedef struct {
  * from the pickle stream, or user values ever become machine code. */
 VM_ASM_FRAGMENT(pg_enter, "endbr64");
 VM_ASM_FRAGMENT(pg_byte, "movzbl 0x12345678(%rdi),%eax\nmov %al,0x12345678(%rsi)");
+VM_ASM_FRAGMENT(pg_word, "movzwl 0x12345678(%rdi),%eax\nmov %ax,0x12345678(%rsi)");
 VM_ASM_FRAGMENT(pg_float, "mov 0x12345678(%rdi),%rax\nbswap %rax\nmov %rax,0x12345678(%rsi)");
 VM_ASM_FRAGMENT(pg_exit, "ret");
 #undef VM_ASM_FRAGMENT
@@ -69,8 +70,9 @@ static int graph_compile(Graph *g)
 {
     /* entry + up to 256 load/store pairs + return, in each direction */
     size_t b = (uintptr_t)vm_pg_byte_end - (uintptr_t)vm_pg_byte_start;
+    size_t w = (uintptr_t)vm_pg_word_end - (uintptr_t)vm_pg_word_start;
     size_t f = (uintptr_t)vm_pg_float_end - (uintptr_t)vm_pg_float_start;
-    if (b != 13 || f != 17) return 0;
+    if (b != 13 || w != 14 || f != 17) return 0;
     size_t size = 2 * (16 + g->slots * 17);
     unsigned char *page = mmap(NULL, size, PROT_READ | PROT_WRITE,
                               MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -88,6 +90,7 @@ static int graph_compile(Graph *g)
             uint32_t slot = i * sizeof(uint64_t), pos = g->offset[i];
             unsigned char *before = p;
             if (g->kind[i] == 'G') p = emit_part(p, PART(float));
+            else if (g->kind[i] == 'M') p = emit_part(p, PART(word));
             else p = emit_part(p, PART(byte));
             memcpy(before + 3, read ? &pos : &slot, 4);
             memcpy(p - 4, read ? &slot : &pos, 4);
@@ -174,10 +177,12 @@ static int graph_shape(Graph *g, PyObject *x, int proto)
             if (PyLong_CheckExact(v)) {
                 int overflow;
                 long val = PyLong_AsLongAndOverflow(v, &overflow);
-                if (overflow || (unsigned long)val > 255) return 0;
-                EMIT('K'); g->kind[n] = 'K';
+                if (overflow || (unsigned long)val > UINT16_MAX) return 0;
+                g->kind[n] = val < 256 ? 'K' : 'M';
+                EMIT(g->kind[n]);
                 g->offset[n] = p - g->bytes;
                 EMIT((unsigned char)val);
+                if (val >= 256) EMIT((unsigned char)(val >> 8));
             } else if (PyFloat_CheckExact(v)) {
                 uint64_t bits;
                 double val = PyFloat_AS_DOUBLE(v);
@@ -252,7 +257,7 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
             g->nullable = 1;
             continue;
         }
-        int width = g->kind[i] == 'G' ? 8 : 1;
+        int width = g->kind[i] == 'G' ? 8 : g->kind[i] == 'M' ? 2 : 1;
         memset(g->bytes + g->offset[i], 0, width);
         memset(g->mask + g->offset[i], 0, width);
     }
@@ -330,11 +335,20 @@ static inline PyObject *graph_encode_rows(Graph *g, PyObject *x,
         Py_ssize_t it = 0;
         for (int j = 0; j < g->fields; ++j, ++n) {
             if (!PyDict_Next(d, &it, &k, &v) || k != g->keys[j]) return NULL;
-            if (g->kind[n] == 'K') {
+            if (g->kind[n] == 'K' || g->kind[n] == 'M') {
                 if (!PyLong_CheckExact(v)) return NULL;
+#if PY_VERSION_HEX >= 0x030c0000 && PyLong_SHIFT >= 16
+                /* Every uint16 fits a single digit on this build. */
+                if (!PyUnstable_Long_IsCompact((PyLongObject *)v)) return NULL;
+                long val = PyUnstable_Long_CompactValue((PyLongObject *)v);
+#else
                 int overflow;
                 long val = PyLong_AsLongAndOverflow(v, &overflow);
-                if (overflow || (unsigned long)val > 255) return NULL;
+                if (overflow) return NULL;
+#endif
+                /* A change of opcode would shift the rest of the frame. */
+                if ((unsigned long)val > UINT16_MAX ||
+                    (val < 256) != (g->kind[n] == 'K')) return NULL;
                 values[n] = val;
             } else if (g->kind[n] == 'G') {
                 if (!PyFloat_CheckExact(v)) return NULL;
@@ -405,8 +419,15 @@ static inline PyObject *graph_value(Graph *g, const uint64_t *values, int n)
         return PyFloat_FromDouble(val);
     }
     if (g->kind[n] == 'N') return Py_NewRef(Py_None);
+    if (g->kind[n] == 'M') {
+        /* BININT2 is little-endian on the wire. The x86-64 transfer
+         * initializes only the low two bytes of this slot. */
+        uint16_t word;
+        memcpy(&word, values + n, sizeof(word));
+        return PyLong_FromLong(word);
+    }
     unsigned char val = ((const unsigned char *)values)[8*n];
-    return g->kind[n] == 'K' ? PyLong_FromLong(val) : PyBool_FromLong(val == 0x88);
+    return g->kind[n] == 'K' ? PyLong_FromLong(val) : Py_NewRef(val == 0x88 ? Py_True : Py_False);
 }
 
 /* The shape guard admitted only compact ASCII. Keep CPython's empty and
@@ -468,11 +489,17 @@ static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t si
     uint64_t values[SLOTS];
     g->read(data, values);
     if (!g->collection) return graph_record(g, values);
-    PyObject *keys[KEYS] = {NULL}, *rows[ROWS] = {NULL}, *result = NULL;
+    PyObject *keys[KEYS] = {NULL}, *rows[ROWS] = {NULL}, *result = NULL, *direct = NULL;
     int n = 0;
     for (int j = 0; j < g->fields; ++j) {
         keys[j] = graph_key(g->keys[j]);
         if (!keys[j]) goto done;
+    }
+    /* With no aliases each new row can move straight into the list.
+     * Keep the list private until every slot is ready. */
+    if (g->list && g->count == g->unique) {
+        direct = PyList_New(g->count);
+        if (!direct) goto done;
     }
     for (int i = 0; i < g->unique; ++i) {
         rows[i] = _PyDict_NewPresized(g->fields);
@@ -484,8 +511,15 @@ static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t si
             Py_DECREF(v);
             if (rc < 0) goto done;
         }
+        if (direct) {
+            PyList_SET_ITEM(direct, i, rows[i]);
+            rows[i] = NULL;
+        }
     }
-    if (g->list) {
+    if (direct) {
+        result = direct;
+        direct = NULL;
+    } else if (g->list) {
         result = PyList_New(g->count);
         if (result)
             for (int i = 0; i < g->count; ++i)
@@ -501,6 +535,7 @@ static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t si
         }
     }
 done:
+    Py_XDECREF(direct);
     for (int i = 0; i < g->fields; ++i) Py_XDECREF(keys[i]);
     for (int i = 0; i < g->unique; ++i) Py_XDECREF(rows[i]);
     return result;

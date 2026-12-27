@@ -422,6 +422,42 @@ assert pickle.dumps is pickle._dumps
                 self.assertEqual(decoded[0] is decoded[-1], left is right)
                 self.assertIsNot(decoded[0], decoded[1])
 
+    def test_graph_binint2(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            row = {"first": 256, "flag": False, "ratio": -0.0,
+                   "small": 255, "last": 65535}
+            for obj in (row, [row, row.copy(), row], [row, row.copy()]):
+                wire = _pickle.dumps(obj, proto)
+                for _ in range(32):
+                    self.assertEqual(fast.dumps(obj, proto), wire)
+                before = native._graph_stats()
+                for value in (257, 32768, 65534, 256):
+                    row["first"] = value
+                    expected = _pickle.dumps(obj, proto)
+                    self.assertEqual(fast.dumps(obj, proto), expected)
+                    out = fast.loads(expected)
+                    self.assertEqual(out, obj)
+                    self.assertEqual(_pickle.dumps(out, proto), expected)
+                    if isinstance(obj, list):
+                        if len(out) == 3:
+                            self.assertIs(out[0], out[2])
+                        self.assertIsNot(out[0], out[1])
+                        self.assertIs(next(iter(out[0])), next(iter(out[1])))
+                if before and before[0]:
+                    after = native._graph_stats()
+                    self.assertEqual(tuple(b-a for a, b in zip(before, after)), (0, 4, 4))
+                # The reader accepts valid non-minimal BININT2 payloads.
+                short = wire.replace(b"M\xff\xff", b"M\x01\x00")
+                self.assertEqual(fast.loads(short), _pickle.loads(short))
+                bad = wire.replace(b"M\xff\xff", b"\xff\xff\xff", 1)
+                with self.assertRaises(_pickle.UnpicklingError):
+                    fast.loads(bad)
+                for value in (-1, 0, 255, 65536, 1 << 100, True, None):
+                    row["first"] = value
+                    self.assertEqual(fast.dumps(obj, proto), _pickle.dumps(obj, proto))
+                row["first"] = 256
+
     def test_graph_guards(self):
         a = {"id": 1, "price": 3.0, "ok": True}
         b = a.copy()
