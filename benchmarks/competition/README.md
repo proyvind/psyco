@@ -121,3 +121,7 @@ floor-division and remainder semantics with Python 2.7 and Python 3. The
 second case converts the integer result to a float using true division.
 Each loop sample starts with a different seed, and each mixed-call batch
 uses 4,096 varying signed inputs with a checked checksum.
+
+Run `python tools/check_signed_divisor_paths.py` with an installed candidate
+to check all 64 negative divisors. The probe compares result types and float
+bits against CPython and verifies which backend handles each expression.

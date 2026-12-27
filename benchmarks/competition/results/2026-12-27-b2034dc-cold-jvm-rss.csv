@@ -1,0 +1,4 @@
+engine,successful,median_ms,sampled_rss_median_kib,sampled_rss_max_kib
+Psyco3 candidate 3.15,3,25.909619000231032,,
+Jython 2.7.5,3,3430.8470449996094,188536,189360
+GraalPy 25.6.5 CE Native,3,126.97879500046838,172312,175608
