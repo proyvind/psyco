@@ -323,6 +323,7 @@ assert pickle.dumps is pickle._dumps
 
             # A long run of unsupported inputs must not permanently
             # suppress a previously cached shape.
+            changed = dict(d, enabled=[])
             for _ in range(80):
                 self.assertEqual(fast.dumps(changed, proto), _pickle.dumps(changed, proto))
             for _ in range(32):
@@ -464,6 +465,38 @@ assert pickle.dumps is pickle._dumps
         for value in (data.replace(b"id", b"ix"), data.replace(b"\x88", b"\x89"),
                       data + b"extra", data.replace(b"h\x01", b"h\x02")):
             self.assertEqual(outcome(fast.loads, value), outcome(_pickle.loads, value))
+
+    def test_record_none_guards(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            for _ in range(32):
+                fast.dumps({"counter": 1, "known": True}, proto)
+            row = {"optional": None, "count": 7, "result": None}
+            other = dict(row, optional=True, count=13)
+            for obj in (row, [row, other, row], {"a": row, "b": other},
+                        {"first": None, "last": None}):
+                wire = _pickle.dumps(obj, proto)
+                for _ in range(32):
+                    self.assertEqual(fast.dumps(obj, proto), wire)
+                before = native._graph_stats()
+                value = fast.loads(wire)
+                self.assertEqual(value, obj)
+                self.assertEqual(fast.dumps(obj, proto), wire)
+                if isinstance(obj, list):
+                    self.assertIs(value[0], value[2])
+                if before and before[0]:
+                    after = native._graph_stats()
+                    self.assertEqual((after[1] - before[1], after[2] - before[2]), (1, 1))
+
+            # A one-byte substitution leaves the frame size unchanged.
+            wire = _pickle.dumps(row, proto)
+            self.assertEqual(wire[-3:], b"Nu.")
+            for opcode, replacement in ((b"\x88", True), (b"\x89", False)):
+                changed = wire[:-3] + opcode + wire[-2:]
+                self.assertIs(fast.loads(changed)["result"], replacement)
+                self.assertEqual(fast.dumps(dict(row, result=replacement), proto), changed)
+            with self.assertRaises(_pickle.UnpicklingError):
+                fast.loads(wire[:-3] + b"!" + wire[-2:])
 
     def test_graph_boolean_and_tail_guards(self):
         import psyco._pickle_fast as native
