@@ -292,6 +292,49 @@ static PyObject *graph_encode(Graph *g, PyObject *x, int proto)
     return graph_encode_rows(g, x, proto, 0);
 }
 
+static inline PyObject *graph_value(Graph *g, const uint64_t *values, int n)
+{
+    if (g->kind[n] == 'G') {
+        double val;
+        memcpy(&val, values + n, 8);
+        return PyFloat_FromDouble(val);
+    }
+    unsigned char val = ((const unsigned char *)values)[8*n];
+    return g->kind[n] == 'K' ? PyLong_FromLong(val) : PyBool_FromLong(val == 0x88);
+}
+
+/* The shape guard admitted only compact ASCII. Keep CPython's empty and
+ * one-character singletons, but never share longer keys between loads. */
+static inline PyObject *graph_key(PyObject *key)
+{
+    Py_ssize_t len = PyUnicode_GET_LENGTH(key);
+    if (len < 2)
+        return PyUnicode_FromStringAndSize((const char *)PyUnicode_1BYTE_DATA(key), len);
+    PyObject *copy = PyUnicode_New(len, 127);
+    if (copy)
+        memcpy(PyUnicode_1BYTE_DATA(copy), PyUnicode_1BYTE_DATA(key), len);
+    return copy;
+}
+
+/* A single record needs neither a row table nor a memo of shared keys. */
+static PyObject *graph_record(Graph *g, const uint64_t *values)
+{
+    PyObject *row = _PyDict_NewPresized(g->fields);
+    if (!row) return NULL;
+    for (int j = 0; j < g->fields; ++j) {
+        PyObject *key = graph_key(g->keys[j]);
+        PyObject *v = key ? graph_value(g, values, j) : NULL;
+        int rc = v ? PyDict_SetItem(row, key, v) : -1;
+        Py_XDECREF(v);
+        Py_XDECREF(key);
+        if (rc < 0) {
+            Py_DECREF(row);
+            return NULL;
+        }
+    }
+    return row;
+}
+
 /* Validate every fixed byte, including the memo indices, before allocating.
  * Key strings are created anew once per stream, as in CPython. */
 static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t size)
@@ -312,35 +355,25 @@ static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t si
     for (int i = 0; i < g->slots; ++i)
         if (g->kind[i] == 'B' && (((unsigned char *)values)[8*i] & 0xfe) != 0x88)
             return NULL;
+    if (!g->collection) return graph_record(g, values);
     PyObject *keys[KEYS] = {NULL}, *rows[ROWS] = {NULL}, *result = NULL;
     int n = 0;
     for (int j = 0; j < g->fields; ++j) {
-        PyObject *key = g->keys[j];
-        keys[j] = PyUnicode_FromStringAndSize((const char *)PyUnicode_1BYTE_DATA(key),
-                                               PyUnicode_GET_LENGTH(key));
+        keys[j] = graph_key(g->keys[j]);
         if (!keys[j]) goto done;
     }
     for (int i = 0; i < g->unique; ++i) {
         rows[i] = _PyDict_NewPresized(g->fields);
         if (!rows[i]) goto done;
         for (int j = 0; j < g->fields; ++j, ++n) {
-            PyObject *v;
-            if (g->kind[n] == 'G') {
-                double val;
-                memcpy(&val, values + n, 8);
-                v = PyFloat_FromDouble(val);
-            } else {
-                unsigned char val = ((unsigned char *)values)[8*n];
-                v = g->kind[n] == 'K' ? PyLong_FromLong(val) : PyBool_FromLong(val == 0x88);
-            }
+            PyObject *v = graph_value(g, values, n);
             if (!v) goto done;
             int rc = PyDict_SetItem(rows[i], keys[j], v);
             Py_DECREF(v);
             if (rc < 0) goto done;
         }
     }
-    if (!g->collection) result = Py_NewRef(rows[0]);
-    else if (g->list) {
+    if (g->list) {
         result = PyList_New(g->count);
         if (result)
             for (int i = 0; i < g->count; ++i)
@@ -349,9 +382,7 @@ static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t si
         result = _PyDict_NewPresized(g->count);
         if (!result) goto done;
         for (int i = 0; i < g->count; ++i) {
-            PyObject *k = g->outer[i];
-            PyObject *key = PyUnicode_FromStringAndSize((const char *)PyUnicode_1BYTE_DATA(k),
-                                                         PyUnicode_GET_LENGTH(k));
+            PyObject *key = graph_key(g->outer[i]);
             int rc = key ? PyDict_SetItem(result, key, rows[g->row[i]]) : -1;
             Py_XDECREF(key);
             if (rc < 0) { Py_CLEAR(result); break; }
