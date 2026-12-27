@@ -34,6 +34,23 @@ p.install()
 assert pickle.dumps is custom
 """], check=True, timeout=15)
 
+    def test_pure_python_without_accelerator(self):
+        for imports in ("import psyco, pickle", "import pickle, psyco",
+                        "import cPickle, pickle", "import psyco.pickle, pickle"):
+            subprocess.run([sys.executable, "-c", """
+import sys
+sys.modules["_pickle"] = None
+""" + imports + """
+import psyco.pickle as fast
+assert pickle.Pickler is pickle._Pickler
+assert fast.dumps is pickle._dumps
+assert fast.loads is pickle._loads
+assert fast.loads(fast.dumps([1, 2])) == [1, 2]
+fast.uninstall()
+fast.install()
+assert pickle.dumps is pickle._dumps
+"""], check=True, timeout=15)
+
     def test_protocols(self):
         rng = random.Random(92515135)
         values = [[], [1], [True, None], [-1, 2**120], [1, 256], [0, 255, 256, 65535, 1], [65536, 0], [-2**31, 2**31-1, -1, 0],
