@@ -1,0 +1,1490 @@
+{
+  "affinity": [
+    6
+  ],
+  "configurations": {
+    "dask": {
+      "CPython 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 0,
+        "mode": "plain",
+        "pythonpath": "$BENCH_ROOT/run/coverage-followup/loopback-deps:$BENCH_ROOT/deps/repairs:$BENCH_ROOT/deps/extras",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "CPython 3.15 JIT": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 1,
+        "mode": "plain",
+        "pythonpath": "$BENCH_ROOT/run/coverage-followup/loopback-deps:$BENCH_ROOT/deps/repairs:$BENCH_ROOT/deps/extras",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "CinderX": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.14.11-linux-x86_64-gnu/bin/python3.14"
+        ],
+        "jit": 0,
+        "mode": "cinderx",
+        "pythonpath": "$BENCH_ROOT/deps/cinder:$BENCH_ROOT/run/coverage-followup/loopback-deps:$BENCH_ROOT/deps/repairs:$BENCH_ROOT/deps/extras",
+        "version": "3.14.11 (main, Dec 11 2026, 14:43:08) [Clang 23.1.3 ]"
+      },
+      "GraalPy Oracle Native 25.6.5.1": {
+        "command": [
+          "$BENCH_ROOT/runtimes/graalpy-3.13.0-linux-x86_64-gnu/bin/graalpy"
+        ],
+        "jit": 0,
+        "mode": "plain",
+        "pythonpath": "$BENCH_ROOT/run/coverage-followup/loopback-deps:$BENCH_ROOT/deps/repairs:$BENCH_ROOT/deps/extras",
+        "version": "3.13.14 (Thu Nov 19 17:52:44 UTC 2026)\n[Graal, Oracle GraalVM, Java 25.0.5.1 (amd64)]"
+      },
+      "Psyco3 PyPI 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 0,
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/deps/published:$BENCH_ROOT/run/coverage-followup/loopback-deps:$BENCH_ROOT/deps/repairs:$BENCH_ROOT/deps/extras",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "Psyco3 candidate 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 0,
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-preview-triple-315:$BENCH_ROOT/run/coverage-followup/loopback-deps:$BENCH_ROOT/deps/repairs:$BENCH_ROOT/deps/extras",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "Psyco3 previous 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 0,
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-devel-315:$BENCH_ROOT/run/coverage-followup/loopback-deps:$BENCH_ROOT/deps/repairs:$BENCH_ROOT/deps/extras",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "Psyco3 prior integrated 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 0,
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-integrated-pr-315:$BENCH_ROOT/run/coverage-followup/loopback-deps:$BENCH_ROOT/deps/repairs:$BENCH_ROOT/deps/extras",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "PyPy 8.1.1": {
+        "command": [
+          "$BENCH_ROOT/runtimes/pypy-3.12.15-linux-x86_64-gnu/bin/pypy3"
+        ],
+        "jit": 0,
+        "mode": "plain",
+        "pythonpath": "$BENCH_ROOT/run/coverage-followup/loopback-deps:$BENCH_ROOT/deps/repairs:$BENCH_ROOT/deps/extras",
+        "version": "3.12.15 (332f95ac5277, Dec 03 2026, 09:59:46)\n[PyPy 8.1.1 with GCC 14.2.1 20250110 (Red Hat 14.2.1-11)]"
+      }
+    },
+    "mako": {
+      "CPython 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 0,
+        "mode": "plain",
+        "pythonpath": "$BENCH_ROOT/deps/mako-116",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "CPython 3.15 JIT": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 1,
+        "mode": "plain",
+        "pythonpath": "$BENCH_ROOT/deps/mako-116",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "CinderX": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.14.11-linux-x86_64-gnu/bin/python3.14"
+        ],
+        "jit": 0,
+        "mode": "cinderx",
+        "pythonpath": "$BENCH_ROOT/deps/cinder:$BENCH_ROOT/deps/mako-116",
+        "version": "3.14.11 (main, Dec 11 2026, 14:43:08) [Clang 23.1.3 ]"
+      },
+      "GraalPy Oracle Native 25.6.5.1": {
+        "command": [
+          "$BENCH_ROOT/runtimes/graalpy-3.13.0-linux-x86_64-gnu/bin/graalpy"
+        ],
+        "jit": 0,
+        "mode": "plain",
+        "pythonpath": "$BENCH_ROOT/deps/mako-116",
+        "version": "3.13.14 (Thu Nov 19 17:52:44 UTC 2026)\n[Graal, Oracle GraalVM, Java 25.0.5.1 (amd64)]"
+      },
+      "Psyco3 PyPI 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 0,
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/deps/published:$BENCH_ROOT/deps/mako-116",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "Psyco3 candidate 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 0,
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-preview-triple-315:$BENCH_ROOT/deps/mako-116",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "Psyco3 previous 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 0,
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-devel-315:$BENCH_ROOT/deps/mako-116",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "Psyco3 prior integrated 3.15": {
+        "command": [
+          "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+        ],
+        "jit": 0,
+        "mode": "psyco",
+        "pythonpath": "$BENCH_ROOT/run/site-integrated-pr-315:$BENCH_ROOT/deps/mako-116",
+        "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]"
+      },
+      "PyPy 8.1.1": {
+        "command": [
+          "$BENCH_ROOT/runtimes/pypy-3.12.15-linux-x86_64-gnu/bin/pypy3"
+        ],
+        "jit": 0,
+        "mode": "plain",
+        "pythonpath": "$BENCH_ROOT/deps/mako-116",
+        "version": "3.12.15 (332f95ac5277, Dec 03 2026, 09:59:46)\n[PyPy 8.1.1 with GCC 14.2.1 20250110 (Red Hat 14.2.1-11)]"
+      }
+    }
+  },
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "dependencies": {
+    "cinderx": {
+      "cinderx": "2026.12.21.0"
+    },
+    "dask_dependency_overlay": {
+      "Jinja2": "3.1.6",
+      "Mako": "1.3.10",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.5",
+      "click": "8.5.1",
+      "cloudpickle": "3.1.3",
+      "dask": "2026.11.0",
+      "distributed": "2026.11.0",
+      "fsspec": "2026.9.0",
+      "locket": "1.0.0",
+      "msgpack": "1.2.4",
+      "packaging": "26.4",
+      "partd": "1.4.2",
+      "psutil": "7.2.2",
+      "sortedcontainers": "2.4.0",
+      "tblib": "3.2.2",
+      "toolz": "1.2.0",
+      "tornado": "6.6.2",
+      "zict": "3.0.0"
+    },
+    "mako_without_markupsafe": "1.1.6",
+    "pyperf": "2.11.0",
+    "pyperformance": "1.14.0"
+  },
+  "historical_checkpoint": "adfefb4bae4e8d75e34010f25add18d7568a89c0",
+  "integration": {
+    "devel": "4d42329c7fca30d2252cf942de7f4f01f4123214",
+    "head": "e1ccf2f0f7eb79292ecf58372a26a5fed3422ef6",
+    "pr": 34,
+    "prior_integrated": "aac38f5d26c2f7407884fe4d217c05cc3b913c0e",
+    "release": "1.7.0a7",
+    "tested_merge_preview": "4aa715cd55c481e73b7c039b4160276a82535276"
+  },
+  "measured_at": "2026-12-27T07:05:47+01:00",
+  "measurements": {
+    "dask": {
+      "CPython 3.15": {
+        "attempts": 3,
+        "mad_seconds": 0.020024442000021736,
+        "max_seconds": 3.314303470999903,
+        "median_seconds": 3.2472290449998127,
+        "median_worker_cpu_seconds": 6.7138219999999995,
+        "min_seconds": 3.1918999550000535,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 87332,
+        "rank": 1,
+        "samples": 9,
+        "speedup_vs_cpython_315": 1.0,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "CPython 3.15 JIT": {
+        "attempts": 3,
+        "mad_seconds": 0.048715909999828,
+        "max_seconds": 3.486189014999809,
+        "median_seconds": 3.2568974680000338,
+        "median_worker_cpu_seconds": 7.5107409999999994,
+        "min_seconds": 3.2081815580002058,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 91000,
+        "rank": 3,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.9970314008668629,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "CinderX": {
+        "attempts": 3,
+        "outcomes": [
+          "per-worker wall timeout"
+        ],
+        "successful_workers": 0
+      },
+      "GraalPy Oracle Native 25.6.5.1": {
+        "attempts": 3,
+        "outcomes": [
+          "psutil Linux native extension could not be imported"
+        ],
+        "successful_workers": 0
+      },
+      "Psyco3 PyPI 3.15": {
+        "attempts": 3,
+        "mad_seconds": 0.03129096600014236,
+        "max_seconds": 3.3822617690000243,
+        "median_seconds": 3.250593706000018,
+        "median_worker_cpu_seconds": 6.833277000000007,
+        "min_seconds": 3.2142272159999266,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 87592,
+        "rank": 2,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.9989649087814344,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "Psyco3 candidate 3.15": {
+        "attempts": 3,
+        "mad_seconds": 0.05224746700014293,
+        "max_seconds": 3.5307951810000304,
+        "median_seconds": 3.357457738999983,
+        "median_worker_cpu_seconds": 7.160532000000008,
+        "min_seconds": 3.2218473450000147,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 86980,
+        "rank": 6,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.9671690003064635,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "Psyco3 previous 3.15": {
+        "attempts": 3,
+        "mad_seconds": 0.02789148900001237,
+        "max_seconds": 3.3928925109999,
+        "median_seconds": 3.277952013999993,
+        "median_worker_cpu_seconds": 6.937749999999995,
+        "min_seconds": 3.132440511999903,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 87132,
+        "rank": 4,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.990627389031638,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "Psyco3 prior integrated 3.15": {
+        "attempts": 3,
+        "mad_seconds": 0.038102199999912045,
+        "max_seconds": 3.616073619999952,
+        "median_seconds": 3.3202225289999205,
+        "median_worker_cpu_seconds": 7.374461999999999,
+        "min_seconds": 3.2726064969999697,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 86900,
+        "rank": 5,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.9780154843952299,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "PyPy 8.1.1": {
+        "attempts": 3,
+        "outcomes": [
+          "Dask dependency expects an unavailable Pickler.dispatch API"
+        ],
+        "successful_workers": 0
+      }
+    },
+    "mako": {
+      "CPython 3.15": {
+        "attempts": 3,
+        "mad_seconds": 0.0002481399999396672,
+        "max_seconds": 0.010438339999836899,
+        "median_seconds": 0.009826968999959718,
+        "median_worker_cpu_seconds": 0.18503300000000023,
+        "min_seconds": 0.00957882900002005,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 33756,
+        "rank": 3,
+        "samples": 9,
+        "speedup_vs_cpython_315": 1.0,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "CPython 3.15 JIT": {
+        "attempts": 3,
+        "mad_seconds": 0.00032258099986393063,
+        "max_seconds": 0.008960967999882996,
+        "median_seconds": 0.007798140999966563,
+        "median_worker_cpu_seconds": 0.16232800000000047,
+        "min_seconds": 0.007420055000011416,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 34376,
+        "rank": 1,
+        "samples": 9,
+        "speedup_vs_cpython_315": 1.2601681605913324,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "CinderX": {
+        "attempts": 3,
+        "mad_seconds": 0.006471599000178685,
+        "max_seconds": 0.08824537999998938,
+        "median_seconds": 0.03931125200006136,
+        "median_worker_cpu_seconds": 0.5077230000000001,
+        "min_seconds": 0.024096946000099706,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 73268,
+        "rank": 8,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.24997853031860648,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "GraalPy Oracle Native 25.6.5.1": {
+        "attempts": 3,
+        "mad_seconds": 0.009291574000000136,
+        "max_seconds": 0.21710071900000028,
+        "median_seconds": 0.0947255950000001,
+        "median_worker_cpu_seconds": 2.269377,
+        "min_seconds": 0.05046049399999997,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 369544,
+        "rank": 9,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.10374143334712975,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "Psyco3 PyPI 3.15": {
+        "attempts": 3,
+        "mad_seconds": 0.00042802599978131184,
+        "max_seconds": 0.011136966999856668,
+        "median_seconds": 0.010296311999809404,
+        "median_worker_cpu_seconds": 0.18379100000000015,
+        "min_seconds": 0.009823708000112674,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 34036,
+        "rank": 4,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.9544163968750777,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "Psyco3 candidate 3.15": {
+        "attempts": 3,
+        "mad_seconds": 0.0006514930000776076,
+        "max_seconds": 0.012949220000109563,
+        "median_seconds": 0.011169098000209488,
+        "median_worker_cpu_seconds": 0.17464999999999975,
+        "min_seconds": 0.009829928000044674,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 34068,
+        "rank": 6,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.8798355068399797,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "Psyco3 previous 3.15": {
+        "attempts": 3,
+        "mad_seconds": 0.000774062999880698,
+        "max_seconds": 0.014800159999822426,
+        "median_seconds": 0.0107429189999948,
+        "median_worker_cpu_seconds": 0.18908699999999995,
+        "min_seconds": 0.009742166000023644,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 34064,
+        "rank": 5,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.9147391877351467,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "Psyco3 prior integrated 3.15": {
+        "attempts": 3,
+        "mad_seconds": 0.00037910000014562684,
+        "max_seconds": 0.013969231000146465,
+        "median_seconds": 0.011240814000075261,
+        "median_worker_cpu_seconds": 0.20021199999999995,
+        "min_seconds": 0.009869156999911866,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 34064,
+        "rank": 7,
+        "samples": 9,
+        "speedup_vs_cpython_315": 0.8742221871026353,
+        "successful_workers": 3,
+        "verified_output": true
+      },
+      "PyPy 8.1.1": {
+        "attempts": 3,
+        "mad_seconds": 0.002408102999879702,
+        "max_seconds": 0.03363623299992469,
+        "median_seconds": 0.009559539999827393,
+        "median_worker_cpu_seconds": 0.46921000000000035,
+        "min_seconds": 0.007151436999947691,
+        "outcomes": [],
+        "peak_sampled_rss_kib": 113408,
+        "rank": 2,
+        "samples": 9,
+        "speedup_vs_cpython_315": 1.027975090865999,
+        "successful_workers": 3,
+        "verified_output": true
+      }
+    }
+  },
+  "output_checks": {
+    "dask": {
+      "first": 11,
+      "integers": 100,
+      "last": 110,
+      "sum": 6050
+    },
+    "mako": {
+      "bytes": 1220328,
+      "sha256": "0c4ecb51a56002ae0a2ccafe043b8aadb0d1378c63db2d45553390a8fc4fade6"
+    }
+  },
+  "platform": "Linux 6.18.64 x86_64",
+  "protocol": {
+    "cpu": "total user and system CPU per worker, including setup and warmup",
+    "dask_resume": "resume unrecorded workers in original third-round order",
+    "dask_timeout_seconds": 15,
+    "gc": "runtime default",
+    "hash_seed": "1",
+    "loops_per_value": 1,
+    "mako_timeout_seconds": 9,
+    "math_library_thread_limits": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "pyperf_task": 0,
+    "rss": "sampled peak parent worker; not an allocation count",
+    "seed": 20261227,
+    "values_per_worker": 3,
+    "warmups_per_worker": 1
+  },
+  "raw_samples": [
+    {
+      "actual_name": "mako",
+      "engine": "PyPy 8.1.1",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 113408,
+      "samples_seconds": [
+        0.00878482799998892,
+        0.007151436999947691,
+        0.016367704999993293
+      ],
+      "system_cpu_seconds": 0.216443,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.476215,
+      "wall_seconds": 0.9418541110001115,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 prior integrated 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 34036,
+      "samples_seconds": [
+        0.013969231000146465,
+        0.012165503000005629,
+        0.011596674999964307
+      ],
+      "system_cpu_seconds": 0.039758000000000016,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.16045399999999993,
+      "wall_seconds": 0.22825811099983184,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "CPython 3.15 JIT",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 34376,
+      "samples_seconds": [
+        0.00773155100000622,
+        0.008504555999934382,
+        0.007798140999966563
+      ],
+      "system_cpu_seconds": 0.03104699999999999,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.14460700000000004,
+      "wall_seconds": 0.17739173800009667,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "CinderX",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 73268,
+      "samples_seconds": [
+        0.032839652999882674,
+        0.05404036599998108,
+        0.03876886199986984
+      ],
+      "system_cpu_seconds": 0.034833,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.4956900000000001,
+      "wall_seconds": 0.5879189080001197,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "CPython 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 33756,
+      "samples_seconds": [
+        0.010318639999923107,
+        0.009826968999959718,
+        0.010438339999836899
+      ],
+      "system_cpu_seconds": 0.039458999999999966,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.14430999999999994,
+      "wall_seconds": 0.2028616200000215,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 previous 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 34008,
+      "samples_seconds": [
+        0.009900539000000208,
+        0.0107429189999948,
+        0.010586211999907391
+      ],
+      "system_cpu_seconds": 0.020488000000000006,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.16859899999999994,
+      "wall_seconds": 0.2046683829998983,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 PyPI 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 34020,
+      "samples_seconds": [
+        0.010563828999920588,
+        0.009839757999998255,
+        0.01050617200007764
+      ],
+      "system_cpu_seconds": 0.03153499999999998,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.15225600000000017,
+      "wall_seconds": 0.20304962299996987,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "GraalPy Oracle Native 25.6.5.1",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 369544,
+      "samples_seconds": [
+        0.21710071900000028,
+        0.08926507699999986,
+        0.0907020329999999
+      ],
+      "system_cpu_seconds": 0.24055100000000001,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 2.566641,
+      "wall_seconds": 2.866675851999844,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 candidate 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 34060,
+      "samples_seconds": [
+        0.01051760500013188,
+        0.009829928000044674,
+        0.011169098000209488
+      ],
+      "system_cpu_seconds": 0.019900999999999947,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.1547489999999998,
+      "wall_seconds": 0.20247966900001302,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 prior integrated 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 34064,
+      "samples_seconds": [
+        0.010861713999929634,
+        0.009869156999911866,
+        0.01100993699992614
+      ],
+      "system_cpu_seconds": 0.02294000000000007,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.14595199999999942,
+      "wall_seconds": 0.17722938299993984,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 candidate 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 34024,
+      "samples_seconds": [
+        0.01261638000005405,
+        0.012949220000109563,
+        0.011494817999846418
+      ],
+      "system_cpu_seconds": 0.024552000000000018,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.15689799999999998,
+      "wall_seconds": 0.2026140209998175,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 previous 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 34064,
+      "samples_seconds": [
+        0.009742166000023644,
+        0.010081146999937118,
+        0.011516981999875497
+      ],
+      "system_cpu_seconds": 0.01955999999999991,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.15174300000000063,
+      "wall_seconds": 0.17726519200004986,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "CPython 3.15 JIT",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 34364,
+      "samples_seconds": [
+        0.007420055000011416,
+        0.007569240000066202,
+        0.007475560000102632
+      ],
+      "system_cpu_seconds": 0.01644000000000001,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.1389490000000002,
+      "wall_seconds": 0.17717040999991696,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "CPython 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 33580,
+      "samples_seconds": [
+        0.00957882900002005,
+        0.009632591999888973,
+        0.009710799000004045
+      ],
+      "system_cpu_seconds": 0.04353499999999999,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.1757149999999994,
+      "wall_seconds": 0.2329702280001129,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "CinderX",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 72100,
+      "samples_seconds": [
+        0.024096946000099706,
+        0.03653764999990017,
+        0.03931125200006136
+      ],
+      "system_cpu_seconds": 0.06403999999999999,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.4220620000000004,
+      "wall_seconds": 0.5073163949998616,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 PyPI 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 34032,
+      "samples_seconds": [
+        0.010296311999809404,
+        0.009847325000009732,
+        0.010586740000007921
+      ],
+      "system_cpu_seconds": 0.04378900000000008,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.11600199999999994,
+      "wall_seconds": 0.1780156300001181,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "GraalPy Oracle Native 25.6.5.1",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 357572,
+      "samples_seconds": [
+        0.0947255950000001,
+        0.05046049399999997,
+        0.10965096800000018
+      ],
+      "system_cpu_seconds": 0.41181599999999996,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 1.712612,
+      "wall_seconds": 2.1541587220001475,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "PyPy 8.1.1",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 107936,
+      "samples_seconds": [
+        0.027453606000108266,
+        0.009559539999827393,
+        0.007425565999938044
+      ],
+      "system_cpu_seconds": 0.03217599999999998,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.32810499999999987,
+      "wall_seconds": 0.38061178800012385,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 PyPI 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 34036,
+      "samples_seconds": [
+        0.009868286000028093,
+        0.009823708000112674,
+        0.011136966999856668
+      ],
+      "system_cpu_seconds": 0.03682099999999999,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.15750300000000017,
+      "wall_seconds": 0.20347190799998316,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "CPython 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 33720,
+      "samples_seconds": [
+        0.0097623259998727,
+        0.010434418999921036,
+        0.01031621099991753
+      ],
+      "system_cpu_seconds": 0.05238200000000015,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.13265100000000007,
+      "wall_seconds": 0.20401284700005817,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 previous 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 34044,
+      "samples_seconds": [
+        0.011139130999936242,
+        0.014800159999822426,
+        0.013815576000069996
+      ],
+      "system_cpu_seconds": 0.024228999999999834,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.2757909999999999,
+      "wall_seconds": 0.3363636599999609,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "PyPy 8.1.1",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 107820,
+      "samples_seconds": [
+        0.03363623299992469,
+        0.014576340999838067,
+        0.009167158000082054
+      ],
+      "system_cpu_seconds": 0.049144000000000077,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.4200660000000003,
+      "wall_seconds": 0.48482423899986316,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "GraalPy Oracle Native 25.6.5.1",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 350684,
+      "samples_seconds": [
+        0.10401716900000024,
+        0.07267471900000011,
+        0.10216781700000022
+      ],
+      "system_cpu_seconds": 0.37132999999999994,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 1.898047,
+      "wall_seconds": 2.2930090210002163,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "CinderX",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 72352,
+      "samples_seconds": [
+        0.04149185400001443,
+        0.047034498999892094,
+        0.08824537999998938
+      ],
+      "system_cpu_seconds": 0.05778599999999989,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.44993700000000025,
+      "wall_seconds": 0.5321941740000966,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 candidate 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 34068,
+      "samples_seconds": [
+        0.010407086999975945,
+        0.010627730000123847,
+        0.011317440000084389
+      ],
+      "system_cpu_seconds": 0.031837000000000115,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.14161199999999852,
+      "wall_seconds": 0.1779129040000953,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "Psyco3 prior integrated 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 34040,
+      "samples_seconds": [
+        0.010710054000128366,
+        0.011240814000075261,
+        0.011283728000080373
+      ],
+      "system_cpu_seconds": 0.022227999999999914,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.1796830000000007,
+      "wall_seconds": 0.2041195679998964,
+      "workload": "mako"
+    },
+    {
+      "actual_name": "mako",
+      "engine": "CPython 3.15 JIT",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 34348,
+      "samples_seconds": [
+        0.008638050999934421,
+        0.008960967999882996,
+        0.007971095000129935
+      ],
+      "system_cpu_seconds": 0.028748000000000218,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.13358000000000025,
+      "wall_seconds": 0.17801536800016038,
+      "workload": "mako"
+    },
+    {
+      "engine": "PyPy 8.1.1",
+      "loops": 1,
+      "outcome": "Dask dependency expects an unavailable Pickler.dispatch API",
+      "rc": 1,
+      "round": 1,
+      "sampled_peak_rss_kib": 104076,
+      "system_cpu_seconds": 0.065177,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.656926,
+      "wall_seconds": 0.7476961100001063,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 prior integrated 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 86248,
+      "samples_seconds": [
+        3.3202225289999205,
+        3.2760988999998517,
+        3.312572589999945
+      ],
+      "system_cpu_seconds": 0.379653,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.983098999999999,
+      "wall_seconds": 13.913496443999975,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "CPython 3.15 JIT",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 89884,
+      "samples_seconds": [
+        3.486189014999809,
+        3.4024997920000715,
+        3.316566345999945
+      ],
+      "system_cpu_seconds": 0.580227,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 7.015991,
+      "wall_seconds": 13.983214965000116,
+      "workload": "dask"
+    },
+    {
+      "engine": "CinderX",
+      "loops": 1,
+      "outcome": "per-worker wall timeout",
+      "rc": -9,
+      "round": 1,
+      "sampled_peak_rss_kib": 133356,
+      "system_cpu_seconds": 0.5917999999999999,
+      "task": 0,
+      "timed_out": true,
+      "user_cpu_seconds": 9.927522000000002,
+      "wall_seconds": 15.00943760600012,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "CPython 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 85676,
+      "samples_seconds": [
+        3.314303470999903,
+        3.2472290449998127,
+        3.268265731000156
+      ],
+      "system_cpu_seconds": 0.44828899999999994,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.455693,
+      "wall_seconds": 13.65818275699985,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 previous 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 86196,
+      "samples_seconds": [
+        3.3181961739999224,
+        3.132440511999903,
+        3.277952013999993
+      ],
+      "system_cpu_seconds": 0.43755999999999995,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.332631999999997,
+      "wall_seconds": 13.535974442999986,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 PyPI 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 87592,
+      "samples_seconds": [
+        3.250593706000018,
+        3.364134940999975,
+        3.3104480389999935
+      ],
+      "system_cpu_seconds": 0.4285870000000003,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.631803000000005,
+      "wall_seconds": 13.705121172999952,
+      "workload": "dask"
+    },
+    {
+      "engine": "GraalPy Oracle Native 25.6.5.1",
+      "loops": 1,
+      "outcome": "psutil Linux native extension could not be imported",
+      "rc": 1,
+      "round": 1,
+      "sampled_peak_rss_kib": 398480,
+      "system_cpu_seconds": 0.6132659999999999,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 4.658920999999999,
+      "wall_seconds": 5.2802972849999605,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 candidate 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 1,
+      "sampled_peak_rss_kib": 86980,
+      "samples_seconds": [
+        3.380568940999865,
+        3.248186865999969,
+        3.357457738999983
+      ],
+      "system_cpu_seconds": 0.4370059999999998,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.656236,
+      "wall_seconds": 13.815363195999907,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 prior integrated 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 86900,
+      "samples_seconds": [
+        3.616073619999952,
+        3.5502963219998946,
+        3.2726064969999697
+      ],
+      "system_cpu_seconds": 0.6432000000000002,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 8.408316999999997,
+      "wall_seconds": 14.652335811000057,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 candidate 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 86660,
+      "samples_seconds": [
+        3.29180360700002,
+        3.364478262000148,
+        3.2218473450000147
+      ],
+      "system_cpu_seconds": 0.46527600000000024,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.695256000000008,
+      "wall_seconds": 13.75578342699987,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 previous 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 85872,
+      "samples_seconds": [
+        3.2570299210001394,
+        3.2500605249999808,
+        3.3928925109999
+      ],
+      "system_cpu_seconds": 0.45237699999999936,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.485372999999996,
+      "wall_seconds": 13.72950355099988,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "CPython 3.15 JIT",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 90468,
+      "samples_seconds": [
+        3.2568974680000338,
+        3.233704708999994,
+        3.2111900990000777
+      ],
+      "system_cpu_seconds": 0.47910900000000023,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.375170999999995,
+      "wall_seconds": 13.607510499,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "CPython 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 87332,
+      "samples_seconds": [
+        3.3005635949998577,
+        3.2292561299998397,
+        3.1918999550000535
+      ],
+      "system_cpu_seconds": 0.5291589999999999,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 5.9673620000000085,
+      "wall_seconds": 13.504034314999899,
+      "workload": "dask"
+    },
+    {
+      "engine": "CinderX",
+      "loops": 1,
+      "outcome": "per-worker wall timeout",
+      "rc": -9,
+      "round": 2,
+      "sampled_peak_rss_kib": 124312,
+      "system_cpu_seconds": 0.5788950000000002,
+      "task": 0,
+      "timed_out": true,
+      "user_cpu_seconds": 8.448264999999992,
+      "wall_seconds": 15.023085606999985,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 PyPI 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 2,
+      "sampled_peak_rss_kib": 85432,
+      "samples_seconds": [
+        3.3822617690000243,
+        3.2193027399998755,
+        3.225042497000004
+      ],
+      "system_cpu_seconds": 0.3825580000000004,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.4507190000000065,
+      "wall_seconds": 13.646908861999918,
+      "workload": "dask"
+    },
+    {
+      "engine": "GraalPy Oracle Native 25.6.5.1",
+      "loops": 1,
+      "outcome": "psutil Linux native extension could not be imported",
+      "rc": 1,
+      "round": 2,
+      "sampled_peak_rss_kib": 365628,
+      "system_cpu_seconds": 0.4307109999999996,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 2.2577419999999933,
+      "wall_seconds": 2.7137747780000154,
+      "workload": "dask"
+    },
+    {
+      "engine": "PyPy 8.1.1",
+      "loops": 1,
+      "outcome": "Dask dependency expects an unavailable Pickler.dispatch API",
+      "rc": 1,
+      "round": 2,
+      "sampled_peak_rss_kib": 96388,
+      "system_cpu_seconds": 0.028699999999999726,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.31347100000000694,
+      "wall_seconds": 0.35559698400015805,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 PyPI 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 86252,
+      "samples_seconds": [
+        3.2537548730001618,
+        3.2142272159999266,
+        3.248540260000027
+      ],
+      "system_cpu_seconds": 0.3383630000000002,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.305109000000002,
+      "wall_seconds": 13.5128237240001,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "CPython 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 86060,
+      "samples_seconds": [
+        3.2454394809999485,
+        3.243910724999978,
+        3.2672534869998344
+      ],
+      "system_cpu_seconds": 0.642409,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.071413,
+      "wall_seconds": 13.668782410999938,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 previous 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 87132,
+      "samples_seconds": [
+        3.3413715690001027,
+        3.3037367330000507,
+        3.2733963499999845
+      ],
+      "system_cpu_seconds": 0.407678,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.7328399999999995,
+      "wall_seconds": 13.734910949000096,
+      "workload": "dask"
+    },
+    {
+      "engine": "PyPy 8.1.1",
+      "loops": 1,
+      "outcome": "Dask dependency expects an unavailable Pickler.dispatch API",
+      "rc": 1,
+      "round": 3,
+      "sampled_peak_rss_kib": 95992,
+      "system_cpu_seconds": 0.033750999999999996,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 0.32822199999999996,
+      "wall_seconds": 0.381917680000015,
+      "workload": "dask"
+    },
+    {
+      "engine": "GraalPy Oracle Native 25.6.5.1",
+      "loops": 1,
+      "outcome": "psutil Linux native extension could not be imported",
+      "rc": 1,
+      "round": 3,
+      "sampled_peak_rss_kib": 365128,
+      "system_cpu_seconds": 0.567108,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 2.196856,
+      "wall_seconds": 2.7693924129998777,
+      "workload": "dask"
+    },
+    {
+      "engine": "CinderX",
+      "loops": 1,
+      "outcome": "per-worker wall timeout",
+      "rc": -9,
+      "round": 3,
+      "sampled_peak_rss_kib": 121220,
+      "system_cpu_seconds": 0.42228699999999997,
+      "task": 0,
+      "timed_out": true,
+      "user_cpu_seconds": 9.120097,
+      "wall_seconds": 15.023457358000087,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 candidate 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 86660,
+      "samples_seconds": [
+        3.30521027199984,
+        3.5307951810000304,
+        3.363931008999998
+      ],
+      "system_cpu_seconds": 0.738989,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 7.369965,
+      "wall_seconds": 14.379117534999978,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "Psyco3 prior integrated 3.15",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 85788,
+      "samples_seconds": [
+        3.2821203290000085,
+        3.3360485700000027,
+        3.3229868549999537
+      ],
+      "system_cpu_seconds": 0.479657,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.894805,
+      "wall_seconds": 13.78165782699989,
+      "workload": "dask"
+    },
+    {
+      "actual_name": "dask",
+      "engine": "CPython 3.15 JIT",
+      "loops": 1,
+      "rc": 0,
+      "round": 3,
+      "sampled_peak_rss_kib": 91000,
+      "samples_seconds": [
+        3.4135308630000054,
+        3.2081815580002058,
+        3.2534948970001096
+      ],
+      "system_cpu_seconds": 0.537347,
+      "task": 0,
+      "timed_out": false,
+      "user_cpu_seconds": 6.973394,
+      "wall_seconds": 13.81035165000003,
+      "workload": "dask"
+    }
+  ],
+  "scope": {
+    "Cinex": "no runnable implementation identified",
+    "Cython": "whole-script compilation and timing not run in this follow-up",
+    "Jython 2.7.5": "Python 3-only suite",
+    "Nuitka": "whole-script compilation and timing not run in this follow-up",
+    "Numba": "whole workload with scheduler or template objects unsupported by this grid",
+    "concurrent_imap": "unmeasured here; runner denied multiprocessing IPC in prior grid",
+    "dask": "manifest script with scheduler and worker bound to loopback",
+    "mako": "unmodified manifest script with Mako 1.1.6"
+  }
+}
