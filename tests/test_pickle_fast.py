@@ -10,6 +10,19 @@ import psyco.pickle as fast
 
 
 class PickleTests(unittest.TestCase):
+    def test_list_writer_stop_boundary(self):
+        # Header + three lists + 1633 BININTs + STOP take 8189 bytes.
+        # Vary the first payload to place STOP on either side of the limit.
+        for proto in (4, 5):
+            for size, prefix in ((8191, [1]), (8192, [256]),
+                                 (8193, [1, 2]), (8194, [-1])):
+                with self.subTest(protocol=proto, size=size):
+                    obj = [prefix + [-1] * 800, [-1] * 833]
+                    wire = _pickle.dumps(obj, proto)
+                    self.assertEqual(len(wire), size)
+                    self.assertEqual(fast.dumps(obj, proto), wire)
+                    self.assertEqual(fast.loads(wire), obj)
+
     def test_orders(self):
         for imports in ("import psyco, pickle", "import pickle, psyco",
                         "import psyco.pickle, pickle", "import cPickle, pickle"):

@@ -82,7 +82,9 @@ static PyObject *encode(PyObject *x, int protocol)
     Writer w;
     w.pos = 11;
     memset(w.seen, 0, sizeof(w.seen));
-    if (!put_list(&w, x, 0))
+    /* The outer APPENDS can occupy the last byte. Reserve room for STOP
+     * or let the original pickler handle the entire object. */
+    if (!put_list(&w, x, 0) || w.pos >= sizeof(w.bytes))
         return NULL;
     w.bytes[0] = 0x80;
     w.bytes[1] = (unsigned char)protocol;
