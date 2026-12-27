@@ -125,10 +125,33 @@ def _indexed(ops, nargs):
     return "index_field", ((field.argval, 0),), (glob.argval, index.arg, guard_none)
 
 
+# Match the running interpreter's complete wordcode, including cache slots.
+# No constants or names are read. Return fresh lists just like compiler.lower.
+_BINARY_PLANS = {
+    (lambda a, b: a + b).__code__.co_code: ("add", "fadd"),
+    (lambda a, b: a - b).__code__.co_code: ("sub", "fsub"),
+    (lambda a, b: a * b).__code__.co_code: ("mul", "fmul"),
+    (lambda a, b: a / b).__code__.co_code: (None, "fdiv"),
+}
+
+
+def _binary_plan(op):
+    if op is None:
+        return None
+    return [("load", 0), ("load", 1), (op, 0), ("ret", 0)], ()
+
+
 def lower_frame(code):
     names = code.co_names
     body = code.co_code
     if not names:
+        if (code.co_argcount == 2 and code.co_nlocals == 2 and code.co_stacksize == 2
+                and not code.co_kwonlyargcount and not code.co_cellvars and not code.co_freevars
+                and code.co_flags & 1 and not code.co_flags & _UNSUPPORTED_CODE_FLAGS
+                and not code.co_exceptiontable):
+            pair = _BINARY_PLANS.get(body)
+            if pair is not None:
+                return _binary_plan(pair[0]), _binary_plan(pair[1])
         opcodes = body[::2]
         if len(opcodes.translate(None, _IMPOSSIBLE_NUMERIC)) < len(opcodes):
             return None
