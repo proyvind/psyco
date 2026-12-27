@@ -1,3 +1,4 @@
 include c/py3/*.c c/py3/*.h c/ivm/asm-fragment.h
 include tests/test_port.py benchmarks/native_loops.py benchmarks/compare_cinderx.py benchmarks/simd.py benchmarks/data_loops.py benchmarks/automatic.py benchmarks/call_overhead.py tools/pgo_train.py
 prune test
+include tests/test_pickle_fast.py benchmarks/pickle_matrix.py benchmarks/pickle_confirm.py

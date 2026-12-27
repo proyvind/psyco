@@ -57,3 +57,32 @@ else:
         cannotcompile,
         error,
     )
+
+
+# Defer the loader and all pickle imports until pickle is actually requested.
+def _install_pickle_hook():
+    import sys
+    if "pickle" in sys.modules:
+        module = sys.modules["pickle"]
+        if (module is not None and hasattr(module, "dumps") and
+                hasattr(module, "loads") and hasattr(module, "__all__")):
+            from . import pickle
+            pickle.install()
+        return
+    from _frozen_importlib_external import PathFinder
+    if PathFinder not in sys.meta_path or globals().get("_pickle_finder") in sys.meta_path:
+        return
+
+    class Finder:
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname == "pickle":
+                from ._pickle_hook import find_pickle
+                return find_pickle(self, path, target)
+
+    global _pickle_finder
+    _pickle_finder = Finder()
+    sys.meta_path.insert(sys.meta_path.index(PathFinder), _pickle_finder)
+
+
+_install_pickle_hook()
+del _install_pickle_hook

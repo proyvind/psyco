@@ -370,3 +370,47 @@ incorporates the upstream revision history. The
 contains the installation instructions and sources for Python 2 and CPython
 3.0–3.9. The original sources are also preserved in the
 [Bitbucket archive](https://bitbucket-archive.softwareheritage.org/projects/ar/arigo/psyco.html).
+
+## Experimental pickle acceleration
+
+Import Psyco before taking a local reference to a pickle function:
+
+```python
+import psyco
+import pickle
+import cPickle                 # Python 3 alias of the same module
+assert cPickle is pickle
+data = pickle.dumps([[1, 2], [-1, 65536]], protocol=5)
+assert pickle.loads(data) == [[1, 2], [-1, 65536]]
+```
+
+`import psyco.pickle as pickle` also works. Psyco installs the trampolines
+in the already loaded stdlib module or on its first normal source import.
+It leaves other loaders alone. Functions captured with `from pickle import
+dumps` before activation keep their previous references. To restore the
+stdlib functions call `psyco.pickle.uninstall()`, then use
+`psyco.pickle.install()` to re-enable them. Direct calls to `_pickle`
+remain available as a reference. The alias does not provide a Python 2 runtime.
+
+For an application that imports only `pickle`, run
+`python -m psyco.pickle_startup enable` in its dedicated virtual environment
+and restart Python. This opt-in adds a .pth file importing Psyco at startup.
+Use `python -m psyco.pickle_startup disable` to remove it, then restart.
+The normal site initialization must be enabled. Installing a wheel alone
+does not shadow the standard library or change other environments.
+
+The native paths specialize protocol 4 and 5 integer lists on GIL-enabled
+CPython. The encoder accepts exact lists of 2–999 items, nested up to 16
+levels below the root, with exact signed 32-bit integers, no repeated lists,
+at most 256 distinct lists and one frame fitting an 8192-byte workspace.
+The decoder recognizes a bounded subset of complete frames, with no global
+lookups or class construction in the fast path. Everything else uses
+CPython, including streams, external buffers, custom reducers, shared
+references, cycles, additional options and free-threaded builds. This
+preserves pickle's trust model. Never load data from an untrusted source.
+
+Run `python tests/test_pickle_fast.py` against an installed wheel.
+`benchmarks/pickle_confirm.py` compares against the original C functions
+in paired trials. `benchmarks/pickle_matrix.py` emits raw JSON lines and
+supports stock, psyco, pure, cinder, third, formats and array modes.
+Other formats and Python 2 results require their own comparison groups.
