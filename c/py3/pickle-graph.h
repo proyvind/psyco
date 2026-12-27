@@ -2,6 +2,7 @@
  * ordered keys. Learn only after CPython has produced the exact same frame.
  * A plan owns a few exact key strings, never a record or its scalar values. */
 #include <sys/mman.h>
+#include <emmintrin.h>
 #include "../ivm/asm-fragment.h"
 
 #define ROWS 64
@@ -210,6 +211,14 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
     }
     memset(g->mask, 0xff, size);
     for (int i = 0; i < g->slots; ++i) {
+        /* NEWTRUE and NEWFALSE differ only in bit zero. Validate the
+         * other seven bits with the fixed bytes before running the JIT.
+         * The writer still replaces the entire opcode on every dump. */
+        if (g->kind[i] == 'B') {
+            g->bytes[g->offset[i]] = 0x88;
+            g->mask[g->offset[i]] = 0xfe;
+            continue;
+        }
         int width = g->kind[i] == 'G' ? 8 : 1;
         memset(g->bytes + g->offset[i], 0, width);
         memset(g->mask + g->offset[i], 0, width);
@@ -395,21 +404,22 @@ static PyObject *graph_record(Graph *g, const uint64_t *values)
 static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t size)
 {
     if (!g || g->size != size) return NULL;
-    int at = 0;
-    for (; at + 8 <= size; at += 8) {
-        uint64_t word, mask, pattern;
-        memcpy(&word, data + at, 8);
-        memcpy(&mask, g->mask + at, 8);
-        memcpy(&pattern, g->bytes + at, 8);
-        if ((word & mask) != pattern) return NULL;
+    /* Every learned frame is at least 16 bytes. Anchor the final
+     * block at its end, overlapping the previous block when necessary.
+     * This covers all bytes without reading past either buffer. */
+    int last = g->size - 16;
+    for (int at = 0; ; at += 16) {
+        if (at > last) at = last;
+        __m128i word, mask, pattern;
+        memcpy(&word, data + at, 16);
+        memcpy(&mask, g->mask + at, 16);
+        memcpy(&pattern, g->bytes + at, 16);
+        __m128i equal = _mm_cmpeq_epi8(_mm_and_si128(word, mask), pattern);
+        if (_mm_movemask_epi8(equal) != 0xffff) return NULL;
+        if (at == last) break;
     }
-    for (; at < size; ++at)
-        if ((data[at] & g->mask[at]) != g->bytes[at]) return NULL;
     uint64_t values[SLOTS];
     g->read(data, values);
-    for (int i = 0; i < g->slots; ++i)
-        if (g->kind[i] == 'B' && (((unsigned char *)values)[8*i] & 0xfe) != 0x88)
-            return NULL;
     if (!g->collection) return graph_record(g, values);
     PyObject *keys[KEYS] = {NULL}, *rows[ROWS] = {NULL}, *result = NULL;
     int n = 0;
