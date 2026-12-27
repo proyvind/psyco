@@ -343,6 +343,20 @@ assert pickle.dumps is pickle._dumps
                     a.clear()
                     self.assertEqual(b, row)
 
+    def test_key_hash_and_lookup_after_unpack(self):
+        for proto in (4, 5):
+            for size in (2, 7, 8, 9, 15, 16, 17, 31, 32, 63):
+                row = {chr(65 + i) + "\x00" * (size - 1): i for i in range(8)}
+                wire = _pickle.dumps(row, proto)
+                for _ in range(36):
+                    restored = fast.loads(wire)
+                reference = _pickle.loads(wire)
+                for fresh, original in zip(list(restored), reference):
+                    self.assertIsNot(fresh, original)
+                    self.assertEqual(hash(fresh), hash(original))
+                    self.assertEqual(restored.pop(original), reference[fresh])
+                self.assertFalse(restored)
+
     def test_record_identity_collisions(self):
         # Retain 257 objects to force a collision in the 256-way filter.
         pool = [{"id": 1, "value": 2} for _ in range(257)]
