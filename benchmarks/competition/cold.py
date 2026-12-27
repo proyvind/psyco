@@ -46,6 +46,14 @@ else:
             def work(flags):
                 return flags.ready and flags.enabled
             args, expected = (flags,), True
+        elif phase == 'first-triples':
+            class Flags(object):
+                pass
+            flags = Flags()
+            flags.ready, flags.waiting, flags.holding = True, True, False
+            def work(flags):
+                return flags.ready and flags.waiting and not flags.holding
+            args, expected = (flags,), True
         elif phase == 'first-writes':
             class Flags(object):
                 pass
@@ -104,7 +112,7 @@ def main():
     parser.add_argument('--cpu', type=int, required=True)
     parser.add_argument('--timeout', type=float, default=25)
     parser.add_argument('--frontend-only', action='store_true',
-                        help='measure first field reads and writes, mixed division and CRC results')
+                        help='measure first field predicates and writes, mixed division and CRC results')
     args = parser.parse_args()
     if args.rounds < 1 or args.timeout <= 0:
         parser.error('positive rounds and timeout required')
@@ -114,7 +122,8 @@ def main():
         mode = config.get('mode', 'plain')
         if args.frontend_only:
             if mode in ('plain', 'psyco', 'cinderx'):
-                jobs.extend((name, phase) for phase in ('first-fields', 'first-writes', 'first-division', 'first-crc'))
+                jobs.extend((name, phase) for phase in
+                            ('first-fields', 'first-triples', 'first-writes', 'first-division', 'first-crc'))
             continue
         # Cython and Nuitka require separately precompiled kernels and are
         # intentionally not treated as ordinary interpreters for first result.

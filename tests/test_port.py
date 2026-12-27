@@ -93,6 +93,29 @@ def test_lazy_frontend():
         assert psyco.proxy(update)(flags) is flags
         assert (flags.ready, flags.enabled, flags.marker) == (True, False, None)
         assert psyco.proxy(reset)(flags) is None and flags.ready is True
+
+        def waiting(obj):
+            return obj.ready or (not obj.enabled and obj.marker)
+
+        def runnable(obj):
+            return obj.ready and obj.enabled and not obj.marker
+
+        assert lower_frame(waiting.__code__) == (
+            "read_fields", (("ready", 2), ("enabled", 5), ("marker", 0)), None)
+        assert lower_frame(runnable.__code__) == (
+            "read_fields", (("ready", 4), ("enabled", 4), ("marker", 1)), None)
+        wait, run = psyco.proxy(waiting), psyco.proxy(runnable)
+        flags.ready, flags.enabled, flags.marker = token, False, token
+        assert wait(flags) is token
+        assert run(flags) is False
+        flags.ready = False
+        assert wait(flags) is token
+        flags.ready, flags.enabled, flags.marker = True, True, False
+        assert run(flags) is True
+        del flags.enabled, flags.marker
+        assert wait(flags) is True
+        flags.ready = False
+        assert run(flags) is False
         assert ("dis" in sys.modules) == dis_before
         assert "psyco.compiler" not in sys.modules
 

@@ -33,11 +33,23 @@ def _either(obj):
     return obj.first or obj.second
 
 
+def _waiting(obj):
+    return obj.first or (not obj.second and obj.third)
+
+
+def _runnable(obj):
+    return obj.first and obj.second and not obj.third
+
+
 # Match the complete canonical stream so operand indices, jump destinations
 # and inline caches follow the CPython minor used to build these templates.
 _PAIR_EXITS = {
     _both.__code__.co_code: _RETURN_FALSE,
     _either.__code__.co_code: _RETURN_TRUE,
+}
+_TRIPLE_FLAGS = {
+    _waiting.__code__.co_code: (_RETURN_TRUE, _NEGATE | _RETURN_FALSE, 0),
+    _runnable.__code__.co_code: (_RETURN_FALSE, _RETURN_FALSE, _NEGATE),
 }
 
 _LOAD_COMMON = opmap["LOAD_COMMON_CONSTANT"]
@@ -233,6 +245,10 @@ def lower_frame(code):
         exit_flag = _PAIR_EXITS.get(body)
         if exit_flag is not None:
             return "read_fields", ((names[0], exit_flag), (names[1], 0)), None
+    elif len(names) == 3:
+        flags = _TRIPLE_FLAGS.get(body)
+        if flags is not None:
+            return "read_fields", tuple(zip(names, flags)), None
     if len(body) > 4 and body[4] == _LOAD_COMMON:
         plan = _constant_writes(body, names)
         if plan is not None:

@@ -19,6 +19,12 @@ def both(row):
 def either(row):
     return row.ready or row.waiting
 
+def waiting(row):
+    return row.ready or (not row.waiting and row.marker)
+
+def runnable(row):
+    return row.ready and row.waiting and not row.marker
+
 def update(row):
     row.ready = True
     row.waiting = False
@@ -32,6 +38,8 @@ def reset(row):
 workloads = {
     'and': (both, ('read_fields', (('ready', 4), ('waiting', 0)), None)),
     'or': (either, ('read_fields', (('ready', 2), ('waiting', 0)), None)),
+    'waiting': (waiting, ('read_fields', (('ready', 2), ('waiting', 5), ('marker', 0)), None)),
+    'runnable': (runnable, ('read_fields', (('ready', 4), ('waiting', 4), ('marker', 1)), None)),
     'write-return-self': (
         update, ('write_fields', (('ready', True), ('waiting', False), ('marker', None)), True)),
     'write-return-none': (reset, ('write_fields', (('ready', False), ('ready', True)), False)),
@@ -52,7 +60,9 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--cpu", type=int, default=5)
     parser.add_argument("--rounds", type=int, default=25)
-    parser.add_argument("--writes", action="store_true", help="measure two constant-store shapes")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--writes", action="store_true", help="measure two constant-store shapes")
+    group.add_argument("--triples", action="store_true", help="measure two three-field predicates")
     args = parser.parse_args()
     configs = json.loads(args.engines.read_text())
     engines = [(key, config) for key, config in configs.items()
@@ -61,6 +71,8 @@ def main():
     os.sched_setaffinity(0, {args.cpu})
     rng = random.Random(20261227)
     operations = ("write-return-self", "write-return-none") if args.writes else ("and", "or")
+    if args.triples:
+        operations = ("waiting", "runnable")
     with args.output.open("x") as output:
         for round_number in range(1, args.rounds + 1):
             queue = [(name, config, operation) for name, config in engines for operation in operations]
