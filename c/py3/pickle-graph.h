@@ -20,6 +20,7 @@ typedef struct {
     Transfer write, read;
     void *page;
     size_t length;
+    int nullable;
 } Graph;
 typedef struct {
     /* Keep the previous successful plan per root type. Alternating
@@ -82,6 +83,8 @@ static int graph_compile(Graph *g)
         else g->write = (Transfer)p;
         p = emit_part(p, PART(enter));
         for (int i = 0; i < g->slots; ++i) {
+            /* NONE is a fixed opcode, with no payload in either direction. */
+            if (g->kind[i] == 'N') continue;
             uint32_t slot = i * sizeof(uint64_t), pos = g->offset[i];
             unsigned char *before = p;
             if (g->kind[i] == 'G') p = emit_part(p, PART(float));
@@ -182,6 +185,10 @@ static int graph_shape(Graph *g, PyObject *x, int proto)
                 EMIT('G'); g->kind[n] = 'G';
                 g->offset[n] = p - g->bytes;
                 for (int t = 7; t >= 0; --t) EMIT((unsigned char)(bits >> (8*t)));
+            } else if (v == Py_None) {
+                g->kind[n] = 'N';
+                g->offset[n] = p - g->bytes;
+                EMIT('N');
             } else if (PyBool_Check(v)) {
                 g->kind[n] = 'B';
                 g->offset[n] = p - g->bytes;
@@ -229,6 +236,7 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
         graph_free(g);
         return;
     }
+    g->nullable = 0;
     memset(g->mask, 0xff, size);
     for (int i = 0; i < g->slots; ++i) {
         /* NEWTRUE and NEWFALSE differ only in bit zero. Validate the
@@ -237,6 +245,11 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
         if (g->kind[i] == 'B') {
             g->bytes[g->offset[i]] = 0x88;
             g->mask[g->offset[i]] = 0xfe;
+            continue;
+        }
+        /* Keep all eight bits checked, including at a block boundary. */
+        if (g->kind[i] == 'N') {
+            g->nullable = 1;
             continue;
         }
         int width = g->kind[i] == 'G' ? 8 : 1;
@@ -327,6 +340,8 @@ static inline PyObject *graph_encode_rows(Graph *g, PyObject *x,
                 if (!PyFloat_CheckExact(v)) return NULL;
                 double val = PyFloat_AS_DOUBLE(v);
                 memcpy(values + n, &val, 8);
+            } else if (!distinct && g->kind[n] == 'N') {
+                if (v != Py_None) return NULL;
             } else {
                 if (!PyBool_Check(v)) return NULL;
                 values[n] = v == Py_True ? 0x88 : 0x89;
@@ -342,7 +357,9 @@ static PyObject *graph_encode(Graph *g, PyObject *x, int proto)
 {
     /* Short and shared plans benefit from the direct identity loop.
      * A plan with no aliases must still reject aliases in new input. */
-    if (g && g->count >= 16 && g->unique == g->count)
+    /* Keep NONE out of the tight distinct-row loop. The general loop
+     * verifies both distinct and shared rows, including nullable ones. */
+    if (g && g->count >= 16 && g->unique == g->count && !g->nullable)
         return graph_encode_rows(g, x, proto, 1);
     return graph_encode_rows(g, x, proto, 0);
 }
@@ -387,6 +404,7 @@ static inline PyObject *graph_value(Graph *g, const uint64_t *values, int n)
         memcpy(&val, values + n, 8);
         return PyFloat_FromDouble(val);
     }
+    if (g->kind[n] == 'N') return Py_NewRef(Py_None);
     unsigned char val = ((const unsigned char *)values)[8*n];
     return g->kind[n] == 'K' ? PyLong_FromLong(val) : PyBool_FromLong(val == 0x88);
 }
