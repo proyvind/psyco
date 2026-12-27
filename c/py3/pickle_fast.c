@@ -5,7 +5,15 @@
 #include <stdint.h>
 #include <string.h>
 
+#if defined(__linux__) && defined(__x86_64__) && !defined(Py_GIL_DISABLED)
+#define GRAPH_JIT 1
+#include "pickle-graph.h"
+#endif
+
 typedef struct {
+#ifdef GRAPH_JIT
+    GraphCache graph;
+#endif
     PyObject *dumps, *loads;
 } State;
 
@@ -199,6 +207,22 @@ static PyObject *dumps(PyObject *mod, PyObject *const *args,
     if (!s || !s->dumps)
         return PyErr_Format(PyExc_RuntimeError, "missing pickle.dumps");
 #ifndef Py_GIL_DISABLED
+#ifdef GRAPH_JIT
+    if (n && !s->graph.busy && graph_candidate(args[0])) {
+        int proto = protocol_number(args, n, kw);
+        if (proto) {
+            GraphCache *cache = &s->graph;
+            cache->busy = 1;
+            PyObject *r = graph_encode(cache->plans[PyList_CheckExact(args[0])], args[0], proto);
+            cache->busy = 0;
+            if (r) ++cache->written;
+            if (r || PyErr_Occurred()) return r;
+            r = PyObject_Vectorcall(s->dumps, args, n, kw);
+            if (r) graph_learn(cache, args[0], r);
+            return r;
+        }
+    }
+#endif
     if (n && PyList_CheckExact(args[0])) {
         int protocol = protocol_number(args, n, kw);
         if (protocol) {
@@ -219,6 +243,22 @@ static PyObject *loads(PyObject *mod, PyObject *const *args,
         return PyErr_Format(PyExc_RuntimeError, "missing pickle.loads");
 #ifndef Py_GIL_DISABLED
     if (n == 1 && !kw && PyBytes_CheckExact(args[0])) {
+#ifdef GRAPH_JIT
+        const unsigned char *b = (const unsigned char *)PyBytes_AS_STRING(args[0]);
+        Py_ssize_t len = PyBytes_GET_SIZE(args[0]);
+        if (!s->graph.busy && len >= 16 && len <= FRAME &&
+            (b[11] == '}' || (b[11] == ']' && b[14] == '}'))) {
+            GraphCache *cache = &s->graph;
+            cache->busy = 1;
+            PyObject *r = graph_decode(cache->plans[b[11] == ']'], b, len);
+            cache->busy = 0;
+            if (r) ++cache->read;
+            if (r || PyErr_Occurred()) return r;
+            r = PyObject_Vectorcall(s->loads, args, n, kw);
+            if (r) graph_learn(cache, r, args[0]);
+            return r;
+        }
+#endif
         PyObject *result = decode(args[0]);
         if (result || PyErr_Occurred())
             return result;
@@ -251,12 +291,31 @@ static int traverse(PyObject *mod, visitproc visit, void *arg)
 static int clear(PyObject *mod)
 {
     State *s = PyModule_GetState(mod);
+#ifdef GRAPH_JIT
+    for (int i = 0; i < 2; ++i) {
+        graph_free(s->graph.plans[i]);
+        s->graph.plans[i] = NULL;
+    }
+#endif
     Py_CLEAR(s->dumps);
     Py_CLEAR(s->loads);
     return 0;
 }
 
+static PyObject *graph_stats(PyObject *mod, PyObject *unused)
+{
+#ifdef GRAPH_JIT
+    GraphCache *c = &((State *)PyModule_GetState(mod))->graph;
+    return Py_BuildValue("(KKK)", c->compiled, c->written, c->read);
+#else
+    Py_RETURN_NONE;
+#endif
+}
+
+static void release_state(void *mod) { clear((PyObject *)mod); }
+
 static PyMethodDef methods[] = {
+    {"_graph_stats", graph_stats, METH_NOARGS, "Native plans, dump hits and load hits."},
     {"dumps", (PyCFunction)(void(*)(void))dumps, METH_FASTCALL | METH_KEYWORDS,
      "dumps($module, /, obj, protocol=None, *, fix_imports=True, buffer_callback=None)\n--\n\nSerialize an object."},
     {"loads", (PyCFunction)(void(*)(void))loads, METH_FASTCALL | METH_KEYWORDS,
@@ -275,6 +334,6 @@ static PyModuleDef_Slot slots[] = {
 };
 static struct PyModuleDef def = {
     PyModuleDef_HEAD_INIT, "_pickle_fast", NULL, sizeof(State),
-    methods, slots, traverse, clear, NULL
+    methods, slots, traverse, clear, release_state
 };
 PyMODINIT_FUNC PyInit__pickle_fast(void) { return PyModuleDef_Init(&def); }
