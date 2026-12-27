@@ -424,6 +424,42 @@ assert pickle.dumps is pickle._dumps
                       data + b"extra", data.replace(b"h\x01", b"h\x02")):
             self.assertEqual(outcome(fast.loads, value), outcome(_pickle.loads, value))
 
+    def test_graph_boolean_and_tail_guards(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            tails = set()
+            for width in range(2, 18):
+                # Slide both boolean opcodes across every block boundary.
+                key = "x" * width
+                row = {key: False, "end": True}
+                wire = _pickle.dumps(row, proto)
+                tails.add(len(wire) % 16)
+                for _ in range(32):
+                    fast.loads(wire)
+                before = native._graph_stats()
+                for left in (True, False):
+                    for right in (True, False):
+                        obj = {key: left, "end": right}
+                        data = _pickle.dumps(obj, proto)
+                        self.assertEqual(fast.dumps(obj, proto), data)
+                        result = fast.loads(data)
+                        self.assertIs(result[key], left)
+                        self.assertIs(result["end"], right)
+                if before and before[0]:
+                    after = native._graph_stats()
+                    self.assertEqual(after[2] - before[2], 4)
+                # NONE is valid but must miss. Invalid opcodes must raise.
+                for op in (b"\x88", b"\x89"):
+                    changed = wire.replace(op, b"N")
+                    self.assertEqual(fast.loads(changed), _pickle.loads(changed))
+                    with self.assertRaises(_pickle.UnpicklingError):
+                        fast.loads(wire.replace(op, b"!"))
+                changed = wire.replace(b"end", b"fin")
+                self.assertEqual(fast.loads(changed), _pickle.loads(changed))
+                with self.assertRaises(_pickle.UnpicklingError):
+                    fast.loads(wire[:-1] + b"!")
+            self.assertEqual(tails, set(range(16)))
+
     def test_graph_boundaries(self):
         for n in (1, 2, 16, 17):
             keys = ["k" + str(i) for i in range(n)]
