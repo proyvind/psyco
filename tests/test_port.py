@@ -2879,6 +2879,49 @@ if hasattr(psyco._psyco, "_set_compiler"):
         assert echo(a, b) == 13
 
     @verify
+    def test_warmed_field_reads_preserve_observers_and_fallback():
+        class Box:
+            pass
+
+        def read(box):
+            return box.value
+
+        box = Box()
+        box.value = object()
+        fast = psyco.proxy(read)
+        before = psyco._psyco.native_stats()[1]
+        assert fast(box) is box.value and fast(box) is box.value
+        assert psyco._psyco.native_stats()[1] >= before + 2
+        assert fast(box=box) is box.value
+
+        monitor = sys.monitoring
+        seen = []
+        monitor.use_tool_id(4, "psyco-field-read-test")
+        try:
+            monitor.register_callback(4, monitor.events.PY_START, lambda code, offset: seen.append(code))
+            monitor.set_local_events(4, fast.__code__, monitor.events.PY_START)
+            assert fast(box) is box.value
+            assert seen == [fast.__code__]
+        finally:
+            monitor.clear_tool_id(4)
+            monitor.free_tool_id(4)
+
+        # A descriptor must still see the Python caller frame on a guard miss.
+        def value(self):
+            assert sys._getframe(1).f_code is fast.__code__
+            return 42
+
+        Box.value = property(value)
+        assert fast(box) == 42
+        del Box.value
+        box.__dict__ = {"value": object()}
+        assert fast(box) is box.value
+        psyco.cannotcompile(fast)
+        before = psyco._psyco.native_stats()[1]
+        assert fast(box) is box.value
+        assert psyco._psyco.native_stats()[1] == before
+
+    @verify
     def test_object_field_plans():
         class State:
             pass

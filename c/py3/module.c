@@ -207,6 +207,11 @@ static void retry_after_miss(CodeState *cs)
 
 static PyObject *numeric_vectorcall(PyObject *, PyObject *const *, size_t, PyObject *);
 
+static inline int direct_field_read(const FieldPlan *plan)
+{
+    return plan && !plan->writes && !plan->global;
+}
+
 #include "object-exec.h"
 
 /* Admit a single large call before the normal call-count threshold. Only
@@ -335,6 +340,13 @@ static PyObject *evaluate_state(State *s, PyThreadState *ts, _PyInterpreterFrame
         result = Py_XNewRef(run_fields(cached->fields, frame->f_globals, frame->localsplus));
         if (!result && PyErr_Occurred())
             goto error;
+        if (result && direct_field_read(cached->fields) && code->co_argcount == 1 &&
+            !code->co_kwonlyargcount && !(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS)) &&
+            code->co_nlocals + code->co_stacksize < 48) {
+            PyFunctionObject *fn = _PyFrame_GetFunction(frame);
+            if (fn->vectorcall == _PyFunction_Vectorcall)
+                PyFunction_SetVectorcall(fn, numeric_vectorcall);
+        }
     } else if (cached->objects) {
         if (cached->objects->direct_return) {
             ObjectPlan *plan = cached->objects;
@@ -435,7 +447,7 @@ static inline int word_argument(PyObject *arg, int64_t *out)
 #endif
 
 /* The first ordinary call compiles through PEP 523. Subsequent positional
- * calls can enter a pure numeric program without creating a Python frame. */
+ * calls can enter guarded plans without creating a Python frame. */
 static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, size_t nargsf,
                                     PyObject *keywords)
 {
@@ -457,6 +469,7 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
             return NULL;
         if (!cs || !nargs ||
             (!(cs->objects && cs->objects->direct_return) &&
+             !(nargs == 1 && direct_field_read(cs->fields)) &&
              (!cs->program || cs->program->batch || cs->program->uses_marker)) ||
             code->co_flags & (CO_VARARGS | CO_VARKEYWORDS) || code->co_kwonlyargcount ||
             code->co_nlocals + code->co_stacksize >= 48)
@@ -466,6 +479,14 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
     }
     if (!selected_for_call(s, cs, fn->func_globals) || (!cs->selected && cs->retry))
         goto fallback;
+    if (cs->fields) {
+        _PyStackRef receiver = PyStackRef_FromPyObjectBorrow(args[0]);
+        PyObject *value = run_fields(cs->fields, fn->func_globals, &receiver);
+        if (!value)
+            goto fallback;
+        s->entered++;
+        return Py_NewRef(value);
+    }
     if (cs->objects) {
         ObjectPlan *plan = cs->objects;
         PyObject *rhs = plan->operand_constant;
