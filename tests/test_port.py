@@ -975,6 +975,31 @@ def test_invariant_tuple_scale():
 
 
 @verify
+def test_multi_digit_arguments():
+    def subtract(a, b):
+        return a - b
+
+    def choose(a, b):
+        if b:
+            return a
+        return b
+
+    fast = psyco.proxy(subtract)
+    select = psyco.proxy(choose)
+    width = sys.int_info.bits_per_digit
+    for bits in (width, 2 * width, 61, 62, 63, 64, 3 * width):
+        for delta in (-1, 0, 1):
+            for sign in (-1, 1):
+                n = sign * ((1 << bits) + delta)
+                for value in (0, True, n, -n, 0.5):
+                    result = fast(n, value)
+                    expected = subtract(n, value)
+                    assert type(result) is type(expected) and result == expected
+                assert select(n, True) is n
+                assert select(n, False) is False
+
+
+@verify
 def test_integer_argument_fallback():
     def subtract(a, b):
         return a - b

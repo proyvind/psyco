@@ -403,6 +403,17 @@ static size_t decode_instructions(PyCodeObject *code, PyObject *seq, int count, 
     return bytes;
 }
 
+#if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
+/* Only the 3.15 frame evaluator includes CPython's internal long API.
+ * Both supported digit widths leave room for a sign in int64_t. */
+static inline int64_t two_digit_value(const PyLongObject *n)
+{
+    const digit *d = n->long_value.ob_digit;
+    int64_t magnitude = ((int64_t)d[1] << PyLong_SHIFT) | d[0];
+    return _PyLong_IsNegative(n) ? -magnitude : magnitude;
+}
+#endif
+
 /* Return 1 for a native value, 0 for an unsupported type, -1 on conversion error. */
 static int read_slot(int floating, PyObject *o, Slot *slot, int argument)
 {
@@ -422,6 +433,28 @@ static int read_slot(int floating, PyObject *o, Slot *slot, int argument)
                        PyBool_Check(o) ? 1 : (uintptr_t)o};
         return 1;
     }
+#endif
+#if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
+    PyLongObject *num = (PyLongObject *)o;
+    Py_ssize_t ndigits = _PyLong_DigitCount(num);
+    if (ndigits == 2) {
+        *slot = (Slot){two_digit_value(num), (uintptr_t)o};
+        return 1;
+    }
+#if PyLong_SHIFT == 30
+    if (argument) {
+        /* Only a three-digit value can still fit. Keep the asymmetric
+         * INT64_MIN boundary on the checked CPython conversion path. */
+        if (ndigits != 3)
+            return 0;
+        const digit *d = num->long_value.ob_digit;
+        if (d[2] < 8) {
+            int64_t v = ((int64_t)d[2] << 60) | ((int64_t)d[1] << 30) | d[0];
+            *slot = (Slot){_PyLong_IsNegative(num) ? -v : v, (uintptr_t)o};
+            return 1;
+        }
+    }
+#endif
 #endif
     /* An out-of-range argument is a guard miss. Avoid constructing and
      * clearing an exception on each replay through vectorcall and the frame.
