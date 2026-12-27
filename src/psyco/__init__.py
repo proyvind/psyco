@@ -67,7 +67,6 @@ def _install_pickle_hook():
         if (module is not None and hasattr(module, "dumps") and
                 hasattr(module, "loads") and hasattr(module, "__all__")):
             from . import pickle
-            pickle.install()
         return
     from _frozen_importlib_external import PathFinder
     if PathFinder not in sys.meta_path or globals().get("_pickle_finder") in sys.meta_path:

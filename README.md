@@ -389,7 +389,8 @@ in the already loaded stdlib module or on its first normal source import.
 It leaves other loaders alone. Functions captured with `from pickle import
 dumps` before activation keep their previous references. To restore the
 stdlib functions call `psyco.pickle.uninstall()`, then use
-`psyco.pickle.install()` to re-enable them. Direct calls to `_pickle`
+`psyco.pickle.install()` to re-enable them. Importing the `cPickle` alias after
+`uninstall()` leaves the stdlib functions in place. Direct calls to `_pickle`
 remain available as a reference. The alias does not provide a Python 2 runtime.
 
 For an application that imports only `pickle`, run

@@ -13,7 +13,6 @@ class _Loader(SourceFileLoader):
             sys.meta_path.remove(self.finder)
         if "psyco.pickle" not in sys.modules:
             from . import pickle
-            pickle.install()
 
 
 def find_pickle(finder, path, target):
