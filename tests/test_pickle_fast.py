@@ -264,6 +264,31 @@ assert pickle.dumps is pickle._dumps
             self.assertNotEqual(_pickle.dumps(same, proto), _pickle.dumps(separate, proto))
             self.assertEqual(fast.dumps(separate, proto), _pickle.dumps(separate, proto))
 
+    def test_load_trained_record_reuse(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            record = {"column%d" % j: j for j in range(16)}
+            wire = _pickle.dumps(record, proto)
+            for _ in range(48):
+                fast.loads(wire)
+            before = native._graph_stats()
+            for _ in range(8):
+                fresh = _pickle.loads(wire)
+                for _ in range(4):
+                    self.assertEqual(fast.dumps(fresh, proto), wire)
+                decoded = fast.loads(wire)
+                self.assertEqual(decoded, fresh)
+                for a, b in zip(decoded, fresh):
+                    self.assertIsNot(a, b)
+            if before and before[0]:
+                after = native._graph_stats()
+                self.assertEqual(tuple(b-a for a, b in zip(before, after)), (0, 32, 8))
+            # Equal prefix followed by a mismatched key, order or value.
+            for other in (dict(record, column15=-1), dict(reversed(record.items())),
+                          {**dict(list(record.items())[:-1]), "column16": 15}):
+                self.assertEqual(fast.dumps(other, proto), _pickle.dumps(other, proto))
+                self.assertEqual(fast.dumps(record, proto), wire)
+
     def test_fresh_record_keys(self):
         import psyco._pickle_fast as native
         for proto in (4, 5):

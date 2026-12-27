@@ -265,16 +265,7 @@ static inline PyObject *graph_encode_rows(Graph *g, PyObject *x,
         seen[unique++] = d;
         Py_ssize_t it = 0;
         for (int j = 0; j < g->fields; ++j, ++n) {
-            if (!PyDict_Next(d, &it, &k, &v)) return NULL;
-            if (k != g->keys[j]) {
-                /* A scalar record cannot memoize one key from another
-                 * field. Collections must still preserve key identity. */
-                if (g->collection || !PyUnicode_CheckExact(k) ||
-                    !PyUnicode_IS_COMPACT_ASCII(k) ||
-                    PyUnicode_GET_LENGTH(k) != PyUnicode_GET_LENGTH(g->keys[j]) ||
-                    memcmp(PyUnicode_1BYTE_DATA(k), PyUnicode_1BYTE_DATA(g->keys[j]),
-                           PyUnicode_GET_LENGTH(k))) return NULL;
-            }
+            if (!PyDict_Next(d, &it, &k, &v) || k != g->keys[j]) return NULL;
             if (g->kind[n] == 'K') {
                 if (!PyLong_CheckExact(v)) return NULL;
                 int overflow;
@@ -303,6 +294,39 @@ static PyObject *graph_encode(Graph *g, PyObject *x, int proto)
     if (g && g->count >= 16 && g->unique == g->count)
         return graph_encode_rows(g, x, proto, 1);
     return graph_encode_rows(g, x, proto, 0);
+}
+
+/* A standalone record has no row aliases and no shared key memo.
+ * Only here can equal exact ASCII keys replace the learned objects. */
+#ifdef __GNUC__
+__attribute__((noinline))
+#endif
+static PyObject *graph_retry_record(Graph *g, PyObject *d, int proto)
+{
+    if (!g || g->collection || proto != g->protocol ||
+        PyDict_GET_SIZE(d) != g->fields) return NULL;
+    int changed = 0;
+    PyObject *keys[KEYS], *k;
+    Py_ssize_t pos = 0;
+    for (int j = 0; j < g->fields; ++j) {
+        if (!PyDict_Next(d, &pos, &k, NULL)) return NULL;
+        keys[j] = k;
+        PyObject *key = g->keys[j];
+        if (k != key) {
+            if (!PyUnicode_CheckExact(k) || !PyUnicode_IS_COMPACT_ASCII(k) ||
+                PyUnicode_GET_LENGTH(k) != PyUnicode_GET_LENGTH(key) ||
+                memcmp(PyUnicode_1BYTE_DATA(k), PyUnicode_1BYTE_DATA(key),
+                       PyUnicode_GET_LENGTH(k))) return NULL;
+            changed = 1;
+        }
+    }
+    if (!changed) return NULL;
+    /* No callbacks above. The exact dict still owns each borrowed key.
+     * Reuse these identities on future hits, even after loads trained the
+     * plan. The normal encoder rechecks all value types and ranges. */
+    for (int j = 0; j < g->fields; ++j)
+        Py_SETREF(g->keys[j], Py_NewRef(keys[j]));
+    return graph_encode(g, d, proto);
 }
 
 static inline PyObject *graph_value(Graph *g, const uint64_t *values, int n)
