@@ -34,7 +34,7 @@ typedef struct {
 enum { MAX_BYTE_ARGS = 8 };
 typedef struct Program {
     struct Program *alternative;
-    int floating;
+    int floating, float_result;
 #if !INLINE_NATIVE
     OpCall *calls;
 #endif
@@ -118,6 +118,8 @@ static const Op ops[] = {OP(load, LOCAL, 0, 1, NEXT),
                          B(fmul),
                          B(fdiv),
                          U(fneg),
+                         U(float_top),
+                         OP(float_left, NONE, 2, 0, NEXT),
                          B(eq),
                          B(ne),
                          B(lt),
@@ -446,7 +448,8 @@ static Program *new_program(PyCodeObject *code, PyObject *constants, int floatin
         return NULL;
     }
 #endif
-    p->floating = floating;
+    p->floating = floating == 1;
+    p->float_result = floating != 0;
     p->owners = Py_NewRef(constants);
     for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(code->co_names); i++) {
         PyObject *name = PyTuple_GET_ITEM(code->co_names, i);
@@ -456,7 +459,9 @@ static Program *new_program(PyCodeObject *code, PyObject *constants, int floatin
         }
     }
     for (Py_ssize_t i = 0; i < nc; i++) {
-        if (read_slot(floating, PyTuple_GET_ITEM(constants, i), &p->constants[i]) != 1) {
+        PyObject *value = PyTuple_GET_ITEM(constants, i);
+        int as_float = p->floating || (floating == 2 && PyFloat_CheckExact(value));
+        if (read_slot(as_float, value, &p->constants[i]) != 1) {
             free_program(p);
             return NULL;
         }
@@ -549,7 +554,14 @@ static int emit_program(Program *p, Instruction *ins, int count, size_t bytes, i
 
 static Program *assemble_variant(PyCodeObject *code, PyObject *plan, int floating)
 {
-    if (!PyTuple_Check(plan) || PyTuple_GET_SIZE(plan) != 2)
+    if (!PyTuple_Check(plan))
+        return NULL;
+    if (!floating && PyTuple_GET_SIZE(plan) == 3) {
+        PyObject *kind = PyTuple_GET_ITEM(plan, 2);
+        if (!PyUnicode_CheckExact(kind) || PyUnicode_CompareWithASCIIString(kind, "mixed"))
+            return NULL;
+        floating = 2;
+    } else if (PyTuple_GET_SIZE(plan) != 2)
         return NULL;
     PyObject *seq = PyTuple_GET_ITEM(plan, 0), *constants = PyTuple_GET_ITEM(plan, 1);
     if (!PyList_Check(seq) || !PyTuple_Check(constants))
@@ -1152,7 +1164,7 @@ static PyObject *box(Program *p, Slot value)
         return PyBool_FromLong(value.value);
     if (value.owner)
         return Py_NewRef((PyObject *)value.owner);
-    if (p->floating) {
+    if (p->float_result) {
         double v;
         memcpy(&v, &value.value, sizeof(v));
         return PyFloat_FromDouble(v);

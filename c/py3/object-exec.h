@@ -182,17 +182,9 @@ static int resolve_projection(ObjectPlan *plan, PyObject *owner, unsigned count)
         PyObject *name = plan->ops[2 + 2 * i].name;
         PyObject *descr = _PyType_LookupRefAndVersion(type, name, &layout.version);
         if (descr) {
-            PyMemberDef *member = Py_IS_TYPE(descr, &PyMemberDescr_Type) ?
-                                   ((PyMemberDescrObject *)descr)->d_member : NULL;
-            int ok = member && PyObject_TypeCheck(owner, PyDescr_TYPE(descr)) &&
-                     member->type == Py_T_OBJECT_EX && !member->flags &&
-                     member->offset >= (Py_ssize_t)sizeof(PyObject) &&
-                     member->offset <= type->tp_basicsize - (Py_ssize_t)sizeof(PyObject *) &&
-                     member->offset % _Alignof(PyObject *) == 0;
-            if (ok)
-                layout.offsets[i] = member->offset;
+            layout.offsets[i] = plain_slot_offset(owner, descr);
             Py_DECREF(descr);
-            if (!ok)
+            if (layout.offsets[i] < 0)
                 return 0;
         } else {
             if (!PyType_HasFeature(type, Py_TPFLAGS_INLINE_VALUES))
@@ -1229,7 +1221,7 @@ handle_UPDATE_GLOBAL_FIELD:
                     } else if (binding->fields && binding->fields->version == target->version) {
                         PyDictValues *values = (PyDictValues *)((char *)owner + target->values_offset);
                         value = binding->fields->required <= values->capacity
-                                    ? run_resolved_fields(cs->fields, owner, values, binding->fields)
+                                    ? run_resolved_fields(cs->fields, owner, values, binding->fields, args)
                                     : NULL;
                     } else {
                         value = run_fields(cs->fields, fn->func_globals, args);
