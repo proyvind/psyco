@@ -1,0 +1,408 @@
+{
+  "created": 1798402602.6757433,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "isa": "x86_64",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+  "flags": "gcc PSYCO_PGO=1 core, default extension flags, PYTHON_JIT=0 unless specified, CPython 3.15.3",
+  "versions": {
+    "deps": [
+      "msgspec-0.23.0.dist-info",
+      "orjson-3.13.0.dist-info"
+    ],
+    "pickle-deps": [
+      "cloudpickle-3.1.3.dist-info",
+      "dill-0.4.1.dist-info",
+      "msgspec-0.23.0.dist-info",
+      "orjson-3.13.0.dist-info"
+    ],
+    "harness": [
+      "pyperf-2.11.0.dist-info",
+      "pyperformance-1.14.0.dist-info"
+    ],
+    "published": [
+      "psyco3-1.7.0a7.dist-info"
+    ]
+  },
+  "sites": {
+    "psite-pre": {
+      "installed_bytes_no_cache": 894721,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 126920,
+        "size": [
+          "22036",
+          "1232",
+          "8",
+          "23276"
+        ],
+        "text_sha256": "f97087b8f198b320be34f29920b48d87ca5853c55305c19d51cd6569c4d252c2"
+      }
+    },
+    "psite-ready": {
+      "installed_bytes_no_cache": 895801,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 128000,
+        "size": [
+          "22108",
+          "1232",
+          "8",
+          "23348"
+        ],
+        "text_sha256": "8e5238dc16c4d259d2cebdc00a55de243caeb73a5e940cdb6e51eb2134da97cf"
+      }
+    },
+    "psite-final": {
+      "installed_bytes_no_cache": 896553,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 128752,
+        "size": [
+          "22236",
+          "1232",
+          "8",
+          "23476"
+        ],
+        "text_sha256": "358311b8daaaebd0fd69df58055e9f0533da85de803709b48ecea2609a0d5d40"
+      }
+    },
+    "psite-clean": {
+      "installed_bytes_no_cache": 896553,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 128752,
+        "size": [
+          "22236",
+          "1232",
+          "8",
+          "23476"
+        ],
+        "text_sha256": "358311b8daaaebd0fd69df58055e9f0533da85de803709b48ecea2609a0d5d40"
+      }
+    },
+    "../a54/psite-post": {
+      "installed_bytes_no_cache": 893416,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 125616,
+        "size": [
+          "21700",
+          "1232",
+          "8",
+          "22940"
+        ],
+        "text_sha256": "053722d9d796600b383409eb72b3863d5299617b97da50fe82532a3c087a603e"
+      }
+    },
+    "../a53/psite-post": {
+      "installed_bytes_no_cache": 888672,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 120872,
+        "size": [
+          "21504",
+          "1232",
+          "8",
+          "22744"
+        ],
+        "text_sha256": "0e8b79f4f3191851bdce90ed54b2c384d60a6e9455061154bbd1acc8efdd27c9"
+      }
+    },
+    "../next/psite-post": {
+      "installed_bytes_no_cache": 881769,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 113968,
+        "size": [
+          "19888",
+          "1232",
+          "8",
+          "21128"
+        ],
+        "text_sha256": "c7421cf45fc040da44003f96a236b95a58859c8273f391be978f0ce8206105fb"
+      }
+    },
+    "../k50/psite-latest": {
+      "installed_bytes_no_cache": 878434,
+      "_psyco.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 685384,
+        "size": [
+          "113215",
+          "7464",
+          "2568",
+          "123247"
+        ],
+        "text_sha256": "024fd105d67a66970d4b4c607c92f390ca363890a218a4d3ee2e676e4c7d7c3c"
+      },
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": {
+        "bytes": 110632,
+        "size": [
+          "19376",
+          "1232",
+          "8",
+          "20616"
+        ],
+        "text_sha256": "4e6660982ac785501f41d4f63c6463fd8cc7a461663a8248abf8fb9ff0b9afe7"
+      }
+    }
+  },
+  "timestamp_note": "UTC last write of each raw ledger. The first observation may predate file completion. No individual timestamps are inferred.",
+  "raw_last_write_utc": {
+    "pre-results/alloc.jsonl": "2026-12-27T20:07:19+00:00",
+    "pre-results/bursts.jsonl": "2026-12-27T20:07:17+00:00",
+    "pre-results/checks.jsonl": "2026-12-27T20:08:02+00:00",
+    "pre-results/cpu.jsonl": "2026-12-27T20:07:34+00:00",
+    "pre-results/extended.jsonl": "2026-12-27T20:07:43+00:00",
+    "pre-results/first.jsonl": "2026-12-27T20:07:17+00:00",
+    "pre-results/fresh.jsonl": "2026-12-27T20:07:16+00:00",
+    "pre-results/pair-1.jsonl": "2026-12-27T20:07:12+00:00",
+    "pre-results/pair-109.jsonl": "2026-12-27T20:07:16+00:00",
+    "pre-results/pair-51.jsonl": "2026-12-27T20:07:15+00:00",
+    "pre-results/poly-17.jsonl": "2026-12-27T20:07:14+00:00",
+    "pre-results/poly-37.jsonl": "2026-12-27T20:07:15+00:00",
+    "pre-results/poly-71.jsonl": "2026-12-27T20:07:17+00:00",
+    "pre-results/poly.jsonl": "2026-12-27T20:07:17+00:00",
+    "pre-results/pressure-17.jsonl": "2026-12-27T20:07:13+00:00",
+    "pre-results/pressure-37.jsonl": "2026-12-27T20:07:14+00:00",
+    "pre-results/pressure-71.jsonl": "2026-12-27T20:07:16+00:00",
+    "pre-results/rich.jsonl": "2026-12-27T20:07:30+00:00",
+    "pre-results/startup.jsonl": "2026-12-27T20:07:24+00:00",
+    "pre/CPython-3.14.jsonl": "2026-12-27T20:07:14+00:00",
+    "pre/CPython-3.15-JIT.jsonl": "2026-12-27T20:07:13+00:00",
+    "pre/CPython-3.15.jsonl": "2026-12-27T20:07:13+00:00",
+    "pre/CinderX.jsonl": "2026-12-27T20:07:14+00:00",
+    "pre/GraalPy-Oracle-Native-25.6.5.1.jsonl": "2026-12-27T20:07:17+00:00",
+    "pre/Jython-2.7.5.jsonl": "2026-12-27T20:07:27+00:00",
+    "pre/PyPy-8.1.1.jsonl": "2026-12-27T20:07:15+00:00",
+    "pre/array.jsonl": "2026-12-27T20:07:35+00:00",
+    "pre/base.jsonl": "2026-12-27T20:07:13+00:00",
+    "pre/cython.jsonl": "2026-12-27T20:07:37+00:00",
+    "pre/formats.jsonl": "2026-12-27T20:07:34+00:00",
+    "pre/nuitka.jsonl": "2026-12-27T20:07:37+00:00",
+    "pre/numba.jsonl": "2026-12-27T20:07:37+00:00",
+    "pre/previous.jsonl": "2026-12-27T20:07:13+00:00",
+    "pre/published.jsonl": "2026-12-27T20:07:13+00:00",
+    "pre/pure.jsonl": "2026-12-27T20:07:31+00:00",
+    "pre/runmeta.jsonl": "2026-12-27T20:07:37+00:00",
+    "pre/third.jsonl": "2026-12-27T20:07:34+00:00",
+    "pre/tramp.jsonl": "2026-12-27T20:07:12+00:00",
+    "ready-results/alloc.jsonl": "2026-12-27T20:08:51+00:00",
+    "ready-results/bursts.jsonl": "2026-12-27T20:08:49+00:00",
+    "ready-results/checks.jsonl": "2026-12-27T20:09:25+00:00",
+    "ready-results/confirm.jsonl": "2026-12-27T20:09:19+00:00",
+    "ready-results/cpu.jsonl": "2026-12-27T20:09:08+00:00",
+    "ready-results/extended.jsonl": "2026-12-27T20:09:15+00:00",
+    "ready-results/first.jsonl": "2026-12-27T20:08:49+00:00",
+    "ready-results/fresh.jsonl": "2026-12-27T20:08:47+00:00",
+    "ready-results/pair-1.jsonl": "2026-12-27T20:08:43+00:00",
+    "ready-results/pair-109.jsonl": "2026-12-27T20:08:47+00:00",
+    "ready-results/pair-11.jsonl": "2026-12-27T20:09:00+00:00",
+    "ready-results/pair-21.jsonl": "2026-12-27T20:09:02+00:00",
+    "ready-results/pair-31.jsonl": "2026-12-27T20:09:03+00:00",
+    "ready-results/pair-51.jsonl": "2026-12-27T20:08:44+00:00",
+    "ready-results/poly-17.jsonl": "2026-12-27T20:08:44+00:00",
+    "ready-results/poly-37.jsonl": "2026-12-27T20:08:45+00:00",
+    "ready-results/poly-71.jsonl": "2026-12-27T20:08:47+00:00",
+    "ready-results/poly.jsonl": "2026-12-27T20:08:49+00:00",
+    "ready-results/pressure-17.jsonl": "2026-12-27T20:08:42+00:00",
+    "ready-results/pressure-37.jsonl": "2026-12-27T20:08:44+00:00",
+    "ready-results/pressure-71.jsonl": "2026-12-27T20:08:46+00:00",
+    "ready-results/rich.jsonl": "2026-12-27T20:09:05+00:00",
+    "ready-results/startup.jsonl": "2026-12-27T20:08:58+00:00",
+    "ready/CPython-3.14.jsonl": "2026-12-27T20:08:44+00:00",
+    "ready/CPython-3.15-JIT.jsonl": "2026-12-27T20:08:44+00:00",
+    "ready/CPython-3.15.jsonl": "2026-12-27T20:08:44+00:00",
+    "ready/CinderX.jsonl": "2026-12-27T20:08:44+00:00",
+    "ready/GraalPy-Oracle-Native-25.6.5.1.jsonl": "2026-12-27T20:08:46+00:00",
+    "ready/Jython-2.7.5.jsonl": "2026-12-27T20:08:59+00:00",
+    "ready/PyPy-8.1.1.jsonl": "2026-12-27T20:08:45+00:00",
+    "ready/array.jsonl": "2026-12-27T20:09:08+00:00",
+    "ready/base.jsonl": "2026-12-27T20:08:43+00:00",
+    "ready/cython.jsonl": "2026-12-27T20:09:10+00:00",
+    "ready/formats.jsonl": "2026-12-27T20:09:07+00:00",
+    "ready/nuitka.jsonl": "2026-12-27T20:09:10+00:00",
+    "ready/numba.jsonl": "2026-12-27T20:09:10+00:00",
+    "ready/previous.jsonl": "2026-12-27T20:08:43+00:00",
+    "ready/published.jsonl": "2026-12-27T20:08:43+00:00",
+    "ready/pure.jsonl": "2026-12-27T20:09:04+00:00",
+    "ready/runmeta.jsonl": "2026-12-27T20:09:10+00:00",
+    "ready/third.jsonl": "2026-12-27T20:09:07+00:00",
+    "ready/tramp.jsonl": "2026-12-27T20:08:42+00:00",
+    "final-results/alloc.jsonl": "2026-12-27T20:10:36+00:00",
+    "final-results/bursts.jsonl": "2026-12-27T20:10:35+00:00",
+    "final-results/checks.jsonl": "2026-12-27T20:11:08+00:00",
+    "final-results/confirm.jsonl": "2026-12-27T20:11:14+00:00",
+    "final-results/cpu.jsonl": "2026-12-27T20:10:52+00:00",
+    "final-results/extended.jsonl": "2026-12-27T20:11:02+00:00",
+    "final-results/first.jsonl": "2026-12-27T20:10:35+00:00",
+    "final-results/fresh.jsonl": "2026-12-27T20:10:34+00:00",
+    "final-results/pair-1.jsonl": "2026-12-27T20:10:31+00:00",
+    "final-results/pair-109.jsonl": "2026-12-27T20:10:34+00:00",
+    "final-results/pair-11.jsonl": "2026-12-27T20:11:09+00:00",
+    "final-results/pair-21.jsonl": "2026-12-27T20:11:10+00:00",
+    "final-results/pair-31.jsonl": "2026-12-27T20:11:12+00:00",
+    "final-results/pair-51.jsonl": "2026-12-27T20:10:32+00:00",
+    "final-results/poly-17.jsonl": "2026-12-27T20:10:31+00:00",
+    "final-results/poly-37.jsonl": "2026-12-27T20:10:32+00:00",
+    "final-results/poly-71.jsonl": "2026-12-27T20:10:33+00:00",
+    "final-results/poly.jsonl": "2026-12-27T20:10:35+00:00",
+    "final-results/pressure-17.jsonl": "2026-12-27T20:10:30+00:00",
+    "final-results/pressure-37.jsonl": "2026-12-27T20:10:31+00:00",
+    "final-results/pressure-71.jsonl": "2026-12-27T20:10:32+00:00",
+    "final-results/rich.jsonl": "2026-12-27T20:10:49+00:00",
+    "final-results/startup.jsonl": "2026-12-27T20:10:42+00:00",
+    "final-results/word-phases.jsonl": "2026-12-27T20:11:15+00:00",
+    "final/CPython-3.14.jsonl": "2026-12-27T20:10:31+00:00",
+    "final/CPython-3.15-JIT.jsonl": "2026-12-27T20:10:31+00:00",
+    "final/CPython-3.15.jsonl": "2026-12-27T20:10:30+00:00",
+    "final/CinderX.jsonl": "2026-12-27T20:10:31+00:00",
+    "final/GraalPy-Oracle-Native-25.6.5.1.jsonl": "2026-12-27T20:10:33+00:00",
+    "final/Jython-2.7.5.jsonl": "2026-12-27T20:10:42+00:00",
+    "final/PyPy-8.1.1.jsonl": "2026-12-27T20:10:32+00:00",
+    "final/array.jsonl": "2026-12-27T20:10:50+00:00",
+    "final/base.jsonl": "2026-12-27T20:10:30+00:00",
+    "final/cython.jsonl": "2026-12-27T20:10:52+00:00",
+    "final/formats.jsonl": "2026-12-27T20:10:49+00:00",
+    "final/nuitka.jsonl": "2026-12-27T20:10:52+00:00",
+    "final/numba.jsonl": "2026-12-27T20:10:51+00:00",
+    "final/previous.jsonl": "2026-12-27T20:10:30+00:00",
+    "final/published.jsonl": "2026-12-27T20:10:30+00:00",
+    "final/pure.jsonl": "2026-12-27T20:10:46+00:00",
+    "final/runmeta.jsonl": "2026-12-27T20:10:52+00:00",
+    "final/third.jsonl": "2026-12-27T20:10:49+00:00",
+    "final/tramp.jsonl": "2026-12-27T20:10:30+00:00",
+    "followup/pair-1.jsonl": "2026-12-27T20:15:35+00:00",
+    "followup/pair-109.jsonl": "2026-12-27T20:15:37+00:00",
+    "followup/pair-51.jsonl": "2026-12-27T20:15:36+00:00",
+    "clean-results/alloc.jsonl": "2026-12-27T20:13:48+00:00",
+    "clean-results/bursts.jsonl": "2026-12-27T20:13:46+00:00",
+    "clean-results/checks.jsonl": "2026-12-27T20:14:17+00:00",
+    "clean-results/confirm.jsonl": "2026-12-27T20:13:47+00:00",
+    "clean-results/cpu.jsonl": "2026-12-27T20:14:08+00:00",
+    "clean-results/extended.jsonl": "2026-12-27T20:14:13+00:00",
+    "clean-results/first.jsonl": "2026-12-27T20:13:46+00:00",
+    "clean-results/fresh.jsonl": "2026-12-27T20:13:44+00:00",
+    "clean-results/full-0-extended.jsonl": "2026-12-27T20:14:48+00:00",
+    "clean-results/full-1-extended.jsonl": "2026-12-27T20:15:13+00:00",
+    "clean-results/full-2-extended.jsonl": "2026-12-27T20:15:55+00:00",
+    "clean-results/full-2-network.jsonl": "2026-12-27T20:16:04+00:00",
+    "clean-results/full-3-extended.jsonl": "2026-12-27T20:16:20+00:00",
+    "clean-results/full-3-vendor.jsonl": "2026-12-27T20:16:23+00:00",
+    "clean-results/full-4-extended.jsonl": "2026-12-27T20:15:52+00:00",
+    "clean-results/full-4-network.jsonl": "2026-12-27T20:16:07+00:00",
+    "clean-results/full-5-extended.jsonl": "2026-12-27T20:16:00+00:00",
+    "clean-results/full-5-network.jsonl": "2026-12-27T20:16:27+00:00",
+    "clean-results/full-6-extended.jsonl": "2026-12-27T20:14:54+00:00",
+    "clean-results/full-6-http.jsonl": "2026-12-27T20:15:32+00:00",
+    "clean-results/full-6-mako.jsonl": "2026-12-27T20:14:58+00:00",
+    "clean-results/full-6-network.jsonl": "2026-12-27T20:15:42+00:00",
+    "clean-results/full-6-sql.jsonl": "2026-12-27T20:15:04+00:00",
+    "clean-results/full-7-extended.jsonl": "2026-12-27T20:15:38+00:00",
+    "clean-results/full-7-network.jsonl": "2026-12-27T20:16:18+00:00",
+    "clean-results/general.jsonl": "2026-12-27T20:16:19+00:00",
+    "clean-results/pair-1.jsonl": "2026-12-27T20:13:40+00:00",
+    "clean-results/pair-109.jsonl": "2026-12-27T20:13:44+00:00",
+    "clean-results/pair-11.jsonl": "2026-12-27T20:14:20+00:00",
+    "clean-results/pair-21.jsonl": "2026-12-27T20:14:26+00:00",
+    "clean-results/pair-31.jsonl": "2026-12-27T20:14:33+00:00",
+    "clean-results/pair-51.jsonl": "2026-12-27T20:13:42+00:00",
+    "clean-results/poly-17.jsonl": "2026-12-27T20:13:43+00:00",
+    "clean-results/poly-37.jsonl": "2026-12-27T20:13:45+00:00",
+    "clean-results/poly-71.jsonl": "2026-12-27T20:13:46+00:00",
+    "clean-results/poly.jsonl": "2026-12-27T20:13:46+00:00",
+    "clean-results/pressure-17.jsonl": "2026-12-27T20:13:42+00:00",
+    "clean-results/pressure-37.jsonl": "2026-12-27T20:13:44+00:00",
+    "clean-results/pressure-71.jsonl": "2026-12-27T20:13:46+00:00",
+    "clean-results/repeated.jsonl": "2026-12-27T20:16:28+00:00",
+    "clean-results/restart.jsonl": "2026-12-27T20:16:07+00:00",
+    "clean-results/rich.jsonl": "2026-12-27T20:14:05+00:00",
+    "clean-results/startup.jsonl": "2026-12-27T20:13:57+00:00",
+    "clean-results/thread.jsonl": "2026-12-27T20:16:39+00:00",
+    "clean-results/word-phases.jsonl": "2026-12-27T20:13:43+00:00",
+    "clean/CPython-3.14.jsonl": "2026-12-27T20:13:42+00:00",
+    "clean/CPython-3.15-JIT.jsonl": "2026-12-27T20:13:42+00:00",
+    "clean/CPython-3.15.jsonl": "2026-12-27T20:13:41+00:00",
+    "clean/CinderX.jsonl": "2026-12-27T20:13:42+00:00",
+    "clean/GraalPy-Oracle-Native-25.6.5.1.jsonl": "2026-12-27T20:13:45+00:00",
+    "clean/Jython-2.7.5.jsonl": "2026-12-27T20:13:59+00:00",
+    "clean/PyPy-8.1.1.jsonl": "2026-12-27T20:13:43+00:00",
+    "clean/array.jsonl": "2026-12-27T20:14:14+00:00",
+    "clean/base.jsonl": "2026-12-27T20:13:40+00:00",
+    "clean/cython.jsonl": "2026-12-27T20:14:16+00:00",
+    "clean/formats.jsonl": "2026-12-27T20:14:12+00:00",
+    "clean/nuitka.jsonl": "2026-12-27T20:14:17+00:00",
+    "clean/numba.jsonl": "2026-12-27T20:14:16+00:00",
+    "clean/previous.jsonl": "2026-12-27T20:13:41+00:00",
+    "clean/published.jsonl": "2026-12-27T20:13:41+00:00",
+    "clean/pure.jsonl": "2026-12-27T20:14:06+00:00",
+    "clean/runmeta.jsonl": "2026-12-27T20:14:17+00:00",
+    "clean/third.jsonl": "2026-12-27T20:14:12+00:00",
+    "clean/tramp.jsonl": "2026-12-27T20:13:40+00:00",
+    "cold-runtime.jsonl": "2026-12-27T20:12:02+00:00"
+  }
+}
