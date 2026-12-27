@@ -204,6 +204,40 @@ assert pickle.dumps is pickle._dumps
                     after = native._graph_stats()
                     self.assertEqual((after[1]-before[1], after[2]-before[2]), (8, 8))
 
+    def test_fresh_record_keys(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            for n in (2, 3, 5, 6, 16):
+                keys = (["price", "i\x00d", "x", "", "z" * 63]
+                        + ["field%d" % i for i in range(11)])[:n]
+                row = dict(zip(keys, [-0.0, 255, False, 0, True] + list(range(11))))
+                for obj in (row, [row, row.copy(), row],
+                            {"left": row, "right": row.copy()}):
+                    data = _pickle.dumps(obj, proto)
+                    for _ in range(48):
+                        fast.loads(data)
+                    before = native._graph_stats()
+                    a, b = fast.loads(data), fast.loads(data)
+                    if before and before[0]:
+                        self.assertEqual(native._graph_stats()[2] - before[2], 2)
+                    self.assertEqual(_pickle.dumps(a, proto), data)
+                    self.assertEqual(_pickle.dumps(b, proto), data)
+                    if isinstance(obj, list):
+                        self.assertIs(a[0], a[2])
+                        for k, other in zip(a[0], a[1]):
+                            self.assertIs(k, other)
+                        a, b = a[0], b[0]
+                    elif obj is not row:
+                        self.assertIsNot(next(iter(a)), next(iter(b)))
+                        a, b = a["left"], b["left"]
+                    self.assertEqual(list(a), keys)
+                    for k, other in zip(a, b):
+                        self.assertEqual(a[k], b[k])
+                        if len(k) > 1:
+                            self.assertIsNot(k, other)
+                    a.clear()
+                    self.assertEqual(b, row)
+
     def test_record_identity_collisions(self):
         # Retain 257 objects to force a collision in the 256-way filter.
         pool = [{"id": 1, "value": 2} for _ in range(257)]
