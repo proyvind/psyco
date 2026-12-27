@@ -289,6 +289,26 @@ assert pickle.dumps is pickle._dumps
                 self.assertEqual(fast.dumps(other, proto), _pickle.dumps(other, proto))
                 self.assertEqual(fast.dumps(record, proto), wire)
 
+    def test_scalar_plan_eviction(self):
+        # Every third shape evicts a plan. First vary only the key bytes,
+        # then vary the transfer offsets and the widths independently.
+        for proto in (4, 5):
+            for j in range(24):
+                key = "key%02d" % j
+                record = {key: j, "amount": -1.25, "enabled": True}
+                if j >= 8:
+                    record = {key + "x" * (j % 3): j, "amount": -1.25, "enabled": True}
+                if j >= 16:
+                    record = {key: -1.25, "amount": j, "enabled": False}
+                wire = _pickle.dumps(record, proto)
+                for _ in range(20):
+                    if j % 2:
+                        self.assertEqual(fast.dumps(record, proto), wire)
+                    else:
+                        self.assertEqual(fast.loads(wire), record)
+                self.assertEqual(fast.dumps(record, proto), wire)
+                self.assertEqual(_pickle.dumps(fast.loads(wire), proto), wire)
+
     def test_fresh_record_keys(self):
         import psyco._pickle_fast as native
         for proto in (4, 5):

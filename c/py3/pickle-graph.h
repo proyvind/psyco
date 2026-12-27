@@ -214,7 +214,20 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
         memset(g->bytes + g->offset[i], 0, width);
         memset(g->mask + g->offset[i], 0, width);
     }
-    if (!graph_compile(g)) {
+    /* A new scalar key layout can evict a plan with exactly the same
+     * transfers. graph_compile emits only slot offsets and widths, never
+     * key bytes. Move the immutable mapping, keeping one owner throughout. */
+    Graph *old = cache->previous[list];
+    if (old && !g->collection && !old->collection &&
+        old->slots == g->slots &&
+        !memcmp(old->kind, g->kind, g->slots) &&
+        !memcmp(old->offset, g->offset, g->slots * sizeof(g->offset[0]))) {
+        g->page = old->page;
+        g->length = old->length;
+        g->read = old->read;
+        g->write = old->write;
+        old->page = NULL;
+    } else if (!graph_compile(g)) {
         graph_free(g);
         return;
     }
