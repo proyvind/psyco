@@ -213,7 +213,10 @@ static PyObject *dumps(PyObject *mod, PyObject *const *args,
         if (proto) {
             GraphCache *cache = &s->graph;
             cache->busy = 1;
-            PyObject *r = graph_encode(cache->plans[PyList_CheckExact(args[0])], args[0], proto);
+            int list = PyList_CheckExact(args[0]);
+            PyObject *r = graph_encode(cache->plans[list], args[0], proto);
+            if (!r && cache->previous[list] && !PyErr_Occurred())
+                r = graph_encode(cache->previous[list], args[0], proto);
             cache->busy = 0;
             if (r) ++cache->written;
             if (r || PyErr_Occurred()) return r;
@@ -250,7 +253,10 @@ static PyObject *loads(PyObject *mod, PyObject *const *args,
             (b[11] == '}' || (b[11] == ']' && b[14] == '}'))) {
             GraphCache *cache = &s->graph;
             cache->busy = 1;
-            PyObject *r = graph_decode(cache->plans[b[11] == ']'], b, len);
+            int list = b[11] == ']';
+            PyObject *r = graph_decode(cache->plans[list], b, len);
+            if (!r && cache->previous[list] && !PyErr_Occurred())
+                r = graph_decode(cache->previous[list], b, len);
             cache->busy = 0;
             if (r) ++cache->read;
             if (r || PyErr_Occurred()) return r;
@@ -295,6 +301,8 @@ static int clear(PyObject *mod)
     for (int i = 0; i < 2; ++i) {
         graph_free(s->graph.plans[i]);
         s->graph.plans[i] = NULL;
+        graph_free(s->graph.previous[i]);
+        s->graph.previous[i] = NULL;
     }
 #endif
     Py_CLEAR(s->dumps);

@@ -204,6 +204,38 @@ assert pickle.dumps is pickle._dumps
                     after = native._graph_stats()
                     self.assertEqual((after[1]-before[1], after[2]-before[2]), (8, 8))
 
+    def test_alternating_record_plans(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            for as_list in (False, True):
+                # Same frame lengths, different fixed bytes and slot kinds.
+                left = {"aa": 7, "bb": 2.5, "cc": True}
+                right = {"xx": False, "yy": -0.0, "zz": 255}
+                shapes = ([left, left.copy()], [right, right.copy()]) if as_list else (left, right)
+                data = [_pickle.dumps(obj, proto) for obj in shapes]
+                self.assertEqual(len(data[0]), len(data[1]))
+                for _ in range(64):
+                    for obj in shapes:
+                        fast.dumps(obj, proto)
+                before = native._graph_stats()
+                for _ in range(32):
+                    for obj, wire in zip(shapes, data):
+                        self.assertEqual(fast.dumps(obj, proto), wire)
+                        copy = fast.loads(wire)
+                        self.assertEqual(_pickle.dumps(copy, proto), wire)
+                        if as_list:
+                            self.assertIsNot(copy[0], copy[1])
+                if before and before[0]:
+                    after = native._graph_stats()
+                    self.assertEqual(tuple(b-a for a, b in zip(before, after)), (0, 64, 64))
+                for i in range(4):
+                    row = {"k%d" % i: i, "fresh": -1.25}
+                    other = [row, row] if as_list else row
+                    for _ in range(32):
+                        self.assertEqual(fast.dumps(other, proto), _pickle.dumps(other, proto))
+                for wire in data:
+                    self.assertEqual(_pickle.dumps(fast.loads(wire), proto), wire)
+
     def test_fresh_record_keys(self):
         import psyco._pickle_fast as native
         for proto in (4, 5):
