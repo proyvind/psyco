@@ -132,6 +132,11 @@ _BINARY_PLANS = {
     (lambda a, b: a - b).__code__.co_code: ("sub", "fsub"),
     (lambda a, b: a * b).__code__.co_code: ("mul", "fmul"),
     (lambda a, b: a / b).__code__.co_code: (None, "fdiv"),
+    (lambda a, b: a & b).__code__.co_code: ("bitand", None),
+    (lambda a, b: a | b).__code__.co_code: ("bitor", None),
+    (lambda a, b: a ^ b).__code__.co_code: ("bitxor", None),
+    (lambda a, b: a << b).__code__.co_code: ("lshift", None),
+    (lambda a, b: a >> b).__code__.co_code: ("rshift", None),
 }
 
 

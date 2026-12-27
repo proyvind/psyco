@@ -38,6 +38,25 @@ if hasattr(psyco._psyco, "_set_compiler"):
             assert len(lower_frame(fn.__code__)[1][0]) == 4
         assert ("dis" in sys.modules) == loaded
 
+    def bitwise_cases():
+        return ((lambda x, y: x & y, "bitand"),
+                (lambda x, y: x | y, "bitor"),
+                (lambda x, y: x ^ y, "bitxor"),
+                (lambda x, y: x << y, "lshift"),
+                (lambda x, y: x >> y, "rshift"))
+
+    @verify
+    def test_cold_bitwise_plans():
+        loaded = "dis" in sys.modules
+        from psyco.fields import lower_frame
+        for fn, op in bitwise_cases():
+            plan, floating = lower_frame(fn.__code__)
+            assert floating is None
+            assert plan == ([("load", 0), ("load", 1), (op, 0), ("ret", 0)], ())
+            plan[0].clear()
+            assert len(lower_frame(fn.__code__)[0][0]) == 4
+        assert ("dis" in sys.modules) == loaded
+
     def compound_cases():
         return (lambda a, b, c: a * b + c, lambda a, b, c: a * b - c,
                 lambda a, b, c: (a + b) / c, lambda a, b, c: (a - b) / c,
@@ -220,6 +239,37 @@ if hasattr(psyco._psyco, "_set_compiler"):
                 expected = fn(*args)
                 result = proxy(*args)
                 assert type(result) is type(expected) and result == expected
+
+    @verify
+    def test_bitwise_fallback():
+        from psyco.compiler import lower
+        from psyco.fields import lower_frame
+
+        class Reflected:
+            def __rxor__(self, left):
+                return ("xor", left)
+
+        for fn, _ in bitwise_cases():
+            assert lower_frame(fn.__code__) == lower(fn.__code__)
+            proxy = psyco.proxy(fn)
+            for args in ((-9, 2), (1 << 80, 64), (True, False), (9.0, 2), (7, -1)):
+                try:
+                    expected = fn(*args)
+                except (TypeError, ValueError) as error:
+                    try:
+                        proxy(*args)
+                    except type(error) as actual:
+                        assert actual.args == error.args
+                    else:
+                        raise AssertionError("expected bitwise operator error")
+                else:
+                    result = proxy(*args)
+                    assert type(result) is type(expected) and result == expected
+            assert proxy(y=3, x=7) == fn(7, 3)
+        assert psyco.proxy(lambda x, y: x ^ y)(5, Reflected()) == ("xor", 5)
+        for fn in (lambda x, y: y >> x, lambda x, y: x & x,
+                   lambda x, *, y: x ^ y, lambda x, y, *args: x << y):
+            assert lower_frame(fn.__code__) == lower(fn.__code__)
 
     @verify
     def test_binary_plan_guards():
