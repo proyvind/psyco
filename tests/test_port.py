@@ -925,6 +925,39 @@ def test_invariant_tuple_scale():
 
 
 @verify
+def test_integer_argument_fallback():
+    def subtract(a, b):
+        return a - b
+
+    fast = psyco.proxy(subtract)
+    assert fast(4, 5) == -1
+    for n in (-(1 << 63) - 1, -(1 << 63), -1, False, True, (1 << 63) - 1,
+              1 << 63, 1 << 2048, -(1 << 2048)):
+        for a, b in ((n, 0), (0, n), (n, n)):
+            result = fast(a, b)
+            assert type(result) is int and result == subtract(a, b)
+        assert fast(2, 3) == -1
+
+    try:
+        fast(1 << 2048, 1.0)
+    except OverflowError as exc:
+        assert "float" in str(exc)
+    else:
+        raise AssertionError("missing Python float conversion error")
+
+    class Other(int):
+        def __rsub__(self, lhs):
+            raise OverflowError("from reflected subtraction")
+
+    try:
+        fast(1 << 200, Other(1))
+    except OverflowError as exc:
+        assert str(exc) == "from reflected subtraction"
+    else:
+        raise AssertionError("lost reflected operation error")
+
+
+@verify
 def test_grouped_rows():
     import sysconfig
     import types

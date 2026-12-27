@@ -404,7 +404,7 @@ static size_t decode_instructions(PyCodeObject *code, PyObject *seq, int count, 
 }
 
 /* Return 1 for a native value, 0 for an unsupported type, -1 on conversion error. */
-static int read_slot(int floating, PyObject *o, Slot *slot)
+static int read_slot(int floating, PyObject *o, Slot *slot, int argument)
 {
     if (floating) {
         if (!PyFloat_CheckExact(o))
@@ -423,7 +423,13 @@ static int read_slot(int floating, PyObject *o, Slot *slot)
         return 1;
     }
 #endif
-    long long n = PyLong_AsLongLong(o);
+    /* An out-of-range argument is a guard miss. Avoid constructing and
+     * clearing an exception on each replay through vectorcall and the frame.
+     * Plan constants retain the original conversion error. */
+    int overflow = 0;
+    long long n = argument ? PyLong_AsLongLongAndOverflow(o, &overflow) : PyLong_AsLongLong(o);
+    if (overflow)
+        return 0;
     if (n == -1 && PyErr_Occurred())
         return -1;
     *slot = (Slot){n, PyBool_Check(o) ? 1 : (uintptr_t)o};
@@ -456,7 +462,7 @@ static Program *new_program(PyCodeObject *code, PyObject *constants, int floatin
         }
     }
     for (Py_ssize_t i = 0; i < nc; i++) {
-        if (read_slot(floating, PyTuple_GET_ITEM(constants, i), &p->constants[i]) != 1) {
+        if (read_slot(floating, PyTuple_GET_ITEM(constants, i), &p->constants[i], 0) != 1) {
             free_program(p);
             return NULL;
         }
@@ -590,12 +596,7 @@ static int run_program(Program *p, Slot *locals, Slot *stack, PollState *poll)
 
 static int unbox(Program *p, PyObject *o, Slot *slot)
 {
-    int status = read_slot(p->floating, o, slot);
-    if (status < 0 && PyErr_ExceptionMatches(PyExc_OverflowError)) {
-        PyErr_Clear();
-        return 0;
-    }
-    return status;
+    return read_slot(p->floating, o, slot, 1);
 }
 
 
@@ -1110,7 +1111,7 @@ static Program *assemble(PyCodeObject *code, PyObject *plans)
             (reduction == 0 || reduction == -3 || reduction < -4 || reduction > REDUCE_CRC32C))
             return NULL;
         Slot start;
-        if (read_slot(0, initial, &start) != 1)
+        if (read_slot(0, initial, &start, 0) != 1)
             return NULL;
         Program *p = PyMem_Calloc(1, sizeof(*p) + sizeof(Slot));
         if (!p) {
