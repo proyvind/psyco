@@ -169,3 +169,33 @@ python benchmarks/competition/suite.py engines-python3.json processes.jsonl \
 The oracle checks all 1,000 integers in order with two workers and a chunk
 size of ten. Child processes in the spawn comparison run the upstream
 worker without inheriting a parent's JIT state. Results include pool startup.
+
+### Three-argument plans and wide integer fallback
+
+See [the compound first-result grid](results/2026-12-27-compound.md)
+and [the wide-argument grid](results/2026-12-27-wide.md). Engine names
+identify stages within each report. Resolve the SHA mapping for that report
+before comparing measurements. The cold and warm series use different clocks
+and initialization boundaries.
+
+Run these probes from this directory with a fresh output directory and
+the exact installed revision on the Python path. The configuration for the
+compound probe maps the two labels "Integrated devel PGO" and "Tested PGO"
+to absolute site directories. For the wide probe also provide "CPython 3.15"
+with a null site path, "Psyco3 PyPI 3.15" and "Previous integrated PGO".
+Use an absolute path to the selected CPython interpreter as PYTHON.
+
+```sh
+PYTHONPATH="$SITE" "$PYTHON" -S frame_proxy/compound_oracle.py
+PYTHONPATH="$SITE" "$PYTHON" -S frame_proxy/word_oracle.py
+PYTHONPATH="$PWD" "$PYTHON" frame_proxy/compound_first.py "$OUT"
+PYTHONPATH="$PWD" "$PYTHON" frame_proxy/wide_arguments.py "$SITES" "$OUT/wide.jsonl" 2 25
+"$PYTHON" cold.py "$ENGINES" "$OUT/cold-compound.jsonl" --cpu 6 --rounds 7 --compound-only
+```
+
+For matched common-worker runs, `run.py --alternate` requires exactly two
+engines. Their order reverses every round. Use an even round count to balance
+first position. Set `PSYCO_BENCHMARK_PROCESS_TIME=1` only on Python versions
+that implement time.process_time. This measures CPU consumed by the worker
+in place of elapsed time for the timed batches. Startup and process wall
+time are still elapsed time. Keep those panels in separate files.

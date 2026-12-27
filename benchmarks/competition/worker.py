@@ -26,7 +26,9 @@ import kernels
 if MODE in ("cython", "nuitka") and not is_compiled(kernels):
     raise RuntimeError("compiled kernels unavailable")
 CLOCK = timeit.default_timer
-if sys.platform.startswith('java'):
+if os.environ.get('PSYCO_BENCHMARK_PROCESS_TIME') == '1':
+    from time import process_time as CLOCK
+elif sys.platform.startswith('java'):
     from java.lang import System
     CLOCK = lambda: System.nanoTime() / 1e9
 

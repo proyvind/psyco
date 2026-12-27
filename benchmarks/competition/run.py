@@ -92,6 +92,8 @@ def main():
     parser.add_argument('config', type=Path)
     parser.add_argument('--workspace', type=Path, required=True)
     parser.add_argument('--cpu', type=int, required=True)
+    parser.add_argument('--alternate', action='store_true',
+                        help='reverse the order of exactly two engines every second round')
     parser.add_argument('--rounds', type=int, default=3)
     parser.add_argument('--timeout', type=float, default=100)
     parser.add_argument('--prepare-only', action='store_true')
@@ -106,12 +108,18 @@ def main():
     if args.prepare_only:
         return
     engines = json.loads(args.config.read_text())
+    if args.alternate and len(engines) != 2:
+        parser.error('--alternate requires exactly two engines')
     output = workspace / 'matrix-results.jsonl'
     # Refuse accidental duplicate rounds; a different run takes a new workspace.
     with output.open('x') as ledger:
         for trial in range(args.rounds):
             names = list(engines)
-            random.Random(20261226 + trial).shuffle(names)
+            if args.alternate:
+                if trial % 2:
+                    names.reverse()
+            else:
+                random.Random(20261226 + trial).shuffle(names)
             for name in names:
                 cfg = engines[name]
                 env = dict(os.environ, PYTHONHASHSEED='1', PYTHON_JIT=str(cfg.get('jit', 0)),
