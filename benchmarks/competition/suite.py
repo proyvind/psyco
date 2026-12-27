@@ -22,7 +22,10 @@ def manifest():
     return {b.name: b for b in load_manifest(None).benchmarks}
 
 
-def worker(engine, name, output, loops, task):
+def worker(engine, name, output, loops, task, mp_start=None):
+    if mp_start is not None:
+        import multiprocessing
+        multiprocessing.set_start_method(mp_start)
     import types
     import pyperf
     bench = manifest()[name]
@@ -71,6 +74,8 @@ def main():
     parser.add_argument("--loops", type=int, default=1)
     parser.add_argument("--task", type=int, default=0,
                         help="worker-task index for scripts with multiple benchmark tasks")
+    parser.add_argument("--mp-start", choices=("spawn", "forkserver", "fork"),
+                        help="explicit multiprocessing context for a separate comparison")
     args = parser.parse_args()
     if args.rounds < 1 or args.loops < 1 or args.timeout <= 0 or args.task < 0:
         parser.error("invalid round, loop, timeout or task count")
@@ -98,8 +103,12 @@ def main():
                 output.unlink(missing_ok=True)
                 command = [*cfg["command"], str(Path(__file__).resolve()), "--worker",
                            cfg.get("mode", "plain"), name, str(output), str(args.loops), str(args.task)]
+                if args.mp_start is not None:
+                    command.append(args.mp_start)
                 row = dict(engine=engine, workload=name, round=trial + 1,
                            task=args.task, loops=args.loops)
+                if args.mp_start is not None:
+                    row["mp_start"] = args.mp_start
                 try:
                     r = execute(command, env, work, args.cpu, args.timeout)
                     row.update(rc=r["rc"], wall_seconds=r["wall_seconds"],
@@ -124,7 +133,7 @@ def main():
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--worker"]:
-        worker(*sys.argv[2:5], *map(int, sys.argv[5:7]))
+        worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
     else:
         install_shutdown_handler()
         main()

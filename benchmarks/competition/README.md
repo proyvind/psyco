@@ -136,3 +136,25 @@ checks a single field read and a short-circuit predicate over the same 96
 receivers. Post-warmup samples include the common caller loop, and initial
 samples include proxy setup where applicable. Use the Richards workload
 in the common grid to measure automatic selection in a larger program.
+
+### Ordered pool comparisons
+
+The two workers registered by pyperformance 1.14.0 for `concurrent_imap`
+measure different APIs. Keep separate outputs and summaries. Task 1 uses
+a thread pool with the default context. For task 0, `--mp-start spawn`
+selects a fresh Python interpreter per child. Label it explicitly and
+keep it separate from the platform default. Omitting the option leaves
+multiprocessing untouched. Run the untimed oracle in each matching
+interpreter environment with the same mode and dependency paths.
+
+```sh
+python benchmarks/competition/imap_oracle.py plain
+python benchmarks/competition/suite.py engines-python3.json threads.jsonl \
+  --dependencies /path/to/pure-deps --cpu 6 --workloads concurrent_imap --task 1
+python benchmarks/competition/suite.py engines-python3.json processes.jsonl \
+  --dependencies /path/to/pure-deps --cpu 6 --workloads concurrent_imap --task 0 --mp-start spawn
+```
+
+The oracle checks all 1,000 integers in order with two workers and a chunk
+size of ten. Child processes in the spawn comparison run the upstream
+worker without inheriting a parent's JIT state. Results include pool startup.

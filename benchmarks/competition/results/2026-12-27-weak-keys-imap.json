@@ -1,0 +1,2975 @@
+{
+ "untimed_ordered_payloads": {
+  "CPython 3.15": [
+   {
+    "case": "thread",
+    "count": 1000,
+    "sum": 499500
+   },
+   {
+    "case": "spawn",
+    "count": 1000,
+    "sum": 499500
+   }
+  ],
+  "CPython 3.15 JIT": [
+   {
+    "case": "thread",
+    "count": 1000,
+    "sum": 499500
+   },
+   {
+    "case": "spawn",
+    "count": 1000,
+    "sum": 499500
+   }
+  ],
+  "CPython 3.14": [
+   {
+    "case": "thread",
+    "count": 1000,
+    "sum": 499500
+   },
+   {
+    "case": "spawn",
+    "count": 1000,
+    "sum": 499500
+   }
+  ],
+  "Psyco3 PyPI 3.15": [
+   {
+    "case": "thread",
+    "count": 1000,
+    "sum": 499500
+   },
+   {
+    "case": "spawn",
+    "count": 1000,
+    "sum": 499500
+   }
+  ],
+  "PyPy 8.1.1": [
+   {
+    "case": "thread",
+    "count": 1000,
+    "sum": 499500
+   },
+   {
+    "case": "spawn",
+    "count": 1000,
+    "sum": 499500
+   }
+  ],
+  "CinderX": [
+   {
+    "case": "thread",
+    "count": 1000,
+    "sum": 499500
+   },
+   {
+    "case": "spawn",
+    "count": 1000,
+    "sum": 499500
+   }
+  ],
+  "GraalPy Oracle Native 25.6.5.1": [
+   {
+    "case": "thread",
+    "count": 1000,
+    "sum": 499500
+   },
+   {
+    "case": "spawn",
+    "count": 1000,
+    "sum": 499500
+   }
+  ],
+  "Previous integrated PGO": [
+   {
+    "case": "thread",
+    "count": 1000,
+    "sum": 499500
+   },
+   {
+    "case": "spawn",
+    "count": 1000,
+    "sum": 499500
+   }
+  ],
+  "Integrated devel PGO": [
+   {
+    "case": "thread",
+    "count": 1000,
+    "sum": 499500
+   },
+   {
+    "case": "spawn",
+    "count": 1000,
+    "sum": 499500
+   }
+  ],
+  "Integrated PR37 PGO": [
+   {
+    "case": "thread",
+    "count": 1000,
+    "sum": 499500
+   },
+   {
+    "case": "spawn",
+    "count": 1000,
+    "sum": 499500
+   }
+  ]
+ },
+ "engines": {
+  "CPython 3.15": {
+   "command": [
+    "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+   ],
+   "mode": "plain",
+   "pythonpath": null,
+   "jit": 0
+  },
+  "CPython 3.15 JIT": {
+   "command": [
+    "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+   ],
+   "mode": "plain",
+   "pythonpath": null,
+   "jit": 1
+  },
+  "CPython 3.14": {
+   "command": [
+    "$BENCH_ROOT/runtimes/cpython-3.14.11-linux-x86_64-gnu/bin/python3.14"
+   ],
+   "mode": "plain",
+   "pythonpath": null,
+   "jit": 0
+  },
+  "Psyco3 PyPI 3.15": {
+   "command": [
+    "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+   ],
+   "mode": "psyco",
+   "pythonpath": "$BENCH_ROOT/deps/published",
+   "jit": 0
+  },
+  "PyPy 8.1.1": {
+   "command": [
+    "$BENCH_ROOT/runtimes/pypy-3.12.15-linux-x86_64-gnu/bin/pypy3"
+   ],
+   "mode": "plain",
+   "pythonpath": null,
+   "jit": 0
+  },
+  "CinderX": {
+   "command": [
+    "$BENCH_ROOT/runtimes/cpython-3.14.11-linux-x86_64-gnu/bin/python3.14"
+   ],
+   "mode": "cinderx",
+   "pythonpath": "$BENCH_ROOT/deps/cinder",
+   "jit": 0
+  },
+  "GraalPy Oracle Native 25.6.5.1": {
+   "command": [
+    "$BENCH_ROOT/runtimes/graalpy-3.13.0-linux-x86_64-gnu/bin/graalpy"
+   ],
+   "mode": "plain",
+   "pythonpath": null,
+   "jit": 0
+  },
+  "Previous integrated PGO": {
+   "command": [
+    "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+   ],
+   "mode": "psyco",
+   "pythonpath": "$BENCH_ROOT/run/site-guarded-postmerge-315-pgo",
+   "jit": 0
+  },
+  "Integrated devel PGO": {
+   "command": [
+    "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+   ],
+   "mode": "psyco",
+   "pythonpath": "$BENCH_ROOT/run/site-a0-clean-base",
+   "jit": 0
+  },
+  "Integrated PR37 PGO": {
+   "command": [
+    "$BENCH_ROOT/runtimes/cpython-3.15.3-linux-x86_64-gnu/bin/python3.15"
+   ],
+   "mode": "psyco",
+   "pythonpath": "$BENCH_ROOT/run/site-a0-weakrefs-merged",
+   "jit": 0
+  }
+ },
+ "cpu": 6,
+ "pyperformance": "1.14.0",
+ "pyperf": "2.11.0",
+ "upstream_sha256": "d5bfb854e7a1d754f3033132dca397704ea7ed2aabfd6d625396b61b82a9e316",
+ "default_process": "not supported here. CPython 3.15 forkserver failed opening an AF_UNIX socket (EPERM).",
+ "thread_task": "unchanged upstream task 1, default context",
+ "process_task": "upstream task 0, explicit spawn context, includes worker startup",
+ "Jython": "unsupported Python 3 benchmark",
+ "specialized_compilers": "not executed, Python interpreter manifest",
+ "thread": {
+  "ended": "2026-12-27T10:08:47+01:00",
+  "raw": [
+   {
+    "engine": "PyPy 8.1.1",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 1.4457222069995623,
+    "sampled_peak_rss_kib": 216656,
+    "timed_out": false,
+    "user_cpu_seconds": 0.7011379999999999,
+    "system_cpu_seconds": 0.614691,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.018015452999861736,
+     0.007364916000369703,
+     0.007887062000008882
+    ],
+    "median_seconds": 0.007887062000008882
+   },
+   {
+    "engine": "GraalPy Oracle Native 25.6.5.1",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 2.8847987959998136,
+    "sampled_peak_rss_kib": 327856,
+    "timed_out": false,
+    "user_cpu_seconds": 2.535369,
+    "system_cpu_seconds": 0.28452999999999995,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.01741997700000031,
+     0.005216425999999608,
+     0.00881078699999982
+    ],
+    "median_seconds": 0.00881078699999982
+   },
+   {
+    "engine": "Previous integrated PGO",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.2837430640001912,
+    "sampled_peak_rss_kib": 29096,
+    "timed_out": false,
+    "user_cpu_seconds": 0.17942899999999984,
+    "system_cpu_seconds": 0.047123000000000026,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0012484839999160613,
+     0.0012313280003581895,
+     0.006368002000272099
+    ],
+    "median_seconds": 0.0012484839999160613
+   },
+   {
+    "engine": "Psyco3 PyPI 3.15",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.30857274100071663,
+    "sampled_peak_rss_kib": 29152,
+    "timed_out": false,
+    "user_cpu_seconds": 0.19952700000000023,
+    "system_cpu_seconds": 0.027522000000000046,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003057080999496975,
+     0.007663913000214961,
+     0.001583395000125165
+    ],
+    "median_seconds": 0.003057080999496975
+   },
+   {
+    "engine": "CPython 3.14",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.4617294559993752,
+    "sampled_peak_rss_kib": 28448,
+    "timed_out": false,
+    "user_cpu_seconds": 0.2305539999999997,
+    "system_cpu_seconds": 0.09980899999999993,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.006001053000545653,
+     0.0023059400000420283,
+     0.005683737000254041
+    ],
+    "median_seconds": 0.005683737000254041
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.36741459000040777,
+    "sampled_peak_rss_kib": 29148,
+    "timed_out": false,
+    "user_cpu_seconds": 0.23510200000000037,
+    "system_cpu_seconds": 0.04129099999999997,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.005657403999975941,
+     0.0016437580006822827,
+     0.004490737999731209
+    ],
+    "median_seconds": 0.004490737999731209
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.28327529299986054,
+    "sampled_peak_rss_kib": 28596,
+    "timed_out": false,
+    "user_cpu_seconds": 0.1987610000000002,
+    "system_cpu_seconds": 0.027650000000000174,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.005226713999945787,
+     0.0017070690000764444,
+     0.007948166000460333
+    ],
+    "median_seconds": 0.005226713999945787
+   },
+   {
+    "engine": "CinderX",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.62094233300013,
+    "sampled_peak_rss_kib": 54972,
+    "timed_out": false,
+    "user_cpu_seconds": 0.46691899999999986,
+    "system_cpu_seconds": 0.06971799999999995,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.005664430999786418,
+     0.006528490999698988,
+     0.00166829299996607
+    ],
+    "median_seconds": 0.005664430999786418
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.31095514000026014,
+    "sampled_peak_rss_kib": 29024,
+    "timed_out": false,
+    "user_cpu_seconds": 0.18798699999999968,
+    "system_cpu_seconds": 0.04461999999999988,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.005489359999955923,
+     0.0016318420002789935,
+     0.005889539999770932
+    ],
+    "median_seconds": 0.005489359999955923
+   },
+   {
+    "engine": "CPython 3.15 JIT",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.30902868900011526,
+    "sampled_peak_rss_kib": 29300,
+    "timed_out": false,
+    "user_cpu_seconds": 0.18982999999999972,
+    "system_cpu_seconds": 0.04469500000000015,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.008031533999201201,
+     0.0020149619995208923,
+     0.0018024490000243532
+    ],
+    "median_seconds": 0.0020149619995208923
+   },
+   {
+    "engine": "CPython 3.14",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.3318992270005765,
+    "sampled_peak_rss_kib": 28324,
+    "timed_out": false,
+    "user_cpu_seconds": 0.19542700000000046,
+    "system_cpu_seconds": 0.06351099999999987,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.005175873000553111,
+     0.007909242000096128,
+     0.0019895790001100977
+    ],
+    "median_seconds": 0.005175873000553111
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.30820656400010193,
+    "sampled_peak_rss_kib": 28516,
+    "timed_out": false,
+    "user_cpu_seconds": 0.21225999999999967,
+    "system_cpu_seconds": 0.03732099999999994,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0018873500002882793,
+     0.007010432999777549,
+     0.0012885400001323433
+    ],
+    "median_seconds": 0.0018873500002882793
+   },
+   {
+    "engine": "Previous integrated PGO",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.3340417619992877,
+    "sampled_peak_rss_kib": 29208,
+    "timed_out": false,
+    "user_cpu_seconds": 0.19265000000000043,
+    "system_cpu_seconds": 0.05394500000000013,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.012007807999907527,
+     0.0013867979996575741,
+     0.014285934999861638
+    ],
+    "median_seconds": 0.012007807999907527
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.3065638769994621,
+    "sampled_peak_rss_kib": 29164,
+    "timed_out": false,
+    "user_cpu_seconds": 0.2015519999999995,
+    "system_cpu_seconds": 0.03406399999999987,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0014844259994788445,
+     0.008747703999688383,
+     0.0014397289996850304
+    ],
+    "median_seconds": 0.0014844259994788445
+   },
+   {
+    "engine": "PyPy 8.1.1",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 1.2741416539993224,
+    "sampled_peak_rss_kib": 216136,
+    "timed_out": false,
+    "user_cpu_seconds": 0.6104690000000002,
+    "system_cpu_seconds": 0.6434500000000001,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.015900428999884753,
+     0.008582868999837956,
+     0.00846676400033175
+    ],
+    "median_seconds": 0.008582868999837956
+   },
+   {
+    "engine": "Psyco3 PyPI 3.15",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.3106217109998397,
+    "sampled_peak_rss_kib": 29020,
+    "timed_out": false,
+    "user_cpu_seconds": 0.19103400000000015,
+    "system_cpu_seconds": 0.056062999999999974,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.006544563999341335,
+     0.0015824550000616,
+     0.00187636200007546
+    ],
+    "median_seconds": 0.00187636200007546
+   },
+   {
+    "engine": "CinderX",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.5871791409999787,
+    "sampled_peak_rss_kib": 55108,
+    "timed_out": false,
+    "user_cpu_seconds": 0.4579909999999998,
+    "system_cpu_seconds": 0.05187700000000017,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.011776074999943376,
+     0.006441259999519389,
+     0.0018693709998842678
+    ],
+    "median_seconds": 0.006441259999519389
+   },
+   {
+    "engine": "CPython 3.15 JIT",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.3071038090001821,
+    "sampled_peak_rss_kib": 29272,
+    "timed_out": false,
+    "user_cpu_seconds": 0.21371500000000054,
+    "system_cpu_seconds": 0.030892999999999837,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0013764659997832496,
+     0.006979522000619909,
+     0.0012480430004870868
+    ],
+    "median_seconds": 0.0013764659997832496
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.28590271700068115,
+    "sampled_peak_rss_kib": 29032,
+    "timed_out": false,
+    "user_cpu_seconds": 0.1826269999999992,
+    "system_cpu_seconds": 0.038901000000000074,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.001882432999991579,
+     0.005055787000856071,
+     0.004553760999442602
+    ],
+    "median_seconds": 0.004553760999442602
+   },
+   {
+    "engine": "GraalPy Oracle Native 25.6.5.1",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 2.514419158000237,
+    "sampled_peak_rss_kib": 338816,
+    "timed_out": false,
+    "user_cpu_seconds": 2.0844199999999997,
+    "system_cpu_seconds": 0.3850009999999999,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.011512438000000014,
+     0.013512443999999846,
+     0.015055391000000196
+    ],
+    "median_seconds": 0.013512443999999846
+   },
+   {
+    "engine": "PyPy 8.1.1",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.7148768759998347,
+    "sampled_peak_rss_kib": 216148,
+    "timed_out": false,
+    "user_cpu_seconds": 0.5490690000000011,
+    "system_cpu_seconds": 0.15408799999999978,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.016578474999732862,
+     0.007376626000223041,
+     0.007206221999695117
+    ],
+    "median_seconds": 0.007376626000223041
+   },
+   {
+    "engine": "GraalPy Oracle Native 25.6.5.1",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 2.5410137270000632,
+    "sampled_peak_rss_kib": 324388,
+    "timed_out": false,
+    "user_cpu_seconds": 2.119702,
+    "system_cpu_seconds": 0.37632900000000014,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.021906169000000197,
+     0.014592351999999753,
+     0.011291206999999748
+    ],
+    "median_seconds": 0.014592351999999753
+   },
+   {
+    "engine": "Previous integrated PGO",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.4103933220003455,
+    "sampled_peak_rss_kib": 29028,
+    "timed_out": false,
+    "user_cpu_seconds": 0.2844439999999988,
+    "system_cpu_seconds": 0.0436040000000002,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0038361560000339523,
+     0.008304459999635583,
+     0.0018252969994136947
+    ],
+    "median_seconds": 0.0038361560000339523
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.5468661350005277,
+    "sampled_peak_rss_kib": 28660,
+    "timed_out": false,
+    "user_cpu_seconds": 0.3036480000000008,
+    "system_cpu_seconds": 0.08251099999999978,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.007195221000074525,
+     0.005617700999209774,
+     0.024336290000064764
+    ],
+    "median_seconds": 0.007195221000074525
+   },
+   {
+    "engine": "CPython 3.15 JIT",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.3853742199999033,
+    "sampled_peak_rss_kib": 29268,
+    "timed_out": false,
+    "user_cpu_seconds": 0.24142600000000058,
+    "system_cpu_seconds": 0.053362000000000354,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0016504830000485526,
+     0.00564943800054607,
+     0.0015678569998271996
+    ],
+    "median_seconds": 0.0016504830000485526
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.3370376019993273,
+    "sampled_peak_rss_kib": 29132,
+    "timed_out": false,
+    "user_cpu_seconds": 0.22551599999999894,
+    "system_cpu_seconds": 0.0274589999999999,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.006985948999499669,
+     0.0030402330003198585,
+     0.011699504000716843
+    ],
+    "median_seconds": 0.006985948999499669
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.31131838799956313,
+    "sampled_peak_rss_kib": 29188,
+    "timed_out": false,
+    "user_cpu_seconds": 0.20124999999999993,
+    "system_cpu_seconds": 0.03958700000000004,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.004219610000291141,
+     0.0037193489997662255,
+     0.004018985000584507
+    ],
+    "median_seconds": 0.004018985000584507
+   },
+   {
+    "engine": "CPython 3.14",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.30879977499989764,
+    "sampled_peak_rss_kib": 28280,
+    "timed_out": false,
+    "user_cpu_seconds": 0.1975990000000003,
+    "system_cpu_seconds": 0.04811999999999994,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.006838455000433896,
+     0.001387286999488424,
+     0.0013757870001427364
+    ],
+    "median_seconds": 0.001387286999488424
+   },
+   {
+    "engine": "CinderX",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.5920180089997302,
+    "sampled_peak_rss_kib": 55096,
+    "timed_out": false,
+    "user_cpu_seconds": 0.4731280000000009,
+    "system_cpu_seconds": 0.049404,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.012608211000042502,
+     0.00557046099947911,
+     0.004127752000385954
+    ],
+    "median_seconds": 0.00557046099947911
+   },
+   {
+    "engine": "Psyco3 PyPI 3.15",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 1,
+    "rc": 0,
+    "wall_seconds": 0.3076570769999307,
+    "sampled_peak_rss_kib": 29028,
+    "timed_out": false,
+    "user_cpu_seconds": 0.1912509999999994,
+    "system_cpu_seconds": 0.05116499999999968,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0067700500003411435,
+     0.007332078999752412,
+     0.0017961799994736793
+    ],
+    "median_seconds": 0.0067700500003411435
+   }
+  ],
+  "records": [
+   {
+    "engine": "CPython 3.14",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 5175873.000553111,
+    "min_ns": 1387286.999488424,
+    "max_ns": 5683737.000254041,
+    "mad_ns": 507863.99970093044,
+    "first_median_ms": null,
+    "speedup_vs_reference": 1.0098226906624723,
+    "speedup_vs_candidate": 1.060566980559475,
+    "speedup_vs_previous": 0.7764844694131842,
+    "rank_within_class": 5,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "CPython 3.15",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 5226713.999945787,
+    "min_ns": 1887350.0002882793,
+    "max_ns": 7195221.000074525,
+    "mad_ns": 1968507.0001287386,
+    "first_median_ms": null,
+    "speedup_vs_reference": 1.0,
+    "speedup_vs_candidate": 1.0502506928852162,
+    "speedup_vs_previous": 0.7689314932147031,
+    "rank_within_class": 6,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "CPython 3.15 JIT",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 1650483.0000485526,
+    "min_ns": 1376465.9997832496,
+    "max_ns": 2014961.9995208923,
+    "mad_ns": 274017.00026530307,
+    "first_median_ms": null,
+    "speedup_vs_reference": 3.1667784519998277,
+    "speedup_vs_candidate": 3.3259112634267916,
+    "speedup_vs_previous": 2.4350356837763734,
+    "rank_within_class": 1,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "CinderX",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 5664430.999786418,
+    "min_ns": 5570460.999479109,
+    "max_ns": 6441259.999519389,
+    "mad_ns": 93970.00030730851,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.9227253364270593,
+    "speedup_vs_candidate": 0.9690929239252634,
+    "speedup_vs_previous": 0.709512570765898,
+    "rank_within_class": 8,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "GraalPy Oracle Native 25.6.5.1",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 13512443.999999845,
+    "min_ns": 8810786.99999982,
+    "max_ns": 14592351.999999752,
+    "mad_ns": 1079907.9999999073,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.38680744948477463,
+    "speedup_vs_candidate": 0.40624479183454787,
+    "speedup_vs_previous": 0.2974284297188986,
+    "rank_within_class": 10,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 5489359.999955922,
+    "min_ns": 4553760.999442602,
+    "max_ns": 6985948.999499669,
+    "mad_ns": 935599.0005133208,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.9521536208205975,
+    "speedup_vs_candidate": 1.0,
+    "speedup_vs_previous": 0.7321409054273682,
+    "rank_within_class": 7,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 4018985.0005845074,
+    "min_ns": 1484425.9994788445,
+    "max_ns": 4490737.999731209,
+    "mad_ns": 471752.99914670177,
+    "first_median_ms": null,
+    "speedup_vs_reference": 1.3005059733205353,
+    "speedup_vs_candidate": 1.3658572995812548,
+    "speedup_vs_previous": 1.0,
+    "rank_within_class": 4,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "Previous integrated PGO",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 3836156.0000339523,
+    "min_ns": 1248483.9999160613,
+    "max_ns": 12007807.999907527,
+    "mad_ns": 2587672.000117891,
+    "first_median_ms": null,
+    "speedup_vs_reference": 1.362487344075561,
+    "speedup_vs_candidate": 1.4309532771626958,
+    "speedup_vs_previous": 1.047659427966156,
+    "rank_within_class": 3,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "Psyco3 PyPI 3.15",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 3057080.999496975,
+    "min_ns": 1876362.00007546,
+    "max_ns": 6770050.000341143,
+    "mad_ns": 1180718.999421515,
+    "first_median_ms": null,
+    "speedup_vs_reference": 1.7097073976141988,
+    "speedup_vs_candidate": 1.7956213789752922,
+    "speedup_vs_previous": 1.31464786220771,
+    "rank_within_class": 2,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "PyPy 8.1.1",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 7887062.000008882,
+    "min_ns": 7376626.000223041,
+    "max_ns": 8582868.999837955,
+    "mad_ns": 510435.999785841,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.6626946764130801,
+    "speedup_vs_candidate": 0.6959955430741817,
+    "speedup_vs_previous": 0.5095668070797442,
+    "rank_within_class": 9,
+    "correctness": "manifest_worker_success"
+   }
+  ],
+  "overview": {
+   "reference": "CPython 3.15",
+   "candidate": "Integrated PR37 PGO",
+   "previous": "Integrated devel PGO",
+   "all_interpreter_common_workloads": [
+    "concurrent_imap"
+   ],
+   "engines": {
+    "PyPy 8.1.1": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.6626946764130801,
+     "common_geomean_speedup_vs_reference": 0.6626946764130801,
+     "failed_processes": 0,
+     "process_rss_kib_median": 216148,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.6104690000000002,
+     "process_system_cpu_seconds_median": 0.614691
+    },
+    "GraalPy Oracle Native 25.6.5.1": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.38680744948477463,
+     "common_geomean_speedup_vs_reference": 0.38680744948477463,
+     "failed_processes": 0,
+     "process_rss_kib_median": 327856,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 2.119702,
+     "process_system_cpu_seconds_median": 0.37632900000000014
+    },
+    "Previous integrated PGO": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 1.362487344075561,
+     "common_geomean_speedup_vs_reference": 1.362487344075561,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29096,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.19265000000000043,
+     "process_system_cpu_seconds_median": 0.047123000000000026
+    },
+    "Psyco3 PyPI 3.15": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 1.7097073976141988,
+     "common_geomean_speedup_vs_reference": 1.7097073976141988,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29028,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.1912509999999994,
+     "process_system_cpu_seconds_median": 0.05116499999999968
+    },
+    "CPython 3.14": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 1.0098226906624723,
+     "common_geomean_speedup_vs_reference": 1.0098226906624723,
+     "failed_processes": 0,
+     "process_rss_kib_median": 28324,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.1975990000000003,
+     "process_system_cpu_seconds_median": 0.06351099999999987
+    },
+    "Integrated devel PGO": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 1.3005059733205353,
+     "common_geomean_speedup_vs_reference": 1.3005059733205353,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29164,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.2015519999999995,
+     "process_system_cpu_seconds_median": 0.03958700000000004
+    },
+    "CPython 3.15": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 1.0,
+     "common_geomean_speedup_vs_reference": 1.0,
+     "failed_processes": 0,
+     "process_rss_kib_median": 28596,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.21225999999999967,
+     "process_system_cpu_seconds_median": 0.03732099999999994
+    },
+    "CinderX": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.9227253364270593,
+     "common_geomean_speedup_vs_reference": 0.9227253364270593,
+     "failed_processes": 0,
+     "process_rss_kib_median": 55096,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.46691899999999986,
+     "process_system_cpu_seconds_median": 0.05187700000000017
+    },
+    "Integrated PR37 PGO": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.9521536208205975,
+     "common_geomean_speedup_vs_reference": 0.9521536208205975,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29032,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.18798699999999968,
+     "process_system_cpu_seconds_median": 0.038901000000000074
+    },
+    "CPython 3.15 JIT": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 3.1667784519998277,
+     "common_geomean_speedup_vs_reference": 3.1667784519998277,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29272,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.21371500000000054,
+     "process_system_cpu_seconds_median": 0.04469500000000015
+    }
+   }
+  }
+ },
+ "spawn": {
+  "ended": "2026-12-27T10:10:28+01:00",
+  "raw": [
+   {
+    "engine": "PyPy 8.1.1",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 4.440914769000301,
+    "sampled_peak_rss_kib": 217052,
+    "timed_out": false,
+    "user_cpu_seconds": 2.818984,
+    "system_cpu_seconds": 1.44981,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     1.4795598500004417,
+     0.715359372000421,
+     0.74788791499941
+    ],
+    "median_seconds": 0.74788791499941
+   },
+   {
+    "engine": "GraalPy Oracle Native 25.6.5.1",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 18.77622798700031,
+    "sampled_peak_rss_kib": 425156,
+    "timed_out": false,
+    "user_cpu_seconds": 15.595975,
+    "system_cpu_seconds": 2.551582,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     3.977783444,
+     3.507455737999999,
+     3.584064525999999
+    ],
+    "median_seconds": 3.584064525999999
+   },
+   {
+    "engine": "Previous integrated PGO",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.3056387089991404,
+    "sampled_peak_rss_kib": 29024,
+    "timed_out": false,
+    "user_cpu_seconds": 0.9719960000000007,
+    "system_cpu_seconds": 0.2159329999999997,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.20115451499987103,
+     0.20685110599970358,
+     0.3528216920003615
+    ],
+    "median_seconds": 0.20685110599970358
+   },
+   {
+    "engine": "Psyco3 PyPI 3.15",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.171016829999644,
+    "sampled_peak_rss_kib": 29216,
+    "timed_out": false,
+    "user_cpu_seconds": 0.954816000000001,
+    "system_cpu_seconds": 0.14215200000000028,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.2041585169999962,
+     0.2275641189999078,
+     0.22498988899951655
+    ],
+    "median_seconds": 0.22498988899951655
+   },
+   {
+    "engine": "CPython 3.14",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.4427982869992775,
+    "sampled_peak_rss_kib": 28248,
+    "timed_out": false,
+    "user_cpu_seconds": 1.1766629999999978,
+    "system_cpu_seconds": 0.16471500000000017,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.3560722829997758,
+     0.2597147329997824,
+     0.27261506200011354
+    ],
+    "median_seconds": 0.27261506200011354
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.2591519160005191,
+    "sampled_peak_rss_kib": 29092,
+    "timed_out": false,
+    "user_cpu_seconds": 1.0296599999999998,
+    "system_cpu_seconds": 0.1584449999999995,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.24833209400003398,
+     0.23164605900001334,
+     0.2386015359998055
+    ],
+    "median_seconds": 0.2386015359998055
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.340390479999769,
+    "sampled_peak_rss_kib": 28616,
+    "timed_out": false,
+    "user_cpu_seconds": 1.0373270000000012,
+    "system_cpu_seconds": 0.19403600000000054,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.21896388200002548,
+     0.22356519000004482,
+     0.23219628400056536
+    ],
+    "median_seconds": 0.22356519000004482
+   },
+   {
+    "engine": "CinderX",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.702387901000293,
+    "sampled_peak_rss_kib": 56124,
+    "timed_out": false,
+    "user_cpu_seconds": 1.4358380000000004,
+    "system_cpu_seconds": 0.18377,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.32564340499993705,
+     0.29037236099975416,
+     0.25615855700016255
+    ],
+    "median_seconds": 0.29037236099975416
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.265885795000031,
+    "sampled_peak_rss_kib": 29116,
+    "timed_out": false,
+    "user_cpu_seconds": 1.0275390000000009,
+    "system_cpu_seconds": 0.14395500000000006,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.227232062999974,
+     0.23658376100047462,
+     0.2823792350000076
+    ],
+    "median_seconds": 0.23658376100047462
+   },
+   {
+    "engine": "CPython 3.15 JIT",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.1471659310000177,
+    "sampled_peak_rss_kib": 29420,
+    "timed_out": false,
+    "user_cpu_seconds": 0.8785409999999985,
+    "system_cpu_seconds": 0.17780400000000007,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.20163510000020324,
+     0.206462436000038,
+     0.20810576299936656
+    ],
+    "median_seconds": 0.206462436000038
+   },
+   {
+    "engine": "CPython 3.14",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.3781269500004782,
+    "sampled_peak_rss_kib": 28236,
+    "timed_out": false,
+    "user_cpu_seconds": 1.1317179999999993,
+    "system_cpu_seconds": 0.15142599999999984,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.23286021999956574,
+     0.3435575189996598,
+     0.24774961799994344
+    ],
+    "median_seconds": 0.24774961799994344
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.294281864000368,
+    "sampled_peak_rss_kib": 28740,
+    "timed_out": false,
+    "user_cpu_seconds": 0.9894600000000011,
+    "system_cpu_seconds": 0.2145349999999997,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.2762911460004034,
+     0.23442805800004862,
+     0.23269297900060337
+    ],
+    "median_seconds": 0.23442805800004862
+   },
+   {
+    "engine": "Previous integrated PGO",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.2841594639994582,
+    "sampled_peak_rss_kib": 29040,
+    "timed_out": false,
+    "user_cpu_seconds": 0.9971609999999984,
+    "system_cpu_seconds": 0.176628,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.22791234300075303,
+     0.2362465260002864,
+     0.2276967669995429
+    ],
+    "median_seconds": 0.22791234300075303
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.2215182089994414,
+    "sampled_peak_rss_kib": 29016,
+    "timed_out": false,
+    "user_cpu_seconds": 0.9694530000000015,
+    "system_cpu_seconds": 0.17342000000000013,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.2278834660000939,
+     0.21646841700021469,
+     0.2680451770002037
+    ],
+    "median_seconds": 0.2278834660000939
+   },
+   {
+    "engine": "PyPy 8.1.1",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 5.8114646650001305,
+    "sampled_peak_rss_kib": 217072,
+    "timed_out": false,
+    "user_cpu_seconds": 2.897451,
+    "system_cpu_seconds": 2.5049800000000007,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.7769132809999064,
+     1.0031035160000101,
+     0.7724603509996086
+    ],
+    "median_seconds": 0.7769132809999064
+   },
+   {
+    "engine": "Psyco3 PyPI 3.15",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.3335346539997772,
+    "sampled_peak_rss_kib": 29032,
+    "timed_out": false,
+    "user_cpu_seconds": 1.0094920000000016,
+    "system_cpu_seconds": 0.21340499999999984,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.23086353600047005,
+     0.23484234799980186,
+     0.22669371600022714
+    ],
+    "median_seconds": 0.23086353600047005
+   },
+   {
+    "engine": "CinderX",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.800086041999748,
+    "sampled_peak_rss_kib": 55616,
+    "timed_out": false,
+    "user_cpu_seconds": 1.521135000000001,
+    "system_cpu_seconds": 0.19755199999999995,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.27070960399942123,
+     0.3313847729996269,
+     0.3016152169993802
+    ],
+    "median_seconds": 0.3016152169993802
+   },
+   {
+    "engine": "CPython 3.15 JIT",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.1991137690001779,
+    "sampled_peak_rss_kib": 29420,
+    "timed_out": false,
+    "user_cpu_seconds": 0.9795939999999987,
+    "system_cpu_seconds": 0.15361399999999925,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.2361569849999796,
+     0.23179551799967157,
+     0.21710438400077692
+    ],
+    "median_seconds": 0.23179551799967157
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.532951958999547,
+    "sampled_peak_rss_kib": 29100,
+    "timed_out": false,
+    "user_cpu_seconds": 1.2134519999999966,
+    "system_cpu_seconds": 0.19582300000000075,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.25803538400032267,
+     0.30574081799932173,
+     0.2521860340002604
+    ],
+    "median_seconds": 0.25803538400032267
+   },
+   {
+    "engine": "GraalPy Oracle Native 25.6.5.1",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 19.099734696999803,
+    "sampled_peak_rss_kib": 408320,
+    "timed_out": false,
+    "user_cpu_seconds": 15.680278000000001,
+    "system_cpu_seconds": 2.780028999999999,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     3.63088663,
+     3.215135794,
+     3.631441727000002
+    ],
+    "median_seconds": 3.63088663
+   },
+   {
+    "engine": "PyPy 8.1.1",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 3.8252089010002237,
+    "sampled_peak_rss_kib": 217060,
+    "timed_out": false,
+    "user_cpu_seconds": 2.3217950000000016,
+    "system_cpu_seconds": 1.2782020000000003,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.6385156290007217,
+     0.7956108210000821,
+     0.7048808939998708
+    ],
+    "median_seconds": 0.7048808939998708
+   },
+   {
+    "engine": "GraalPy Oracle Native 25.6.5.1",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 16.365144239000074,
+    "sampled_peak_rss_kib": 371672,
+    "timed_out": false,
+    "user_cpu_seconds": 13.394325999999992,
+    "system_cpu_seconds": 2.3572939999999996,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     3.882605121,
+     3.248888684999999,
+     3.268068137
+    ],
+    "median_seconds": 3.268068137
+   },
+   {
+    "engine": "Previous integrated PGO",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.2768712340002821,
+    "sampled_peak_rss_kib": 29140,
+    "timed_out": false,
+    "user_cpu_seconds": 0.9685180000000031,
+    "system_cpu_seconds": 0.21074600000000032,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.3248670539996965,
+     0.22296369200012123,
+     0.21984823799994047
+    ],
+    "median_seconds": 0.22296369200012123
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.1041078959997321,
+    "sampled_peak_rss_kib": 28744,
+    "timed_out": false,
+    "user_cpu_seconds": 0.9179460000000006,
+    "system_cpu_seconds": 0.11654300000000006,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.20804598999984592,
+     0.21306726600050752,
+     0.2072127580004235
+    ],
+    "median_seconds": 0.20804598999984592
+   },
+   {
+    "engine": "CPython 3.15 JIT",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.2113821759994607,
+    "sampled_peak_rss_kib": 29524,
+    "timed_out": false,
+    "user_cpu_seconds": 0.9277500000000032,
+    "system_cpu_seconds": 0.15618200000000115,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.20482198799982143,
+     0.20310406800035707,
+     0.21107973600010155
+    ],
+    "median_seconds": 0.20482198799982143
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.2323285849997774,
+    "sampled_peak_rss_kib": 29252,
+    "timed_out": false,
+    "user_cpu_seconds": 1.0076150000000013,
+    "system_cpu_seconds": 0.12783299999999898,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.21630624799945508,
+     0.22026778899999044,
+     0.23136934299964196
+    ],
+    "median_seconds": 0.22026778899999044
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.1800257800005056,
+    "sampled_peak_rss_kib": 29212,
+    "timed_out": false,
+    "user_cpu_seconds": 0.9354879999999923,
+    "system_cpu_seconds": 0.16077200000000147,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.21053664699957153,
+     0.24127615299948957,
+     0.2112206830006471
+    ],
+    "median_seconds": 0.2112206830006471
+   },
+   {
+    "engine": "CPython 3.14",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.400234198000362,
+    "sampled_peak_rss_kib": 28192,
+    "timed_out": false,
+    "user_cpu_seconds": 1.1270780000000116,
+    "system_cpu_seconds": 0.19957600000000042,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.24794804799967096,
+     0.31265971599987097,
+     0.3003781199995501
+    ],
+    "median_seconds": 0.3003781199995501
+   },
+   {
+    "engine": "CinderX",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.580422119999639,
+    "sampled_peak_rss_kib": 55800,
+    "timed_out": false,
+    "user_cpu_seconds": 1.2807849999999945,
+    "system_cpu_seconds": 0.21630799999999795,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.2650678350000817,
+     0.23552574299992557,
+     0.2702486999996836
+    ],
+    "median_seconds": 0.2650678350000817
+   },
+   {
+    "engine": "Psyco3 PyPI 3.15",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 0,
+    "loops": 1,
+    "mp_start": "spawn",
+    "rc": 0,
+    "wall_seconds": 1.1202954710006452,
+    "sampled_peak_rss_kib": 29148,
+    "timed_out": false,
+    "user_cpu_seconds": 0.9125690000000048,
+    "system_cpu_seconds": 0.1289990000000003,
+    "actual_name": "bench_mp_pool",
+    "samples_seconds": [
+     0.19802222099951905,
+     0.21794854299969302,
+     0.22020061199964402
+    ],
+    "median_seconds": 0.21794854299969302
+   }
+  ],
+  "records": [
+   {
+    "engine": "CPython 3.14",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 272615062.00011355,
+    "min_ns": 247749617.99994344,
+    "max_ns": 300378119.9995501,
+    "mad_ns": 24865444.0001701,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.8200764417042801,
+    "speedup_vs_candidate": 0.8678308500811158,
+    "speedup_vs_previous": 0.8359166376507803,
+    "rank_within_class": 7,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "CPython 3.15",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 223565190.00004482,
+    "min_ns": 208045989.99984592,
+    "max_ns": 234428058.00004864,
+    "mad_ns": 10862868.0000038,
+    "first_median_ms": null,
+    "speedup_vs_reference": 1.0,
+    "speedup_vs_candidate": 1.058231654938889,
+    "speedup_vs_previous": 1.0193155115071726,
+    "rank_within_class": 3,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "CPython 3.15 JIT",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 206462436.000038,
+    "min_ns": 204821987.99982142,
+    "max_ns": 231795517.99967158,
+    "mad_ns": 1640448.0002165656,
+    "first_median_ms": null,
+    "speedup_vs_reference": 1.08283712200317,
+    "speedup_vs_candidate": 1.1458925196466785,
+    "speedup_vs_previous": 1.1037526748936157,
+    "rank_within_class": 1,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "CinderX",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 290372360.9997542,
+    "min_ns": 265067835.0000817,
+    "max_ns": 301615216.99938023,
+    "mad_ns": 11242855.999626044,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.7699258608164642,
+    "speedup_vs_candidate": 0.8147599178720557,
+    "speedup_vs_previous": 0.7847973726407343,
+    "rank_within_class": 8,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "GraalPy Oracle Native 25.6.5.1",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 3584064525.9999986,
+    "min_ns": 3268068137.0,
+    "max_ns": 3630886630.0,
+    "mad_ns": 46822104.0000012,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.0623775572058562,
+    "speedup_vs_candidate": 0.06600990559299844,
+    "speedup_vs_previous": 0.06358241162985523,
+    "rank_within_class": 10,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 236583761.00047463,
+    "min_ns": 220267788.99999043,
+    "max_ns": 258035384.00032267,
+    "mad_ns": 16315972.00048418,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.9449726771382094,
+    "speedup_vs_candidate": 1.0,
+    "speedup_vs_previous": 0.9632253077574362,
+    "rank_within_class": 6,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 227883466.0000939,
+    "min_ns": 211220683.00064713,
+    "max_ns": 238601535.99980548,
+    "mad_ns": 10718069.999711588,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.981050507630741,
+    "speedup_vs_candidate": 1.0381787022687163,
+    "speedup_vs_previous": 1.0,
+    "rank_within_class": 5,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "Previous integrated PGO",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 222963692.00012124,
+    "min_ns": 206851105.9997036,
+    "max_ns": 227912343.00075302,
+    "mad_ns": 4948651.000631798,
+    "first_median_ms": null,
+    "speedup_vs_reference": 1.0026977396836578,
+    "speedup_vs_candidate": 1.0610864884689206,
+    "speedup_vs_previous": 1.0220653594127334,
+    "rank_within_class": 2,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "Psyco3 PyPI 3.15",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 224989888.99951655,
+    "min_ns": 217948542.999693,
+    "max_ns": 230863536.00047004,
+    "mad_ns": 5873647.000953497,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.9936677198881823,
+    "speedup_vs_candidate": 1.0515306356766236,
+    "speedup_vs_previous": 1.0128609201659884,
+    "rank_within_class": 4,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "PyPy 8.1.1",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 3,
+    "failed": 0,
+    "median_ns": 747887914.99941,
+    "min_ns": 704880893.9998708,
+    "max_ns": 776913280.9999064,
+    "mad_ns": 29025366.000496432,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.29892873720284835,
+    "speedup_vs_candidate": 0.3163358522789625,
+    "speedup_vs_previous": 0.30470269866611455,
+    "rank_within_class": 9,
+    "correctness": "manifest_worker_success"
+   }
+  ],
+  "overview": {
+   "reference": "CPython 3.15",
+   "candidate": "Integrated PR37 PGO",
+   "previous": "Integrated devel PGO",
+   "all_interpreter_common_workloads": [
+    "concurrent_imap"
+   ],
+   "engines": {
+    "PyPy 8.1.1": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.29892873720284835,
+     "common_geomean_speedup_vs_reference": 0.29892873720284835,
+     "failed_processes": 0,
+     "process_rss_kib_median": 217060,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 2.818984,
+     "process_system_cpu_seconds_median": 1.44981
+    },
+    "GraalPy Oracle Native 25.6.5.1": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.0623775572058562,
+     "common_geomean_speedup_vs_reference": 0.0623775572058562,
+     "failed_processes": 0,
+     "process_rss_kib_median": 408320,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 15.595975,
+     "process_system_cpu_seconds_median": 2.551582
+    },
+    "Previous integrated PGO": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 1.0026977396836578,
+     "common_geomean_speedup_vs_reference": 1.0026977396836578,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29040,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.9719960000000007,
+     "process_system_cpu_seconds_median": 0.21074600000000032
+    },
+    "Psyco3 PyPI 3.15": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.9936677198881823,
+     "common_geomean_speedup_vs_reference": 0.9936677198881823,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29148,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.954816000000001,
+     "process_system_cpu_seconds_median": 0.14215200000000028
+    },
+    "CPython 3.14": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.8200764417042801,
+     "common_geomean_speedup_vs_reference": 0.8200764417042801,
+     "failed_processes": 0,
+     "process_rss_kib_median": 28236,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 1.1317179999999993,
+     "process_system_cpu_seconds_median": 0.16471500000000017
+    },
+    "Integrated devel PGO": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.981050507630741,
+     "common_geomean_speedup_vs_reference": 0.981050507630741,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29092,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.9694530000000015,
+     "process_system_cpu_seconds_median": 0.16077200000000147
+    },
+    "CPython 3.15": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 1.0,
+     "common_geomean_speedup_vs_reference": 1.0,
+     "failed_processes": 0,
+     "process_rss_kib_median": 28740,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.9894600000000011,
+     "process_system_cpu_seconds_median": 0.19403600000000054
+    },
+    "CinderX": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.7699258608164642,
+     "common_geomean_speedup_vs_reference": 0.7699258608164642,
+     "failed_processes": 0,
+     "process_rss_kib_median": 55800,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 1.4358380000000004,
+     "process_system_cpu_seconds_median": 0.19755199999999995
+    },
+    "Integrated PR37 PGO": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.9449726771382094,
+     "common_geomean_speedup_vs_reference": 0.9449726771382094,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29116,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 1.0275390000000009,
+     "process_system_cpu_seconds_median": 0.14395500000000006
+    },
+    "CPython 3.15 JIT": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 1.08283712200317,
+     "common_geomean_speedup_vs_reference": 1.08283712200317,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29420,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.9277500000000032,
+     "process_system_cpu_seconds_median": 0.15618200000000115
+    }
+   }
+  }
+ },
+ "thread_repeat": {
+  "ended": "2026-12-27T10:11:01+01:00",
+  "raw": [
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.519680358000187,
+    "sampled_peak_rss_kib": 29232,
+    "timed_out": false,
+    "user_cpu_seconds": 0.24715499999999999,
+    "system_cpu_seconds": 0.15664999999999998,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.00400283680000939,
+     0.0039997267999751784,
+     0.0031513660999735295
+    ],
+    "median_seconds": 0.0039997267999751784
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3575447310004165,
+    "sampled_peak_rss_kib": 29040,
+    "timed_out": false,
+    "user_cpu_seconds": 0.20253799999999997,
+    "system_cpu_seconds": 0.08787600000000001,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.004347849000077985,
+     0.0017814986999837856,
+     0.0023672447000535612
+    ],
+    "median_seconds": 0.0023672447000535612
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 1,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.35693289399932837,
+    "sampled_peak_rss_kib": 28668,
+    "timed_out": false,
+    "user_cpu_seconds": 0.21226899999999999,
+    "system_cpu_seconds": 0.07087000000000002,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003561553800045658,
+     0.002850408999984211,
+     0.0018598327000290738
+    ],
+    "median_seconds": 0.002850408999984211
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.35757782500058966,
+    "sampled_peak_rss_kib": 29088,
+    "timed_out": false,
+    "user_cpu_seconds": 0.23147099999999998,
+    "system_cpu_seconds": 0.059719999999999995,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0042234434000420155,
+     0.002620097499948315,
+     0.002082681899992167
+    ],
+    "median_seconds": 0.002620097499948315
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3831161539992536,
+    "sampled_peak_rss_kib": 28628,
+    "timed_out": false,
+    "user_cpu_seconds": 0.23180800000000001,
+    "system_cpu_seconds": 0.07059399999999999,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0034001731999524056,
+     0.0026617677000103867,
+     0.00175835879999795
+    ],
+    "median_seconds": 0.0026617677000103867
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 2,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.41568503899998177,
+    "sampled_peak_rss_kib": 29052,
+    "timed_out": false,
+    "user_cpu_seconds": 0.26680800000000016,
+    "system_cpu_seconds": 0.06027699999999997,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003447182200034149,
+     0.001772769099989091,
+     0.0019930297000428253
+    ],
+    "median_seconds": 0.0019930297000428253
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3827654819997406,
+    "sampled_peak_rss_kib": 29048,
+    "timed_out": false,
+    "user_cpu_seconds": 0.24256900000000003,
+    "system_cpu_seconds": 0.06279500000000005,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003844879700045567,
+     0.0025913183999364264,
+     0.0015865829000176745
+    ],
+    "median_seconds": 0.0025913183999364264
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.35675853100019594,
+    "sampled_peak_rss_kib": 29028,
+    "timed_out": false,
+    "user_cpu_seconds": 0.22243599999999986,
+    "system_cpu_seconds": 0.06791499999999995,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0033392642999388045,
+     0.0026046528000733815,
+     0.0018668304999664542
+    ],
+    "median_seconds": 0.0026046528000733815
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 3,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3588616680008272,
+    "sampled_peak_rss_kib": 28600,
+    "timed_out": false,
+    "user_cpu_seconds": 0.23960899999999996,
+    "system_cpu_seconds": 0.04675099999999999,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003737801799979934,
+     0.0023106605000066337,
+     0.0021030076999522863
+    ],
+    "median_seconds": 0.0023106605000066337
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 4,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.38120266100031586,
+    "sampled_peak_rss_kib": 29040,
+    "timed_out": false,
+    "user_cpu_seconds": 0.2379730000000002,
+    "system_cpu_seconds": 0.06996400000000003,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.004066046199932316,
+     0.0030964489999860236,
+     0.0020149711999692954
+    ],
+    "median_seconds": 0.0030964489999860236
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 4,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3828365910003413,
+    "sampled_peak_rss_kib": 29280,
+    "timed_out": false,
+    "user_cpu_seconds": 0.24784799999999985,
+    "system_cpu_seconds": 0.05255200000000004,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.00356820200004222,
+     0.0023395899000206557,
+     0.002148916900023323
+    ],
+    "median_seconds": 0.0023395899000206557
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 4,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.33478949799973634,
+    "sampled_peak_rss_kib": 28636,
+    "timed_out": false,
+    "user_cpu_seconds": 0.19824999999999982,
+    "system_cpu_seconds": 0.06857799999999992,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003154037999956927,
+     0.0022597929999392365,
+     0.0019548176000171225
+    ],
+    "median_seconds": 0.0022597929999392365
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 5,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.39397790700058977,
+    "sampled_peak_rss_kib": 29044,
+    "timed_out": false,
+    "user_cpu_seconds": 0.2806310000000001,
+    "system_cpu_seconds": 0.03836200000000001,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0036133530999904904,
+     0.00232669730003181,
+     0.0023570063000079244
+    ],
+    "median_seconds": 0.0023570063000079244
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 5,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.33291397400080314,
+    "sampled_peak_rss_kib": 28556,
+    "timed_out": false,
+    "user_cpu_seconds": 0.186658,
+    "system_cpu_seconds": 0.06940100000000005,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0024252060999970125,
+     0.0021880123000300954,
+     0.0020132382000156213
+    ],
+    "median_seconds": 0.0021880123000300954
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 5,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.462756335999984,
+    "sampled_peak_rss_kib": 29272,
+    "timed_out": false,
+    "user_cpu_seconds": 0.28980799999999984,
+    "system_cpu_seconds": 0.08081300000000002,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003411786100059544,
+     0.0022509749999699126,
+     0.0012173713000265707
+    ],
+    "median_seconds": 0.0022509749999699126
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 6,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3587983620000159,
+    "sampled_peak_rss_kib": 29068,
+    "timed_out": false,
+    "user_cpu_seconds": 0.20857800000000015,
+    "system_cpu_seconds": 0.06891899999999995,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0027966620000370312,
+     0.0028467827999520525,
+     0.0018322969000109878
+    ],
+    "median_seconds": 0.0027966620000370312
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 6,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3568533520001438,
+    "sampled_peak_rss_kib": 29056,
+    "timed_out": false,
+    "user_cpu_seconds": 0.243938,
+    "system_cpu_seconds": 0.04990899999999998,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0034959777999574726,
+     0.0015763719999995374,
+     0.002037565699993138
+    ],
+    "median_seconds": 0.002037565699993138
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 6,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.46612357100002555,
+    "sampled_peak_rss_kib": 28800,
+    "timed_out": false,
+    "user_cpu_seconds": 0.25846700000000045,
+    "system_cpu_seconds": 0.08233000000000001,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.005003599300016504,
+     0.0017898568999953567,
+     0.0019364163000318512
+    ],
+    "median_seconds": 0.0019364163000318512
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 7,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3834492920004777,
+    "sampled_peak_rss_kib": 29232,
+    "timed_out": false,
+    "user_cpu_seconds": 0.25905999999999985,
+    "system_cpu_seconds": 0.044067999999999996,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0038641545999780645,
+     0.003469015100017714,
+     0.0016499338999892642
+    ],
+    "median_seconds": 0.003469015100017714
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 7,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3831472040001245,
+    "sampled_peak_rss_kib": 28708,
+    "timed_out": false,
+    "user_cpu_seconds": 0.23108400000000007,
+    "system_cpu_seconds": 0.06261699999999992,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0033721355999659862,
+     0.003202917700036778,
+     0.001922483700036537
+    ],
+    "median_seconds": 0.003202917700036778
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 7,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.35766126199996506,
+    "sampled_peak_rss_kib": 29028,
+    "timed_out": false,
+    "user_cpu_seconds": 0.22143800000000002,
+    "system_cpu_seconds": 0.0683990000000001,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0032067439000456944,
+     0.0021861986000658363,
+     0.0017763128999831678
+    ],
+    "median_seconds": 0.0021861986000658363
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 8,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.38558195600035106,
+    "sampled_peak_rss_kib": 28612,
+    "timed_out": false,
+    "user_cpu_seconds": 0.22055199999999964,
+    "system_cpu_seconds": 0.08237200000000011,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003289075100019545,
+     0.0023456004999388826,
+     0.0016286509999190457
+    ],
+    "median_seconds": 0.0023456004999388826
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 8,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.38421840599949064,
+    "sampled_peak_rss_kib": 29212,
+    "timed_out": false,
+    "user_cpu_seconds": 0.27559100000000036,
+    "system_cpu_seconds": 0.025267999999999846,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0054732645000513,
+     0.0015195216000392976,
+     0.0020079543000065315
+    ],
+    "median_seconds": 0.0020079543000065315
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 8,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.38182766099998844,
+    "sampled_peak_rss_kib": 29144,
+    "timed_out": false,
+    "user_cpu_seconds": 0.2488450000000002,
+    "system_cpu_seconds": 0.04617800000000005,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0029515685000660596,
+     0.002538652500061289,
+     0.001943533700068656
+    ],
+    "median_seconds": 0.002538652500061289
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 9,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3833278740003152,
+    "sampled_peak_rss_kib": 29264,
+    "timed_out": false,
+    "user_cpu_seconds": 0.25723499999999966,
+    "system_cpu_seconds": 0.045366999999999935,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0043980057999760905,
+     0.002023852199999965,
+     0.0017739990999871224
+    ],
+    "median_seconds": 0.002023852199999965
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 9,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3573982560001241,
+    "sampled_peak_rss_kib": 29060,
+    "timed_out": false,
+    "user_cpu_seconds": 0.21821000000000002,
+    "system_cpu_seconds": 0.07227300000000003,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0031416349000210177,
+     0.003428710800017143,
+     0.0018348382999647584
+    ],
+    "median_seconds": 0.0031416349000210177
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 9,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.355361186000664,
+    "sampled_peak_rss_kib": 28692,
+    "timed_out": false,
+    "user_cpu_seconds": 0.21335899999999963,
+    "system_cpu_seconds": 0.06410400000000016,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.00377812630003973,
+     0.003185514699998748,
+     0.0014479699999355943
+    ],
+    "median_seconds": 0.003185514699998748
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 10,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.35593138900003396,
+    "sampled_peak_rss_kib": 28984,
+    "timed_out": false,
+    "user_cpu_seconds": 0.24050500000000063,
+    "system_cpu_seconds": 0.04254499999999983,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003315470699999423,
+     0.0022190044000126364,
+     0.0017482112000834604
+    ],
+    "median_seconds": 0.0022190044000126364
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 10,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3559163189993342,
+    "sampled_peak_rss_kib": 28588,
+    "timed_out": false,
+    "user_cpu_seconds": 0.2251259999999995,
+    "system_cpu_seconds": 0.060562000000000005,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.004959995399985928,
+     0.0017625778999899922,
+     0.00156935759996486
+    ],
+    "median_seconds": 0.0017625778999899922
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 10,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.38947420600015903,
+    "sampled_peak_rss_kib": 29072,
+    "timed_out": false,
+    "user_cpu_seconds": 0.26339500000000005,
+    "system_cpu_seconds": 0.036387999999999865,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0034785196999109758,
+     0.002626242399946932,
+     0.0018350119000388077
+    ],
+    "median_seconds": 0.002626242399946932
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 11,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.4084918850003305,
+    "sampled_peak_rss_kib": 29224,
+    "timed_out": false,
+    "user_cpu_seconds": 0.25685800000000025,
+    "system_cpu_seconds": 0.06974800000000014,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003716411400000652,
+     0.0038206782000088425,
+     0.0027570374000788433
+    ],
+    "median_seconds": 0.003716411400000652
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 11,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3562537079997128,
+    "sampled_peak_rss_kib": 29108,
+    "timed_out": false,
+    "user_cpu_seconds": 0.2574809999999994,
+    "system_cpu_seconds": 0.03223600000000015,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.004293145399969944,
+     0.0018259682000461908,
+     0.0018806486000357836
+    ],
+    "median_seconds": 0.0018806486000357836
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 11,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.409957206999934,
+    "sampled_peak_rss_kib": 28632,
+    "timed_out": false,
+    "user_cpu_seconds": 0.23241900000000015,
+    "system_cpu_seconds": 0.09906499999999996,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.004115457399984734,
+     0.0027251395000348565,
+     0.0018705874999795924
+    ],
+    "median_seconds": 0.0027251395000348565
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 12,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3840505629996187,
+    "sampled_peak_rss_kib": 29036,
+    "timed_out": false,
+    "user_cpu_seconds": 0.24098500000000111,
+    "system_cpu_seconds": 0.07841699999999996,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.00316258620005101,
+     0.0031579922999299013,
+     0.0016512514000169177
+    ],
+    "median_seconds": 0.0031579922999299013
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 12,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.357568209999954,
+    "sampled_peak_rss_kib": 28740,
+    "timed_out": false,
+    "user_cpu_seconds": 0.21879999999999988,
+    "system_cpu_seconds": 0.06563199999999991,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003746533899993665,
+     0.0016819380000015372,
+     0.0014990837999903305
+    ],
+    "median_seconds": 0.0016819380000015372
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 12,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.38775560799967934,
+    "sampled_peak_rss_kib": 29068,
+    "timed_out": false,
+    "user_cpu_seconds": 0.22821399999999947,
+    "system_cpu_seconds": 0.06817300000000026,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.004162914300013654,
+     0.002595035200010898,
+     0.0017870247000246308
+    ],
+    "median_seconds": 0.002595035200010898
+   },
+   {
+    "engine": "CPython 3.15",
+    "workload": "concurrent_imap",
+    "round": 13,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.35699754300003406,
+    "sampled_peak_rss_kib": 28568,
+    "timed_out": false,
+    "user_cpu_seconds": 0.23354100000000066,
+    "system_cpu_seconds": 0.042170999999999736,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0034538777000307163,
+     0.0021156038999833983,
+     0.0017624705999878642
+    ],
+    "median_seconds": 0.0021156038999833983
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "workload": "concurrent_imap",
+    "round": 13,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3827349269995466,
+    "sampled_peak_rss_kib": 29184,
+    "timed_out": false,
+    "user_cpu_seconds": 0.22270799999999902,
+    "system_cpu_seconds": 0.07415299999999991,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.0031238216999554423,
+     0.002295918499930849,
+     0.001907257099992421
+    ],
+    "median_seconds": 0.002295918499930849
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "workload": "concurrent_imap",
+    "round": 13,
+    "task": 1,
+    "loops": 10,
+    "rc": 0,
+    "wall_seconds": 0.3330563980007355,
+    "sampled_peak_rss_kib": 29068,
+    "timed_out": false,
+    "user_cpu_seconds": 0.22448600000000063,
+    "system_cpu_seconds": 0.04669800000000013,
+    "actual_name": "bench_thread_pool",
+    "samples_seconds": [
+     0.003856744000040635,
+     0.0020642647999920883,
+     0.0015552646999822174
+    ],
+    "median_seconds": 0.0020642647999920883
+   }
+  ],
+  "records": [
+   {
+    "engine": "CPython 3.15",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 13,
+    "failed": 0,
+    "median_ns": 2310660.500006634,
+    "min_ns": 1681938.0000015371,
+    "max_ns": 3202917.700036778,
+    "mad_ns": 374244.19997478253,
+    "first_median_ms": null,
+    "speedup_vs_reference": 1.0,
+    "speedup_vs_candidate": 1.0986696228433388,
+    "speedup_vs_previous": 1.024488322731429,
+    "rank_within_class": 1,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "Integrated PR37 PGO",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 13,
+    "failed": 0,
+    "median_ns": 2538652.500061289,
+    "min_ns": 1880648.6000357836,
+    "max_ns": 3999726.799975178,
+    "mad_ns": 501086.80006815103,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.9101917257091504,
+    "speedup_vs_candidate": 1.0,
+    "speedup_vs_previous": 0.9324807944357923,
+    "rank_within_class": 3,
+    "correctness": "manifest_worker_success"
+   },
+   {
+    "engine": "Integrated devel PGO",
+    "engine_class": "interpreter",
+    "workload": "concurrent_imap",
+    "successful": 13,
+    "failed": 0,
+    "median_ns": 2367244.7000535615,
+    "min_ns": 2007954.3000065314,
+    "max_ns": 3716411.4000006523,
+    "mad_ns": 258997.69989337065,
+    "first_median_ms": null,
+    "speedup_vs_reference": 0.9760970211293969,
+    "speedup_vs_candidate": 1.072408146062741,
+    "speedup_vs_previous": 1.0,
+    "rank_within_class": 2,
+    "correctness": "manifest_worker_success"
+   }
+  ],
+  "overview": {
+   "reference": "CPython 3.15",
+   "candidate": "Integrated PR37 PGO",
+   "previous": "Integrated devel PGO",
+   "all_interpreter_common_workloads": [
+    "concurrent_imap"
+   ],
+   "engines": {
+    "Integrated PR37 PGO": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.9101917257091504,
+     "common_geomean_speedup_vs_reference": 0.9101917257091504,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29068,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.243938,
+     "process_system_cpu_seconds_median": 0.06279500000000005
+    },
+    "Integrated devel PGO": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 0.9760970211293969,
+     "common_geomean_speedup_vs_reference": 0.9760970211293969,
+     "failed_processes": 0,
+     "process_rss_kib_median": 29068,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.24098500000000111,
+     "process_system_cpu_seconds_median": 0.059719999999999995
+    },
+    "CPython 3.15": {
+     "engine_class": "interpreter",
+     "measured_workloads": 1,
+     "shared_workloads": 1,
+     "pairwise_geomean_speedup_vs_reference": 1.0,
+     "common_geomean_speedup_vs_reference": 1.0,
+     "failed_processes": 0,
+     "process_rss_kib_median": 28632,
+     "process_startup_seconds_median": null,
+     "process_user_cpu_seconds_median": 0.2251259999999995,
+     "process_system_cpu_seconds_median": 0.06857799999999992
+    }
+   }
+  },
+  "paired": {
+   "Integrated PR37 PGO": {
+    "thread": {
+     "median": 0.002538652500061289,
+     "mad": 0.000501086800068151,
+     "p95": 0.0039997267999751784,
+     "n": 13,
+     "paired_speedup": 1.0051457976516056,
+     "wins": 7
+    }
+   },
+   "Integrated devel PGO": {
+    "thread": {
+     "median": 0.0023672447000535612,
+     "mad": 0.00025899769989337065,
+     "p95": 0.003716411400000652,
+     "n": 13,
+     "paired_speedup": 1.0,
+     "wins": 0
+    }
+   },
+   "CPython 3.15": {
+    "thread": {
+     "median": 0.0023106605000066337,
+     "mad": 0.00037424419997478253,
+     "p95": 0.003202917700036778,
+     "n": 13,
+     "paired_speedup": 1.0353115971611404,
+     "wins": 7
+    }
+   }
+  }
+ }
+}
