@@ -98,6 +98,37 @@ if hasattr(psyco._psyco, "_set_compiler"):
         assert target_ref() is None and len(frame._bound) == before
 
     @verify
+    def test_frame_unproxy_receivers():
+        from types import MethodType
+
+        class Receiver:
+            def ratio(self, n, *, scale):
+                return n / scale
+
+        receiver = Receiver()
+        method = psyco.proxy(receiver.ratio)
+        method.__func__.__wrapped__ = None
+        for owner in (receiver, Receiver, False):
+            bound = MethodType(method.__func__, owner)
+            original = psyco.unproxy(bound)
+            assert original.__self__ is owner
+            assert original.__func__ is Receiver.ratio
+            assert original(-7, scale=2.0) == -3.5
+            assert bound(-7, scale=2.0) == -3.5
+
+        nested = psyco.unproxy(MethodType(method, Receiver))
+        assert nested.__self__ is Receiver
+        assert nested.__func__.__self__ is receiver
+        assert nested.__func__.__func__ is Receiver.ratio
+        for invalid in (receiver.ratio, MethodType(len, receiver)):
+            try:
+                psyco.unproxy(invalid)
+            except psyco.error:
+                pass
+            else:
+                raise AssertionError("accepted an unproxied method")
+
+    @verify
     def test_cold_three_field_predicates():
         dis_before = "dis" in sys.modules
         from psyco.fields import lower_frame

@@ -72,12 +72,19 @@ def proxy(fn, rec=None):
 
 
 def unproxy(fn):
-    if isinstance(fn, types.MethodType):
-        return types.MethodType(unproxy(fn.__func__), fn.__self__)
     if type(fn) is types.FunctionType:
         original = _originals.get(ref(fn))
         if original is not None:
             return original
+    elif isinstance(fn, types.MethodType):
+        func = fn.__func__
+        if type(func) is types.FunctionType:
+            original = _originals.get(ref(func))
+            if original is not None:
+                return types.MethodType(original, fn.__self__)
+        else:
+            # MethodType can wrap another method or an arbitrary callable.
+            return types.MethodType(unproxy(func), fn.__self__)
     raise error("function is not a Psyco proxy")
 
 
