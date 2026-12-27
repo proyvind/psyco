@@ -2,6 +2,8 @@
 
 from opcode import _inline_cache_entries, opmap
 
+from ._support import _UNSUPPORTED_CODE_FLAGS
+
 # Canonical 3.15 wordcode has one cache unit after RESUME. Code objects
 # without names cannot have an object plan; a container or arbitrary call
 # in them also rules out the numeric frontend.
@@ -21,6 +23,21 @@ _READ_TAILS = frozenset(opmap[name] for name in (
 _NEGATE = 1
 _RETURN_TRUE = 2
 _RETURN_FALSE = 4
+
+
+def _waiting(obj):
+    return obj.first or (not obj.second and obj.third)
+
+
+def _runnable(obj):
+    return obj.first and obj.second and not obj.third
+
+
+# Full bytecode matches preserve the operand indices, caches and exit targets.
+_TRIPLE_FLAGS = {
+    _waiting.__code__.co_code: (_RETURN_TRUE, _NEGATE | _RETURN_FALSE, 0),
+    _runnable.__code__.co_code: (_RETURN_FALSE, _RETURN_FALSE, _NEGATE),
+}
 
 
 def _receiver(op):
@@ -126,6 +143,11 @@ def lower_frame(code):
                 return "read_fields", ((names[body[7] >> 1], 0),), None
         elif first not in (opmap["LOAD_COMMON_CONSTANT"], opmap["LOAD_GLOBAL"], opmap["EXTENDED_ARG"], opmap["NOP"], opmap["NOT_TAKEN"]):
             return None
+        if (len(names) == 3 and code.co_flags & 1
+                and not (code.co_flags & _UNSUPPORTED_CODE_FLAGS or code.co_exceptiontable)):
+            flags = _TRIPLE_FLAGS.get(body)
+            if flags is not None:
+                return "read_fields", tuple(zip(names, flags)), None
     import dis
     from .compiler import _REJECT, lower
     plan = lower(code) if numeric else None

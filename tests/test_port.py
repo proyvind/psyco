@@ -16,6 +16,41 @@ def verify(test):
     print("ok", test.__name__)
 
 
+if hasattr(psyco._psyco, "_set_compiler"):
+
+    @verify
+    def test_cold_three_field_predicates():
+        dis_before = "dis" in sys.modules
+        from psyco.fields import lower_frame
+
+        def waiting(obj):
+            return obj.holding or (not obj.pending and obj.waiting)
+
+        def runnable(obj):
+            return obj.pending and obj.waiting and not obj.holding
+
+        assert lower_frame(waiting.__code__) == (
+            "read_fields", (("holding", 2), ("pending", 5), ("waiting", 0)), None)
+        assert lower_frame(runnable.__code__) == (
+            "read_fields", (("pending", 4), ("waiting", 4), ("holding", 1)), None)
+        assert ("dis" in sys.modules) == dis_before
+
+        class Flags:
+            pass
+
+        flags = Flags()
+        token = object()
+        wait, run = psyco.proxy(waiting), psyco.proxy(runnable)
+        flags.holding = token
+        assert wait(flags) is token
+        flags.pending = False
+        assert run(flags) is False
+        flags.holding, flags.waiting = False, token
+        assert wait(flags) is token
+        flags.pending = True
+        assert run(flags) is True
+
+
 def xor_loop(n):
     checksum = 0
     while n > 0:

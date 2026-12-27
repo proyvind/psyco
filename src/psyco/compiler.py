@@ -2,6 +2,8 @@
 
 import dis
 
+from ._support import _UNSUPPORTED_CODE_FLAGS as _REJECT
+
 _BINARY = {
     "+": "add",
     "-": "sub",
@@ -44,8 +46,6 @@ _JUMPS = {
     "JUMP_IF_TRUE": "jtrue",
     "JUMP_IF_FALSE": "jfalse",
 }
-# CO_VARARGS, CO_VARKEYWORDS, CO_GENERATOR, CO_COROUTINE and CO_ASYNC_GENERATOR.
-_REJECT = 0x04 | 0x08 | 0x20 | 0x80 | 0x200
 _OLD_BINARY = {}
 for _name, _op in (
     ("ADD", "add"),
