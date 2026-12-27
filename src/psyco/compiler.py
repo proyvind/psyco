@@ -265,7 +265,7 @@ def _reduction(ops, constants, nargs):
     return "reduction", iterable, constants[0], mode if operation == "add" else -mode
 
 
-def _lower(code, match_reduction):
+def _lower(code, match_reduction, *, mixed_negative_divisor=True):
     if (
         code.co_flags & _UNSUPPORTED_CODE_FLAGS
         or not code.co_flags & 1
@@ -278,6 +278,7 @@ def _lower(code, match_reduction):
         return None
     ops, constants, offsets, fixups = [], [], {}, []
     allow_int = allow_float = True
+    has_negative_divisor = False
     block_start = 0
     iterates = False
     pending_method = None
@@ -384,6 +385,7 @@ def _lower(code, match_reduction):
                 # Reflect the dividend for a negative divisor. Checked negation
                 # falls back to Python if the dividend is the smallest int64.
                 if divisor < 0:
+                    has_negative_divisor = True
                     ops.insert(len(ops) - 1, ("neg", 0))
                 # Arithmetic shift rounds down. The remainder has the sign of
                 # the divisor, so reflect the masked result for a negative one.
@@ -457,7 +459,7 @@ def _lower(code, match_reduction):
         # True division rules out an integer result, but exact integer
         # literals can still be promoted when the arguments are floats.
         floats = _float_variant_with_int_constants(ops, constants, code.co_argcount + code.co_kwonlyargcount)
-    if not allow_int:
+    if not allow_int and (mixed_negative_divisor or not has_negative_divisor):
         integers = _mixed_plan(ops, constants, code.co_argcount + code.co_kwonlyargcount)
     if integers is None and floats is None:
         return None
@@ -492,9 +494,9 @@ def _crc_patterns():
     return _lower(_crc_loop.__code__, _crc_template) or (None, {})
 
 
-def lower(code):
+def lower(code, *, mixed_negative_divisor=True):
     """Decode bytecode once and return the supported native plans."""
-    return _lower(code, _loop_reduction)
+    return _lower(code, _loop_reduction, mixed_negative_divisor=mixed_negative_divisor)
 
 
 def _loop_reduction(ops, constants, nargs):

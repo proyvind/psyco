@@ -66,7 +66,9 @@ def _specialize(fn, plan=None):
         plan = loop_plan(code)
     if plan is None:
         from .compiler import lower
-        plan = lower(code)
+        # The portable VM and call adapter cost more than interpreting these
+        # short mixed expressions. Integer-only loops still benefit.
+        plan = lower(code, mixed_negative_divisor=False)
     if plan is None:
         return None
     compiled = _psyco._compile(code, plan)

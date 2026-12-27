@@ -265,6 +265,7 @@ def test_negative_power_of_two_division():
         integer, floating = lower(fn.__code__)
         assert (op, 0) in integer[0] and floating is None
     assert lower(mixed.__code__)[0][2] == "mixed"
+    assert lower(mixed.__code__, mixed_negative_divisor=False) is None
     for fn in (lambda x: x // -3, lambda x: x % -8.0, lambda x: (x + 0.25) % -8):
         assert lower(fn.__code__) is None
 
@@ -289,7 +290,8 @@ def test_negative_power_of_two_division():
             assert outcome(fast, x) == outcome(fn, x)
         before = psyco._psyco.native_stats()[1]
         assert fast(-9) == fn(-9)
-        assert psyco._psyco.native_stats()[1] > before
+        used_native = psyco._psyco.native_stats()[1] > before
+        assert used_native == (fn is not mixed or hasattr(psyco._psyco, "_set_compiler"))
 
     fast = psyco.proxy(branched)
     before = psyco._psyco.native_stats()[1]
