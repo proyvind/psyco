@@ -17,7 +17,7 @@ typedef struct {
     uint16_t offset[SLOTS];
     PyObject *outer[KEYS], *keys[KEYS];
     unsigned char bytes[FRAME], mask[FRAME];
-    Transfer write, read;
+    Transfer write;
     void *page;
     size_t length;
     int nullable;
@@ -68,35 +68,32 @@ static unsigned char *emit_part(unsigned char *p, const unsigned char *first,
 
 static int graph_compile(Graph *g)
 {
-    /* entry + up to 256 load/store pairs + return, in each direction */
+    /* Only the writer needs machine code. Reserve entry, transfers and return. */
     size_t b = (uintptr_t)vm_pg_byte_end - (uintptr_t)vm_pg_byte_start;
     size_t w = (uintptr_t)vm_pg_word_end - (uintptr_t)vm_pg_word_start;
     size_t f = (uintptr_t)vm_pg_float_end - (uintptr_t)vm_pg_float_start;
     if (b != 13 || w != 14 || f != 17) return 0;
-    size_t size = 2 * (16 + g->slots * 17);
+    size_t size = 16 + g->slots * 17;
     unsigned char *page = mmap(NULL, size, PROT_READ | PROT_WRITE,
                               MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (page == MAP_FAILED) return 0;
     g->page = page;
     g->length = size;
     unsigned char *p = page;
-    for (int read = 0; read < 2; ++read) {
-        if (read) g->read = (Transfer)p;
-        else g->write = (Transfer)p;
-        p = emit_part(p, PART(enter));
-        for (int i = 0; i < g->slots; ++i) {
-            /* NONE is a fixed opcode, with no payload in either direction. */
-            if (g->kind[i] == 'N') continue;
-            uint32_t slot = i * sizeof(uint64_t), pos = g->offset[i];
-            unsigned char *before = p;
-            if (g->kind[i] == 'G') p = emit_part(p, PART(float));
-            else if (g->kind[i] == 'M') p = emit_part(p, PART(word));
-            else p = emit_part(p, PART(byte));
-            memcpy(before + 3, read ? &pos : &slot, 4);
-            memcpy(p - 4, read ? &slot : &pos, 4);
-        }
-        p = emit_part(p, PART(exit));
+    g->write = (Transfer)p;
+    p = emit_part(p, PART(enter));
+    for (int i = 0; i < g->slots; ++i) {
+        /* NONE is a fixed opcode with no payload. */
+        if (g->kind[i] == 'N') continue;
+        uint32_t slot = i * sizeof(uint64_t), pos = g->offset[i];
+        unsigned char *before = p;
+        if (g->kind[i] == 'G') p = emit_part(p, PART(float));
+        else if (g->kind[i] == 'M') p = emit_part(p, PART(word));
+        else p = emit_part(p, PART(byte));
+        memcpy(before + 3, &slot, 4);
+        memcpy(p - 4, &pos, 4);
     }
+    p = emit_part(p, PART(exit));
     __builtin___clear_cache((char *)page, (char *)p);
     return mprotect(page, size, PROT_READ | PROT_EXEC) == 0;
 }
@@ -273,7 +270,6 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
         !memcmp(old->offset, g->offset, g->slots * sizeof(g->offset[0]))) {
         g->page = old->page;
         g->length = old->length;
-        g->read = old->read;
         g->write = old->write;
         old->page = NULL;
     } else if (!graph_compile(g)) {
@@ -411,23 +407,28 @@ static PyObject *graph_retry_record(Graph *g, PyObject *d, int proto)
     return graph_encode(g, d, proto);
 }
 
-static inline PyObject *graph_value(Graph *g, const uint64_t *values, int n)
+/* Read validated payloads directly, without a temporary array of slots.
+ * BINFLOAT is big endian and both numeric payloads may be unaligned. */
+static inline PyObject *graph_value(unsigned char kind,
+                                    const unsigned char *payload)
 {
-    if (g->kind[n] == 'G') {
+    if (kind == 'G') {
+        uint64_t bits;
         double val;
-        memcpy(&val, values + n, 8);
+        memcpy(&bits, payload, sizeof(bits));
+        bits = __builtin_bswap64(bits);
+        memcpy(&val, &bits, sizeof(val));
         return PyFloat_FromDouble(val);
     }
-    if (g->kind[n] == 'N') return Py_NewRef(Py_None);
-    if (g->kind[n] == 'M') {
-        /* BININT2 is little-endian on the wire. The x86-64 transfer
-         * initializes only the low two bytes of this slot. */
+    if (kind == 'N') return Py_NewRef(Py_None);
+    if (kind == 'M') {
+        /* BININT2 is little endian on this x86-64 backend. */
         uint16_t word;
-        memcpy(&word, values + n, sizeof(word));
+        memcpy(&word, payload, sizeof(word));
         return PyLong_FromLong(word);
     }
-    unsigned char val = ((const unsigned char *)values)[8*n];
-    return g->kind[n] == 'K' ? PyLong_FromLong(val) : Py_NewRef(val == 0x88 ? Py_True : Py_False);
+    return kind == 'K' ? PyLong_FromLong(*payload)
+                       : Py_NewRef(*payload == 0x88 ? Py_True : Py_False);
 }
 
 /* The shape guard admitted only compact ASCII. Keep CPython's empty and
@@ -439,7 +440,18 @@ static inline PyObject *graph_key(PyObject *key)
         return PyUnicode_FromStringAndSize((const char *)PyUnicode_1BYTE_DATA(key), len);
     PyObject *copy = PyUnicode_New(len, 127);
     if (copy) {
-        memcpy(PyUnicode_1BYTE_DATA(copy), PyUnicode_1BYTE_DATA(key), len);
+        const unsigned char *src = PyUnicode_1BYTE_DATA(key);
+        unsigned char *dst = PyUnicode_1BYTE_DATA(copy);
+        /* Copy both ends of a short key. The overlapping bytes agree. */
+        if (len < 4) {
+            memcpy(dst, src, 2);
+            dst[len - 1] = src[len - 1];
+        } else if (len <= 8) {
+            memcpy(dst, src, 4);
+            memcpy(dst + len - 4, src + len - 4, 4);
+        } else {
+            memcpy(dst, src, len);
+        }
         /* Same-interpreter exact compact ASCII, identical bytes. Transfer
          * only the cached hash to the unpublished, freshly allocated copy.
          * An unset hash (-1) still takes the normal dict hashing path. */
@@ -449,13 +461,13 @@ static inline PyObject *graph_key(PyObject *key)
 }
 
 /* A single record needs neither a row table nor a memo of shared keys. */
-static PyObject *graph_record(Graph *g, const uint64_t *values)
+static PyObject *graph_record(Graph *g, const unsigned char *data)
 {
     PyObject *row = _PyDict_NewPresized(g->fields);
     if (!row) return NULL;
     for (int j = 0; j < g->fields; ++j) {
         PyObject *key = graph_key(g->keys[j]);
-        PyObject *v = key ? graph_value(g, values, j) : NULL;
+        PyObject *v = key ? graph_value(g->kind[j], data + g->offset[j]) : NULL;
         int rc = v ? PyDict_SetItem(row, key, v) : -1;
         Py_XDECREF(v);
         Py_XDECREF(key);
@@ -486,9 +498,7 @@ static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t si
         if (_mm_movemask_epi8(equal) != 0xffff) return NULL;
         if (at == last) break;
     }
-    uint64_t values[SLOTS];
-    g->read(data, values);
-    if (!g->collection) return graph_record(g, values);
+    if (!g->collection) return graph_record(g, data);
     PyObject *keys[KEYS] = {NULL}, *rows[ROWS] = {NULL}, *result = NULL, *direct = NULL;
     int n = 0;
     for (int j = 0; j < g->fields; ++j) {
@@ -505,7 +515,7 @@ static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t si
         rows[i] = _PyDict_NewPresized(g->fields);
         if (!rows[i]) goto done;
         for (int j = 0; j < g->fields; ++j, ++n) {
-            PyObject *v = graph_value(g, values, n);
+            PyObject *v = graph_value(g->kind[n], data + g->offset[n]);
             if (!v) goto done;
             int rc = PyDict_SetItem(rows[i], keys[j], v);
             Py_DECREF(v);

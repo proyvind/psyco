@@ -453,6 +453,43 @@ assert pickle.dumps is pickle._dumps
                 self.assertEqual(decoded[0] is decoded[-1], left is right)
                 self.assertIsNot(decoded[0], decoded[1])
 
+    def test_record_wire_offsets(self):
+        import struct
+        import psyco._pickle_fast as native
+
+        # Shift the payloads across word and SIMD boundaries. Keep the
+        # shape fixed while varying every scalar, including NaN payloads.
+        for proto in (4, 5):
+            for length in range(2, 18):
+                def make(i, bits):
+                    number = struct.unpack(">d", bytes.fromhex(bits))[0]
+                    return {"x" * length: i, "f\x00p": number, "word": 65535 - i,
+                            "flag": bool(i), "none": None}
+
+                row = make(1, "8000000000000000")
+                for collection in (False, True):
+                    obj = [row, row.copy(), row] if collection else row
+                    wire = _pickle.dumps(obj, proto)
+                    for _ in range(48):
+                        fast.loads(wire)
+                    before = native._graph_stats()
+                    for i, bits in ((0, "0000000000000001"), (255, "7ff8000000000001")):
+                        other = make(i, bits)
+                        obj = [other, other.copy(), other] if collection else other
+                        wire = _pickle.dumps(obj, proto)
+                        a, b = fast.loads(wire), fast.loads(wire)
+                        self.assertEqual(_pickle.dumps(a, proto), wire)
+                        if collection:
+                            self.assertIs(a[0], a[2])
+                            self.assertIsNot(a[0], a[1])
+                            a, b = a[0], b[0]
+                        for k, fresh in zip(a, b):
+                            self.assertIsNot(k, fresh)
+                            self.assertEqual(hash(k), hash(fresh))
+                        self.assertEqual(struct.pack(">d", b["f\x00p"]).hex(), bits)
+                    if before and before[0]:
+                        self.assertEqual(native._graph_stats()[2] - before[2], 4)
+
     def test_graph_binint2(self):
         import psyco._pickle_fast as native
         for proto in (4, 5):
