@@ -51,7 +51,7 @@ class BuildExt(build_ext):
 
     def build_profiled(self, gcc_major):
         root = Path(__file__).resolve().parent
-        extension, = self.extensions
+        extension = self.extensions[0]
         compile_args = extension.extra_compile_args
         link_args = extension.extra_link_args
         lib, temp = self.build_lib, self.build_temp
@@ -115,7 +115,9 @@ setup(
             depends=headers + ["c/ivm/asm-fragment.h"],
             extra_compile_args=compile_args,
             extra_link_args=["-pthread"],
-        )
+        ),
+        Extension("psyco._pickle_fast", ["c/py3/pickle_fast.c"],
+                  extra_compile_args=compile_args),
     ],
     cmdclass={"build_ext": BuildExt},
 )

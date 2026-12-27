@@ -37,3 +37,5 @@ Upstream = "https://psyco.sourceforge.net/"
 [tool.setuptools]
 package-dir = {"" = "src"}
 packages = ["psyco"]
+
+py-modules = ["cPickle"]

@@ -57,3 +57,7 @@ else:
         cannotcompile,
         error,
     )
+
+from ._pickle_hook import activate as _activate_pickle
+_activate_pickle()
+del _activate_pickle
