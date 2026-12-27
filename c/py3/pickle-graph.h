@@ -20,7 +20,10 @@ typedef struct {
     size_t length;
 } Graph;
 typedef struct {
-    Graph *plans[2];
+    /* Keep the previous successful plan per root type. Alternating
+     * shapes then reuse both code pages instead of compiling on misses.
+     * Hits never reorder entries or transfer ownership. */
+    Graph *plans[2], *previous[2];
     unsigned misses[2];
     int busy;
     unsigned long long compiled, written, read;
@@ -215,7 +218,8 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
         graph_free(g);
         return;
     }
-    graph_free(cache->plans[list]);
+    graph_free(cache->previous[list]);
+    cache->previous[list] = cache->plans[list];
     cache->plans[list] = g;
     ++cache->compiled;
 }
