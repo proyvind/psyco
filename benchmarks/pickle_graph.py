@@ -28,6 +28,8 @@ cases = {
     "shared_dict": {str(i): row for i in range(12)},
     "shared_list": [row] * 32,
     "mixed_alias": [row, dict(row)] * 16,
+    "records_64": [{"id": i, "price": i/3, "ok": True} for i in range(64)],
+    "shared_64": [dict(row) for _ in range(8)] * 8,
 }
 
 
