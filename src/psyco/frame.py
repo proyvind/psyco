@@ -50,10 +50,17 @@ def unbind(obj):
 
 def proxy(fn, rec=None):
     """Return a separately bound copy, preserving Python argument binding."""
-    _check_depth(rec)
+    if rec is not None:
+        _check_depth(rec)
+    bound = None
     if isinstance(fn, types.MethodType):
-        return types.MethodType(proxy(fn.__func__, rec), fn.__self__)
-    if not isinstance(fn, types.FunctionType):
+        # Preserve recursive validation for explicit depth and unusual wrappers.
+        if (rec is not None or type(fn) is not types.MethodType
+                or type(fn.__func__) is not types.FunctionType):
+            return types.MethodType(proxy(fn.__func__, rec), fn.__self__)
+        bound = fn
+        fn = fn.__func__
+    elif not isinstance(fn, types.FunctionType):
         raise TypeError("expected a Python function or method")
     original = fn.__code__
     p = copy_function(fn, original.replace())
@@ -68,6 +75,8 @@ def proxy(fn, rec=None):
     p.__wrapped__ = fn
     _psyco._select(p.__code__, 1, original)
     _originals[ref(p, _discard_original)] = fn
+    if bound is not None:
+        return types.MethodType(p, bound.__self__)
     return p
 
 
