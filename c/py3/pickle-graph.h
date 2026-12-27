@@ -265,7 +265,16 @@ static inline PyObject *graph_encode_rows(Graph *g, PyObject *x,
         seen[unique++] = d;
         Py_ssize_t it = 0;
         for (int j = 0; j < g->fields; ++j, ++n) {
-            if (!PyDict_Next(d, &it, &k, &v) || k != g->keys[j]) return NULL;
+            if (!PyDict_Next(d, &it, &k, &v)) return NULL;
+            if (k != g->keys[j]) {
+                /* A scalar record cannot memoize one key from another
+                 * field. Collections must still preserve key identity. */
+                if (g->collection || !PyUnicode_CheckExact(k) ||
+                    !PyUnicode_IS_COMPACT_ASCII(k) ||
+                    PyUnicode_GET_LENGTH(k) != PyUnicode_GET_LENGTH(g->keys[j]) ||
+                    memcmp(PyUnicode_1BYTE_DATA(k), PyUnicode_1BYTE_DATA(g->keys[j]),
+                           PyUnicode_GET_LENGTH(k))) return NULL;
+            }
             if (g->kind[n] == 'K') {
                 if (!PyLong_CheckExact(v)) return NULL;
                 int overflow;

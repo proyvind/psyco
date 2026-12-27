@@ -236,6 +236,34 @@ assert pickle.dumps is pickle._dumps
                 for wire in data:
                     self.assertEqual(_pickle.dumps(fast.loads(wire), proto), wire)
 
+    def test_independent_record_keys(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            original = {"a\0b": 7, "price": -0.0, "x" * 63: True}
+            wire = _pickle.dumps(original, proto)
+            for _ in range(48):
+                fast.dumps(original, proto)
+            before = native._graph_stats()
+            for _ in range(32):
+                fresh = _pickle.loads(wire)
+                self.assertIsNot(next(iter(fresh)), next(iter(original)))
+                self.assertEqual(fast.dumps(fresh, proto), wire)
+            if before and before[0]:
+                after = native._graph_stats()
+                self.assertEqual(tuple(b-a for a, b in zip(before, after)), (0, 32, 0))
+            class Text(str):
+                def __reduce__(self):
+                    return str, ("subclass",)
+            for key in ("a\0c", "a\0b!", "a\0é", Text("a\0b")):
+                different = {key: 7, "price": -0.0, "x" * 63: True}
+                self.assertEqual(fast.dumps(different, proto), _pickle.dumps(different, proto))
+            same = [original, original.copy()]
+            for _ in range(48):
+                fast.dumps(same, proto)
+            separate = [original, _pickle.loads(wire)]
+            self.assertNotEqual(_pickle.dumps(same, proto), _pickle.dumps(separate, proto))
+            self.assertEqual(fast.dumps(separate, proto), _pickle.dumps(separate, proto))
+
     def test_fresh_record_keys(self):
         import psyco._pickle_fast as native
         for proto in (4, 5):
