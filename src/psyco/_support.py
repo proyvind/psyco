@@ -4,6 +4,9 @@ import types
 
 from . import _psyco
 
+# CO_VARARGS, CO_VARKEYWORDS, CO_GENERATOR, CO_COROUTINE and CO_ASYNC_GENERATOR.
+_UNSUPPORTED_CODE_FLAGS = 0x04 | 0x08 | 0x20 | 0x80 | 0x200
+
 
 def functions(obj):
     if isinstance(obj, types.MethodType):
