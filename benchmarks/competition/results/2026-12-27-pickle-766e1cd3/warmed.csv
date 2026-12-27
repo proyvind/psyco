@@ -1,0 +1,11 @@
+runtime,engine,protocol,bytes,dumps_us,loads_us,samples,batch
+psyco,_pickle,5,536,6.3439,5.3085,21,128
+psyco,psyco.pickle,5,536,1.3538,2.1493,21,128
+psyco,_pickle,2,558,3.8862,2.9784,21,128
+psyco,psyco.pickle,2,558,3.616,2.9417,21,128
+jython,cPickle,2,558,57.3372,83.9672,21,128
+jython,pickle,2,558,1333.347,514.8031,21,16
+graalpy,pickle,5,536,4.1006,8.6797,21,128
+graalpy,pickle,2,558,4.1515,9.3383,21,128
+pypy,pickle,5,536,6.2833,11.9281,21,128
+pypy,pickle,2,558,7.5798,25.1913,21,128

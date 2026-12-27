@@ -1,0 +1,8 @@
+workload,CPython_us,devel_us,psyco.pickle_us,vs_CPython,vs_devel
+pickle,10.4262,11.4713,8.7345,1.1937,1.3133
+pickle_dict,35.1328,30.603,34.0695,1.0312,0.8983
+pickle_list,3.7086,3.641,1.029,3.6039,3.5383
+pickle_pure_python,335.0552,389.7528,394.9124,0.8484,0.9869
+unpickle,11.8646,14.4205,11.7387,1.0107,1.2285
+unpickle_list,2.9435,3.2818,1.9712,1.4933,1.6649
+unpickle_pure_python,234.5246,286.9868,261.6505,0.8963,1.0968
