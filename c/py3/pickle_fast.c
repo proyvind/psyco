@@ -225,9 +225,11 @@ static PyObject *dumps(PyObject *mod, PyObject *const *args,
                     r = graph_retry_record(cache->previous[0], args[0], proto);
                 if (!r && !PyErr_Occurred() && record_probe(cache)) {
                     r = record_encode_miss(cache, args[0], proto);
-                    if (r) cache->probes = 0;
                 }
             }
+            /* Re-enable probing when a plan actually pays off. Merely
+             * learning a new shape is common on streams with no reuse. */
+            if (r && cache->probes && !list) cache->probes = 0;
             cache->busy = 0;
             if (r) ++cache->written;
             if (r || PyErr_Occurred()) return r;
@@ -270,8 +272,10 @@ static PyObject *loads(PyObject *mod, PyObject *const *args,
                 r = graph_decode(cache->previous[list], b, len);
             if (!r && !list && !PyErr_Occurred() && record_probe(cache)) {
                 r = record_decode_miss(cache, b, len);
-                if (r) cache->probes = 0;
             }
+            /* Re-enable probing when a plan actually pays off. Merely
+             * learning a new shape is common on streams with no reuse. */
+            if (r && cache->probes && !list) cache->probes = 0;
             cache->busy = 0;
             if (r) ++cache->read;
             if (r || PyErr_Occurred()) return r;

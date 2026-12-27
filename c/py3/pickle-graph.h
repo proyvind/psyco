@@ -216,8 +216,15 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
     if (b[0] != 0x80 || (b[1] != 4 && b[1] != 5) || b[2] != 0x95) return;
     int list = PyList_CheckExact(x);
     if (++cache->misses[list] % 16) return;
-    Graph *g = PyMem_Calloc(1, sizeof(Graph));
+    Graph *g = PyMem_Malloc(sizeof(Graph));
     if (!g) return;
+    /* Shape construction fills the active row, slot, frame and mask
+     * ranges. Only counters and ownership need initialization on entry,
+     * including partial failure before the first key is retained. */
+    g->unique = g->fields = g->slots = 0;
+    memset(g->outer, 0, sizeof(g->outer));
+    memset(g->keys, 0, sizeof(g->keys));
+    g->page = NULL;
     if (!graph_shape(g, x, b[1]) || g->size != size || memcmp(g->bytes, b, size)) {
         graph_free(g);
         return;
@@ -265,7 +272,6 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
     }
     cache->previous[list] = cache->plans[list];
     cache->plans[list] = g;
-    if (!list) cache->probes = 0;
     ++cache->compiled;
 }
 
@@ -489,7 +495,7 @@ static inline int record_probe(GraphCache *cache)
 {
     if (!cache->used) return 0;
     unsigned n = cache->probes++;
-    return n < 32 || !(n % 16) || cache->misses[0] % 16 == 15;
+    return n < 32 || n % 16 == 15 || cache->misses[0] % 16 == 15;
 }
 
 static PyObject *record_encode_miss(GraphCache *cache, PyObject *d, int proto)
