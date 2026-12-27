@@ -78,7 +78,10 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--cpu", required=True, type=int)
     parser.add_argument("--rounds", type=int, default=3)
+    parser.add_argument("--timeout", type=int, default=20, help="seconds per interpreter process")
     args = parser.parse_args()
+    if args.timeout <= 0:
+        parser.error("timeout must be positive")
     configs = json.loads(args.config.read_text())
     with args.output.open("x") as stream:
         for trial in range(1, args.rounds + 1):
@@ -92,7 +95,7 @@ def main():
                 if cfg.get("pythonpath"):
                     env["PYTHONPATH"] = cfg["pythonpath"]
                 command = [*cfg["command"], "-c", PROBE, cfg["mode"]]
-                result = execute(command, env, args.output.resolve().parent, args.cpu, 20)
+                result = execute(command, env, args.output.resolve().parent, args.cpu, args.timeout)
                 row = {key: result[key] for key in ("rc", "wall_seconds", "sampled_peak_rss_kib",
                        "timed_out", "user_cpu_seconds", "system_cpu_seconds")}
                 row.update(engine=name, round=trial)

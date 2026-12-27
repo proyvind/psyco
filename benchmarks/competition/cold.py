@@ -64,6 +64,10 @@ else:
                 flags.marker = None
                 return flags
             args, expected = (flags,), flags
+        elif phase == 'first-ratio':
+            def work(a, b):
+                return a / b
+            args, expected = (9, 2), 4.5
         elif phase == 'first-division':
             def work(a, b):
                 return a * 7 / b
@@ -113,13 +117,21 @@ def main():
     parser.add_argument('--timeout', type=float, default=25)
     parser.add_argument('--frontend-only', action='store_true',
                         help='measure first field predicates and writes, mixed division and CRC results')
+    parser.add_argument('--ratio-only', action='store_true',
+                        help='measure import through the first true division of two parameters')
     args = parser.parse_args()
+    if args.ratio_only and args.frontend_only:
+        parser.error('select one first-result mode')
     if args.rounds < 1 or args.timeout <= 0:
         parser.error('positive rounds and timeout required')
     configs = json.loads(args.config.read_text())
     jobs = []
     for name, config in configs.items():
         mode = config.get('mode', 'plain')
+        if args.ratio_only:
+            if mode in ('plain', 'psyco', 'cinderx', 'numba'):
+                jobs.append((name, 'first-ratio'))
+            continue
         if args.frontend_only:
             if mode in ('plain', 'psyco', 'cinderx'):
                 jobs.extend((name, phase) for phase in

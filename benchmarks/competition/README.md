@@ -55,6 +55,17 @@ build their separate compiled artifacts. Their recorded bare process
 launch is a CPython launch, not compiled application startup.
 Results of the warm, full workload matrix remain separate.
 
+Use `--ratio-only` for a fresh process that evaluates true division
+with positional arguments 9 and 2 and checks 4.5. The timer includes
+accelerator setup and the first call. Startup is recorded separately.
+Keep Numba in its own compiler class. Use `thread_queue.py --timeout 95`
+when a cold JVM needs more than the default 20 seconds. The timeout
+covers one process and does not change the measured sample duration.
+
+See the [bound method](results/2026-12-27-bound-creation.md) and
+[binary expression](results/2026-12-27-cold-binary.md) measurements
+for paired controls, individual results, environment and raw samples.
+
 Use `cold_summary.py` to generate per-engine/phase medians, spread and ranks:
 ```sh
 python benchmarks/competition/cold_summary.py cold.jsonl cold.csv

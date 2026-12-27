@@ -1,0 +1,3307 @@
+{
+ "summary": [
+  {
+   "engine": "CPython 3.14",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 0.047092999999999996,
+   "min_ms": 0.027516,
+   "max_ms": 0.055109,
+   "mad_ms": 0.008016000000000002,
+   "first_result_rank_within_run": 3,
+   "vs_test": 0.002512389495114436,
+   "vs_base": 0.0014494843039375876,
+   "class": "interpreter",
+   "class_rank": 3
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 0.0053349999999999995,
+   "min_ms": 0.004789,
+   "max_ms": 0.006451,
+   "mad_ms": 0.00045999999999999947,
+   "first_result_rank_within_run": 2,
+   "vs_test": 0.0004265368438288313,
+   "vs_base": 0.0001894660498679615,
+   "class": "interpreter",
+   "class_rank": 2
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 51.30483299990374,
+   "min_ms": 33.350765000022875,
+   "max_ms": 81.47305700003926,
+   "mad_ms": 17.954067999880863,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.9453702118985144,
+   "vs_base": 0.9258408035130999,
+   "class": "interpreter"
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 31.540665000000004,
+   "min_ms": 18.355061999999997,
+   "max_ms": 34.552741999999995,
+   "mad_ms": 3.012076999999991,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.8353380759619349,
+   "vs_base": 0.9623554853395985,
+   "class": "interpreter"
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 0.044994000000000006,
+   "min_ms": 0.025751,
+   "max_ms": 0.091128,
+   "mad_ms": 0.018865000000000007,
+   "first_result_rank_within_run": 2,
+   "vs_test": 0.002400408828131123,
+   "vs_base": 0.0013848787881716568,
+   "class": "interpreter",
+   "class_rank": 2
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 0.005369,
+   "min_ms": 0.004037,
+   "max_ms": 0.006585,
+   "mad_ms": 0.0006199999999999999,
+   "first_result_rank_within_run": 3,
+   "vs_test": 0.0004292551667323327,
+   "vs_base": 0.0001906735186018904,
+   "class": "interpreter",
+   "class_rank": 3
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 54.839173000118535,
+   "min_ms": 34.52968600004169,
+   "max_ms": 68.67523100004291,
+   "mad_ms": 13.836057999924378,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.0104958454802615,
+   "vs_base": 0.9896210751630145,
+   "class": "interpreter"
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 23.387332,
+   "min_ms": 13.860781000000001,
+   "max_ms": 41.180142000000004,
+   "mad_ms": 9.526551,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.6194013003455376,
+   "vs_base": 0.7135844230823389,
+   "class": "interpreter"
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 0.034602,
+   "min_ms": 0.026087,
+   "max_ms": 0.046084999999999994,
+   "mad_ms": 0.007098,
+   "first_result_rank_within_run": 1,
+   "vs_test": 0.0018460004949769546,
+   "vs_base": 0.0010650214657135543,
+   "class": "interpreter",
+   "class_rank": 1
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 0.005015,
+   "min_ms": 0.004416,
+   "max_ms": 0.005788000000000001,
+   "mad_ms": 0.0004090000000000005,
+   "first_result_rank_within_run": 1,
+   "vs_test": 0.0004009526282664647,
+   "vs_base": 0.00017810163825451305,
+   "class": "interpreter",
+   "class_rank": 1
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 63.00223600010213,
+   "min_ms": 29.51033800013647,
+   "max_ms": 67.04227499994886,
+   "mad_ms": 4.040038999846729,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.1609127973890592,
+   "vs_base": 1.1369307215475382,
+   "class": "interpreter"
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 29.259654,
+   "min_ms": 15.656225999999998,
+   "max_ms": 41.873307,
+   "mad_ms": 12.613652999999996,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.7749266883140203,
+   "vs_base": 0.8927582384847853,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 22.159788,
+   "min_ms": 9.700361,
+   "max_ms": 31.849552000000003,
+   "mad_ms": 9.400512999999998,
+   "first_result_rank_within_run": 8,
+   "vs_test": 1.1822143117907744,
+   "vs_base": 0.6820602825172426,
+   "class": "interpreter",
+   "class_rank": 8
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 10.565598000000001,
+   "min_ms": 5.260153,
+   "max_ms": 13.167664,
+   "mad_ms": 2.602065999999999,
+   "first_result_rank_within_run": 7,
+   "vs_test": 0.8447266774290934,
+   "vs_base": 0.3752243894194629,
+   "class": "interpreter",
+   "class_rank": 7
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "import",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 2.764487,
+   "min_ms": 0.644151,
+   "max_ms": 5.062737,
+   "mad_ms": 1.799938,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.8208988862803975,
+   "vs_base": 0.7211214854781178,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 68.10595199999625,
+   "min_ms": 25.888370999837207,
+   "max_ms": 89.7134270001061,
+   "mad_ms": 21.607475000109844,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.2549565900332882,
+   "vs_base": 1.2290317624427205,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 32.098302000000004,
+   "min_ms": 13.843135,
+   "max_ms": 56.244976,
+   "mad_ms": 16.130145000000006,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.8501068013095199,
+   "vs_base": 0.9793698706031405,
+   "class": "interpreter"
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 74.53888,
+   "min_ms": 35.999829,
+   "max_ms": 96.32012800000001,
+   "mad_ms": 21.781248000000005,
+   "first_result_rank_within_run": 12,
+   "vs_test": 3.9766143394898514,
+   "vs_base": 2.2942462062957847,
+   "class": "interpreter",
+   "class_rank": 12
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 91.289361,
+   "min_ms": 61.929825,
+   "max_ms": 165.87938899999997,
+   "mad_ms": 16.006743999999998,
+   "first_result_rank_within_run": 12,
+   "vs_test": 7.298645907420957,
+   "vs_base": 3.242030857289661,
+   "class": "interpreter",
+   "class_rank": 12
+  },
+  {
+   "engine": "CinderX",
+   "phase": "import",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 81.59069,
+   "min_ms": 28.22129,
+   "max_ms": 155.262184,
+   "mad_ms": 40.063818999999995,
+   "first_result_rank_within_run": null,
+   "vs_test": 24.227897093330213,
+   "vs_base": 21.283080576607745,
+   "class": "interpreter"
+  },
+  {
+   "engine": "CinderX",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 78.37444400001914,
+   "min_ms": 24.80090700009896,
+   "max_ms": 85.13693200006855,
+   "mad_ms": 6.762488000049416,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.4441692994471955,
+   "vs_base": 1.4143357256032063,
+   "class": "interpreter"
+  },
+  {
+   "engine": "CinderX",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 36.898016999999996,
+   "min_ms": 17.40563,
+   "max_ms": 71.46990000000001,
+   "mad_ms": 18.002291999999997,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.9772247518430812,
+   "vs_base": 1.125816753010875,
+   "class": "interpreter"
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 0.111483,
+   "min_ms": 0.052021000000000005,
+   "max_ms": 10.167557,
+   "mad_ms": 0.059461999999999994,
+   "first_result_rank_within_run": 4,
+   "vs_test": 0.005947565839590654,
+   "vs_base": 0.003431356223979659,
+   "class": "interpreter",
+   "class_rank": 4
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 0.029848,
+   "min_ms": 0.027473,
+   "max_ms": 0.07721,
+   "mad_ms": 0.0023749999999999986,
+   "first_result_rank_within_run": 5,
+   "vs_test": 0.002386367706579748,
+   "vs_base": 0.0010600154932444076,
+   "class": "interpreter",
+   "class_rank": 5
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 394.1279159998885,
+   "min_ms": 172.1724770000037,
+   "max_ms": 873.1534400001237,
+   "mad_ms": 174.99064200001158,
+   "first_result_rank_within_run": null,
+   "vs_test": 7.262411154610591,
+   "vs_base": 7.112384644872832,
+   "class": "interpreter"
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 528.749051,
+   "min_ms": 119.304248,
+   "max_ms": 575.486202,
+   "mad_ms": 46.73715100000004,
+   "first_result_rank_within_run": null,
+   "vs_test": 14.003643072491938,
+   "vs_base": 16.132968331452652,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 32.489486,
+   "min_ms": 7.847395,
+   "max_ms": 35.266545,
+   "mad_ms": 2.7770590000000013,
+   "first_result_rank_within_run": 10,
+   "vs_test": 1.733298862422601,
+   "vs_base": 1.0,
+   "class": "interpreter",
+   "class_rank": 10
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 28.158079,
+   "min_ms": 23.46198,
+   "max_ms": 46.001687,
+   "mad_ms": 4.696099,
+   "first_result_rank_within_run": 9,
+   "vs_test": 2.2512573842442163,
+   "vs_base": 1.0,
+   "class": "interpreter",
+   "class_rank": 9
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "import",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 3.833594,
+   "min_ms": 0.617926,
+   "max_ms": 5.15564,
+   "mad_ms": 1.3220459999999998,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.1383642046611955,
+   "vs_base": 1.0,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 55.41431400001784,
+   "min_ms": 22.289359000069453,
+   "max_ms": 101.13117400010196,
+   "mad_ms": 24.73755699998037,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.021093700246641,
+   "vs_base": 1.0,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 32.774443,
+   "min_ms": 15.929954,
+   "max_ms": 51.063707,
+   "mad_ms": 14.000214999999997,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.8680140433419555,
+   "vs_base": 1.0,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 11.903958,
+   "min_ms": 2.3697150000000002,
+   "max_ms": 99.36750799999999,
+   "mad_ms": 9.534243,
+   "first_result_rank_within_run": 6,
+   "vs_test": 0.6350705843646286,
+   "vs_base": 0.36639416209908643,
+   "class": "interpreter",
+   "class_rank": 6
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 3.9229529999999997,
+   "min_ms": 0.39013699999999996,
+   "max_ms": 7.864566,
+   "mad_ms": 3.4785569999999995,
+   "first_result_rank_within_run": 6,
+   "vs_test": 0.31364273497822776,
+   "vs_base": 0.13931891447566433,
+   "class": "interpreter",
+   "class_rank": 6
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 11533.819637000079,
+   "min_ms": 9345.41058800005,
+   "max_ms": 23507.816723999895,
+   "mad_ms": 2188.409049000029,
+   "first_result_rank_within_run": null,
+   "vs_test": 212.52831120706443,
+   "vs_base": 208.1379124714305,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 1463.039811,
+   "min_ms": 534.814828,
+   "max_ms": 1796.850477,
+   "mad_ms": 333.81066599999986,
+   "first_result_rank_within_run": null,
+   "vs_test": 38.74784697077417,
+   "vs_base": 44.63965447101573,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Numba",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 8744.614730000001,
+   "min_ms": 3637.452567,
+   "max_ms": 9783.545329,
+   "mad_ms": 1038.9305989999993,
+   "first_result_rank_within_run": 1,
+   "vs_test": 466.5211005133452,
+   "vs_base": 269.1521414035298,
+   "class": "specialized_compiler",
+   "class_rank": 1
+  },
+  {
+   "engine": "Numba",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 9111.687936999999,
+   "min_ms": 7417.013268,
+   "max_ms": 10848.037613,
+   "mad_ms": 1265.0149170000004,
+   "first_result_rank_within_run": 1,
+   "vs_test": 728.4855884913242,
+   "vs_base": 323.59053815425403,
+   "class": "specialized_compiler",
+   "class_rank": 1
+  },
+  {
+   "engine": "Numba",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 53.85564300013357,
+   "min_ms": 31.226911999965523,
+   "max_ms": 74.18410200011749,
+   "mad_ms": 20.328458999983923,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.9923727972189782,
+   "vs_base": 0.9718724118847024,
+   "class": "specialized_compiler"
+  },
+  {
+   "engine": "Numba",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 37.230348000000006,
+   "min_ms": 11.674282,
+   "max_ms": 106.707069,
+   "mad_ms": 7.762966000000006,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.9860263651927844,
+   "vs_base": 1.1359566965028212,
+   "class": "specialized_compiler"
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 25.939251,
+   "min_ms": 13.009061,
+   "max_ms": 59.959272,
+   "mad_ms": 12.518225999999999,
+   "first_result_rank_within_run": 9,
+   "vs_test": 1.3838468928192436,
+   "vs_base": 0.7983890850104554,
+   "class": "interpreter",
+   "class_rank": 9
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 30.769485999999997,
+   "min_ms": 25.930901,
+   "max_ms": 208.405879,
+   "mad_ms": 1.310958000000003,
+   "first_result_rank_within_run": 10,
+   "vs_test": 2.4600411330225698,
+   "vs_base": 1.092740950119502,
+   "class": "interpreter",
+   "class_rank": 10
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "import",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 2.397779,
+   "min_ms": 1.248136,
+   "max_ms": 4.316104999999999,
+   "mad_ms": 0.478197,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.7120070055118817,
+   "vs_base": 0.6254650335951067,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 54.12413900012325,
+   "min_ms": 27.883082000016657,
+   "max_ms": 75.62923600016802,
+   "mad_ms": 21.50509700004477,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.9973202476941533,
+   "vs_base": 0.9767176581867607,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 26.123365999999997,
+   "min_ms": 11.379548999999999,
+   "max_ms": 47.244174,
+   "mad_ms": 9.978496,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.6918637350255431,
+   "vs_base": 0.7970651400544015,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 33.934199,
+   "min_ms": 11.650199,
+   "max_ms": 45.636365999999995,
+   "mad_ms": 11.702166999999996,
+   "first_result_rank_within_run": 11,
+   "vs_test": 1.8103736243756567,
+   "vs_base": 1.0444670931389928,
+   "class": "interpreter",
+   "class_rank": 11
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 36.214215,
+   "min_ms": 17.994996999999998,
+   "max_ms": 40.172872999999996,
+   "mad_ms": 3.828356999999997,
+   "first_result_rank_within_run": 11,
+   "vs_test": 2.8953508843184106,
+   "vs_base": 1.2861038922435015,
+   "class": "interpreter",
+   "class_rank": 11
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "import",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 4.07991,
+   "min_ms": 0.6227020000000001,
+   "max_ms": 5.866045000000001,
+   "mad_ms": 1.7861350000000007,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.2115063572822937,
+   "vs_base": 1.0642519786915359,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 62.39056000003984,
+   "min_ms": 32.97292100000959,
+   "max_ms": 80.41038800001843,
+   "mad_ms": 6.208291999882931,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.1496417292268608,
+   "vs_base": 1.1258924905218488,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 29.519282,
+   "min_ms": 13.696434,
+   "max_ms": 37.232008,
+   "mad_ms": 7.712726,
+   "first_result_rank_within_run": null,
+   "vs_test": 0.781802800595922,
+   "vs_base": 0.9006798986637241,
+   "class": "interpreter"
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 0.15695800000000001,
+   "min_ms": 0.120005,
+   "max_ms": 0.60831,
+   "mad_ms": 0.031776000000000026,
+   "first_result_rank_within_run": 5,
+   "vs_test": 0.008373635792456877,
+   "vs_base": 0.00483103980161459,
+   "class": "interpreter",
+   "class_rank": 5
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 0.015948999999999998,
+   "min_ms": 0.013365,
+   "max_ms": 0.045569,
+   "mad_ms": 0.0025839999999999978,
+   "first_result_rank_within_run": 4,
+   "vs_test": 0.0012751332937630795,
+   "vs_base": 0.0005664093775715309,
+   "class": "interpreter",
+   "class_rank": 4
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 127.05326399986916,
+   "min_ms": 43.173864999971556,
+   "max_ms": 132.2820129998945,
+   "mad_ms": 5.228749000025346,
+   "first_result_rank_within_run": null,
+   "vs_test": 2.3411511954474067,
+   "vs_base": 2.292787816516654,
+   "class": "interpreter"
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 101.73088800000001,
+   "min_ms": 37.152299,
+   "max_ms": 125.18477,
+   "mad_ms": 23.453881999999993,
+   "first_result_rank_within_run": null,
+   "vs_test": 2.6942895543838117,
+   "vs_base": 3.103970004921213,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 18.744307000000003,
+   "min_ms": 8.302299000000001,
+   "max_ms": 41.141110000000005,
+   "mad_ms": 10.442008000000001,
+   "first_result_rank_within_run": 7,
+   "vs_test": 1.0,
+   "vs_base": 0.5769345504573388,
+   "class": "interpreter",
+   "class_rank": 7
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first-ratio",
+   "successful": 7,
+   "failed": 0,
+   "median_ms": 12.507712000000001,
+   "min_ms": 5.371392,
+   "max_ms": 67.71047700000001,
+   "mad_ms": 2.313822,
+   "first_result_rank_within_run": 8,
+   "vs_test": 1.0,
+   "vs_base": 0.4441962109702157,
+   "class": "interpreter",
+   "class_rank": 8
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "import",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 3.367634,
+   "min_ms": 0.7519129999999999,
+   "max_ms": 3.7202659999999996,
+   "mad_ms": 0.35263199999999983,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.0,
+   "vs_base": 0.8784534825544905,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "startup",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 54.26956800010885,
+   "min_ms": 25.340314999994007,
+   "max_ms": 81.349930999977,
+   "mad_ms": 27.080362999868157,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.0,
+   "vs_base": 0.9793420523096501,
+   "class": "interpreter"
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "stdlib",
+   "successful": 5,
+   "failed": 0,
+   "median_ms": 37.757964,
+   "min_ms": 15.582058,
+   "max_ms": 45.933246,
+   "mad_ms": 8.175281999999996,
+   "first_result_rank_within_run": null,
+   "vs_test": 1.0,
+   "vs_base": 1.1520550936594103,
+   "class": "interpreter"
+  }
+ ],
+ "raw": [
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.1605380889998287,
+   "rc": 0,
+   "internal_seconds": 0.045636366
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.09614789800002654,
+   "rc": 0,
+   "internal_seconds": 4.7093e-05
+  },
+  {
+   "engine": "CinderX",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.08513693200006855,
+   "rc": 0
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "import",
+   "round": 1,
+   "wall_seconds": 0.08405382199998712,
+   "rc": 0,
+   "internal_seconds": 0.005062737
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.12425879900001746,
+   "rc": 0,
+   "internal_seconds": 0.031849552
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.11847316200010027,
+   "rc": 0,
+   "internal_seconds": 0.033588502
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.16065796800012322,
+   "rc": 0,
+   "internal_seconds": 0.056244976
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "import",
+   "round": 1,
+   "wall_seconds": 0.10834349399988241,
+   "rc": 0,
+   "internal_seconds": 0.002397779
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "import",
+   "round": 1,
+   "wall_seconds": 0.0931965320000927,
+   "rc": 0,
+   "internal_seconds": 0.00407991
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.14440702499996405,
+   "rc": 0,
+   "internal_seconds": 0.051063707
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.1358729849998781,
+   "rc": 0,
+   "internal_seconds": 0.041285874
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.8731534400001237,
+   "rc": 0
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.13678850499991313,
+   "rc": 0,
+   "internal_seconds": 0.047244174
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.13117598299982092,
+   "rc": 0,
+   "internal_seconds": 0.041180142
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.06597263500020745,
+   "rc": 0
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.081349930999977,
+   "rc": 0
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "import",
+   "round": 1,
+   "wall_seconds": 0.08319538699993245,
+   "rc": 0,
+   "internal_seconds": 0.003429231
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.17159359299989774,
+   "rc": 0,
+   "internal_seconds": 0.000184523
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 28.612128500000154,
+   "rc": 0,
+   "internal_seconds": 1.796850477
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.12907791200018437,
+   "rc": 0,
+   "internal_seconds": 4.6085e-05
+  },
+  {
+   "engine": "CinderX",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.12918715099999645,
+   "rc": 0,
+   "internal_seconds": 0.041397867
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.097061740999834,
+   "rc": 0,
+   "internal_seconds": 0.029315853
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.06300223600010213,
+   "rc": 0
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.18445545999998103,
+   "rc": 0,
+   "internal_seconds": 0.096320128
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 23.507816723999895,
+   "rc": 0
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "import",
+   "round": 1,
+   "wall_seconds": 0.0902170169999863,
+   "rc": 0,
+   "internal_seconds": 0.003833594
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.06867523100004291,
+   "rc": 0
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.3100072010001895,
+   "rc": 0,
+   "internal_seconds": 0.12518477
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 27.924799336000206,
+   "rc": 0,
+   "internal_seconds": 0.037258079
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.2096741860000293,
+   "rc": 0,
+   "internal_seconds": 0.059959272
+  },
+  {
+   "engine": "Numba",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 11.153391190999855,
+   "rc": 0,
+   "internal_seconds": 9.783545329
+  },
+  {
+   "engine": "Numba",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.06560097700003098,
+   "rc": 0
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.07562923600016802,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.06706125100004101,
+   "rc": 0,
+   "internal_seconds": 9.1128e-05
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 1.090351450000071,
+   "rc": 0,
+   "internal_seconds": 0.528749051
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.08147305700003926,
+   "rc": 0
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.13008858099988174,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.13096786899996005,
+   "rc": 0,
+   "internal_seconds": 0.041873307
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first",
+   "round": 1,
+   "wall_seconds": 0.5740644879999763,
+   "rc": 0,
+   "internal_seconds": 9.7231e-05
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.06979200899991156,
+   "rc": 0
+  },
+  {
+   "engine": "CinderX",
+   "phase": "import",
+   "round": 1,
+   "wall_seconds": 0.2512111769999592,
+   "rc": 0,
+   "internal_seconds": 0.155262184
+  },
+  {
+   "engine": "Numba",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.12689584300005663,
+   "rc": 0,
+   "internal_seconds": 0.039686475
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.12541995999981737,
+   "rc": 0,
+   "internal_seconds": 0.034552742
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "startup",
+   "round": 1,
+   "wall_seconds": 0.06810595199999625,
+   "rc": 0
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "stdlib",
+   "round": 1,
+   "wall_seconds": 0.11946936199979064,
+   "rc": 0,
+   "internal_seconds": 0.037232008
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.12705326399986916,
+   "rc": 0
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.5067258259998653,
+   "rc": 0
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.1332302000000709,
+   "rc": 0,
+   "internal_seconds": 0.036264833
+  },
+  {
+   "engine": "Numba",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.11814346699998168,
+   "rc": 0,
+   "internal_seconds": 0.037230348
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.06704227499994886,
+   "rc": 0
+  },
+  {
+   "engine": "CinderX",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.1214236879998225,
+   "rc": 0,
+   "internal_seconds": 0.036898017
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 21.3766927260001,
+   "rc": 0,
+   "internal_seconds": 0.099367508
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.0897134270001061,
+   "rc": 0
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.07291709399987667,
+   "rc": 0
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.12079023399996913,
+   "rc": 0,
+   "internal_seconds": 0.033934199
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 28.498900435999985,
+   "rc": 0,
+   "internal_seconds": 1.501768559
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.22412274700013768,
+   "rc": 0,
+   "internal_seconds": 0.027905791
+  },
+  {
+   "engine": "CinderX",
+   "phase": "import",
+   "round": 2,
+   "wall_seconds": 0.18390760000011142,
+   "rc": 0,
+   "internal_seconds": 0.085761969
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.07556820700006028,
+   "rc": 0,
+   "internal_seconds": 4.926e-05
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.24371829899996555,
+   "rc": 0,
+   "internal_seconds": 0.101730888
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 1.1301777150001726,
+   "rc": 0,
+   "internal_seconds": 0.554761874
+  },
+  {
+   "engine": "CinderX",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.0796290850000787,
+   "rc": 0
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.11125192099984815,
+   "rc": 0,
+   "internal_seconds": 0.035266545
+  },
+  {
+   "engine": "Numba",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 11.053791659000126,
+   "rc": 0,
+   "internal_seconds": 9.593408573
+  },
+  {
+   "engine": "Numba",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.07418410200011749,
+   "rc": 0
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.12812238700007583,
+   "rc": 0,
+   "internal_seconds": 0.037757964
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.11833394400014186,
+   "rc": 0,
+   "internal_seconds": 0.035561661
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.07421622100014247,
+   "rc": 0
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.24074025599998095,
+   "rc": 0,
+   "internal_seconds": 0.04114111
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "import",
+   "round": 2,
+   "wall_seconds": 0.08017131599990535,
+   "rc": 0,
+   "internal_seconds": 0.005866045
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "import",
+   "round": 2,
+   "wall_seconds": 0.06976934600015738,
+   "rc": 0,
+   "internal_seconds": 0.000964549
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 19.726888700000018,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.10566163799990136,
+   "rc": 0,
+   "internal_seconds": 0.034074837
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.09317970799997966,
+   "rc": 0,
+   "internal_seconds": 0.026123366
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.6203771329999199,
+   "rc": 0,
+   "internal_seconds": 0.010167557
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.06474970999988727,
+   "rc": 0,
+   "internal_seconds": 5.0801e-05
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.05541431400001784,
+   "rc": 0
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "import",
+   "round": 2,
+   "wall_seconds": 0.06231172200000401,
+   "rc": 0,
+   "internal_seconds": 0.00515564
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.058797122999976636,
+   "rc": 0,
+   "internal_seconds": 3.4602e-05
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.0611674540000422,
+   "rc": 0
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.10213263700006792,
+   "rc": 0,
+   "internal_seconds": 0.033666208
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "import",
+   "round": 2,
+   "wall_seconds": 0.06809601100007967,
+   "rc": 0,
+   "internal_seconds": 0.002383711
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.054839173000118535,
+   "rc": 0
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.19280939999998736,
+   "rc": 0,
+   "internal_seconds": 0.000125182
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "startup",
+   "round": 2,
+   "wall_seconds": 0.06239056000003984,
+   "rc": 0
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.10960498899999038,
+   "rc": 0,
+   "internal_seconds": 0.032568097
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.3049539620001269,
+   "rc": 0,
+   "internal_seconds": 0.080135316
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "stdlib",
+   "round": 2,
+   "wall_seconds": 0.11464131599996108,
+   "rc": 0,
+   "internal_seconds": 0.029259654
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first",
+   "round": 2,
+   "wall_seconds": 0.09691683100004411,
+   "rc": 0,
+   "internal_seconds": 0.022159788
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "import",
+   "round": 2,
+   "wall_seconds": 0.06947727900001155,
+   "rc": 0,
+   "internal_seconds": 0.002723745
+  },
+  {
+   "engine": "Numba",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.10778463400015426,
+   "rc": 0,
+   "internal_seconds": 0.029467382
+  },
+  {
+   "engine": "CinderX",
+   "phase": "import",
+   "round": 3,
+   "wall_seconds": 0.1626595160000761,
+   "rc": 0,
+   "internal_seconds": 0.08159069
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.10128295000004073,
+   "rc": 0,
+   "internal_seconds": 0.026832114
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.12451402000010603,
+   "rc": 0,
+   "internal_seconds": 0.000156958
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.10689718799994807,
+   "rc": 0,
+   "internal_seconds": 0.034391055
+  },
+  {
+   "engine": "Numba",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 10.153745784999956,
+   "rc": 0,
+   "internal_seconds": 8.74461473
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.0776096540000708,
+   "rc": 0,
+   "internal_seconds": 5.5109e-05
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.05426956800010885,
+   "rc": 0
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.9764557729999979,
+   "rc": 0,
+   "internal_seconds": 0.000111483
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.18343998899990765,
+   "rc": 0,
+   "internal_seconds": 0.032774443
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.08912828199981959,
+   "rc": 0,
+   "internal_seconds": 0.018744307
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 22.907640807000007,
+   "rc": 0,
+   "internal_seconds": 1.463039811
+  },
+  {
+   "engine": "CinderX",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.07837444400001914,
+   "rc": 0
+  },
+  {
+   "engine": "Numba",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.05385564300013357,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.0964937840001312,
+   "rc": 0,
+   "internal_seconds": 0.032582338
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.09910315000001901,
+   "rc": 0,
+   "internal_seconds": 0.029519282
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.05130483299990374,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.05660498299994288,
+   "rc": 0
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.17022055600000385,
+   "rc": 0,
+   "internal_seconds": 0.07453888
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "import",
+   "round": 3,
+   "wall_seconds": 0.0613581410000279,
+   "rc": 0,
+   "internal_seconds": 0.003367634
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.06334473500010063,
+   "rc": 0
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.1102408449999075,
+   "rc": 0,
+   "internal_seconds": 0.032489486
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.07374027300011221,
+   "rc": 0
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.08844533499996032,
+   "rc": 0,
+   "internal_seconds": 0.025939251
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.10055934699994395,
+   "rc": 0,
+   "internal_seconds": 0.023387332
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.10008067800004028,
+   "rc": 0,
+   "internal_seconds": 0.032098302
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.1322820129998945,
+   "rc": 0
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.20856651399981274,
+   "rc": 0,
+   "internal_seconds": 0.045933246
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "import",
+   "round": 3,
+   "wall_seconds": 0.08126588299978721,
+   "rc": 0,
+   "internal_seconds": 0.002764487
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.3941279159998885,
+   "rc": 0
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 18.540472169000168,
+   "rc": 0,
+   "internal_seconds": 0.011903958
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.10547374999987369,
+   "rc": 0,
+   "internal_seconds": 0.031540665
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.23217367500001274,
+   "rc": 0,
+   "internal_seconds": 0.110621498
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 1.0336829119999038,
+   "rc": 0,
+   "internal_seconds": 0.575486202
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.11381240399987291,
+   "rc": 0,
+   "internal_seconds": 0.037784137
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.05412413900012325,
+   "rc": 0
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "import",
+   "round": 3,
+   "wall_seconds": 0.13645890399993732,
+   "rc": 0,
+   "internal_seconds": 0.001248136
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.09662454499994055,
+   "rc": 0,
+   "internal_seconds": 4.4994e-05
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "import",
+   "round": 3,
+   "wall_seconds": 0.11878548599997885,
+   "rc": 0,
+   "internal_seconds": 0.004290588
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.10113117400010196,
+   "rc": 0
+  },
+  {
+   "engine": "CinderX",
+   "phase": "stdlib",
+   "round": 3,
+   "wall_seconds": 0.2185235350000312,
+   "rc": 0,
+   "internal_seconds": 0.0714699
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 0.08041038800001843,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first",
+   "round": 3,
+   "wall_seconds": 0.09882622000009178,
+   "rc": 0,
+   "internal_seconds": 4.1167e-05
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "import",
+   "round": 3,
+   "wall_seconds": 0.08779056699995635,
+   "rc": 0,
+   "internal_seconds": 0.004327378
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "startup",
+   "round": 3,
+   "wall_seconds": 11.533819637000079,
+   "rc": 0
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.05880694699999367,
+   "rc": 0,
+   "internal_seconds": 0.015776174
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.051126102000125684,
+   "rc": 0,
+   "internal_seconds": 0.013860781
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.052364485999987664,
+   "rc": 0,
+   "internal_seconds": 0.015582058
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.054591473999835216,
+   "rc": 0,
+   "internal_seconds": 0.015364958
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.047152605999826847,
+   "rc": 0,
+   "internal_seconds": 0.01614487
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.04479634399990573,
+   "rc": 0,
+   "internal_seconds": 0.008527205
+  },
+  {
+   "engine": "Numba",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.14557694099994478,
+   "rc": 0,
+   "internal_seconds": 0.106707069
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "import",
+   "round": 4,
+   "wall_seconds": 0.041718496000157756,
+   "rc": 0,
+   "internal_seconds": 0.002854506
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.02808679199983999,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.02951033800013647,
+   "rc": 0
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.23379436199979864,
+   "rc": 0,
+   "internal_seconds": 0.002938968
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.032789850999961345,
+   "rc": 0,
+   "internal_seconds": 2.7532e-05
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.03430865999985144,
+   "rc": 0,
+   "internal_seconds": 2.5751e-05
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.07657220000010057,
+   "rc": 0,
+   "internal_seconds": 0.035999829
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.0623692280000796,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.03415529400012929,
+   "rc": 0
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.1721724770000037,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.040015221999965433,
+   "rc": 0
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.08601778399997784,
+   "rc": 0,
+   "internal_seconds": 0.015929954
+  },
+  {
+   "engine": "Numba",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.031226911999965523,
+   "rc": 0
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "import",
+   "round": 4,
+   "wall_seconds": 0.035700809999980265,
+   "rc": 0,
+   "internal_seconds": 0.000617926
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.04781704600009107,
+   "rc": 0,
+   "internal_seconds": 0.013421025
+  },
+  {
+   "engine": "Numba",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 5.9407017919998,
+   "rc": 0,
+   "internal_seconds": 4.42325298
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.03067675700003747,
+   "rc": 0
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 9.821243910000021,
+   "rc": 0
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.03297292100000959,
+   "rc": 0
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.05180145600002106,
+   "rc": 0,
+   "internal_seconds": 0.013843135
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.11324790099979509,
+   "rc": 0,
+   "internal_seconds": 0.042361072
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "import",
+   "round": 4,
+   "wall_seconds": 0.036798744000179795,
+   "rc": 0,
+   "internal_seconds": 0.003720266
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.04956759700007751,
+   "rc": 0,
+   "internal_seconds": 0.012759275
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.04424142099992423,
+   "rc": 0,
+   "internal_seconds": 0.007847395
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.06135068499997942,
+   "rc": 0,
+   "internal_seconds": 0.00060831
+  },
+  {
+   "engine": "CinderX",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.06853516499995749,
+   "rc": 0,
+   "internal_seconds": 0.018895725
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.056670314000029975,
+   "rc": 0,
+   "internal_seconds": 0.018355062
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.43085452499985877,
+   "rc": 0,
+   "internal_seconds": 0.219240769
+  },
+  {
+   "engine": "CinderX",
+   "phase": "import",
+   "round": 4,
+   "wall_seconds": 0.08152100200004497,
+   "rc": 0,
+   "internal_seconds": 0.041526871
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.025340314999994007,
+   "rc": 0
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "import",
+   "round": 4,
+   "wall_seconds": 0.03617393399986213,
+   "rc": 0,
+   "internal_seconds": 0.004316105
+  },
+  {
+   "engine": "CinderX",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.02480090700009896,
+   "rc": 0
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 8.7232801319999,
+   "rc": 0,
+   "internal_seconds": 0.005294896
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 9.018401990999791,
+   "rc": 0,
+   "internal_seconds": 0.534814828
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "startup",
+   "round": 4,
+   "wall_seconds": 0.025888370999837207,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "stdlib",
+   "round": 4,
+   "wall_seconds": 0.052629799000214916,
+   "rc": 0,
+   "internal_seconds": 0.01607022
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first",
+   "round": 4,
+   "wall_seconds": 0.028572774999929607,
+   "rc": 0,
+   "internal_seconds": 2.7504e-05
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "import",
+   "round": 4,
+   "wall_seconds": 0.026952197999889904,
+   "rc": 0,
+   "internal_seconds": 0.000696196
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.04568704899998011,
+   "rc": 0,
+   "internal_seconds": 0.010658094
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.0479433620000691,
+   "rc": 0,
+   "internal_seconds": 0.013696434
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 9.34541058800005,
+   "rc": 0
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.09797012400008498,
+   "rc": 0,
+   "internal_seconds": 0.037152299
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "import",
+   "round": 5,
+   "wall_seconds": 0.03870669699995233,
+   "rc": 0,
+   "internal_seconds": 0.000644151
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.06370271600007982,
+   "rc": 0,
+   "internal_seconds": 0.021103531
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.21913727399987692,
+   "rc": 0
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.05523427200000697,
+   "rc": 0,
+   "internal_seconds": 0.018774228
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "import",
+   "round": 5,
+   "wall_seconds": 0.034062014000028284,
+   "rc": 0,
+   "internal_seconds": 0.000751913
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.048400721999996676,
+   "rc": 0,
+   "internal_seconds": 0.015968157
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "import",
+   "round": 5,
+   "wall_seconds": 0.037660126999981,
+   "rc": 0,
+   "internal_seconds": 0.001919582
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.044597683000120014,
+   "rc": 0,
+   "internal_seconds": 0.011379549
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.03452968600004169,
+   "rc": 0
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.04430151300016405,
+   "rc": 0,
+   "internal_seconds": 0.008302299
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.02932048799993936,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.05217504600000211,
+   "rc": 0,
+   "internal_seconds": 0.016550964
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.047661098999924434,
+   "rc": 0,
+   "internal_seconds": 0.011650199
+  },
+  {
+   "engine": "CinderX",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.035062526000047,
+   "rc": 0
+  },
+  {
+   "engine": "Numba",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.032154175999949075,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.13251003999994282,
+   "rc": 0,
+   "internal_seconds": 2.7516e-05
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.05618226800015691,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.039277653999988615,
+   "rc": 0,
+   "internal_seconds": 2.6087e-05
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.08480164100001275,
+   "rc": 0,
+   "internal_seconds": 0.019460139
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.04497298599994792,
+   "rc": 0
+  },
+  {
+   "engine": "CinderX",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.05765651000001526,
+   "rc": 0,
+   "internal_seconds": 0.01740563
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.08542486700002883,
+   "rc": 0,
+   "internal_seconds": 0.039616637
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.07195166500014238,
+   "rc": 0,
+   "internal_seconds": 0.000120005
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 8.350028391000023,
+   "rc": 0,
+   "internal_seconds": 0.652375293
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.027883082000016657,
+   "rc": 0
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "import",
+   "round": 5,
+   "wall_seconds": 0.024045915999977296,
+   "rc": 0,
+   "internal_seconds": 0.000781474
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.022289359000069453,
+   "rc": 0
+  },
+  {
+   "engine": "Numba",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 3.9366905629999565,
+   "rc": 0,
+   "internal_seconds": 3.637452567
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 6.753935454999919,
+   "rc": 0,
+   "internal_seconds": 0.002369715
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.05428952400006892,
+   "rc": 0,
+   "internal_seconds": 0.013009061
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.043173864999971556,
+   "rc": 0
+  },
+  {
+   "engine": "Numba",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.043533732000014425,
+   "rc": 0,
+   "internal_seconds": 0.011674282
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.2694743729998663,
+   "rc": 0,
+   "internal_seconds": 0.119304248
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "import",
+   "round": 5,
+   "wall_seconds": 0.02768163700011428,
+   "rc": 0,
+   "internal_seconds": 0.000622702
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "stdlib",
+   "round": 5,
+   "wall_seconds": 0.04225427200003651,
+   "rc": 0,
+   "internal_seconds": 0.015656226
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.037602309000021705,
+   "rc": 0,
+   "internal_seconds": 0.009700361
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.18998377599996275,
+   "rc": 0,
+   "internal_seconds": 5.2021e-05
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.033350765000022875,
+   "rc": 0
+  },
+  {
+   "engine": "CinderX",
+   "phase": "import",
+   "round": 5,
+   "wall_seconds": 0.0705669389999457,
+   "rc": 0,
+   "internal_seconds": 0.02822129
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "startup",
+   "round": 5,
+   "wall_seconds": 0.02632531799986282,
+   "rc": 0
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first",
+   "round": 5,
+   "wall_seconds": 0.022265457999992577,
+   "rc": 0,
+   "internal_seconds": 2.6129e-05
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.2893139239999982,
+   "rc": 0,
+   "internal_seconds": 0.144199888
+  },
+  {
+   "engine": "Numba",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 12.209932546000118,
+   "rc": 0,
+   "internal_seconds": 10.826409916
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.12478463899992676,
+   "rc": 0,
+   "internal_seconds": 0.013167664
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.1452052030001596,
+   "rc": 0,
+   "internal_seconds": 0.036214215
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.7563021329999629,
+   "rc": 0,
+   "internal_seconds": 2.9848e-05
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.13427282599991486,
+   "rc": 0,
+   "internal_seconds": 0.01230948
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.08662182000011853,
+   "rc": 0,
+   "internal_seconds": 4.037e-06
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.13263807299995278,
+   "rc": 0,
+   "internal_seconds": 0.047161443
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.2392580220000582,
+   "rc": 0,
+   "internal_seconds": 1.5828e-05
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 24.64788503900013,
+   "rc": 0,
+   "internal_seconds": 0.004489404
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.0845513699998719,
+   "rc": 0,
+   "internal_seconds": 4.99e-06
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.11288875599984749,
+   "rc": 0,
+   "internal_seconds": 0.028158079
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first-ratio",
+   "round": 1,
+   "wall_seconds": 0.08217633000003843,
+   "rc": 0,
+   "internal_seconds": 5.078e-06
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.7606433450000623,
+   "rc": 0,
+   "internal_seconds": 4.5329e-05
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.1964924419999079,
+   "rc": 0,
+   "internal_seconds": 0.091884771
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.14450787199984916,
+   "rc": 0,
+   "internal_seconds": 1.3365e-05
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.1143172179999965,
+   "rc": 0,
+   "internal_seconds": 0.040042572
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.08683446800000638,
+   "rc": 0,
+   "internal_seconds": 0.011068242
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.1034171389999301,
+   "rc": 0,
+   "internal_seconds": 0.030769486
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.07513781699981337,
+   "rc": 0,
+   "internal_seconds": 6.585e-06
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 23.55937261500003,
+   "rc": 0,
+   "internal_seconds": 0.000444396
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.2175381770000513,
+   "rc": 0,
+   "internal_seconds": 0.067710477
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.0802883970000039,
+   "rc": 0,
+   "internal_seconds": 5.609e-06
+  },
+  {
+   "engine": "Numba",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 13.408448716000066,
+   "rc": 0,
+   "internal_seconds": 10.848037613
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.1564615849999882,
+   "rc": 0,
+   "internal_seconds": 0.038469486
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first-ratio",
+   "round": 2,
+   "wall_seconds": 0.08473532300013176,
+   "rc": 0,
+   "internal_seconds": 4.789e-06
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 0.11544948999994631,
+   "rc": 0,
+   "internal_seconds": 0.035844916
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 0.6085908630000176,
+   "rc": 0,
+   "internal_seconds": 3.7052e-05
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 1.6005288979999932,
+   "rc": 0,
+   "internal_seconds": 7.721e-05
+  },
+  {
+   "engine": "Numba",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 11.845088572999884,
+   "rc": 0,
+   "internal_seconds": 10.376702854
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 0.11396487599995453,
+   "rc": 0,
+   "internal_seconds": 0.030743065
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 0.11197411400007695,
+   "rc": 0,
+   "internal_seconds": 0.03646719
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 0.0915959040000871,
+   "rc": 0,
+   "internal_seconds": 0.005875663
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 21.448377331000074,
+   "rc": 0,
+   "internal_seconds": 0.007864566
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 0.24379084700012754,
+   "rc": 0,
+   "internal_seconds": 0.165879389
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 0.05621344700011832,
+   "rc": 0,
+   "internal_seconds": 5.015e-06
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 0.0670386229999167,
+   "rc": 0,
+   "internal_seconds": 0.005371392
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 0.05679766100001871,
+   "rc": 0,
+   "internal_seconds": 5.593e-06
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first-ratio",
+   "round": 3,
+   "wall_seconds": 0.05321519799986163,
+   "rc": 0,
+   "internal_seconds": 5.766e-06
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 0.051305270999819186,
+   "rc": 0,
+   "internal_seconds": 0.010565598
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 0.052917910000132906,
+   "rc": 0,
+   "internal_seconds": 4.875e-06
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 0.12794336699994346,
+   "rc": 0,
+   "internal_seconds": 0.061929825
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 0.08930787500003134,
+   "rc": 0,
+   "internal_seconds": 0.02346198
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 0.09601529599990499,
+   "rc": 0,
+   "internal_seconds": 0.025930901
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 0.053962114000114525,
+   "rc": 0,
+   "internal_seconds": 4.416e-06
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 0.10723369099991942,
+   "rc": 0,
+   "internal_seconds": 2.0921e-05
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 25.962051714000154,
+   "rc": 0,
+   "internal_seconds": 0.000390137
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 1.0709402130000854,
+   "rc": 0,
+   "internal_seconds": 2.7473e-05
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 0.12590483700000732,
+   "rc": 0,
+   "internal_seconds": 0.030510273
+  },
+  {
+   "engine": "Numba",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 10.34915189000003,
+   "rc": 0,
+   "internal_seconds": 8.980484227
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 0.08137747000000672,
+   "rc": 0,
+   "internal_seconds": 4.749e-06
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first-ratio",
+   "round": 4,
+   "wall_seconds": 0.09365154199986137,
+   "rc": 0,
+   "internal_seconds": 0.014821534
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.12196007200009262,
+   "rc": 0,
+   "internal_seconds": 0.032080444
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.10093984199988881,
+   "rc": 0,
+   "internal_seconds": 0.011424926
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 22.01226115999998,
+   "rc": 0,
+   "internal_seconds": 0.007748777
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.07100682100008271,
+   "rc": 0,
+   "internal_seconds": 6.084e-06
+  },
+  {
+   "engine": "Numba",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 8.537939122000125,
+   "rc": 0,
+   "internal_seconds": 7.417013268
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.06558322699993369,
+   "rc": 0,
+   "internal_seconds": 5.788e-06
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.16424820900010673,
+   "rc": 0,
+   "internal_seconds": 1.5949e-05
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.16796981500010588,
+   "rc": 0,
+   "internal_seconds": 0.081092216
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.07718070999999327,
+   "rc": 0,
+   "internal_seconds": 0.013399944
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.5429122250000091,
+   "rc": 0,
+   "internal_seconds": 3.6876e-05
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.09277402400016399,
+   "rc": 0,
+   "internal_seconds": 0.017994997
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.23097474800010787,
+   "rc": 0,
+   "internal_seconds": 0.02458156
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first-ratio",
+   "round": 5,
+   "wall_seconds": 0.09152088499990896,
+   "rc": 0,
+   "internal_seconds": 5.376e-06
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.08025709099979395,
+   "rc": 0,
+   "internal_seconds": 0.007398848
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.07428694099985478,
+   "rc": 0,
+   "internal_seconds": 5.335e-06
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.1282368359998145,
+   "rc": 0,
+   "internal_seconds": 1.5806e-05
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 21.27964909000002,
+   "rc": 0,
+   "internal_seconds": 0.003922953
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.10323162199983926,
+   "rc": 0,
+   "internal_seconds": 0.012507712
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.8421279159999813,
+   "rc": 0,
+   "internal_seconds": 2.9519e-05
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.08264743799986718,
+   "rc": 0,
+   "internal_seconds": 5.252e-06
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.13280897599997843,
+   "rc": 0,
+   "internal_seconds": 0.033930092
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.1811966930001745,
+   "rc": 0,
+   "internal_seconds": 0.091289361
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.11955468599990127,
+   "rc": 0,
+   "internal_seconds": 0.029629417
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.10007238200000756,
+   "rc": 0,
+   "internal_seconds": 0.025429592
+  },
+  {
+   "engine": "Numba",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 10.149070058999996,
+   "rc": 0,
+   "internal_seconds": 9.111687937
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first-ratio",
+   "round": 6,
+   "wall_seconds": 0.07931100699988747,
+   "rc": 0,
+   "internal_seconds": 5.369e-06
+  },
+  {
+   "engine": "GraalPy Oracle Native 25.6.5.1",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.4081742020000547,
+   "rc": 0,
+   "internal_seconds": 2.7834e-05
+  },
+  {
+   "engine": "CPython 3.14",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.06465011799991771,
+   "rc": 0,
+   "internal_seconds": 6.451e-06
+  },
+  {
+   "engine": "PyPy 8.1.1",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.5328465700001743,
+   "rc": 0,
+   "internal_seconds": 4.5569e-05
+  },
+  {
+   "engine": "Tested PGO",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.07228783000005023,
+   "rc": 0,
+   "internal_seconds": 0.00671939
+  },
+  {
+   "engine": "CPython 3.15",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.05991913200000454,
+   "rc": 0,
+   "internal_seconds": 4.106e-06
+  },
+  {
+   "engine": "Candidate PGO",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.07470693199979905,
+   "rc": 0,
+   "internal_seconds": 0.005260153
+  },
+  {
+   "engine": "Jython 2.7.5",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 18.08422193599995,
+   "rc": 0,
+   "internal_seconds": 0.000985641
+  },
+  {
+   "engine": "Numba",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 9.114201171999866,
+   "rc": 0,
+   "internal_seconds": 7.969442766
+  },
+  {
+   "engine": "Previous integrated PGO",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.3197868390000167,
+   "rc": 0,
+   "internal_seconds": 0.208405879
+  },
+  {
+   "engine": "CPython 3.15 JIT",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.09117389800007913,
+   "rc": 0,
+   "internal_seconds": 4.606e-06
+  },
+  {
+   "engine": "Psyco3 PyPI 3.15",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.10707565300003807,
+   "rc": 0,
+   "internal_seconds": 0.040172873
+  },
+  {
+   "engine": "Integrated devel PGO",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.11656895800001621,
+   "rc": 0,
+   "internal_seconds": 0.046001687
+  },
+  {
+   "engine": "CinderX",
+   "phase": "first-ratio",
+   "round": 7,
+   "wall_seconds": 0.17629304899992349,
+   "rc": 0,
+   "internal_seconds": 0.075282617
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "base": "562192b68e15f2ef5800739a251bb67377682714",
+ "head": "3664304104f29e5056ac3926845f0792133fcb00",
+ "post": "a3fe68c3f76c83a338d870fe7165037e62983971",
+ "previous": "2eb5dea61f32693fa18de10ab1edcf0b78b7f0de",
+ "published": "1.7.0a7",
+ "tools": "49b6e1adb81746f7e365d4b4b96734f8b2005fad",
+ "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+ "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+ "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+ "flags": [
+  "CC=gcc",
+  "PSYCO_PGO=1",
+  "-std=gnu11",
+  "-pthread",
+  "-fprofile-generate",
+  "-fprofile-use",
+  "-fprofile-correction",
+  "-Werror=missing-profile",
+  "-fprofile-partial-training"
+ ],
+ "JVM": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+ "jar_sha256": "82355253a7f29f5d6008011c978c4ceced30aaf839130ab43892d1bdecb5888c",
+ "frameworks": {
+  "cinderx": {
+   "cinderx": "2026.12.21.0"
+  },
+  "pyperformance": "1.14.0"
+ },
+ "historic_compiler_artifacts": {
+  "dependencies": {
+   "Cython": "3.3.2",
+   "Nuitka": "4.4.4",
+   "llvmlite": "0.50.0",
+   "numba": "0.68.1",
+   "numpy": "2.5.5"
+  },
+  "cython_compilation_seconds": 8.043863296508789,
+  "nuitka_compilation_seconds": null
+ },
+ "sizes": {
+  "base": {
+   "extension_bytes": 685896,
+   "sha256": "96909740d9ecba8845d8db2dce03fdab6e56b55bb43d61e39088034f9d44c2cf",
+   "source_and_extension_bytes": 732293,
+   "frame_sha256": "1328302e22c90a150e902eacebfd97e03ca2624b5fa9e6aa139babee8a4d7680"
+  },
+  "head": {
+   "extension_bytes": 686032,
+   "sha256": "138937a5c0d59cc2624066e91cf58aa9fc83ff7bc0ce80a79b55be366d143153",
+   "source_and_extension_bytes": 732811,
+   "frame_sha256": "dfce3b9f3339e1b74e2255b62c3fd8fffd484ec69e6c4c8d24b1afcb23a2e751"
+  },
+  "post": {
+   "extension_bytes": 686032,
+   "sha256": "efb8d8921f34d89b7679451db15a2483c9123c8ef4c0cbceebf09c4d0d4e7de8",
+   "source_and_extension_bytes": 732811,
+   "frame_sha256": "dfce3b9f3339e1b74e2255b62c3fd8fffd484ec69e6c4c8d24b1afcb23a2e751"
+  },
+  "overlay": {
+   "extension_bytes": 685896,
+   "sha256": "96909740d9ecba8845d8db2dce03fdab6e56b55bb43d61e39088034f9d44c2cf",
+   "source_and_extension_bytes": 732675,
+   "frame_sha256": "dfce3b9f3339e1b74e2255b62c3fd8fffd484ec69e6c4c8d24b1afcb23a2e751"
+  }
+ },
+ "quick_grid_crossovers_in_both": [],
+ "defaults": "GC defaults. PYTHONHASHSEED=1, JIT disabled except CPython JIT and explicit runtime selections in each config. CPU 5 for cold, unproxy and broad. CPU 6 for memory, threads, balanced and focused. CPU 7 for creation and same-process. CPU 4 for repeat and CPU 3 for warm, same-process recheck and confirm. Concurrent grids on separate CPUs may share resources."
+}

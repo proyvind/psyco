@@ -19,6 +19,9 @@ def summarize(rows):
         else:
             samples[key].append(elapsed * 1000)
     medians = {key: statistics.median(values) for key, values in samples.items()}
+    def same_class(other, engine):
+        return (other == "Numba") == (engine == "Numba")
+
     records = []
     for key in sorted(samples.keys() | failures.keys()):
         engine, phase = key
@@ -27,7 +30,8 @@ def summarize(rows):
         # Only rank the explicitly comparable first-result workload. Import
         # initialization differs across accelerator products, while bare
         # startup may be identical binaries under different labels.
-        rank = (1 + sum(v < median for k, v in medians.items() if k[1] == phase)
+        rank = (1 + sum(v < median for k, v in medians.items() if k[1] == phase
+                         and same_class(k[0], engine))
                 if median is not None and phase.startswith('first') else None)
         records.append(dict(engine=engine, phase=phase, successful=len(values),
                             failed=failures[key], median_ms=median,

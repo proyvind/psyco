@@ -1,0 +1,72 @@
+{
+ "base": "a3fe68c3f76c83a338d870fe7165037e62983971",
+ "head": "1344bcea03dd5bafaafc186b0be88bad170e64de",
+ "post": "0b76068c94228f9cbabeb377d3e559813e8671cd",
+ "previous": "562192b68e15f2ef5800739a251bb67377682714",
+ "published": "1.7.0a7",
+ "tools": "49b6e1adb81746f7e365d4b4b96734f8b2005fad",
+ "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+ "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+ "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+ "flags": [
+  "CC=gcc",
+  "PSYCO_PGO=1",
+  "-std=gnu11",
+  "-pthread",
+  "-fprofile-generate",
+  "-fprofile-use",
+  "-fprofile-correction",
+  "-Werror=missing-profile",
+  "-fprofile-partial-training"
+ ],
+ "JVM": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+ "jar_sha256": "82355253a7f29f5d6008011c978c4ceced30aaf839130ab43892d1bdecb5888c",
+ "frameworks": {
+  "cinderx": {
+   "cinderx": "2026.12.21.0"
+  },
+  "pyperformance": "1.14.0"
+ },
+ "historic_compiler_artifacts": {
+  "dependencies": {
+   "Cython": "3.3.2",
+   "Nuitka": "4.4.4",
+   "llvmlite": "0.50.0",
+   "numba": "0.68.1",
+   "numpy": "2.5.5"
+  },
+  "cython_compilation_seconds": 8.043863296508789,
+  "nuitka_compilation_seconds": null
+ },
+ "sizes": {
+  "base": {
+   "extension_bytes": 686032,
+   "sha256": "efb8d8921f34d89b7679451db15a2483c9123c8ef4c0cbceebf09c4d0d4e7de8",
+   "source_and_extension_bytes": 732811,
+   "fields_sha256": "4e2ffe2c05b70835645098710232cb4c646f13685009fa9e8527167f630e1cd7"
+  },
+  "head": {
+   "extension_bytes": 686032,
+   "sha256": "a64f10631da2b703f1a74f681550e7bac9f079686355d6bed679b5fdd163d18f",
+   "source_and_extension_bytes": 733815,
+   "fields_sha256": "60c19ce4bfa7e3add452d15902445a2b4e7e7d4ee33ff626e3834f08ef038fb9"
+  },
+  "post": {
+   "extension_bytes": 686032,
+   "sha256": "3815bb5a12cfb54314d41b3926edc22d6e1492f1bc92e8bbd510282c4de9d57f",
+   "source_and_extension_bytes": 733815,
+   "fields_sha256": "60c19ce4bfa7e3add452d15902445a2b4e7e7d4ee33ff626e3834f08ef038fb9"
+  }
+ },
+ "quick_grid_crossovers_in_both": [
+  [
+   "keyword-dispatch-varying",
+   "CPython 3.15"
+  ],
+  [
+   "keyword-dispatch-varying",
+   "CinderX"
+  ]
+ ],
+ "defaults": "GC default, PYTHONHASHSEED=1, PYTHON_JIT=0 except explicit configs. CPU 0 grid, 1 threads, 2 proxy, 4 repeats, 6 cold ratio, 7 startup. Shared host and concurrent processes on different CPUs. Use accompanying version of cold.py and thread_queue.py."
+}
