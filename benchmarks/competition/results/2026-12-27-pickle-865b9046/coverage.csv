@@ -1,0 +1,1204 @@
+workload,phase,engine,series,count,median_us,last_ledger_write_utc,age_minutes_at_report,status
+2to3,pre,Tested PGO,,0,,,,not run in this partition
+2to3,pre,Integrated devel PGO,,0,,,,not run in this partition
+2to3,pre,CPython 3.15,,0,,,,not run in this partition
+argparse,pre,Tested PGO,extended,2,963.6684990255162,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+argparse,pre,Integrated devel PGO,extended,2,1755.3785000927746,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+argparse,pre,CPython 3.15,extended,2,1075.4639988590498,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+argparse_subparsers,pre,Tested PGO,extended,2,23742.18750082946,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+argparse_subparsers,pre,Integrated devel PGO,extended,2,30266.897500041523,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+argparse_subparsers,pre,CPython 3.15,extended,2,26486.21149819519,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+async_generators,pre,Tested PGO,,0,,,,not run in this partition
+async_generators,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_generators,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree,pre,Tested PGO,,0,,,,not run in this partition
+async_tree,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_eager,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_io,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_io,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_io,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_io_tg,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_io_tg,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_io_tg,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_memoization,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_memoization,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_memoization,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_tg,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_tg,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_tg,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_io,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_io,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_io,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_io_tg,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_io_tg,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_io_tg,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_memoization,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_memoization,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_memoization,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_memoization_tg,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_memoization_tg,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_memoization_tg,pre,CPython 3.15,,0,,,,not run in this partition
+async_tree_tg,pre,Tested PGO,,0,,,,not run in this partition
+async_tree_tg,pre,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_tg,pre,CPython 3.15,,0,,,,not run in this partition
+asyncio_tcp,pre,Tested PGO,,0,,,,not run in this partition
+asyncio_tcp,pre,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_tcp,pre,CPython 3.15,,0,,,,not run in this partition
+asyncio_tcp_ssl,pre,Tested PGO,,0,,,,not run in this partition
+asyncio_tcp_ssl,pre,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_tcp_ssl,pre,CPython 3.15,,0,,,,not run in this partition
+asyncio_websockets,pre,Tested PGO,,0,,,,not run in this partition
+asyncio_websockets,pre,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_websockets,pre,CPython 3.15,,0,,,,not run in this partition
+base64,pre,Tested PGO,,0,,,,not run in this partition
+base64,pre,Integrated devel PGO,,0,,,,not run in this partition
+base64,pre,CPython 3.15,,0,,,,not run in this partition
+bpe_tokeniser,pre,Tested PGO,,0,,,,not run in this partition
+bpe_tokeniser,pre,Integrated devel PGO,,0,,,,not run in this partition
+bpe_tokeniser,pre,CPython 3.15,,0,,,,not run in this partition
+chameleon,pre,Tested PGO,,0,,,,not run in this partition
+chameleon,pre,Integrated devel PGO,,0,,,,not run in this partition
+chameleon,pre,CPython 3.15,,0,,,,not run in this partition
+chaos,pre,Tested PGO,,0,,,,not run in this partition
+chaos,pre,Integrated devel PGO,,0,,,,not run in this partition
+chaos,pre,CPython 3.15,,0,,,,not run in this partition
+comprehensions,pre,Tested PGO,extended,2,26.431500373291783,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+comprehensions,pre,Integrated devel PGO,extended,2,16.175001292140223,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+comprehensions,pre,CPython 3.15,extended,2,15.120500393095426,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+concurrent_imap,pre,Tested PGO,,0,,,,not run in this partition
+concurrent_imap,pre,Integrated devel PGO,,0,,,,not run in this partition
+concurrent_imap,pre,CPython 3.15,,0,,,,not run in this partition
+coroutines,pre,Tested PGO,extended,2,65458.18250015145,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+coroutines,pre,Integrated devel PGO,extended,2,65466.97300109372,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+coroutines,pre,CPython 3.15,extended,2,31662.760498875286,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+coverage,pre,Tested PGO,,0,,,,not run in this partition
+coverage,pre,Integrated devel PGO,,0,,,,not run in this partition
+coverage,pre,CPython 3.15,,0,,,,not run in this partition
+crypto_pyaes,pre,Tested PGO,,0,,,,not run in this partition
+crypto_pyaes,pre,Integrated devel PGO,,0,,,,not run in this partition
+crypto_pyaes,pre,CPython 3.15,,0,,,,not run in this partition
+dask,pre,Tested PGO,,0,,,,not run in this partition
+dask,pre,Integrated devel PGO,,0,,,,not run in this partition
+dask,pre,CPython 3.15,,0,,,,not run in this partition
+deepcopy,pre,Tested PGO,extended,2,5072.071486210916,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+deepcopy,pre,Integrated devel PGO,extended,2,395.29351306555327,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+deepcopy,pre,CPython 3.15,extended,2,246.64850752742495,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+deltablue,pre,Tested PGO,extended,2,10320.68899985461,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+deltablue,pre,Integrated devel PGO,extended,2,8029.3615010305075,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+deltablue,pre,CPython 3.15,extended,2,27292.38699976122,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+django_template,pre,Tested PGO,,0,,,,not run in this partition
+django_template,pre,Integrated devel PGO,,0,,,,not run in this partition
+django_template,pre,CPython 3.15,,0,,,,not run in this partition
+docutils,pre,Tested PGO,,0,,,,not run in this partition
+docutils,pre,Integrated devel PGO,,0,,,,not run in this partition
+docutils,pre,CPython 3.15,,0,,,,not run in this partition
+dulwich_log,pre,Tested PGO,,0,,,,not run in this partition
+dulwich_log,pre,Integrated devel PGO,,0,,,,not run in this partition
+dulwich_log,pre,CPython 3.15,,0,,,,not run in this partition
+fannkuch,pre,Tested PGO,,0,,,,not run in this partition
+fannkuch,pre,Integrated devel PGO,,0,,,,not run in this partition
+fannkuch,pre,CPython 3.15,,0,,,,not run in this partition
+fastapi,pre,Tested PGO,,0,,,,not run in this partition
+fastapi,pre,Integrated devel PGO,,0,,,,not run in this partition
+fastapi,pre,CPython 3.15,,0,,,,not run in this partition
+float,pre,Tested PGO,,0,,,,not run in this partition
+float,pre,Integrated devel PGO,,0,,,,not run in this partition
+float,pre,CPython 3.15,,0,,,,not run in this partition
+gc_collect,pre,Tested PGO,extended,2,24067.41599952511,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+gc_collect,pre,Integrated devel PGO,extended,2,55184.12600031297,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+gc_collect,pre,CPython 3.15,extended,2,19623.24750093103,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+gc_traversal,pre,Tested PGO,extended,2,24119.267000060063,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+gc_traversal,pre,Integrated devel PGO,extended,2,11538.694498085533,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+gc_traversal,pre,CPython 3.15,extended,2,17405.56100048707,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+generators,pre,Tested PGO,,0,,,,not run in this partition
+generators,pre,Integrated devel PGO,,0,,,,not run in this partition
+generators,pre,CPython 3.15,,0,,,,not run in this partition
+genshi,pre,Tested PGO,,0,,,,not run in this partition
+genshi,pre,Integrated devel PGO,,0,,,,not run in this partition
+genshi,pre,CPython 3.15,,0,,,,not run in this partition
+go,pre,Tested PGO,,0,,,,not run in this partition
+go,pre,Integrated devel PGO,,0,,,,not run in this partition
+go,pre,CPython 3.15,,0,,,,not run in this partition
+hexiom,pre,Tested PGO,extended,2,56560.3534996626,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+hexiom,pre,Integrated devel PGO,extended,2,19204.136999178445,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+hexiom,pre,CPython 3.15,extended,2,12265.111501619685,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+html5lib,pre,Tested PGO,,0,,,,not run in this partition
+html5lib,pre,Integrated devel PGO,,0,,,,not run in this partition
+html5lib,pre,CPython 3.15,,0,,,,not run in this partition
+json_dumps,pre,Tested PGO,extended,2,32090.73099969828,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+json_dumps,pre,Integrated devel PGO,extended,2,26213.79299853288,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+json_dumps,pre,CPython 3.15,extended,2,22677.461998682702,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+json_loads,pre,Tested PGO,extended,2,24.940600087575145,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+json_loads,pre,Integrated devel PGO,extended,2,31.42392488371115,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+json_loads,pre,CPython 3.15,extended,2,35.14324989737361,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+logging,pre,Tested PGO,extended,2,7.745599941699765,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+logging,pre,Integrated devel PGO,extended,2,8.363300185010303,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+logging,pre,CPython 3.15,extended,2,5.201699968893081,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+mako,pre,Tested PGO,,0,,,,not run in this partition
+mako,pre,Integrated devel PGO,,0,,,,not run in this partition
+mako,pre,CPython 3.15,,0,,,,not run in this partition
+mdp,pre,Tested PGO,,0,,,,not run in this partition
+mdp,pre,Integrated devel PGO,,0,,,,not run in this partition
+mdp,pre,CPython 3.15,,0,,,,not run in this partition
+meteor_contest,pre,Tested PGO,,0,,,,not run in this partition
+meteor_contest,pre,Integrated devel PGO,,0,,,,not run in this partition
+meteor_contest,pre,CPython 3.15,,0,,,,not run in this partition
+nbody,pre,Tested PGO,extended,2,460293.79249921476,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+nbody,pre,Integrated devel PGO,extended,2,186042.1335004503,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+nbody,pre,CPython 3.15,extended,2,216786.24900050636,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+networkx,pre,Tested PGO,,0,,,,not run in this partition
+networkx,pre,Integrated devel PGO,,0,,,,not run in this partition
+networkx,pre,CPython 3.15,,0,,,,not run in this partition
+networkx_connected_components,pre,Tested PGO,,0,,,,not run in this partition
+networkx_connected_components,pre,Integrated devel PGO,,0,,,,not run in this partition
+networkx_connected_components,pre,CPython 3.15,,0,,,,not run in this partition
+networkx_k_core,pre,Tested PGO,,0,,,,not run in this partition
+networkx_k_core,pre,Integrated devel PGO,,0,,,,not run in this partition
+networkx_k_core,pre,CPython 3.15,,0,,,,not run in this partition
+nqueens,pre,Tested PGO,extended,2,1033436.9614993193,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+nqueens,pre,Integrated devel PGO,extended,2,185873.3695025876,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+nqueens,pre,CPython 3.15,extended,2,168514.8400010803,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+pathlib,pre,Tested PGO,,0,,,,not run in this partition
+pathlib,pre,Integrated devel PGO,,0,,,,not run in this partition
+pathlib,pre,CPython 3.15,,0,,,,not run in this partition
+pickle,pre,Tested PGO,checks,5,8.793883353064302,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle,pre,Integrated devel PGO,checks,5,8.660016707532728,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle,pre,CPython 3.15,checks,5,7.94428330361067,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle_dict,pre,Tested PGO,checks,5,23.1043998307238,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle_dict,pre,Integrated devel PGO,checks,5,22.725866680654388,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle_dict,pre,CPython 3.15,checks,5,23.922800028230995,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle_list,pre,Tested PGO,checks,5,0.8633667069564883,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle_list,pre,Integrated devel PGO,checks,5,0.8500999683747068,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle_list,pre,CPython 3.15,checks,5,3.4628666374677173,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle_pure_python,pre,Tested PGO,checks,5,645.8065833309471,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle_pure_python,pre,Integrated devel PGO,checks,5,697.9843667068053,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pickle_pure_python,pre,CPython 3.15,checks,5,741.6164999691925,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+pidigits,pre,Tested PGO,,0,,,,not run in this partition
+pidigits,pre,Integrated devel PGO,,0,,,,not run in this partition
+pidigits,pre,CPython 3.15,,0,,,,not run in this partition
+pprint,pre,Tested PGO,,0,,,,not run in this partition
+pprint,pre,Integrated devel PGO,,0,,,,not run in this partition
+pprint,pre,CPython 3.15,,0,,,,not run in this partition
+pyflate,pre,Tested PGO,,0,,,,not run in this partition
+pyflate,pre,Integrated devel PGO,,0,,,,not run in this partition
+pyflate,pre,CPython 3.15,,0,,,,not run in this partition
+python_startup,pre,Tested PGO,,0,,,,not run in this partition
+python_startup,pre,Integrated devel PGO,,0,,,,not run in this partition
+python_startup,pre,CPython 3.15,,0,,,,not run in this partition
+python_startup_no_site,pre,Tested PGO,,0,,,,not run in this partition
+python_startup_no_site,pre,Integrated devel PGO,,0,,,,not run in this partition
+python_startup_no_site,pre,CPython 3.15,,0,,,,not run in this partition
+raytrace,pre,Tested PGO,,0,,,,not run in this partition
+raytrace,pre,Integrated devel PGO,,0,,,,not run in this partition
+raytrace,pre,CPython 3.15,,0,,,,not run in this partition
+regex_compile,pre,Tested PGO,,0,,,,not run in this partition
+regex_compile,pre,Integrated devel PGO,,0,,,,not run in this partition
+regex_compile,pre,CPython 3.15,,0,,,,not run in this partition
+regex_dna,pre,Tested PGO,,0,,,,not run in this partition
+regex_dna,pre,Integrated devel PGO,,0,,,,not run in this partition
+regex_dna,pre,CPython 3.15,,0,,,,not run in this partition
+regex_effbot,pre,Tested PGO,extended,2,17278.444500152546,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+regex_effbot,pre,Integrated devel PGO,extended,2,19732.18490002182,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+regex_effbot,pre,CPython 3.15,extended,2,7824.505700045846,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+regex_v8,pre,Tested PGO,,0,,,,not run in this partition
+regex_v8,pre,Integrated devel PGO,,0,,,,not run in this partition
+regex_v8,pre,CPython 3.15,,0,,,,not run in this partition
+richards,pre,Tested PGO,checks,5,60699.759000272024,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+richards,pre,Integrated devel PGO,checks,5,53068.71766636808,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+richards,pre,CPython 3.15,checks,5,92215.94500074086,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+richards_super,pre,Tested PGO,checks,5,85864.01766660856,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+richards_super,pre,Integrated devel PGO,checks,5,79070.9249995416,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+richards_super,pre,CPython 3.15,checks,5,102871.84799987396,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+scimark,pre,Tested PGO,,0,,,,not run in this partition
+scimark,pre,Integrated devel PGO,,0,,,,not run in this partition
+scimark,pre,CPython 3.15,,0,,,,not run in this partition
+spectral_norm,pre,Tested PGO,,0,,,,not run in this partition
+spectral_norm,pre,Integrated devel PGO,,0,,,,not run in this partition
+spectral_norm,pre,CPython 3.15,,0,,,,not run in this partition
+sphinx,pre,Tested PGO,,0,,,,not run in this partition
+sphinx,pre,Integrated devel PGO,,0,,,,not run in this partition
+sphinx,pre,CPython 3.15,,0,,,,not run in this partition
+sqlalchemy_declarative,pre,Tested PGO,,0,,,,not run in this partition
+sqlalchemy_declarative,pre,Integrated devel PGO,,0,,,,not run in this partition
+sqlalchemy_declarative,pre,CPython 3.15,,0,,,,not run in this partition
+sqlalchemy_imperative,pre,Tested PGO,,0,,,,not run in this partition
+sqlalchemy_imperative,pre,Integrated devel PGO,,0,,,,not run in this partition
+sqlalchemy_imperative,pre,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2,pre,Tested PGO,,0,,,,not run in this partition
+sqlglot_v2,pre,Integrated devel PGO,,0,,,,not run in this partition
+sqlglot_v2,pre,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2_optimize,pre,Tested PGO,,0,,,,not run in this partition
+sqlglot_v2_optimize,pre,Integrated devel PGO,,0,,,,not run in this partition
+sqlglot_v2_optimize,pre,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2_parse,pre,Tested PGO,extended,2,6917.745999089675,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+sqlglot_v2_parse,pre,Integrated devel PGO,extended,2,4417.816498971661,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+sqlglot_v2_parse,pre,CPython 3.15,extended,2,10453.136501382687,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+sqlglot_v2_transpile,pre,Tested PGO,extended,2,17998.764998992556,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+sqlglot_v2_transpile,pre,Integrated devel PGO,extended,2,11520.121499415836,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+sqlglot_v2_transpile,pre,CPython 3.15,extended,2,2662.0744974934496,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+sqlite_synth,pre,Tested PGO,extended,2,85.18200047546998,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+sqlite_synth,pre,Integrated devel PGO,extended,2,161.46300004038494,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+sqlite_synth,pre,CPython 3.15,extended,2,135.54099859902635,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+sympy,pre,Tested PGO,,0,,,,not run in this partition
+sympy,pre,Integrated devel PGO,,0,,,,not run in this partition
+sympy,pre,CPython 3.15,,0,,,,not run in this partition
+telco,pre,Tested PGO,extended,2,25883.0005004711,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+telco,pre,Integrated devel PGO,extended,2,11988.813499556272,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+telco,pre,CPython 3.15,extended,2,15687.146498748916,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+tomli_loads,pre,Tested PGO,,0,,,,not run in this partition
+tomli_loads,pre,Integrated devel PGO,,0,,,,not run in this partition
+tomli_loads,pre,CPython 3.15,,0,,,,not run in this partition
+tornado_http,pre,Tested PGO,,0,,,,not run in this partition
+tornado_http,pre,Integrated devel PGO,,0,,,,not run in this partition
+tornado_http,pre,CPython 3.15,,0,,,,not run in this partition
+typing_runtime_protocols,pre,Tested PGO,extended,2,126.89250070252456,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+typing_runtime_protocols,pre,Integrated devel PGO,extended,2,272.81249822408427,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+typing_runtime_protocols,pre,CPython 3.15,extended,2,118.50400005641859,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+unpack_sequence,pre,Tested PGO,extended,2,0.05996999789203982,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+unpack_sequence,pre,Integrated devel PGO,extended,2,0.08680125120008597,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+unpack_sequence,pre,CPython 3.15,extended,2,0.06172625489853088,2026-12-27T19:00:57.783195+00:00,18.48,fixed-loop screen
+unpickle,pre,Tested PGO,checks,5,29.617583337919008,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+unpickle,pre,Integrated devel PGO,checks,5,10.998650031979196,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+unpickle,pre,CPython 3.15,checks,5,14.728850025373202,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+unpickle_list,pre,Tested PGO,checks,5,1.4478333469014615,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+unpickle_list,pre,Integrated devel PGO,checks,5,1.4725334040122107,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+unpickle_list,pre,CPython 3.15,checks,5,2.7939000574406236,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+unpickle_pure_python,pre,Tested PGO,checks,5,374.3669166700177,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+unpickle_pure_python,pre,Integrated devel PGO,checks,5,536.5607333563579,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+unpickle_pure_python,pre,CPython 3.15,checks,5,543.9466000098037,2026-12-27T19:00:24.008857+00:00,19.04,fixed-loop screen
+xdsl,pre,Tested PGO,,0,,,,not run in this partition
+xdsl,pre,Integrated devel PGO,,0,,,,not run in this partition
+xdsl,pre,CPython 3.15,,0,,,,not run in this partition
+xml_etree,pre,Tested PGO,,0,,,,not run in this partition
+xml_etree,pre,Integrated devel PGO,,0,,,,not run in this partition
+xml_etree,pre,CPython 3.15,,0,,,,not run in this partition
+2to3,ready,Tested PGO,,0,,,,not run in this partition
+2to3,ready,Integrated devel PGO,,0,,,,not run in this partition
+2to3,ready,CPython 3.15,,0,,,,not run in this partition
+argparse,ready,Tested PGO,,0,,,,not run in this partition
+argparse,ready,Integrated devel PGO,,0,,,,not run in this partition
+argparse,ready,CPython 3.15,,0,,,,not run in this partition
+argparse_subparsers,ready,Tested PGO,,0,,,,not run in this partition
+argparse_subparsers,ready,Integrated devel PGO,,0,,,,not run in this partition
+argparse_subparsers,ready,CPython 3.15,,0,,,,not run in this partition
+async_generators,ready,Tested PGO,,0,,,,not run in this partition
+async_generators,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_generators,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree,ready,Tested PGO,,0,,,,not run in this partition
+async_tree,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_eager,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_io,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_io,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_io,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_io_tg,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_io_tg,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_io_tg,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_memoization,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_memoization,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_memoization,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_tg,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_tg,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_tg,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_io,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_io,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_io,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_io_tg,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_io_tg,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_io_tg,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_memoization,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_memoization,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_memoization,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_memoization_tg,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_memoization_tg,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_memoization_tg,ready,CPython 3.15,,0,,,,not run in this partition
+async_tree_tg,ready,Tested PGO,,0,,,,not run in this partition
+async_tree_tg,ready,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_tg,ready,CPython 3.15,,0,,,,not run in this partition
+asyncio_tcp,ready,Tested PGO,,0,,,,not run in this partition
+asyncio_tcp,ready,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_tcp,ready,CPython 3.15,,0,,,,not run in this partition
+asyncio_tcp_ssl,ready,Tested PGO,,0,,,,not run in this partition
+asyncio_tcp_ssl,ready,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_tcp_ssl,ready,CPython 3.15,,0,,,,not run in this partition
+asyncio_websockets,ready,Tested PGO,,0,,,,not run in this partition
+asyncio_websockets,ready,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_websockets,ready,CPython 3.15,,0,,,,not run in this partition
+base64,ready,Tested PGO,,0,,,,not run in this partition
+base64,ready,Integrated devel PGO,,0,,,,not run in this partition
+base64,ready,CPython 3.15,,0,,,,not run in this partition
+bpe_tokeniser,ready,Tested PGO,,0,,,,not run in this partition
+bpe_tokeniser,ready,Integrated devel PGO,,0,,,,not run in this partition
+bpe_tokeniser,ready,CPython 3.15,,0,,,,not run in this partition
+chameleon,ready,Tested PGO,,0,,,,not run in this partition
+chameleon,ready,Integrated devel PGO,,0,,,,not run in this partition
+chameleon,ready,CPython 3.15,,0,,,,not run in this partition
+chaos,ready,Tested PGO,,0,,,,not run in this partition
+chaos,ready,Integrated devel PGO,,0,,,,not run in this partition
+chaos,ready,CPython 3.15,,0,,,,not run in this partition
+comprehensions,ready,Tested PGO,,0,,,,not run in this partition
+comprehensions,ready,Integrated devel PGO,,0,,,,not run in this partition
+comprehensions,ready,CPython 3.15,,0,,,,not run in this partition
+concurrent_imap,ready,Tested PGO,,0,,,,not run in this partition
+concurrent_imap,ready,Integrated devel PGO,,0,,,,not run in this partition
+concurrent_imap,ready,CPython 3.15,,0,,,,not run in this partition
+coroutines,ready,Tested PGO,,0,,,,not run in this partition
+coroutines,ready,Integrated devel PGO,,0,,,,not run in this partition
+coroutines,ready,CPython 3.15,,0,,,,not run in this partition
+coverage,ready,Tested PGO,,0,,,,not run in this partition
+coverage,ready,Integrated devel PGO,,0,,,,not run in this partition
+coverage,ready,CPython 3.15,,0,,,,not run in this partition
+crypto_pyaes,ready,Tested PGO,,0,,,,not run in this partition
+crypto_pyaes,ready,Integrated devel PGO,,0,,,,not run in this partition
+crypto_pyaes,ready,CPython 3.15,,0,,,,not run in this partition
+dask,ready,Tested PGO,,0,,,,not run in this partition
+dask,ready,Integrated devel PGO,,0,,,,not run in this partition
+dask,ready,CPython 3.15,,0,,,,not run in this partition
+deepcopy,ready,Tested PGO,,0,,,,not run in this partition
+deepcopy,ready,Integrated devel PGO,,0,,,,not run in this partition
+deepcopy,ready,CPython 3.15,,0,,,,not run in this partition
+deltablue,ready,Tested PGO,,0,,,,not run in this partition
+deltablue,ready,Integrated devel PGO,,0,,,,not run in this partition
+deltablue,ready,CPython 3.15,,0,,,,not run in this partition
+django_template,ready,Tested PGO,,0,,,,not run in this partition
+django_template,ready,Integrated devel PGO,,0,,,,not run in this partition
+django_template,ready,CPython 3.15,,0,,,,not run in this partition
+docutils,ready,Tested PGO,,0,,,,not run in this partition
+docutils,ready,Integrated devel PGO,,0,,,,not run in this partition
+docutils,ready,CPython 3.15,,0,,,,not run in this partition
+dulwich_log,ready,Tested PGO,,0,,,,not run in this partition
+dulwich_log,ready,Integrated devel PGO,,0,,,,not run in this partition
+dulwich_log,ready,CPython 3.15,,0,,,,not run in this partition
+fannkuch,ready,Tested PGO,,0,,,,not run in this partition
+fannkuch,ready,Integrated devel PGO,,0,,,,not run in this partition
+fannkuch,ready,CPython 3.15,,0,,,,not run in this partition
+fastapi,ready,Tested PGO,,0,,,,not run in this partition
+fastapi,ready,Integrated devel PGO,,0,,,,not run in this partition
+fastapi,ready,CPython 3.15,,0,,,,not run in this partition
+float,ready,Tested PGO,,0,,,,not run in this partition
+float,ready,Integrated devel PGO,,0,,,,not run in this partition
+float,ready,CPython 3.15,,0,,,,not run in this partition
+gc_collect,ready,Tested PGO,,0,,,,not run in this partition
+gc_collect,ready,Integrated devel PGO,,0,,,,not run in this partition
+gc_collect,ready,CPython 3.15,,0,,,,not run in this partition
+gc_traversal,ready,Tested PGO,,0,,,,not run in this partition
+gc_traversal,ready,Integrated devel PGO,,0,,,,not run in this partition
+gc_traversal,ready,CPython 3.15,,0,,,,not run in this partition
+generators,ready,Tested PGO,,0,,,,not run in this partition
+generators,ready,Integrated devel PGO,,0,,,,not run in this partition
+generators,ready,CPython 3.15,,0,,,,not run in this partition
+genshi,ready,Tested PGO,,0,,,,not run in this partition
+genshi,ready,Integrated devel PGO,,0,,,,not run in this partition
+genshi,ready,CPython 3.15,,0,,,,not run in this partition
+go,ready,Tested PGO,,0,,,,not run in this partition
+go,ready,Integrated devel PGO,,0,,,,not run in this partition
+go,ready,CPython 3.15,,0,,,,not run in this partition
+hexiom,ready,Tested PGO,,0,,,,not run in this partition
+hexiom,ready,Integrated devel PGO,,0,,,,not run in this partition
+hexiom,ready,CPython 3.15,,0,,,,not run in this partition
+html5lib,ready,Tested PGO,,0,,,,not run in this partition
+html5lib,ready,Integrated devel PGO,,0,,,,not run in this partition
+html5lib,ready,CPython 3.15,,0,,,,not run in this partition
+json_dumps,ready,Tested PGO,,0,,,,not run in this partition
+json_dumps,ready,Integrated devel PGO,,0,,,,not run in this partition
+json_dumps,ready,CPython 3.15,,0,,,,not run in this partition
+json_loads,ready,Tested PGO,,0,,,,not run in this partition
+json_loads,ready,Integrated devel PGO,,0,,,,not run in this partition
+json_loads,ready,CPython 3.15,,0,,,,not run in this partition
+logging,ready,Tested PGO,,0,,,,not run in this partition
+logging,ready,Integrated devel PGO,,0,,,,not run in this partition
+logging,ready,CPython 3.15,,0,,,,not run in this partition
+mako,ready,Tested PGO,,0,,,,not run in this partition
+mako,ready,Integrated devel PGO,,0,,,,not run in this partition
+mako,ready,CPython 3.15,,0,,,,not run in this partition
+mdp,ready,Tested PGO,,0,,,,not run in this partition
+mdp,ready,Integrated devel PGO,,0,,,,not run in this partition
+mdp,ready,CPython 3.15,,0,,,,not run in this partition
+meteor_contest,ready,Tested PGO,,0,,,,not run in this partition
+meteor_contest,ready,Integrated devel PGO,,0,,,,not run in this partition
+meteor_contest,ready,CPython 3.15,,0,,,,not run in this partition
+nbody,ready,Tested PGO,,0,,,,not run in this partition
+nbody,ready,Integrated devel PGO,,0,,,,not run in this partition
+nbody,ready,CPython 3.15,,0,,,,not run in this partition
+networkx,ready,Tested PGO,,0,,,,not run in this partition
+networkx,ready,Integrated devel PGO,,0,,,,not run in this partition
+networkx,ready,CPython 3.15,,0,,,,not run in this partition
+networkx_connected_components,ready,Tested PGO,,0,,,,not run in this partition
+networkx_connected_components,ready,Integrated devel PGO,,0,,,,not run in this partition
+networkx_connected_components,ready,CPython 3.15,,0,,,,not run in this partition
+networkx_k_core,ready,Tested PGO,,0,,,,not run in this partition
+networkx_k_core,ready,Integrated devel PGO,,0,,,,not run in this partition
+networkx_k_core,ready,CPython 3.15,,0,,,,not run in this partition
+nqueens,ready,Tested PGO,,0,,,,not run in this partition
+nqueens,ready,Integrated devel PGO,,0,,,,not run in this partition
+nqueens,ready,CPython 3.15,,0,,,,not run in this partition
+pathlib,ready,Tested PGO,,0,,,,not run in this partition
+pathlib,ready,Integrated devel PGO,,0,,,,not run in this partition
+pathlib,ready,CPython 3.15,,0,,,,not run in this partition
+pickle,ready,Tested PGO,,0,,,,not run in this partition
+pickle,ready,Integrated devel PGO,,0,,,,not run in this partition
+pickle,ready,CPython 3.15,,0,,,,not run in this partition
+pickle_dict,ready,Tested PGO,,0,,,,not run in this partition
+pickle_dict,ready,Integrated devel PGO,,0,,,,not run in this partition
+pickle_dict,ready,CPython 3.15,,0,,,,not run in this partition
+pickle_list,ready,Tested PGO,,0,,,,not run in this partition
+pickle_list,ready,Integrated devel PGO,,0,,,,not run in this partition
+pickle_list,ready,CPython 3.15,,0,,,,not run in this partition
+pickle_pure_python,ready,Tested PGO,,0,,,,not run in this partition
+pickle_pure_python,ready,Integrated devel PGO,,0,,,,not run in this partition
+pickle_pure_python,ready,CPython 3.15,,0,,,,not run in this partition
+pidigits,ready,Tested PGO,,0,,,,not run in this partition
+pidigits,ready,Integrated devel PGO,,0,,,,not run in this partition
+pidigits,ready,CPython 3.15,,0,,,,not run in this partition
+pprint,ready,Tested PGO,,0,,,,not run in this partition
+pprint,ready,Integrated devel PGO,,0,,,,not run in this partition
+pprint,ready,CPython 3.15,,0,,,,not run in this partition
+pyflate,ready,Tested PGO,,0,,,,not run in this partition
+pyflate,ready,Integrated devel PGO,,0,,,,not run in this partition
+pyflate,ready,CPython 3.15,,0,,,,not run in this partition
+python_startup,ready,Tested PGO,,0,,,,not run in this partition
+python_startup,ready,Integrated devel PGO,,0,,,,not run in this partition
+python_startup,ready,CPython 3.15,,0,,,,not run in this partition
+python_startup_no_site,ready,Tested PGO,,0,,,,not run in this partition
+python_startup_no_site,ready,Integrated devel PGO,,0,,,,not run in this partition
+python_startup_no_site,ready,CPython 3.15,,0,,,,not run in this partition
+raytrace,ready,Tested PGO,,0,,,,not run in this partition
+raytrace,ready,Integrated devel PGO,,0,,,,not run in this partition
+raytrace,ready,CPython 3.15,,0,,,,not run in this partition
+regex_compile,ready,Tested PGO,,0,,,,not run in this partition
+regex_compile,ready,Integrated devel PGO,,0,,,,not run in this partition
+regex_compile,ready,CPython 3.15,,0,,,,not run in this partition
+regex_dna,ready,Tested PGO,,0,,,,not run in this partition
+regex_dna,ready,Integrated devel PGO,,0,,,,not run in this partition
+regex_dna,ready,CPython 3.15,,0,,,,not run in this partition
+regex_effbot,ready,Tested PGO,,0,,,,not run in this partition
+regex_effbot,ready,Integrated devel PGO,,0,,,,not run in this partition
+regex_effbot,ready,CPython 3.15,,0,,,,not run in this partition
+regex_v8,ready,Tested PGO,,0,,,,not run in this partition
+regex_v8,ready,Integrated devel PGO,,0,,,,not run in this partition
+regex_v8,ready,CPython 3.15,,0,,,,not run in this partition
+richards,ready,Tested PGO,,0,,,,not run in this partition
+richards,ready,Integrated devel PGO,,0,,,,not run in this partition
+richards,ready,CPython 3.15,,0,,,,not run in this partition
+richards_super,ready,Tested PGO,,0,,,,not run in this partition
+richards_super,ready,Integrated devel PGO,,0,,,,not run in this partition
+richards_super,ready,CPython 3.15,,0,,,,not run in this partition
+scimark,ready,Tested PGO,,0,,,,not run in this partition
+scimark,ready,Integrated devel PGO,,0,,,,not run in this partition
+scimark,ready,CPython 3.15,,0,,,,not run in this partition
+spectral_norm,ready,Tested PGO,,0,,,,not run in this partition
+spectral_norm,ready,Integrated devel PGO,,0,,,,not run in this partition
+spectral_norm,ready,CPython 3.15,,0,,,,not run in this partition
+sphinx,ready,Tested PGO,,0,,,,not run in this partition
+sphinx,ready,Integrated devel PGO,,0,,,,not run in this partition
+sphinx,ready,CPython 3.15,,0,,,,not run in this partition
+sqlalchemy_declarative,ready,Tested PGO,,0,,,,not run in this partition
+sqlalchemy_declarative,ready,Integrated devel PGO,,0,,,,not run in this partition
+sqlalchemy_declarative,ready,CPython 3.15,,0,,,,not run in this partition
+sqlalchemy_imperative,ready,Tested PGO,,0,,,,not run in this partition
+sqlalchemy_imperative,ready,Integrated devel PGO,,0,,,,not run in this partition
+sqlalchemy_imperative,ready,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2,ready,Tested PGO,,0,,,,not run in this partition
+sqlglot_v2,ready,Integrated devel PGO,,0,,,,not run in this partition
+sqlglot_v2,ready,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2_optimize,ready,Tested PGO,,0,,,,not run in this partition
+sqlglot_v2_optimize,ready,Integrated devel PGO,,0,,,,not run in this partition
+sqlglot_v2_optimize,ready,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2_parse,ready,Tested PGO,,0,,,,not run in this partition
+sqlglot_v2_parse,ready,Integrated devel PGO,,0,,,,not run in this partition
+sqlglot_v2_parse,ready,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2_transpile,ready,Tested PGO,,0,,,,not run in this partition
+sqlglot_v2_transpile,ready,Integrated devel PGO,,0,,,,not run in this partition
+sqlglot_v2_transpile,ready,CPython 3.15,,0,,,,not run in this partition
+sqlite_synth,ready,Tested PGO,,0,,,,not run in this partition
+sqlite_synth,ready,Integrated devel PGO,,0,,,,not run in this partition
+sqlite_synth,ready,CPython 3.15,,0,,,,not run in this partition
+sympy,ready,Tested PGO,,0,,,,not run in this partition
+sympy,ready,Integrated devel PGO,,0,,,,not run in this partition
+sympy,ready,CPython 3.15,,0,,,,not run in this partition
+telco,ready,Tested PGO,,0,,,,not run in this partition
+telco,ready,Integrated devel PGO,,0,,,,not run in this partition
+telco,ready,CPython 3.15,,0,,,,not run in this partition
+tomli_loads,ready,Tested PGO,,0,,,,not run in this partition
+tomli_loads,ready,Integrated devel PGO,,0,,,,not run in this partition
+tomli_loads,ready,CPython 3.15,,0,,,,not run in this partition
+tornado_http,ready,Tested PGO,,0,,,,not run in this partition
+tornado_http,ready,Integrated devel PGO,,0,,,,not run in this partition
+tornado_http,ready,CPython 3.15,,0,,,,not run in this partition
+typing_runtime_protocols,ready,Tested PGO,,0,,,,not run in this partition
+typing_runtime_protocols,ready,Integrated devel PGO,,0,,,,not run in this partition
+typing_runtime_protocols,ready,CPython 3.15,,0,,,,not run in this partition
+unpack_sequence,ready,Tested PGO,,0,,,,not run in this partition
+unpack_sequence,ready,Integrated devel PGO,,0,,,,not run in this partition
+unpack_sequence,ready,CPython 3.15,,0,,,,not run in this partition
+unpickle,ready,Tested PGO,,0,,,,not run in this partition
+unpickle,ready,Integrated devel PGO,,0,,,,not run in this partition
+unpickle,ready,CPython 3.15,,0,,,,not run in this partition
+unpickle_list,ready,Tested PGO,,0,,,,not run in this partition
+unpickle_list,ready,Integrated devel PGO,,0,,,,not run in this partition
+unpickle_list,ready,CPython 3.15,,0,,,,not run in this partition
+unpickle_pure_python,ready,Tested PGO,,0,,,,not run in this partition
+unpickle_pure_python,ready,Integrated devel PGO,,0,,,,not run in this partition
+unpickle_pure_python,ready,CPython 3.15,,0,,,,not run in this partition
+xdsl,ready,Tested PGO,,0,,,,not run in this partition
+xdsl,ready,Integrated devel PGO,,0,,,,not run in this partition
+xdsl,ready,CPython 3.15,,0,,,,not run in this partition
+xml_etree,ready,Tested PGO,,0,,,,not run in this partition
+xml_etree,ready,Integrated devel PGO,,0,,,,not run in this partition
+xml_etree,ready,CPython 3.15,,0,,,,not run in this partition
+2to3,final,Tested PGO,,0,,,,not run in this partition
+2to3,final,Integrated devel PGO,,0,,,,not run in this partition
+2to3,final,CPython 3.15,,0,,,,not run in this partition
+argparse,final,Tested PGO,extended,2,4718.078500445699,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+argparse,final,Tested PGO,repeated,7,753.0330003646668,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+argparse,final,Integrated devel PGO,extended,2,863.4730002086144,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+argparse,final,Integrated devel PGO,repeated,7,790.8189982117619,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+argparse,final,CPython 3.15,extended,2,612.9885005066171,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+argparse,final,CPython 3.15,repeated,7,1074.3380007625092,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+argparse_subparsers,final,Tested PGO,extended,2,31494.451499384013,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+argparse_subparsers,final,Integrated devel PGO,extended,2,33403.032499336405,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+argparse_subparsers,final,CPython 3.15,extended,2,27949.719498792547,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+async_generators,final,Tested PGO,,0,,,,not run in this partition
+async_generators,final,Integrated devel PGO,,0,,,,not run in this partition
+async_generators,final,CPython 3.15,,0,,,,not run in this partition
+async_tree,final,Tested PGO,,0,,,,not run in this partition
+async_tree,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,final,Tested PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,final,Tested PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager,final,Tested PGO,,0,,,,not run in this partition
+async_tree_eager,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,final,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,final,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_io,final,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_io,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_io,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_io_tg,final,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_io_tg,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_io_tg,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_memoization,final,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_memoization,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_memoization,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,final,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_tg,final,Tested PGO,,0,,,,not run in this partition
+async_tree_eager_tg,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_tg,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_io,final,Tested PGO,,0,,,,not run in this partition
+async_tree_io,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_io,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_io_tg,final,Tested PGO,,0,,,,not run in this partition
+async_tree_io_tg,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_io_tg,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_memoization,final,Tested PGO,,0,,,,not run in this partition
+async_tree_memoization,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_memoization,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_memoization_tg,final,Tested PGO,,0,,,,not run in this partition
+async_tree_memoization_tg,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_memoization_tg,final,CPython 3.15,,0,,,,not run in this partition
+async_tree_tg,final,Tested PGO,,0,,,,not run in this partition
+async_tree_tg,final,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_tg,final,CPython 3.15,,0,,,,not run in this partition
+asyncio_tcp,final,Tested PGO,,0,,,,not run in this partition
+asyncio_tcp,final,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_tcp,final,CPython 3.15,,0,,,,not run in this partition
+asyncio_tcp_ssl,final,Tested PGO,,0,,,,not run in this partition
+asyncio_tcp_ssl,final,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_tcp_ssl,final,CPython 3.15,,0,,,,not run in this partition
+asyncio_websockets,final,Tested PGO,,0,,,,not run in this partition
+asyncio_websockets,final,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_websockets,final,CPython 3.15,,0,,,,not run in this partition
+base64,final,Tested PGO,,0,,,,not run in this partition
+base64,final,Integrated devel PGO,,0,,,,not run in this partition
+base64,final,CPython 3.15,,0,,,,not run in this partition
+bpe_tokeniser,final,Tested PGO,,0,,,,not run in this partition
+bpe_tokeniser,final,Integrated devel PGO,,0,,,,not run in this partition
+bpe_tokeniser,final,CPython 3.15,,0,,,,not run in this partition
+chameleon,final,Tested PGO,,0,,,,not run in this partition
+chameleon,final,Integrated devel PGO,,0,,,,not run in this partition
+chameleon,final,CPython 3.15,,0,,,,not run in this partition
+chaos,final,Tested PGO,,0,,,,not run in this partition
+chaos,final,Integrated devel PGO,,0,,,,not run in this partition
+chaos,final,CPython 3.15,,0,,,,not run in this partition
+comprehensions,final,Tested PGO,extended,2,26.614998205332085,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+comprehensions,final,Tested PGO,repeated,7,17.120997654274106,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+comprehensions,final,Integrated devel PGO,extended,2,16.036501619964838,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+comprehensions,final,Integrated devel PGO,repeated,7,16.29799953661859,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+comprehensions,final,CPython 3.15,extended,2,13.78900014969986,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+comprehensions,final,CPython 3.15,repeated,7,14.233999536372721,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+concurrent_imap,final,Tested PGO,,0,,,,not run in this partition
+concurrent_imap,final,Integrated devel PGO,,0,,,,not run in this partition
+concurrent_imap,final,CPython 3.15,,0,,,,not run in this partition
+coroutines,final,Tested PGO,extended,2,80828.2859998144,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+coroutines,final,Tested PGO,repeated,7,42729.32499952731,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+coroutines,final,Integrated devel PGO,extended,2,46884.294497431256,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+coroutines,final,Integrated devel PGO,repeated,7,44487.30100193643,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+coroutines,final,CPython 3.15,extended,2,35877.00050047715,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+coroutines,final,CPython 3.15,repeated,7,27844.053001899738,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+coverage,final,Tested PGO,,0,,,,not run in this partition
+coverage,final,Integrated devel PGO,,0,,,,not run in this partition
+coverage,final,CPython 3.15,,0,,,,not run in this partition
+crypto_pyaes,final,Tested PGO,,0,,,,not run in this partition
+crypto_pyaes,final,Integrated devel PGO,,0,,,,not run in this partition
+crypto_pyaes,final,CPython 3.15,,0,,,,not run in this partition
+dask,final,Tested PGO,,0,,,,not run in this partition
+dask,final,Integrated devel PGO,,0,,,,not run in this partition
+dask,final,CPython 3.15,,0,,,,not run in this partition
+deepcopy,final,Tested PGO,extended,2,269.6685132832499,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+deepcopy,final,Integrated devel PGO,extended,2,247.44849906710442,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+deepcopy,final,CPython 3.15,extended,2,1648.747494982672,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+deltablue,final,Tested PGO,extended,2,8371.213500140584,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+deltablue,final,Integrated devel PGO,extended,2,7681.801998842275,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+deltablue,final,CPython 3.15,extended,2,11180.645002241363,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+django_template,final,Tested PGO,,0,,,,not run in this partition
+django_template,final,Integrated devel PGO,,0,,,,not run in this partition
+django_template,final,CPython 3.15,,0,,,,not run in this partition
+docutils,final,Tested PGO,,0,,,,not run in this partition
+docutils,final,Integrated devel PGO,,0,,,,not run in this partition
+docutils,final,CPython 3.15,,0,,,,not run in this partition
+dulwich_log,final,Tested PGO,,0,,,,not run in this partition
+dulwich_log,final,Integrated devel PGO,,0,,,,not run in this partition
+dulwich_log,final,CPython 3.15,,0,,,,not run in this partition
+fannkuch,final,Tested PGO,,0,,,,not run in this partition
+fannkuch,final,Integrated devel PGO,,0,,,,not run in this partition
+fannkuch,final,CPython 3.15,,0,,,,not run in this partition
+fastapi,final,Tested PGO,,0,,,,not run in this partition
+fastapi,final,Integrated devel PGO,,0,,,,not run in this partition
+fastapi,final,CPython 3.15,,0,,,,not run in this partition
+float,final,Tested PGO,,0,,,,not run in this partition
+float,final,Integrated devel PGO,,0,,,,not run in this partition
+float,final,CPython 3.15,,0,,,,not run in this partition
+gc_collect,final,Tested PGO,extended,2,23535.692498626304,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+gc_collect,final,Integrated devel PGO,extended,2,22679.78750023758,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+gc_collect,final,CPython 3.15,extended,2,14154.294498439413,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+gc_traversal,final,Tested PGO,extended,2,30966.80499947979,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+gc_traversal,final,Tested PGO,repeated,7,9902.65200016438,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+gc_traversal,final,Integrated devel PGO,extended,2,11491.095998280798,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+gc_traversal,final,Integrated devel PGO,repeated,7,11229.332998482278,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+gc_traversal,final,CPython 3.15,extended,2,13275.846999022178,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+gc_traversal,final,CPython 3.15,repeated,7,9398.607002367498,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+generators,final,Tested PGO,,0,,,,not run in this partition
+generators,final,Integrated devel PGO,,0,,,,not run in this partition
+generators,final,CPython 3.15,,0,,,,not run in this partition
+genshi,final,Tested PGO,,0,,,,not run in this partition
+genshi,final,Integrated devel PGO,,0,,,,not run in this partition
+genshi,final,CPython 3.15,,0,,,,not run in this partition
+go,final,Tested PGO,,0,,,,not run in this partition
+go,final,Integrated devel PGO,,0,,,,not run in this partition
+go,final,CPython 3.15,,0,,,,not run in this partition
+hexiom,final,Tested PGO,extended,2,13625.669498651405,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+hexiom,final,Integrated devel PGO,extended,2,14275.362500484334,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+hexiom,final,CPython 3.15,extended,2,25270.079999245354,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+html5lib,final,Tested PGO,,0,,,,not run in this partition
+html5lib,final,Integrated devel PGO,,0,,,,not run in this partition
+html5lib,final,CPython 3.15,,0,,,,not run in this partition
+json_dumps,final,Tested PGO,extended,2,16430.469999249908,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+json_dumps,final,Integrated devel PGO,extended,2,20222.089498929563,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+json_dumps,final,CPython 3.15,extended,2,27248.837999650277,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+json_loads,final,Tested PGO,extended,2,18.806325078912778,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+json_loads,final,Integrated devel PGO,extended,2,20.28637491093832,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+json_loads,final,CPython 3.15,extended,2,19.150200023432262,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+logging,final,Tested PGO,extended,2,5.513399810297414,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+logging,final,Integrated devel PGO,extended,2,5.596449955191929,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+logging,final,CPython 3.15,extended,2,5.067549864179455,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+mako,final,Tested PGO,,0,,,,not run in this partition
+mako,final,Integrated devel PGO,,0,,,,not run in this partition
+mako,final,CPython 3.15,,0,,,,not run in this partition
+mdp,final,Tested PGO,,0,,,,not run in this partition
+mdp,final,Integrated devel PGO,,0,,,,not run in this partition
+mdp,final,CPython 3.15,,0,,,,not run in this partition
+meteor_contest,final,Tested PGO,,0,,,,not run in this partition
+meteor_contest,final,Integrated devel PGO,,0,,,,not run in this partition
+meteor_contest,final,CPython 3.15,,0,,,,not run in this partition
+nbody,final,Tested PGO,extended,2,242926.35849997168,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+nbody,final,Tested PGO,repeated,7,126049.23999970197,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+nbody,final,Integrated devel PGO,extended,2,180139.61050201033,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+nbody,final,Integrated devel PGO,repeated,7,118037.99600238563,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+nbody,final,CPython 3.15,extended,2,149370.15750001592,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+nbody,final,CPython 3.15,repeated,7,108845.54899894283,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+networkx,final,Tested PGO,,0,,,,not run in this partition
+networkx,final,Integrated devel PGO,,0,,,,not run in this partition
+networkx,final,CPython 3.15,,0,,,,not run in this partition
+networkx_connected_components,final,Tested PGO,,0,,,,not run in this partition
+networkx_connected_components,final,Integrated devel PGO,,0,,,,not run in this partition
+networkx_connected_components,final,CPython 3.15,,0,,,,not run in this partition
+networkx_k_core,final,Tested PGO,,0,,,,not run in this partition
+networkx_k_core,final,Integrated devel PGO,,0,,,,not run in this partition
+networkx_k_core,final,CPython 3.15,,0,,,,not run in this partition
+nqueens,final,Tested PGO,extended,2,297987.5165001431,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+nqueens,final,Tested PGO,repeated,7,113592.1889981546,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+nqueens,final,Integrated devel PGO,extended,2,159356.3290007296,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+nqueens,final,Integrated devel PGO,repeated,7,114605.88300178642,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+nqueens,final,CPython 3.15,extended,2,232469.3525006296,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+nqueens,final,CPython 3.15,repeated,7,101879.50899853604,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+pathlib,final,Tested PGO,,0,,,,not run in this partition
+pathlib,final,Integrated devel PGO,,0,,,,not run in this partition
+pathlib,final,CPython 3.15,,0,,,,not run in this partition
+pickle,final,Tested PGO,checks,5,8.14715003798483,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle,final,Integrated devel PGO,checks,5,8.038716684192574,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle,final,CPython 3.15,checks,5,10.413950015693747,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle_dict,final,Tested PGO,checks,5,23.808333450385057,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle_dict,final,Tested PGO,repeated,7,22.58340027765371,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+pickle_dict,final,Integrated devel PGO,checks,5,23.0915332698108,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle_dict,final,Integrated devel PGO,repeated,7,22.28659941465594,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+pickle_dict,final,CPython 3.15,checks,5,23.65566663987314,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle_dict,final,CPython 3.15,repeated,7,24.83280040905811,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+pickle_list,final,Tested PGO,checks,5,0.8826333214528859,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle_list,final,Integrated devel PGO,checks,5,0.8800999542775874,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle_list,final,CPython 3.15,checks,5,3.5493000420198464,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle_pure_python,final,Tested PGO,checks,5,701.1390833213227,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle_pure_python,final,Tested PGO,repeated,7,513.6170500918524,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+pickle_pure_python,final,Integrated devel PGO,checks,5,591.0583833610872,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle_pure_python,final,Integrated devel PGO,repeated,7,532.6009000782506,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+pickle_pure_python,final,CPython 3.15,checks,5,642.6811666945772,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+pickle_pure_python,final,CPython 3.15,repeated,7,437.7774499516818,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+pidigits,final,Tested PGO,,0,,,,not run in this partition
+pidigits,final,Integrated devel PGO,,0,,,,not run in this partition
+pidigits,final,CPython 3.15,,0,,,,not run in this partition
+pprint,final,Tested PGO,,0,,,,not run in this partition
+pprint,final,Integrated devel PGO,,0,,,,not run in this partition
+pprint,final,CPython 3.15,,0,,,,not run in this partition
+pyflate,final,Tested PGO,,0,,,,not run in this partition
+pyflate,final,Integrated devel PGO,,0,,,,not run in this partition
+pyflate,final,CPython 3.15,,0,,,,not run in this partition
+python_startup,final,Tested PGO,,0,,,,not run in this partition
+python_startup,final,Integrated devel PGO,,0,,,,not run in this partition
+python_startup,final,CPython 3.15,,0,,,,not run in this partition
+python_startup_no_site,final,Tested PGO,,0,,,,not run in this partition
+python_startup_no_site,final,Integrated devel PGO,,0,,,,not run in this partition
+python_startup_no_site,final,CPython 3.15,,0,,,,not run in this partition
+raytrace,final,Tested PGO,,0,,,,not run in this partition
+raytrace,final,Integrated devel PGO,,0,,,,not run in this partition
+raytrace,final,CPython 3.15,,0,,,,not run in this partition
+regex_compile,final,Tested PGO,,0,,,,not run in this partition
+regex_compile,final,Integrated devel PGO,,0,,,,not run in this partition
+regex_compile,final,CPython 3.15,,0,,,,not run in this partition
+regex_dna,final,Tested PGO,,0,,,,not run in this partition
+regex_dna,final,Integrated devel PGO,,0,,,,not run in this partition
+regex_dna,final,CPython 3.15,,0,,,,not run in this partition
+regex_effbot,final,Tested PGO,extended,2,12460.022699997353,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+regex_effbot,final,Tested PGO,repeated,7,4174.9022999283625,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+regex_effbot,final,Integrated devel PGO,extended,2,9388.653250061907,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+regex_effbot,final,Integrated devel PGO,repeated,7,4080.322099980549,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+regex_effbot,final,CPython 3.15,extended,2,5309.658900114301,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+regex_effbot,final,CPython 3.15,repeated,7,4042.9130996926688,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+regex_v8,final,Tested PGO,,0,,,,not run in this partition
+regex_v8,final,Integrated devel PGO,,0,,,,not run in this partition
+regex_v8,final,CPython 3.15,,0,,,,not run in this partition
+richards,final,Tested PGO,checks,5,43221.25566613977,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+richards,final,Tested PGO,repeated,7,44818.369002314284,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+richards,final,Integrated devel PGO,checks,5,37585.67833331957,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+richards,final,Integrated devel PGO,repeated,7,43288.95299840951,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+richards,final,CPython 3.15,checks,5,68626.61633325236,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+richards,final,CPython 3.15,repeated,7,54429.39600106911,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+richards_super,final,Tested PGO,checks,5,67897.02099922579,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+richards_super,final,Tested PGO,repeated,7,59012.570996856084,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+richards_super,final,Integrated devel PGO,checks,5,82567.20133310107,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+richards_super,final,Integrated devel PGO,repeated,7,57464.77000138839,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+richards_super,final,CPython 3.15,checks,5,71563.46299962024,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+richards_super,final,CPython 3.15,repeated,7,60301.37700145133,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+scimark,final,Tested PGO,,0,,,,not run in this partition
+scimark,final,Integrated devel PGO,,0,,,,not run in this partition
+scimark,final,CPython 3.15,,0,,,,not run in this partition
+spectral_norm,final,Tested PGO,,0,,,,not run in this partition
+spectral_norm,final,Integrated devel PGO,,0,,,,not run in this partition
+spectral_norm,final,CPython 3.15,,0,,,,not run in this partition
+sphinx,final,Tested PGO,,0,,,,not run in this partition
+sphinx,final,Integrated devel PGO,,0,,,,not run in this partition
+sphinx,final,CPython 3.15,,0,,,,not run in this partition
+sqlalchemy_declarative,final,Tested PGO,,0,,,,not run in this partition
+sqlalchemy_declarative,final,Integrated devel PGO,,0,,,,not run in this partition
+sqlalchemy_declarative,final,CPython 3.15,,0,,,,not run in this partition
+sqlalchemy_imperative,final,Tested PGO,,0,,,,not run in this partition
+sqlalchemy_imperative,final,Integrated devel PGO,,0,,,,not run in this partition
+sqlalchemy_imperative,final,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2,final,Tested PGO,,0,,,,not run in this partition
+sqlglot_v2,final,Integrated devel PGO,,0,,,,not run in this partition
+sqlglot_v2,final,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2_optimize,final,Tested PGO,,0,,,,not run in this partition
+sqlglot_v2_optimize,final,Integrated devel PGO,,0,,,,not run in this partition
+sqlglot_v2_optimize,final,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2_parse,final,Tested PGO,extended,2,7660.109000426019,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+sqlglot_v2_parse,final,Tested PGO,repeated,7,1653.2610025024042,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+sqlglot_v2_parse,final,Integrated devel PGO,extended,2,5493.577000379446,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+sqlglot_v2_parse,final,Integrated devel PGO,repeated,7,2077.0990013261326,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+sqlglot_v2_parse,final,CPython 3.15,extended,2,3279.2960009828676,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+sqlglot_v2_parse,final,CPython 3.15,repeated,7,1777.0470003597438,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+sqlglot_v2_transpile,final,Tested PGO,extended,2,5949.807500655879,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+sqlglot_v2_transpile,final,Tested PGO,repeated,7,2873.844001442194,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+sqlglot_v2_transpile,final,Integrated devel PGO,extended,2,2421.218501694966,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+sqlglot_v2_transpile,final,Integrated devel PGO,repeated,7,2782.1609983220696,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+sqlglot_v2_transpile,final,CPython 3.15,extended,2,4714.843500551069,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+sqlglot_v2_transpile,final,CPython 3.15,repeated,7,2462.1370030217804,2026-12-27T19:09:18.126557+00:00,10.14,fixed-loop screen
+sqlite_synth,final,Tested PGO,extended,2,79.30450010462664,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+sqlite_synth,final,Integrated devel PGO,extended,2,228.14449948782567,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+sqlite_synth,final,CPython 3.15,extended,2,554.7229993680958,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+sympy,final,Tested PGO,,0,,,,not run in this partition
+sympy,final,Integrated devel PGO,,0,,,,not run in this partition
+sympy,final,CPython 3.15,,0,,,,not run in this partition
+telco,final,Tested PGO,extended,2,13425.331000689766,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+telco,final,Integrated devel PGO,extended,2,22739.28799877467,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+telco,final,CPython 3.15,extended,2,19738.01400163211,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+tomli_loads,final,Tested PGO,,0,,,,not run in this partition
+tomli_loads,final,Integrated devel PGO,,0,,,,not run in this partition
+tomli_loads,final,CPython 3.15,,0,,,,not run in this partition
+tornado_http,final,Tested PGO,,0,,,,not run in this partition
+tornado_http,final,Integrated devel PGO,,0,,,,not run in this partition
+tornado_http,final,CPython 3.15,,0,,,,not run in this partition
+typing_runtime_protocols,final,Tested PGO,extended,2,129.5749989367323,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+typing_runtime_protocols,final,Integrated devel PGO,extended,2,126.76850201387424,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+typing_runtime_protocols,final,CPython 3.15,extended,2,122.54600005690008,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+unpack_sequence,final,Tested PGO,extended,2,0.060696252148773056,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+unpack_sequence,final,Integrated devel PGO,extended,2,0.06028124971635407,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+unpack_sequence,final,CPython 3.15,extended,2,0.06029250016581499,2026-12-27T19:06:35.520451+00:00,12.85,fixed-loop screen
+unpickle,final,Tested PGO,checks,5,9.688250005031781,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+unpickle,final,Integrated devel PGO,checks,5,10.468083322242213,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+unpickle,final,CPython 3.15,checks,5,12.84943330877771,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+unpickle_list,final,Tested PGO,checks,5,1.4816666710733748,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+unpickle_list,final,Integrated devel PGO,checks,5,1.4914333102448531,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+unpickle_list,final,CPython 3.15,checks,5,2.768133344943635,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+unpickle_pure_python,final,Tested PGO,checks,5,522.4691333448087,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+unpickle_pure_python,final,Integrated devel PGO,checks,5,428.321350045735,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+unpickle_pure_python,final,CPython 3.15,checks,5,323.6659499937863,2026-12-27T19:06:32.338710+00:00,12.91,fixed-loop screen
+xdsl,final,Tested PGO,,0,,,,not run in this partition
+xdsl,final,Integrated devel PGO,,0,,,,not run in this partition
+xdsl,final,CPython 3.15,,0,,,,not run in this partition
+xml_etree,final,Tested PGO,,0,,,,not run in this partition
+xml_etree,final,Integrated devel PGO,,0,,,,not run in this partition
+xml_etree,final,CPython 3.15,,0,,,,not run in this partition
+2to3,post,Tested PGO,full-*,2,1364065.7244995963,2026-12-27T19:18:07.344423+00:00,1.32,fixed-loop screen
+2to3,post,Integrated devel PGO,,0,,,,not run in this partition
+2to3,post,CPython 3.15,,0,,,,not run in this partition
+argparse,post,Tested PGO,extended,2,3704.6160014142515,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+argparse,post,Integrated devel PGO,extended,2,1140.6209996494,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+argparse,post,CPython 3.15,extended,2,2227.2359983617207,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+argparse_subparsers,post,Tested PGO,extended,2,44460.396999056684,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+argparse_subparsers,post,Integrated devel PGO,extended,2,78572.99549868912,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+argparse_subparsers,post,CPython 3.15,extended,2,32783.76550042594,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+async_generators,post,Tested PGO,full-*,2,1802077.5399982086,2026-12-27T19:16:53.340078+00:00,2.56,fixed-loop screen
+async_generators,post,Integrated devel PGO,,0,,,,not run in this partition
+async_generators,post,CPython 3.15,,0,,,,not run in this partition
+async_tree,post,Tested PGO,full-*,2,2147860.6809978373,2026-12-27T19:16:53.340078+00:00,2.56,fixed-loop screen
+async_tree,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,post,Tested PGO,full-*,2,5905876.25849912,2026-12-27T19:16:53.340078+00:00,2.56,fixed-loop screen
+async_tree_cpu_io_mixed,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,post,Tested PGO,full-*,2,3219123.941000362,2026-12-27T19:17:56.332967+00:00,1.51,fixed-loop screen
+async_tree_cpu_io_mixed_tg,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_cpu_io_mixed_tg,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager,post,Tested PGO,full-*,2,877915.7340013626,2026-12-27T19:11:04.573284+00:00,8.37,fixed-loop screen
+async_tree_eager,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,post,Tested PGO,full-*,2,1977370.8729971987,2026-12-27T19:18:47.946425+00:00,0.65,fixed-loop screen
+async_tree_eager_cpu_io_mixed,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,post,Tested PGO,full-*,2,3743251.4289994286,2026-12-27T19:16:53.340078+00:00,2.56,fixed-loop screen
+async_tree_eager_cpu_io_mixed_tg,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_cpu_io_mixed_tg,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_io,post,Tested PGO,full-*,2,5703148.226501071,2026-12-27T19:18:47.946425+00:00,0.65,fixed-loop screen
+async_tree_eager_io,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_io,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_io_tg,post,Tested PGO,full-*,2,5011321.695001243,2026-12-27T19:18:47.946425+00:00,0.65,fixed-loop screen
+async_tree_eager_io_tg,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_io_tg,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_memoization,post,Tested PGO,full-*,2,1024198.6585006089,2026-12-27T19:17:56.332967+00:00,1.51,fixed-loop screen
+async_tree_eager_memoization,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_memoization,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,post,Tested PGO,full-*,2,1992797.878499914,2026-12-27T19:18:56.250016+00:00,0.51,fixed-loop screen
+async_tree_eager_memoization_tg,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_memoization_tg,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_eager_tg,post,Tested PGO,full-*,2,2057131.4729986624,2026-12-27T19:17:51.281217+00:00,1.59,fixed-loop screen
+async_tree_eager_tg,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_eager_tg,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_io,post,Tested PGO,full-*,2,7549029.279998649,2026-12-27T19:18:56.250016+00:00,0.51,fixed-loop screen
+async_tree_io,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_io,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_io_tg,post,Tested PGO,full-*,2,5362157.4515018435,2026-12-27T19:18:47.946425+00:00,0.65,fixed-loop screen
+async_tree_io_tg,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_io_tg,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_memoization,post,Tested PGO,full-*,2,2466795.3885000315,2026-12-27T19:17:56.332967+00:00,1.51,fixed-loop screen
+async_tree_memoization,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_memoization,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_memoization_tg,post,Tested PGO,full-*,2,2979230.8769992813,2026-12-27T19:18:47.946425+00:00,0.65,fixed-loop screen
+async_tree_memoization_tg,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_memoization_tg,post,CPython 3.15,,0,,,,not run in this partition
+async_tree_tg,post,Tested PGO,full-*,2,2846081.5624985117,2026-12-27T19:17:51.281217+00:00,1.59,fixed-loop screen
+async_tree_tg,post,Integrated devel PGO,,0,,,,not run in this partition
+async_tree_tg,post,CPython 3.15,,0,,,,not run in this partition
+asyncio_tcp,post,Tested PGO,full-*,2,1470788.573500613,2026-12-27T19:19:13.481169+00:00,0.22,fixed-loop screen
+asyncio_tcp,post,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_tcp,post,CPython 3.15,,0,,,,not run in this partition
+asyncio_tcp_ssl,post,Tested PGO,full-*,2,5764772.881499084,2026-12-27T19:19:20.268835+00:00,0.11,fixed-loop screen
+asyncio_tcp_ssl,post,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_tcp_ssl,post,CPython 3.15,,0,,,,not run in this partition
+asyncio_websockets,post,Tested PGO,full-*,2,1985798.4300015233,2026-12-27T19:18:25.659523+00:00,1.02,fixed-loop screen
+asyncio_websockets,post,Integrated devel PGO,,0,,,,not run in this partition
+asyncio_websockets,post,CPython 3.15,,0,,,,not run in this partition
+base64,post,Tested PGO,full-*,2,3110.1514996407786,2026-12-27T19:11:47.363165+00:00,7.65,fixed-loop screen
+base64,post,Integrated devel PGO,,0,,,,not run in this partition
+base64,post,CPython 3.15,,0,,,,not run in this partition
+bpe_tokeniser,post,Tested PGO,full-*,2,25136992.201500107,2026-12-27T19:18:56.250016+00:00,0.51,fixed-loop screen
+bpe_tokeniser,post,Integrated devel PGO,,0,,,,not run in this partition
+bpe_tokeniser,post,CPython 3.15,,0,,,,not run in this partition
+chameleon,post,Tested PGO,full-*,2,130313.84100031573,2026-12-27T19:11:04.573284+00:00,8.37,fixed-loop screen
+chameleon,post,Integrated devel PGO,,0,,,,not run in this partition
+chameleon,post,CPython 3.15,,0,,,,not run in this partition
+chaos,post,Tested PGO,full-*,2,487380.57099944854,2026-12-27T19:11:18.052616+00:00,8.14,fixed-loop screen
+chaos,post,Integrated devel PGO,,0,,,,not run in this partition
+chaos,post,CPython 3.15,,0,,,,not run in this partition
+comprehensions,post,Tested PGO,extended,2,27.16750168474391,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+comprehensions,post,Integrated devel PGO,extended,2,20.97650030918885,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+comprehensions,post,CPython 3.15,extended,2,17.634998584981076,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+concurrent_imap,post,Tested PGO,full-*,2,400248.4694974555,2026-12-27T19:19:13.481169+00:00,0.22,fixed-loop screen
+concurrent_imap,post,Integrated devel PGO,,0,,,,not run in this partition
+concurrent_imap,post,CPython 3.15,,0,,,,not run in this partition
+coroutines,post,Tested PGO,extended,2,128540.32349969202,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+coroutines,post,Integrated devel PGO,extended,2,127853.45750125998,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+coroutines,post,CPython 3.15,extended,2,77755.51949816872,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+coverage,post,Tested PGO,full-*,2,116651.94150009484,2026-12-27T19:11:04.573284+00:00,8.37,fixed-loop screen
+coverage,post,Integrated devel PGO,,0,,,,not run in this partition
+coverage,post,CPython 3.15,,0,,,,not run in this partition
+crypto_pyaes,post,Tested PGO,full-*,2,310384.4540000864,2026-12-27T19:18:56.250016+00:00,0.51,fixed-loop screen
+crypto_pyaes,post,Integrated devel PGO,,0,,,,not run in this partition
+crypto_pyaes,post,CPython 3.15,,0,,,,not run in this partition
+dask,post,Tested PGO,full-*,2,8339111.363500706,2026-12-27T19:19:20.268835+00:00,0.11,fixed-loop screen
+dask,post,Integrated devel PGO,,0,,,,not run in this partition
+dask,post,CPython 3.15,,0,,,,not run in this partition
+deepcopy,post,Tested PGO,extended,2,1476.7605080123758,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+deepcopy,post,Integrated devel PGO,extended,2,490.37750432034954,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+deepcopy,post,CPython 3.15,extended,2,967.598511124379,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+deltablue,post,Tested PGO,extended,2,9229.988998413319,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+deltablue,post,Integrated devel PGO,extended,2,19333.361999088083,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+deltablue,post,CPython 3.15,extended,2,12883.432500530034,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+django_template,post,Tested PGO,full-*,2,251297.87750120158,2026-12-27T19:11:18.052616+00:00,8.14,fixed-loop screen
+django_template,post,Integrated devel PGO,,0,,,,not run in this partition
+django_template,post,CPython 3.15,,0,,,,not run in this partition
+docutils,post,Tested PGO,full-*,2,14996361.491499556,2026-12-27T19:16:53.340078+00:00,2.56,fixed-loop screen
+docutils,post,Integrated devel PGO,,0,,,,not run in this partition
+docutils,post,CPython 3.15,,0,,,,not run in this partition
+dulwich_log,post,Tested PGO,full-*,2,470014.7730000026,2026-12-27T19:17:56.332967+00:00,1.51,fixed-loop screen
+dulwich_log,post,Integrated devel PGO,,0,,,,not run in this partition
+dulwich_log,post,CPython 3.15,,0,,,,not run in this partition
+fannkuch,post,Tested PGO,full-*,2,2013839.0290012467,2026-12-27T19:11:18.052616+00:00,8.14,fixed-loop screen
+fannkuch,post,Integrated devel PGO,,0,,,,not run in this partition
+fannkuch,post,CPython 3.15,,0,,,,not run in this partition
+fastapi,post,Tested PGO,full-*,2,3153912.1309997425,2026-12-27T19:11:59.942518+00:00,7.45,fixed-loop screen
+fastapi,post,Integrated devel PGO,,0,,,,not run in this partition
+fastapi,post,CPython 3.15,,0,,,,not run in this partition
+float,post,Tested PGO,full-*,2,515746.04699999327,2026-12-27T19:11:18.052616+00:00,8.14,fixed-loop screen
+float,post,Integrated devel PGO,,0,,,,not run in this partition
+float,post,CPython 3.15,,0,,,,not run in this partition
+gc_collect,post,Tested PGO,extended,2,19285.43299982266,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+gc_collect,post,Integrated devel PGO,extended,2,22410.75600068143,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+gc_collect,post,CPython 3.15,extended,2,18826.964498657617,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+gc_traversal,post,Tested PGO,extended,2,28973.604499697103,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+gc_traversal,post,Integrated devel PGO,extended,2,31648.846497773775,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+gc_traversal,post,CPython 3.15,extended,2,42059.943998538074,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+generators,post,Tested PGO,full-*,2,385841.1764995253,2026-12-27T19:11:47.363165+00:00,7.65,fixed-loop screen
+generators,post,Integrated devel PGO,,0,,,,not run in this partition
+generators,post,CPython 3.15,,0,,,,not run in this partition
+genshi,post,Tested PGO,full-*,2,226101.62099954323,2026-12-27T19:11:04.573284+00:00,8.37,fixed-loop screen
+genshi,post,Integrated devel PGO,,0,,,,not run in this partition
+genshi,post,CPython 3.15,,0,,,,not run in this partition
+go,post,Tested PGO,full-*,2,1122386.9794994243,2026-12-27T19:11:47.363165+00:00,7.65,fixed-loop screen
+go,post,Integrated devel PGO,,0,,,,not run in this partition
+go,post,CPython 3.15,,0,,,,not run in this partition
+hexiom,post,Tested PGO,extended,2,35857.880997355096,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+hexiom,post,Integrated devel PGO,extended,2,38880.833501025336,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+hexiom,post,CPython 3.15,extended,2,27860.323498316575,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+html5lib,post,Tested PGO,full-*,2,541802.2579997341,2026-12-27T19:11:47.363165+00:00,7.65,fixed-loop screen
+html5lib,post,Integrated devel PGO,,0,,,,not run in this partition
+html5lib,post,CPython 3.15,,0,,,,not run in this partition
+json_dumps,post,Tested PGO,extended,2,54468.30350047094,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+json_dumps,post,Integrated devel PGO,extended,2,21107.9630007589,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+json_dumps,post,CPython 3.15,extended,2,32851.03800044453,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+json_loads,post,Tested PGO,extended,2,88.72382495610509,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+json_loads,post,Integrated devel PGO,extended,2,87.3022750056407,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+json_loads,post,CPython 3.15,extended,2,22.260249897954054,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+logging,post,Tested PGO,extended,2,7.5094500061823055,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+logging,post,Integrated devel PGO,extended,2,45.99224994308315,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+logging,post,CPython 3.15,extended,2,5.187399983697105,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+mako,post,Tested PGO,full-*,2,108698.07550079713,2026-12-27T19:11:10.924969+00:00,8.26,fixed-loop screen
+mako,post,Integrated devel PGO,,0,,,,not run in this partition
+mako,post,CPython 3.15,,0,,,,not run in this partition
+mdp,post,Tested PGO,full-*,2,6689163.911500146,2026-12-27T19:18:56.250016+00:00,0.51,fixed-loop screen
+mdp,post,Integrated devel PGO,,0,,,,not run in this partition
+mdp,post,CPython 3.15,,0,,,,not run in this partition
+meteor_contest,post,Tested PGO,full-*,2,452721.5450016229,2026-12-27T19:17:56.332967+00:00,1.51,fixed-loop screen
+meteor_contest,post,Integrated devel PGO,,0,,,,not run in this partition
+meteor_contest,post,CPython 3.15,,0,,,,not run in this partition
+nbody,post,Tested PGO,extended,2,326065.9819989087,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+nbody,post,Integrated devel PGO,extended,2,380564.8934994679,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+nbody,post,CPython 3.15,extended,2,326048.7120005564,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+networkx,post,Tested PGO,full-*,2,4646145.370499653,2026-12-27T19:17:51.281217+00:00,1.59,fixed-loop screen
+networkx,post,Integrated devel PGO,,0,,,,not run in this partition
+networkx,post,CPython 3.15,,0,,,,not run in this partition
+networkx_connected_components,post,Tested PGO,full-*,2,5016621.879000013,2026-12-27T19:18:47.946425+00:00,0.65,fixed-loop screen
+networkx_connected_components,post,Integrated devel PGO,,0,,,,not run in this partition
+networkx_connected_components,post,CPython 3.15,,0,,,,not run in this partition
+networkx_k_core,post,Tested PGO,full-*,2,17265802.237499885,2026-12-27T19:17:56.332967+00:00,1.51,fixed-loop screen
+networkx_k_core,post,Integrated devel PGO,,0,,,,not run in this partition
+networkx_k_core,post,CPython 3.15,,0,,,,not run in this partition
+nqueens,post,Tested PGO,extended,2,374925.7645013131,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+nqueens,post,Integrated devel PGO,extended,2,277621.0385000013,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+nqueens,post,CPython 3.15,extended,2,320268.7404991593,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+pathlib,post,Tested PGO,full-*,2,106320.01200065133,2026-12-27T19:11:18.052616+00:00,8.14,fixed-loop screen
+pathlib,post,Integrated devel PGO,,0,,,,not run in this partition
+pathlib,post,CPython 3.15,,0,,,,not run in this partition
+pickle,post,Tested PGO,checks,5,7.9049833099513,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle,post,Integrated devel PGO,checks,5,8.740599999631135,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle,post,CPython 3.15,checks,5,11.40621667824841,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle_dict,post,Tested PGO,checks,5,23.320600060590852,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle_dict,post,Integrated devel PGO,checks,5,68.47153345006518,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle_dict,post,CPython 3.15,checks,5,24.978199993104983,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle_list,post,Tested PGO,checks,5,0.9004665722992892,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle_list,post,Integrated devel PGO,checks,5,0.863666597676153,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle_list,post,CPython 3.15,checks,5,3.438766725594178,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle_pure_python,post,Tested PGO,checks,5,1077.4634166106503,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle_pure_python,post,Integrated devel PGO,checks,5,749.3288999588306,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pickle_pure_python,post,CPython 3.15,checks,5,703.3279166838231,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+pidigits,post,Tested PGO,full-*,2,1140801.3325017237,2026-12-27T19:16:53.340078+00:00,2.56,fixed-loop screen
+pidigits,post,Integrated devel PGO,,0,,,,not run in this partition
+pidigits,post,CPython 3.15,,0,,,,not run in this partition
+pprint,post,Tested PGO,full-*,2,4477495.403998546,2026-12-27T19:18:56.250016+00:00,0.51,fixed-loop screen
+pprint,post,Integrated devel PGO,,0,,,,not run in this partition
+pprint,post,CPython 3.15,,0,,,,not run in this partition
+pyflate,post,Tested PGO,full-*,2,2533721.6650023037,2026-12-27T19:18:47.946425+00:00,0.65,fixed-loop screen
+pyflate,post,Integrated devel PGO,,0,,,,not run in this partition
+pyflate,post,CPython 3.15,,0,,,,not run in this partition
+python_startup,post,Tested PGO,full-*,2,108753.31999886839,2026-12-27T19:11:04.573284+00:00,8.37,fixed-loop screen
+python_startup,post,Integrated devel PGO,,0,,,,not run in this partition
+python_startup,post,CPython 3.15,,0,,,,not run in this partition
+python_startup_no_site,post,Tested PGO,full-*,2,66024.91450030357,2026-12-27T19:11:47.363165+00:00,7.65,fixed-loop screen
+python_startup_no_site,post,Integrated devel PGO,,0,,,,not run in this partition
+python_startup_no_site,post,CPython 3.15,,0,,,,not run in this partition
+raytrace,post,Tested PGO,full-*,2,3307207.579500755,2026-12-27T19:11:47.363165+00:00,7.65,fixed-loop screen
+raytrace,post,Integrated devel PGO,,0,,,,not run in this partition
+raytrace,post,CPython 3.15,,0,,,,not run in this partition
+regex_compile,post,Tested PGO,full-*,2,1434556.4110008127,2026-12-27T19:11:47.363165+00:00,7.65,fixed-loop screen
+regex_compile,post,Integrated devel PGO,,0,,,,not run in this partition
+regex_compile,post,CPython 3.15,,0,,,,not run in this partition
+regex_dna,post,Tested PGO,full-*,2,1230983.1234979355,2026-12-27T19:11:04.573284+00:00,8.37,fixed-loop screen
+regex_dna,post,Integrated devel PGO,,0,,,,not run in this partition
+regex_dna,post,CPython 3.15,,0,,,,not run in this partition
+regex_effbot,post,Tested PGO,extended,2,15371.839349973015,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+regex_effbot,post,Integrated devel PGO,extended,2,12655.497750165523,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+regex_effbot,post,CPython 3.15,extended,2,10009.363700009999,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+regex_v8,post,Tested PGO,full-*,2,245541.77450045245,2026-12-27T19:11:18.052616+00:00,8.14,fixed-loop screen
+regex_v8,post,Integrated devel PGO,,0,,,,not run in this partition
+regex_v8,post,CPython 3.15,,0,,,,not run in this partition
+richards,post,Tested PGO,checks,5,63974.88500078907,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+richards,post,Integrated devel PGO,checks,5,52901.83266576302,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+richards,post,CPython 3.15,checks,5,100240.45166695335,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+richards_super,post,Tested PGO,checks,5,95247.53033353288,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+richards_super,post,Integrated devel PGO,checks,5,101752.11666622393,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+richards_super,post,CPython 3.15,checks,5,106073.85266727458,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+scimark,post,Tested PGO,full-*,2,1197339.3819989725,2026-12-27T19:18:47.946425+00:00,0.65,fixed-loop screen
+scimark,post,Integrated devel PGO,,0,,,,not run in this partition
+scimark,post,CPython 3.15,,0,,,,not run in this partition
+spectral_norm,post,Tested PGO,full-*,2,565627.3815002351,2026-12-27T19:11:18.052616+00:00,8.14,fixed-loop screen
+spectral_norm,post,Integrated devel PGO,,0,,,,not run in this partition
+spectral_norm,post,CPython 3.15,,0,,,,not run in this partition
+sphinx,post,Tested PGO,full-*,2,8042910.147501971,2026-12-27T19:17:51.281217+00:00,1.59,fixed-loop screen
+sphinx,post,Integrated devel PGO,,0,,,,not run in this partition
+sphinx,post,CPython 3.15,,0,,,,not run in this partition
+sqlalchemy_declarative,post,Tested PGO,full-*,2,818460.6135000649,2026-12-27T19:18:56.250016+00:00,0.51,fixed-loop screen
+sqlalchemy_declarative,post,Integrated devel PGO,,0,,,,not run in this partition
+sqlalchemy_declarative,post,CPython 3.15,,0,,,,not run in this partition
+sqlalchemy_imperative,post,Tested PGO,full-*,2,204973.47300079127,2026-12-27T19:11:21.004470+00:00,8.09,fixed-loop screen
+sqlalchemy_imperative,post,Integrated devel PGO,,0,,,,not run in this partition
+sqlalchemy_imperative,post,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2,post,Tested PGO,full-*,2,713890.3334980569,2026-12-27T19:11:18.052616+00:00,8.14,fixed-loop screen
+sqlglot_v2,post,Integrated devel PGO,,0,,,,not run in this partition
+sqlglot_v2,post,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2_optimize,post,Tested PGO,full-*,2,290353.2055006508,2026-12-27T19:18:47.946425+00:00,0.65,fixed-loop screen
+sqlglot_v2_optimize,post,Integrated devel PGO,,0,,,,not run in this partition
+sqlglot_v2_optimize,post,CPython 3.15,,0,,,,not run in this partition
+sqlglot_v2_parse,post,Tested PGO,extended,2,5275.687499306514,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+sqlglot_v2_parse,post,Integrated devel PGO,extended,2,6230.922999748145,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+sqlglot_v2_parse,post,CPython 3.15,extended,2,10000.464500990347,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+sqlglot_v2_transpile,post,Tested PGO,extended,2,5813.244501041481,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+sqlglot_v2_transpile,post,Integrated devel PGO,extended,2,7998.3060004451545,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+sqlglot_v2_transpile,post,CPython 3.15,extended,2,4835.1184996136,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+sqlite_synth,post,Tested PGO,extended,2,90.6804998521693,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+sqlite_synth,post,Integrated devel PGO,extended,2,1333.8389981072396,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+sqlite_synth,post,CPython 3.15,extended,2,1493.5094986867625,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+sympy,post,Tested PGO,full-*,2,2274239.8094997043,2026-12-27T19:17:51.281217+00:00,1.59,fixed-loop screen
+sympy,post,Integrated devel PGO,,0,,,,not run in this partition
+sympy,post,CPython 3.15,,0,,,,not run in this partition
+telco,post,Tested PGO,extended,2,55890.624498715624,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+telco,post,Integrated devel PGO,extended,2,31278.689000828308,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+telco,post,CPython 3.15,extended,2,26516.575999266934,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+tomli_loads,post,Tested PGO,full-*,2,2176370.859500821,2026-12-27T19:19:20.268835+00:00,0.11,fixed-loop screen
+tomli_loads,post,Integrated devel PGO,,0,,,,not run in this partition
+tomli_loads,post,CPython 3.15,,0,,,,not run in this partition
+tornado_http,post,Tested PGO,full-*,2,588795.444000425,2026-12-27T19:12:07.614146+00:00,7.32,fixed-loop screen
+tornado_http,post,Integrated devel PGO,,0,,,,not run in this partition
+tornado_http,post,CPython 3.15,,0,,,,not run in this partition
+typing_runtime_protocols,post,Tested PGO,extended,2,157.75300016684923,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+typing_runtime_protocols,post,Integrated devel PGO,extended,2,172.70999887841754,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+typing_runtime_protocols,post,CPython 3.15,extended,2,241.90149997593835,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+unpack_sequence,post,Tested PGO,extended,2,0.09465250514040235,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+unpack_sequence,post,Integrated devel PGO,extended,2,0.08082624844973907,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+unpack_sequence,post,CPython 3.15,extended,2,0.07639624982402893,2026-12-27T19:12:32.024943+00:00,6.91,fixed-loop screen
+unpickle,post,Tested PGO,checks,5,31.969200002398185,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+unpickle,post,Integrated devel PGO,checks,5,10.396699993483102,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+unpickle,post,CPython 3.15,checks,5,10.515333330355741,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+unpickle_list,post,Tested PGO,checks,5,1.4575000629217052,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+unpickle_list,post,Integrated devel PGO,checks,5,1.4771333856818576,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+unpickle_list,post,CPython 3.15,checks,5,2.7616667163480693,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+unpickle_pure_python,post,Tested PGO,checks,5,567.2947333247672,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+unpickle_pure_python,post,Integrated devel PGO,checks,5,647.6719499914907,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+unpickle_pure_python,post,CPython 3.15,checks,5,451.77171668910887,2026-12-27T19:12:35.020795+00:00,6.86,fixed-loop screen
+xdsl,post,Tested PGO,full-*,2,330866.9030011515,2026-12-27T19:17:51.281217+00:00,1.59,fixed-loop screen
+xdsl,post,Integrated devel PGO,,0,,,,not run in this partition
+xdsl,post,CPython 3.15,,0,,,,not run in this partition
+xml_etree,post,Tested PGO,full-*,2,1115369.26250119,2026-12-27T19:11:47.363165+00:00,7.65,fixed-loop screen
+xml_etree,post,Integrated devel PGO,,0,,,,not run in this partition
+xml_etree,post,CPython 3.15,,0,,,,not run in this partition
