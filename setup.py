@@ -20,7 +20,7 @@ class BuildExt(build_ext):
         if mode not in {"auto", "0", "1"}:
             raise RuntimeError("PSYCO_PGO must be auto, 0 or 1")
         if mode == "0" or (mode == "auto" and not frame_backend):
-            return super().build_extensions()
+            return self.build_unprofiled()
 
         # Only run an instrumented binary when the compiler targets this
         # interpreter. Other targets continue to use the ordinary build.
@@ -47,7 +47,19 @@ class BuildExt(build_ext):
         elif mode == "1":
             raise RuntimeError("PSYCO_PGO=1 requires native GCC on x86-64 or AArch64 with CPython 3.15 GIL")
         else:
+            self.build_unprofiled()
+
+    def build_unprofiled(self):
+        if not frame_backend:
+            return super().build_extensions()
+        # Distutils checks source timestamps, not compiler flags. A frame
+        # extension in this directory may have been built with PGO.
+        force, compiler_force = self.force, self.compiler.force
+        try:
+            self.force = self.compiler.force = True
             super().build_extensions()
+        finally:
+            self.force, self.compiler.force = force, compiler_force
 
     def build_profiled(self, gcc_major):
         root = Path(__file__).resolve().parent
