@@ -28,6 +28,28 @@ class PickleTests(unittest.TestCase):
                         self.assertEqual(fast.dumps(obj, proto), wire)
                         self.assertEqual(fast.loads(wire), obj)
 
+    def test_short_flat_list_boundaries(self):
+        data = [-1, 255, 256, 65535, 65536, -(2**31), 2**31 - 1, 0] * 3
+        for proto in (4, 5):
+            for size in (1, 2, 15, 16, 17):
+                obj = data[:size]
+                self.assertEqual(fast.dumps(obj, proto), _pickle.dumps(obj, proto))
+            for value in (True, 2**80):
+                obj = data[:15] + [value]
+                self.assertEqual(fast.dumps(obj, proto), _pickle.dumps(obj, proto))
+            sibling = [123, 456]
+            obj = data[:14] + [sibling, sibling]
+            wire = fast.dumps(obj, proto)
+            self.assertEqual(wire, _pickle.dumps(obj, proto))
+            result = fast.loads(wire)
+            self.assertIs(result[-1], result[-2])
+            obj = data[:15]
+            obj.append(obj)
+            wire = fast.dumps(obj, proto)
+            self.assertEqual(wire, _pickle.dumps(obj, proto))
+            result = fast.loads(wire)
+            self.assertIs(result[-1], result)
+
     def test_list_writer_stop_boundary(self):
         # Header + three lists + 1633 BININTs + STOP take 8189 bytes.
         # Vary the first payload to place STOP on either side of the limit.
