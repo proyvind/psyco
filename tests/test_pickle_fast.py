@@ -271,10 +271,11 @@ assert pickle.dumps is pickle._dumps
                 updated["cold-float"] = float.fromhex("0x0.0000000000001p-1022")
                 updated["cold-bool"] = True
                 expected = _pickle.dumps(loaded, proto)
-                for _ in range(2):
+                # Cross the scalar warmup into the generated writer.
+                for _ in range(10):
                     self.assertEqual(fast.dumps(loaded, proto), expected)
                 if before[0]:
-                    self.assertEqual(native._graph_stats()[1] - before[1], 2)
+                    self.assertEqual(native._graph_stats()[1] - before[1], 10)
 
     def test_alternating_record_plans(self):
         import psyco._pickle_fast as native
