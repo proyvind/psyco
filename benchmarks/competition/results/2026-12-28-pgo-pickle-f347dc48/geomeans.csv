@@ -1,0 +1,152 @@
+batch,metric,engine,comparable_workloads,reference_speedup_geomean
+after-priority,median_seconds,CPython 3.15,6,1.6936544109947482
+after-priority,median_seconds,Integrated devel PGO,6,1.006476736105301
+after-priority,median_seconds,Tested PGO,6,1.0
+after-priority,sampled_peak_rss_kib,CPython 3.15,6,0.9753219497435854
+after-priority,sampled_peak_rss_kib,Integrated devel PGO,6,0.9998830073138285
+after-priority,sampled_peak_rss_kib,Tested PGO,6,1.0
+after-priority,system_cpu_seconds,CPython 3.15,6,1.0624125354149256
+after-priority,system_cpu_seconds,Integrated devel PGO,6,1.0709292015474021
+after-priority,system_cpu_seconds,Tested PGO,6,1.0
+after-priority,user_cpu_seconds,CPython 3.15,6,1.0175663082840085
+after-priority,user_cpu_seconds,Integrated devel PGO,6,0.9723531735688832
+after-priority,user_cpu_seconds,Tested PGO,6,1.0
+after-priority,wall_seconds,CPython 3.15,6,1.0345295866975792
+after-priority,wall_seconds,Integrated devel PGO,6,1.008242925616945
+after-priority,wall_seconds,Tested PGO,6,1.0
+cold-pickle-candidate,first_ns,CPython,1,1.3476430976430978
+cold-pickle-candidate,first_ns,PyPI,1,0.9676224920347886
+cold-pickle-candidate,first_ns,base,1,0.9926143357636588
+cold-pickle-candidate,first_ns,trial,1,1.0
+cold-pickle-candidate,import_ns,CPython,1,0.6488942217423305
+cold-pickle-candidate,import_ns,PyPI,1,0.9820155407071434
+cold-pickle-candidate,import_ns,base,1,0.9929103041723535
+cold-pickle-candidate,import_ns,trial,1,1.0
+cold-pickle-candidate,process_ns,CPython,1,0.7361698084999133
+cold-pickle-candidate,process_ns,PyPI,1,0.958868865940552
+cold-pickle-candidate,process_ns,base,1,0.9774727595711293
+cold-pickle-candidate,process_ns,trial,1,1.0
+cold-pickle-candidate,total_ns,CPython,1,0.6490237779340167
+cold-pickle-candidate,total_ns,PyPI,1,0.9820099431248056
+cold-pickle-candidate,total_ns,base,1,0.9945734378768446
+cold-pickle-candidate,total_ns,trial,1,1.0
+cold-pickle-integrated,first_ns,CPython,1,1.2755070838854348
+cold-pickle-integrated,first_ns,PyPI,1,0.983738984473353
+cold-pickle-integrated,first_ns,base,1,1.0003754810851404
+cold-pickle-integrated,first_ns,trial,1,1.0
+cold-pickle-integrated,import_ns,CPython,1,0.6368872864124902
+cold-pickle-integrated,import_ns,PyPI,1,0.9616678924219787
+cold-pickle-integrated,import_ns,base,1,0.9834603928354319
+cold-pickle-integrated,import_ns,trial,1,1.0
+cold-pickle-integrated,process_ns,CPython,1,0.7241579394420492
+cold-pickle-integrated,process_ns,PyPI,1,1.001434833334125
+cold-pickle-integrated,process_ns,base,1,0.9906515632407705
+cold-pickle-integrated,process_ns,trial,1,1.0
+cold-pickle-integrated,total_ns,CPython,1,0.6370005941824892
+cold-pickle-integrated,total_ns,PyPI,1,0.961689166020468
+cold-pickle-integrated,total_ns,base,1,0.9834883432353838
+cold-pickle-integrated,total_ns,trial,1,1.0
+full,median_seconds,CPython 3.15,97,0.9208223871119962
+full,median_seconds,Integrated devel PGO,97,0.9486559482581248
+full,median_seconds,Tested PGO,97,1.0
+full,sampled_peak_rss_kib,CPython 3.15,97,0.9850639206398911
+full,sampled_peak_rss_kib,Integrated devel PGO,97,0.9991524718991541
+full,sampled_peak_rss_kib,Tested PGO,97,1.0
+full,system_cpu_seconds,CPython 3.15,97,1.0472280303190098
+full,system_cpu_seconds,Integrated devel PGO,97,0.9732371941785247
+full,system_cpu_seconds,Tested PGO,97,1.0
+full,user_cpu_seconds,CPython 3.15,97,0.9312391610730487
+full,user_cpu_seconds,Integrated devel PGO,97,0.9861784726125528
+full,user_cpu_seconds,Tested PGO,97,1.0
+full,wall_seconds,CPython 3.15,97,0.9530411664944827
+full,wall_seconds,Integrated devel PGO,97,0.9821167921476514
+full,wall_seconds,Tested PGO,97,1.0
+general,first_seconds,CPython 3.14,12,0.20993564689196356
+general,first_seconds,CPython 3.15,12,0.18492703337565167
+general,first_seconds,CPython 3.15 JIT,12,0.17220129249841248
+general,first_seconds,CinderX,12,0.30433689648772877
+general,first_seconds,Cython,12,0.15275629078182285
+general,first_seconds,GraalPy Oracle Native 25.6.5.1,12,1.0738385830218395
+general,first_seconds,Jython 2.7.5,12,5.320907846394988
+general,first_seconds,Nuitka,12,0.2149003567433106
+general,first_seconds,Numba,6,192.5985762434746
+general,first_seconds,Previous integrated PGO,12,1.1350427081827625
+general,first_seconds,Psyco3 PyPI 3.15,12,1.0912493690005893
+general,first_seconds,PyPy 8.1.1,12,0.2963823299982937
+general,first_seconds,Tested PGO,12,1.0
+general,steady_seconds,CPython 3.14,12,1.1466393876291092
+general,steady_seconds,CPython 3.15,12,1.13373740786071
+general,steady_seconds,CPython 3.15 JIT,12,0.8427806018811799
+general,steady_seconds,CinderX,12,0.7924510777916743
+general,steady_seconds,Cython,12,0.9425043108348311
+general,steady_seconds,GraalPy Oracle Native 25.6.5.1,12,1.7264417371494105
+general,steady_seconds,Jython 2.7.5,12,2.4001592222686177
+general,steady_seconds,Nuitka,12,1.1603298331490077
+general,steady_seconds,Numba,6,0.2063809968672072
+general,steady_seconds,Previous integrated PGO,12,1.1681630197383146
+general,steady_seconds,Psyco3 PyPI 3.15,12,0.9712046730289969
+general,steady_seconds,PyPy 8.1.1,12,0.10711468139252985
+general,steady_seconds,Tested PGO,12,1.0
+pickle-pair-guard,cpu_ns,CPython 3.15.3 _pickle,32,3.3319591179719734
+pickle-pair-guard,cpu_ns,PyPI 1.7.0a9,32,1.044640388962873
+pickle-pair-guard,cpu_ns,baseline,32,1.0138031320230578
+pickle-pair-guard,cpu_ns,candidate,32,1.0
+pickle-pair-guard,cpu_ns,msgspec MessagePack,28,1.064112070111405
+pickle-pair-guard-repeat,cpu_ns,CPython 3.15.3 _pickle,32,3.1849580925781433
+pickle-pair-guard-repeat,cpu_ns,PyPI 1.7.0a9,32,1.0337108696362065
+pickle-pair-guard-repeat,cpu_ns,baseline,32,1.0122602957368694
+pickle-pair-guard-repeat,cpu_ns,candidate,32,1.0
+pickle-pair-guard-repeat,cpu_ns,msgspec MessagePack,28,1.0572153892517409
+pickle-pair-integrated,cpu_ns,CPython 3.15.3 _pickle,32,3.189892654721933
+pickle-pair-integrated,cpu_ns,PyPI 1.7.0a9,32,1.033965728839723
+pickle-pair-integrated,cpu_ns,baseline,32,1.0127777336604495
+pickle-pair-integrated,cpu_ns,candidate,32,1.0
+pickle-pair-integrated,cpu_ns,msgspec MessagePack,28,1.0553490503215555
+pickle-pair-rebased,cpu_ns,CPython 3.15.3 _pickle,32,3.4092505892581966
+pickle-pair-rebased,cpu_ns,PyPI 1.7.0a9,32,1.0313302963030064
+pickle-pair-rebased,cpu_ns,baseline,32,1.004254869969288
+pickle-pair-rebased,cpu_ns,candidate,32,1.0
+pickle-pair-rebased,cpu_ns,msgspec MessagePack,28,1.059603486004175
+pickle-runtime-guard,seconds,CPython 3.14,40,1.8995400761785493
+pickle-runtime-guard,seconds,CPython 3.15,40,1.8278365862416468
+pickle-runtime-guard,seconds,CPython 3.15 JIT,40,1.836386535600013
+pickle-runtime-guard,seconds,CPython pure pickle,40,45.30256256738783
+pickle-runtime-guard,seconds,CinderX,40,1.879255265877778
+pickle-runtime-guard,seconds,GraalPy Oracle Native 25.6.5.1,40,5.136125707889599
+pickle-runtime-guard,seconds,Jython 2.7.5,20,22.49873086863672
+pickle-runtime-guard,seconds,Previous integrated PGO,40,1.0193689059450188
+pickle-runtime-guard,seconds,Psyco3 PyPI 3.15,40,1.0007084324355282
+pickle-runtime-guard,seconds,PyPy 8.1.1,40,6.580572395693117
+pickle-runtime-guard,seconds,Tested PGO,40,1.0
+pickle-runtime-guard,seconds,cloudpickle,40,3.0082924500106554
+pickle-runtime-guard,seconds,dill,40,23.336574641992858
+priority-control,median_seconds,CPython 3.15,2,0.9394298438259455
+priority-control,median_seconds,Integrated devel PGO,2,0.9885276064316353
+priority-control,median_seconds,Tested PGO,2,1.0
+priority-control,sampled_peak_rss_kib,CPython 3.15,2,0.9793856363413154
+priority-control,sampled_peak_rss_kib,Integrated devel PGO,2,0.999091609662211
+priority-control,sampled_peak_rss_kib,Tested PGO,2,1.0
+priority-control,system_cpu_seconds,CPython 3.15,2,0.966635668060264
+priority-control,system_cpu_seconds,Integrated devel PGO,2,0.9658875318147703
+priority-control,system_cpu_seconds,Tested PGO,2,1.0
+priority-control,user_cpu_seconds,CPython 3.15,2,0.9377259568645743
+priority-control,user_cpu_seconds,Integrated devel PGO,2,0.9848442985365519
+priority-control,user_cpu_seconds,Tested PGO,2,1.0
+priority-control,wall_seconds,CPython 3.15,2,0.9607534485269542
+priority-control,wall_seconds,Integrated devel PGO,2,0.9815980626318189
+priority-control,wall_seconds,Tested PGO,2,1.0
+priority-repeat,median_seconds,CPython 3.15,9,0.9969545462333425
+priority-repeat,median_seconds,Integrated devel PGO,9,0.999655122081726
+priority-repeat,median_seconds,Tested PGO,9,1.0
+priority-repeat,sampled_peak_rss_kib,CPython 3.15,9,0.9770412031883017
+priority-repeat,sampled_peak_rss_kib,Integrated devel PGO,9,0.9991565408581519
+priority-repeat,sampled_peak_rss_kib,Tested PGO,9,1.0
+priority-repeat,system_cpu_seconds,CPython 3.15,9,1.0346640793617483
+priority-repeat,system_cpu_seconds,Integrated devel PGO,9,1.0663286506792329
+priority-repeat,system_cpu_seconds,Tested PGO,9,1.0
+priority-repeat,user_cpu_seconds,CPython 3.15,9,0.9949102052186845
+priority-repeat,user_cpu_seconds,Integrated devel PGO,9,0.9918730650435319
+priority-repeat,user_cpu_seconds,Tested PGO,9,1.0
+priority-repeat,wall_seconds,CPython 3.15,9,0.9890374197156789
+priority-repeat,wall_seconds,Integrated devel PGO,9,0.9978970161716373
+priority-repeat,wall_seconds,Tested PGO,9,1.0

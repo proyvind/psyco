@@ -1,0 +1,332 @@
+{
+  "coverage": {
+    "CPython 3.15": 97,
+    "Integrated devel PGO": 97,
+    "Tested PGO": 97
+  },
+  "general_configurations": [
+    "CPython 3.14",
+    "CPython 3.15",
+    "CPython 3.15 JIT",
+    "CinderX",
+    "Cython",
+    "GraalPy Oracle Native 25.6.5.1",
+    "Jython 2.7.5",
+    "Nuitka",
+    "Numba",
+    "Previous integrated PGO",
+    "Psyco3 PyPI 3.15",
+    "PyPy 8.1.1",
+    "Tested PGO"
+  ],
+  "pickle_configurations": [
+    "CPython 3.14",
+    "CPython 3.15",
+    "CPython 3.15 JIT",
+    "CPython pure pickle",
+    "CinderX",
+    "GraalPy Oracle Native 25.6.5.1",
+    "Jython 2.7.5",
+    "Previous integrated PGO",
+    "Psyco3 PyPI 3.15",
+    "PyPy 8.1.1",
+    "Tested PGO",
+    "cloudpickle",
+    "dill",
+    "msgspec MessagePack"
+  ],
+  "matched_batch": "pickle-pair-integrated",
+  "single_record": {
+    "single_bool/loads/p4": {
+      "baseline": {
+        "trial": "candidate",
+        "baseline": "baseline",
+        "trial_median": 61.388999999999996,
+        "base_median": 65.82300000000001,
+        "pairs": 25,
+        "wins": 25,
+        "speedup": 1.0710687182120107,
+        "rank": 2,
+        "engines": 5,
+        "units": "cpu_ns"
+      },
+      "CPython 3.15.3 _pickle": {
+        "trial": "candidate",
+        "baseline": "CPython 3.15.3 _pickle",
+        "trial_median": 61.388999999999996,
+        "base_median": 225.337,
+        "pairs": 25,
+        "wins": 25,
+        "speedup": 3.6505310130833943,
+        "rank": 2,
+        "engines": 5,
+        "units": "cpu_ns"
+      },
+      "msgspec MessagePack": {
+        "trial": "candidate",
+        "baseline": "msgspec MessagePack",
+        "trial_median": 61.388999999999996,
+        "base_median": 60.539500000000004,
+        "pairs": 25,
+        "wins": 5,
+        "speedup": 0.9856275843670802,
+        "rank": 2,
+        "engines": 5,
+        "units": "cpu_ns"
+      }
+    },
+    "single_bool/loads/p5": {
+      "baseline": {
+        "trial": "candidate",
+        "baseline": "baseline",
+        "trial_median": 68.10849999999999,
+        "base_median": 72.0075,
+        "pairs": 25,
+        "wins": 25,
+        "speedup": 1.059939876371708,
+        "rank": 2,
+        "engines": 5,
+        "units": "cpu_ns"
+      },
+      "CPython 3.15.3 _pickle": {
+        "trial": "candidate",
+        "baseline": "CPython 3.15.3 _pickle",
+        "trial_median": 68.10849999999999,
+        "base_median": 216.567,
+        "pairs": 25,
+        "wins": 25,
+        "speedup": 3.207544807882063,
+        "rank": 2,
+        "engines": 5,
+        "units": "cpu_ns"
+      },
+      "msgspec MessagePack": {
+        "trial": "candidate",
+        "baseline": "msgspec MessagePack",
+        "trial_median": 68.10849999999999,
+        "base_median": 60.434,
+        "pairs": 25,
+        "wins": 0,
+        "speedup": 0.8874225793515232,
+        "rank": 2,
+        "engines": 5,
+        "units": "cpu_ns"
+      }
+    },
+    "single_short/loads/p4": {
+      "baseline": {
+        "trial": "candidate",
+        "baseline": "baseline",
+        "trial_median": 62.462,
+        "base_median": 64.564,
+        "pairs": 25,
+        "wins": 25,
+        "speedup": 1.0376198256642224,
+        "rank": 3,
+        "engines": 5,
+        "units": "cpu_ns"
+      },
+      "CPython 3.15.3 _pickle": {
+        "trial": "candidate",
+        "baseline": "CPython 3.15.3 _pickle",
+        "trial_median": 62.462,
+        "base_median": 219.66,
+        "pairs": 25,
+        "wins": 25,
+        "speedup": 3.5259005902796936,
+        "rank": 3,
+        "engines": 5,
+        "units": "cpu_ns"
+      },
+      "msgspec MessagePack": {
+        "trial": "candidate",
+        "baseline": "msgspec MessagePack",
+        "trial_median": 62.462,
+        "base_median": 60.0745,
+        "pairs": 25,
+        "wins": 0,
+        "speedup": 0.9599932013532545,
+        "rank": 3,
+        "engines": 5,
+        "units": "cpu_ns"
+      }
+    },
+    "single_short/loads/p5": {
+      "baseline": {
+        "trial": "candidate",
+        "baseline": "baseline",
+        "trial_median": 67.968,
+        "base_median": 70.76249999999999,
+        "pairs": 25,
+        "wins": 23,
+        "speedup": 1.0329770565604703,
+        "rank": 3,
+        "engines": 5,
+        "units": "cpu_ns"
+      },
+      "CPython 3.15.3 _pickle": {
+        "trial": "candidate",
+        "baseline": "CPython 3.15.3 _pickle",
+        "trial_median": 67.968,
+        "base_median": 226.63150000000002,
+        "pairs": 25,
+        "wins": 25,
+        "speedup": 3.250292213147082,
+        "rank": 3,
+        "engines": 5,
+        "units": "cpu_ns"
+      },
+      "msgspec MessagePack": {
+        "trial": "candidate",
+        "baseline": "msgspec MessagePack",
+        "trial_median": 67.968,
+        "base_median": 59.946,
+        "pairs": 25,
+        "wins": 1,
+        "speedup": 0.8786806446380915,
+        "rank": 3,
+        "engines": 5,
+        "units": "cpu_ns"
+      }
+    }
+  },
+  "cold_batch": "cold-pickle-integrated",
+  "cold_pickle": {
+    "total_ns": {
+      "trial": "trial",
+      "baseline": "base",
+      "trial_median": 48344118.0,
+      "base_median": 48849888.0,
+      "pairs": 31,
+      "wins": 13,
+      "speedup": 0.9834883432353838,
+      "rank": 2,
+      "engines": 4,
+      "units": "total_ns"
+    },
+    "first_ns": {
+      "trial": "trial",
+      "baseline": "base",
+      "trial_median": 10309.0,
+      "base_median": 10275.0,
+      "pairs": 31,
+      "wins": 16,
+      "speedup": 1.0003754810851404,
+      "rank": 2,
+      "engines": 4,
+      "units": "first_ns"
+    },
+    "process_ns": {
+      "trial": "trial",
+      "baseline": "base",
+      "trial_median": 68166767.0,
+      "base_median": 68063817.0,
+      "pairs": 31,
+      "wins": 14,
+      "speedup": 0.9906515632407705,
+      "rank": 4,
+      "engines": 4,
+      "units": "process_ns"
+    }
+  },
+  "integrated_priority": {
+    "richards": {
+      "trial": "Tested PGO",
+      "baseline": "Integrated devel PGO",
+      "trial_median": 0.02400195199970767,
+      "base_median": 0.024119984999742883,
+      "pairs": 7,
+      "wins": 4,
+      "speedup": 1.009623568436933,
+      "rank": 1,
+      "engines": 3,
+      "units": "median_seconds"
+    },
+    "richards_super": {
+      "trial": "Tested PGO",
+      "baseline": "Integrated devel PGO",
+      "trial_median": 0.03540520149999793,
+      "base_median": 0.034811272999832,
+      "pairs": 7,
+      "wins": 2,
+      "speedup": 0.9721166676497994,
+      "rank": 2,
+      "engines": 3,
+      "units": "median_seconds"
+    },
+    "python_startup": {
+      "trial": "Tested PGO",
+      "baseline": "Integrated devel PGO",
+      "trial_median": 0.011256892499659443,
+      "base_median": 0.01165690200014069,
+      "pairs": 7,
+      "wins": 6,
+      "speedup": 1.0260347238864695,
+      "rank": 1,
+      "engines": 3,
+      "units": "median_seconds"
+    },
+    "pickle_dict": {
+      "trial": "Tested PGO",
+      "baseline": "Integrated devel PGO",
+      "trial_median": 2.240069989056792e-05,
+      "base_median": 2.4490099895047025e-05,
+      "pairs": 7,
+      "wins": 5,
+      "speedup": 1.008636205197302,
+      "rank": 1,
+      "engines": 3,
+      "units": "median_seconds"
+    },
+    "pickle_list": {
+      "trial": "Tested PGO",
+      "baseline": "Integrated devel PGO",
+      "trial_median": 4.620000254362822e-07,
+      "base_median": 4.704499588115141e-07,
+      "pairs": 7,
+      "wins": 4,
+      "speedup": 1.0196100070828258,
+      "rank": 1,
+      "engines": 3,
+      "units": "median_seconds"
+    },
+    "unpickle_list": {
+      "trial": "Tested PGO",
+      "baseline": "Integrated devel PGO",
+      "trial_median": 1.3532999219023623e-06,
+      "base_median": 1.3599000340036581e-06,
+      "pairs": 7,
+      "wins": 4,
+      "speedup": 1.003722997856088,
+      "rank": 1,
+      "engines": 3,
+      "units": "median_seconds"
+    }
+  },
+  "controls": {
+    "base64": {
+      "trial": "Tested PGO",
+      "baseline": "Integrated devel PGO",
+      "trial_median": 0.0005730311354075942,
+      "base_median": 0.0005778123229163157,
+      "pairs": 19,
+      "wins": 10,
+      "speedup": 1.0052703337383118,
+      "rank": 2,
+      "engines": 3,
+      "units": "median_seconds"
+    },
+    "pickle_dict": {
+      "trial": "Tested PGO",
+      "baseline": "Integrated devel PGO",
+      "trial_median": 3.793492916770447e-05,
+      "base_median": 3.753308958494017e-05,
+      "pairs": 19,
+      "wins": 8,
+      "speedup": 0.9720637284138096,
+      "rank": 2,
+      "engines": 3,
+      "units": "median_seconds"
+    }
+  }
+}
