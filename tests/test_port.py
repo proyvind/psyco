@@ -1741,12 +1741,31 @@ def test_disable_one_proxy():
     psyco.cannotcompile(second.__code__)
     assert second() is False and third() is True
     psyco.cannotcompile(marker)
+    assert third() is False
+    assert psyco.unproxy(third) is marker
     assert psyco.proxy(marker)() is False
     psyco.bind(marker)
     try:
         assert marker() is False
     finally:
         psyco.unbind(marker)
+
+
+@verify
+def test_disable_proxy_source_code_identity():
+    def marker():
+        return __in_psyco__
+
+    source = marker.__code__
+    old = psyco.proxy(marker)
+    marker.__code__ = source.replace()
+    new = psyco.proxy(marker)
+    assert source == marker.__code__
+    assert source is not marker.__code__
+    assert old() is True and new() is True
+    psyco.cannotcompile(source)
+    assert old() is False and new() is True
+    assert psyco.unproxy(old) is marker
 
 
 @verify
