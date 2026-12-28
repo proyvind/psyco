@@ -181,6 +181,22 @@ static PyObject *read_list(const unsigned char **cursor,
         return NULL;
     p += 3;
     const unsigned char *start = p;
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    /* Check eight BININT1 tags at a time. Payload bytes are unrestricted.
+     * A mismatched block stays for the scalar parser and its bounds checks. */
+    if (*p == 'K') {
+        while (end - p >= 16) {
+            uint64_t left, right;
+            memcpy(&left, p, sizeof(left));
+            memcpy(&right, p + sizeof(left), sizeof(right));
+            left ^= UINT64_C(0x004b004b004b004b);
+            right ^= UINT64_C(0x004b004b004b004b);
+            if ((left | right) & UINT64_C(0x00ff00ff00ff00ff))
+                break;
+            p += 16;
+        }
+    }
+#endif
     while (end - p >= 2 && *p == 'K')
         p += 2;
     Py_ssize_t small = (p - start) / 2, n = small;

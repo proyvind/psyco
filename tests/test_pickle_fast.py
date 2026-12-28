@@ -10,6 +10,20 @@ import psyco.pickle as fast
 
 
 class PickleTests(unittest.TestCase):
+    def test_binint1_scan_boundaries(self):
+        for protocol in (4, 5):
+            for size in (7, 8, 9, 15, 16, 17, 32):
+                values = list(range(256 - size, 256))
+                wire = _pickle.dumps(values, protocol)
+                self.assertEqual(fast.loads(wire), _pickle.loads(wire))
+                for index in range(size):
+                    for value in (256, -1, [1, 2], False):
+                        with self.subTest(protocol=protocol, size=size, index=index, value=value):
+                            mixed = values.copy()
+                            mixed[index] = value
+                            wire = _pickle.dumps(mixed, protocol)
+                            self.assertEqual(_pickle.dumps(fast.loads(wire), protocol), wire)
+
     def test_list_integer_widths(self):
         # Exercise the main loop and both rejection probes. Noncompact
         # values can still fit BININT, and larger ints require fallback.
