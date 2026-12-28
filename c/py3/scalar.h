@@ -40,6 +40,9 @@ static size_t scalar_code(unsigned char *buf, const Instruction *ins, int count,
         COPY_LEAF(2, add, pair_add)
         COPY_LEAF(2, sub, pair_sub)
         COPY_LEAF(2, mul, pair_mul)
+        COPY_LEAF(2, bitand, pair_bitand)
+        COPY_LEAF(2, bitor, pair_bitor)
+        COPY_LEAF(2, bitxor, pair_bitxor)
         COPY_LEAF(2, rshift, pair_rshift)
         COPY_LEAF(2, lshift, pair_lshift)
 #ifdef __x86_64__

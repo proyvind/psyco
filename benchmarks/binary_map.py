@@ -6,7 +6,10 @@ import time
 
 ops = [(lambda x, y: x + y, operator.add),
        (lambda x, y: x - y, operator.sub),
-       (lambda x, y: x * y, operator.mul)]
+       (lambda x, y: x * y, operator.mul),
+       (lambda x, y: x & y, operator.and_),
+       (lambda x, y: x | y, operator.or_),
+       (lambda x, y: x ^ y, operator.xor)]
 if '--bind' in sys.argv:
     import psyco
     for fn, _ in ops:
