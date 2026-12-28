@@ -327,6 +327,40 @@ if hasattr(psyco._psyco, "_set_compiler"):
         assert run(flags) is True
 
     @verify
+    def test_cold_three_field_writes():
+        from psyco.fields import lower_frame
+
+        def update(obj):
+            obj.ready = False
+            obj.pending = None
+            obj.active = True
+            return obj
+
+        dis_before = "dis" in sys.modules
+        assert lower_frame(update.__code__) == (
+            "write_fields", (("ready", False), ("pending", None), ("active", True)), True)
+        assert ("dis" in sys.modules) == dis_before
+
+        class State:
+            pass
+
+        class Watched(State):
+            def __init__(self):
+                object.__setattr__(self, "events", [])
+
+            def __setattr__(self, name, value):
+                self.events.append((name, value))
+                super().__setattr__(name, value)
+
+        fast = psyco.proxy(update)
+        plain = State()
+        assert fast(plain) is plain
+        assert vars(plain) == {"ready": False, "pending": None, "active": True}
+        watched = Watched()
+        assert fast(watched) is watched
+        assert watched.events == [("ready", False), ("pending", None), ("active", True)]
+
+    @verify
     def test_cold_guarded_global_index():
         from psyco.fields import lower_frame
 
