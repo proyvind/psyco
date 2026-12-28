@@ -137,6 +137,74 @@ if hasattr(psyco._psyco, "_set_compiler"):
             assert watched.work_in is first and not hasattr(watched, "device_in")
 
     @verify
+    def test_cold_two_integer_field_initializer():
+        from psyco.fields import lower_frame
+
+        def initialize(obj):
+            obj.control = 1
+            obj.count = 10000
+
+        code = initialize.__code__
+        large = next(value for value in code.co_consts if type(value) is int and value == 10000)
+        dis_before = "dis" in sys.modules
+        plan = lower_frame(code)
+        assert plan == ("write_fields", (("control", 1), ("count", 10000)), False)
+        assert plan[1][1][1] is large
+        assert ("dis" in sys.modules) == dis_before
+
+        class Idle:
+            pass
+
+        error = ValueError("count")
+
+        class Watched(Idle):
+            def __setattr__(self, name, value):
+                if name == "count":
+                    raise error
+                super().__setattr__(name, value)
+
+        fast = psyco.proxy(initialize)
+        reference = Idle()
+        initialize(reference)
+        before = psyco._psyco.native_stats()[1]
+        for _ in range(32):
+            obj = Idle()
+            assert fast(obj) is None
+            assert obj.control is reference.control and obj.count is large
+        assert psyco._psyco.native_stats()[1] > before
+
+        old_count = int("123456789")
+        old_count_refs = sys.getrefcount(old_count)
+        obj.control, obj.count = -7, old_count
+        before = psyco._psyco.native_stats()[1]
+        for _ in range(32):
+            assert fast(obj) is None
+        assert psyco._psyco.native_stats()[1] > before
+        assert sys.getrefcount(old_count) == old_count_refs
+        assert obj.control is reference.control and obj.count is large
+
+        finalized = []
+
+        class Count(int):
+            def __del__(value):
+                finalized.append(sys._getframe(1).f_code)
+
+        obj.count = Count(-3)
+        assert fast(obj) is None
+        assert finalized == [code]
+        assert obj.count is large
+
+        watched = Watched()
+        try:
+            fast(watched)
+        except ValueError as raised:
+            assert raised is error
+            error.__traceback__ = None
+        else:
+            raise AssertionError("expected the second setter to fail")
+        assert watched.control == 1 and not hasattr(watched, "count")
+
+    @verify
     def test_cold_three_field_initializer():
         from psyco.fields import lower_frame
 

@@ -19,7 +19,7 @@ typedef struct {
 typedef struct {
     PyObject *terms, *global;
     int index_arg, guard_none;
-    int count, writes, return_self;
+    int count, writes, return_self, writes_integer;
     unsigned next;
 #if INLINE_NATIVE
     unsigned readers_emitted;
@@ -29,7 +29,7 @@ typedef struct {
     FieldLayout layouts[FIELD_CACHE_SIZE];
     union {
         unsigned char flags[MAX_FIELDS];
-        PyObject *values[MAX_FIELDS];  /* Immortal constants. */
+        PyObject *values[MAX_FIELDS];  /* Borrowed from terms. */
     } action;
 } FieldPlan;
 
@@ -74,9 +74,10 @@ static FieldPlan *compile_fields(PyCodeObject *code, PyObject *plan)
             goto reject;
         PyObject *action = PyTuple_GET_ITEM(term, 1);
         if (writes) {
-            if (action != Py_None && !PyBool_Check(action))
+            if (action != Py_None && !PyBool_Check(action) && !PyLong_CheckExact(action))
                 goto reject;
             p->action.values[i] = action;
+            p->writes_integer |= PyLong_CheckExact(action);
         } else {
             if (!PyLong_CheckExact(action))
                 goto reject;
@@ -160,15 +161,30 @@ static inline PyObject *run_resolved_fields(FieldPlan *p, PyObject *obj, PyDictV
         for (int i = 0; i < p->count; i++) {
             int k = layout->indices[i];
             PyObject *old = values->values[k];
-            if (old && old != Py_None && old != Py_True && old != Py_False)
+            if (old && old != Py_None && old != Py_True && old != Py_False &&
+                (!p->writes_integer || !PyLong_CheckExact(old)))
                 return NULL;
         }
-        for (int i = 0; i < p->count; i++) {
-            int k = layout->indices[i];
-            if (!values->values[k])
-                _PyDictValues_AddToInsertionOrder(values, k);
-            /* The old and new values were restricted to immortal singletons. */
-            values->values[k] = p->action.values[i];
+        if (p->writes_integer) {
+            for (int i = 0; i < p->count; i++) {
+                int k = layout->indices[i];
+                PyObject *old = values->values[k];
+                PyObject *value = p->action.values[i];
+                if (old == value)
+                    continue;
+                if (!old)
+                    _PyDictValues_AddToInsertionOrder(values, k);
+                values->values[k] = Py_NewRef(value);
+                /* Exact integers have no finalizers or weakrefs. */
+                Py_XDECREF(old);
+            }
+        } else {
+            for (int i = 0; i < p->count; i++) {
+                int k = layout->indices[i];
+                if (!values->values[k])
+                    _PyDictValues_AddToInsertionOrder(values, k);
+                values->values[k] = p->action.values[i];  /* Immortal singleton. */
+            }
         }
         return p->return_self ? obj : Py_None;
     }
