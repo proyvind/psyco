@@ -1,0 +1,38 @@
+{
+  "before_run": {
+    "recorded_installation_bytes": 906684,
+    "extensions": {
+      "_psyco.cpython-315-x86_64-linux-gnu.so": 691728,
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 134528
+    },
+    "core_text_bytes": 85814,
+    "core_text_sha256": "c42ee83f69411150445fceb45d3ae1fd0fa77c18847fd758772140343c03a868"
+  },
+  "after_short_guard": {
+    "recorded_installation_bytes": 911155,
+    "extensions": {
+      "_psyco.cpython-315-x86_64-linux-gnu.so": 691728,
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 139000
+    },
+    "core_text_bytes": 85814,
+    "core_text_sha256": "c42ee83f69411150445fceb45d3ae1fd0fa77c18847fd758772140343c03a868"
+  },
+  "after_bounded_probe": {
+    "recorded_installation_bytes": 911875,
+    "extensions": {
+      "_psyco.cpython-315-x86_64-linux-gnu.so": 691728,
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 139720
+    },
+    "core_text_bytes": 85814,
+    "core_text_sha256": "c42ee83f69411150445fceb45d3ae1fd0fa77c18847fd758772140343c03a868"
+  },
+  "published": {
+    "recorded_installation_bytes": 1119843,
+    "extensions": {
+      "_psyco.cpython-315-x86_64-linux-gnu.so": 869736,
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 169624
+    },
+    "core_text_bytes": 84470,
+    "core_text_sha256": "47ad59244ae31c529232319e711eada9aac28eb4b7206490e0f9c8b066222d69"
+  }
+}

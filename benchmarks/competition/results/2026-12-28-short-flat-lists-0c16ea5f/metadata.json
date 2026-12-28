@@ -1,0 +1,333 @@
+{
+  "base": "0bbd75f0819bf9228ca9179fcbf731e4d007e87d",
+  "integration": {
+    "branch": "codex/psyco3-pickle-short-guard-0bbd75f0",
+    "base": "0bbd75f0819bf9228ca9179fcbf731e4d007e87d",
+    "sha": "bf101b4991f11d20d256e498c345036ebfde9c99",
+    "tree": "87cbd2795fe3e29177807e24e88b1e0a0fe6f0ae",
+    "number": 64,
+    "url": "https://github.com/proyvind/psyco/pull/64",
+    "previousHead": "1eeb3a882d8ddec78f54cfbe57b9597e97c685e9",
+    "updated": true,
+    "ci": 52208804649,
+    "review": 6525253318,
+    "reviewUrl": "https://github.com/proyvind/psyco/pull/64#pullrequestreview-6525253318",
+    "mergedAt": "2026-12-28T02:23:20Z",
+    "devel": "0c16ea5ff76c7e7db6497d5c9940f211b2ef9e38",
+    "source_variant": "tail-source"
+  },
+  "probe_integration": {
+    "branch": "codex/psyco3-pickle-bounded-probes-0c16ea5f",
+    "base": "0c16ea5ff76c7e7db6497d5c9940f211b2ef9e38",
+    "sha": "3b2f778179ac27ce03a44b9c26a95672c88fcfd2",
+    "tree": "08804c40b567410b744c3945ef478758834ff998",
+    "number": 65,
+    "url": "https://github.com/proyvind/psyco/pull/65",
+    "ci": 52210567709,
+    "review": 6525330481,
+    "reviewUrl": "https://github.com/proyvind/psyco/pull/65#pullrequestreview-6525330481",
+    "mergedAt": "2026-12-28T02:39:02Z",
+    "devel": "bff95f28f7acd4160b000a17aec0bef180dc22d0",
+    "source_variant": "next-probe-limited-source"
+  },
+  "compiled_candidate_trees": {
+    "short-guard-tree": "2e58042500d245755235366a1a7c11ecf9856a20",
+    "short-memo-tree": "3372c79a476f39abdd8c46085d6479d89f025b8a",
+    "short-tree": "fd330805e8da721c47a04e3e09309959582cb1b4",
+    "tail-tree": "87cbd2795fe3e29177807e24e88b1e0a0fe6f0ae",
+    "list-tree": "e4e098523de352af281b818fc54b40617f1eae8c",
+    "next-probe-limited-tree": "08804c40b567410b744c3945ef478758834ff998"
+  },
+  "started_at_utc": "2026-12-28T01:58:05.435040+00:00",
+  "recorded_at_utc": "2026-12-28T02:47:57.287621+00:00",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "gcc": "14.2.0",
+  "python": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+  "jdk": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+  "pgo": true,
+  "cpu_list": 6,
+  "cpu_general": 7,
+  "published_reference": "Psyco3 1.7.0a8",
+  "suite": {
+    "list-pgo-suite": {
+      "expected": 97,
+      "successful": 97,
+      "missing": [],
+      "records": 663,
+      "errors": 0,
+      "geomeans": {
+        "Integrated devel PGO": {
+          "workloads": 97,
+          "speedup": 0.9822551595122196
+        },
+        "CPython 3.15": {
+          "workloads": 97,
+          "speedup": 0.9260918065125693
+        }
+      }
+    },
+    "next-quick-suite": {
+      "expected": 9,
+      "successful": 9,
+      "missing": [],
+      "records": 135,
+      "errors": 0,
+      "geomeans": {
+        "Integrated devel PGO": {
+          "workloads": 9,
+          "speedup": 1.0628708203801271
+        },
+        "PyPI 1.7.0a8": {
+          "workloads": 9,
+          "speedup": 1.2844934080856858
+        },
+        "CPython 3.15": {
+          "workloads": 9,
+          "speedup": 1.6304441724590288
+        },
+        "CPython 3.15 JIT": {
+          "workloads": 9,
+          "speedup": 1.553507487753661
+        }
+      }
+    },
+    "post-probe-suite": {
+      "expected": 97,
+      "successful": 97,
+      "missing": [],
+      "records": 291,
+      "errors": 0,
+      "geomeans": {
+        "Integrated devel PGO": {
+          "workloads": 97,
+          "speedup": 0.991410995498625
+        },
+        "CPython 3.15": {
+          "workloads": 97,
+          "speedup": 0.9288768132415429
+        }
+      }
+    },
+    "tail-suite": {
+      "expected": 97,
+      "successful": 97,
+      "missing": [],
+      "records": 663,
+      "errors": 0,
+      "geomeans": {
+        "Integrated devel PGO": {
+          "workloads": 97,
+          "speedup": 1.0415706633865216
+        },
+        "CPython 3.15": {
+          "workloads": 97,
+          "speedup": 0.9971770778530847
+        }
+      }
+    }
+  },
+  "arithmetic_and_proxy_checks": [
+    "A06 four exceptions with type, message and source position",
+    "F05 two matched recursion-limit errors and successful shallow calls",
+    "G06 original builtins and shared closure across four calls"
+  ],
+  "broad": {
+    "records": 42,
+    "failures": [
+      {
+        "engine": "Cython",
+        "round": 1,
+        "rc": 1,
+        "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/57a5d5224fa5/history/benchmarks/competition/worker.py\", line 27, in <module>\n    raise RuntimeError(\"compiled kernels unavailable\")\nRuntimeError: compiled kernels unavailable\n"
+      }
+    ]
+  },
+  "final-general": {
+    "records": 42,
+    "failures": []
+  },
+  "tail-general": {
+    "records": 42,
+    "failures": []
+  },
+  "package_sizes": {
+    "before_run": {
+      "recorded_installation_bytes": 906684,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 691728,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 134528
+      },
+      "core_text_bytes": 85814,
+      "core_text_sha256": "c42ee83f69411150445fceb45d3ae1fd0fa77c18847fd758772140343c03a868"
+    },
+    "after_short_guard": {
+      "recorded_installation_bytes": 911155,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 691728,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 139000
+      },
+      "core_text_bytes": 85814,
+      "core_text_sha256": "c42ee83f69411150445fceb45d3ae1fd0fa77c18847fd758772140343c03a868"
+    },
+    "after_bounded_probe": {
+      "recorded_installation_bytes": 911875,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 691728,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 139720
+      },
+      "core_text_bytes": 85814,
+      "core_text_sha256": "c42ee83f69411150445fceb45d3ae1fd0fa77c18847fd758772140343c03a868"
+    },
+    "published": {
+      "recorded_installation_bytes": 1119843,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 869736,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 169624
+      },
+      "core_text_bytes": 84470,
+      "core_text_sha256": "47ad59244ae31c529232319e711eada9aac28eb4b7206490e0f9c8b066222d69"
+    }
+  },
+  "ledgers_updated_utc": {
+    "list-pgo-suite/extended-0.jsonl": "2026-12-28T02:12:50.135736+00:00",
+    "list-pgo-suite/extended-1.jsonl": "2026-12-28T02:10:59.053234+00:00",
+    "list-pgo-suite/extended-2.jsonl": "2026-12-28T02:18:47.814085+00:00",
+    "list-pgo-suite/extended-3.jsonl": "2026-12-28T02:18:29.139011+00:00",
+    "list-pgo-suite/extended-4.jsonl": "2026-12-28T02:18:22.667331+00:00",
+    "list-pgo-suite/extended-5.jsonl": "2026-12-28T02:10:21.699070+00:00",
+    "list-pgo-suite/extended-8.jsonl": "2026-12-28T02:18:02.368337+00:00",
+    "list-pgo-suite/http-1.jsonl": "2026-12-28T02:06:53.649334+00:00",
+    "list-pgo-suite/mako-2.jsonl": "2026-12-28T02:19:18.008594+00:00",
+    "list-pgo-suite/network-5.jsonl": "2026-12-28T02:21:50.861013+00:00",
+    "list-pgo-suite/priority-checks-0.jsonl": "2026-12-28T02:04:35.600147+00:00",
+    "list-pgo-suite/priority-extended-1.jsonl": "2026-12-28T02:05:13.374288+00:00",
+    "list-pgo-suite/sql-0.jsonl": "2026-12-28T02:13:00.555221+00:00",
+    "list-pgo-suite/vendor-2.jsonl": "2026-12-28T02:19:13.160833+00:00",
+    "next-quick-suite/priority-checks-0.jsonl": "2026-12-28T02:36:55.812347+00:00",
+    "post-probe-suite/extended-0.jsonl": "2026-12-28T02:42:51.882743+00:00",
+    "post-probe-suite/extended-1.jsonl": "2026-12-28T02:41:51.545720+00:00",
+    "post-probe-suite/extended-2.jsonl": "2026-12-28T02:45:29.343039+00:00",
+    "post-probe-suite/extended-3.jsonl": "2026-12-28T02:46:27.860135+00:00",
+    "post-probe-suite/extended-4.jsonl": "2026-12-28T02:46:29.512051+00:00",
+    "post-probe-suite/extended-5.jsonl": "2026-12-28T02:42:24.272103+00:00",
+    "post-probe-suite/extended-8.jsonl": "2026-12-28T02:45:19.459525+00:00",
+    "post-probe-suite/http-1.jsonl": "2026-12-28T02:40:10.890690+00:00",
+    "post-probe-suite/mako-2.jsonl": "2026-12-28T02:45:51.085966+00:00",
+    "post-probe-suite/network-5.jsonl": "2026-12-28T02:47:52.967901+00:00",
+    "post-probe-suite/priority-checks-0.jsonl": "2026-12-28T02:38:50.870675+00:00",
+    "post-probe-suite/priority-extended-1.jsonl": "2026-12-28T02:39:31.504658+00:00",
+    "post-probe-suite/sql-0.jsonl": "2026-12-28T02:42:57.374472+00:00",
+    "post-probe-suite/vendor-2.jsonl": "2026-12-28T02:45:47.318155+00:00",
+    "tail-suite/extended-0.jsonl": "2026-12-28T02:32:49.656495+00:00",
+    "tail-suite/extended-1.jsonl": "2026-12-28T02:29:14.167135+00:00",
+    "tail-suite/extended-2.jsonl": "2026-12-28T02:35:46.959750+00:00",
+    "tail-suite/extended-3.jsonl": "2026-12-28T02:37:37.710278+00:00",
+    "tail-suite/extended-4.jsonl": "2026-12-28T02:37:37.950266+00:00",
+    "tail-suite/extended-5.jsonl": "2026-12-28T02:29:34.566130+00:00",
+    "tail-suite/extended-8.jsonl": "2026-12-28T02:36:17.250254+00:00",
+    "tail-suite/http-1.jsonl": "2026-12-28T02:25:51.853113+00:00",
+    "tail-suite/mako-2.jsonl": "2026-12-28T02:36:17.362248+00:00",
+    "tail-suite/network-5.jsonl": "2026-12-28T02:38:23.640023+00:00",
+    "tail-suite/priority-checks-0.jsonl": "2026-12-28T02:24:36.220849+00:00",
+    "tail-suite/priority-extended-1.jsonl": "2026-12-28T02:24:29.065202+00:00",
+    "tail-suite/sql-0.jsonl": "2026-12-28T02:32:59.823993+00:00",
+    "tail-suite/vendor-2.jsonl": "2026-12-28T02:36:11.994514+00:00",
+    "tail-general/matrix-results.jsonl": "2026-12-28T02:31:25.240658+00:00",
+    "tail-thread/thread.jsonl": "2026-12-28T02:33:41.649919+00:00",
+    "tail-warm.jsonl": "2026-12-28T02:24:57.123816+00:00",
+    "post-merge-tight.jsonl": "2026-12-28T02:28:14.138103+00:00",
+    "post-probe-tight.jsonl": "2026-12-28T02:42:27.983920+00:00",
+    "probe-warm.jsonl": "2026-12-28T02:43:37.672493+00:00",
+    "probe-startup/startup.jsonl": "2026-12-28T02:41:12.599643+00:00",
+    "probe-priority.jsonl": "2026-12-28T02:45:34.718776+00:00"
+  },
+  "cpu_affinity_details": {
+    "guard_tight": 1,
+    "tail_tight": 0,
+    "post_merge": 6,
+    "bounded_probe_reverse": 6,
+    "bounded_probe_forward": 1,
+    "priority_control": 6,
+    "tail_general_and_threads": 7,
+    "next_quick_suite": 0
+  },
+  "correctness": {
+    "short_list": {
+      "sha": "0c16ea5ff76c7e7db6497d5c9940f211b2ef9e38",
+      "test_status": "passed",
+      "pickle_tests": 33,
+      "port_checks": 76,
+      "mixed_arithmetic_matches": 245760,
+      "pickle_differential_matches": 20000,
+      "predicate_matches": 1372,
+      "upstream_ran": 1310,
+      "upstream_skipped": 60,
+      "free_threaded": {
+        "port_checks": 42,
+        "pickle_tests": 33
+      },
+      "subinterpreters": {
+        "runs": 16,
+        "origin_checks": 19200,
+        "nested_alias_checks": 4096
+      },
+      "worker_job_checks": [
+        "A06",
+        "F05",
+        "G06"
+      ],
+      "paired_batch_records": 464,
+      "paired_batch_table": "post-merge-tight.csv",
+      "pyperformance": {
+        "workloads": 97,
+        "records": 663,
+        "errors": 0
+      }
+    },
+    "bounded_probe": {
+      "sha": "bff95f28f7acd4160b000a17aec0bef180dc22d0",
+      "test_status": "passed",
+      "pickle_tests": 33,
+      "port_checks": 76,
+      "mixed_arithmetic_matches": 245760,
+      "pickle_differential_matches": 20000,
+      "predicate_matches": 1372,
+      "upstream_ran": 1310,
+      "upstream_skipped": 60,
+      "free_threaded": {
+        "port_checks": 42,
+        "pickle_tests": 33
+      },
+      "subinterpreters": {
+        "runs": 16,
+        "origin_checks": 19200,
+        "nested_alias_checks": 4096
+      },
+      "worker_job_checks": [
+        "A06",
+        "F05",
+        "G06"
+      ],
+      "paired_batch_records": 464,
+      "paired_batch_table": "post-probe-tight.csv",
+      "pyperformance_quick": {
+        "workloads": 9,
+        "records": 135,
+        "errors": 0
+      },
+      "pyperformance": {
+        "workloads": 97,
+        "records": 291,
+        "errors": 0
+      }
+    }
+  },
+  "release_decision": "no new reproducible competitive lead",
+  "published_release_smoke_abis": 8,
+  "pure_python_vs_prior_cpu_speedup": {
+    "pickle_pure_python": 1.010683809264083,
+    "unpickle_pure_python": 1.019969894086373
+  }
+}
