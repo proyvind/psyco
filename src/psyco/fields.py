@@ -40,12 +40,39 @@ def _guarded_index(obj, index):
     return item
 
 
+def _write_three(obj):
+    obj.first = True
+    obj.second = False
+    obj.third = None
+    return obj
+
+
 # Full bytecode matches preserve the operand indices, caches and exit targets.
 _TRIPLE_FLAGS = {
     _waiting.__code__.co_code: (_RETURN_TRUE, _NEGATE | _RETURN_FALSE, 0),
     _runnable.__code__.co_code: (_RETURN_FALSE, _RETURN_FALSE, _NEGATE),
 }
 _GUARDED_INDEX_CODE = _guarded_index.__code__.co_code
+# Compare the canonical store sequence and receiver return in full, allowing
+# only the three LOAD_COMMON_CONSTANT operands to vary.
+_WRITE_THREE = _write_three.__code__.co_code
+_STORE_UNIT = 2 * (3 + _inline_cache_entries["STORE_ATTR"])
+_WRITE_2, _WRITE_3 = 5 + _STORE_UNIT, 5 + 2 * _STORE_UNIT
+_WRITE_VALUES = {_WRITE_THREE[5]: True, _WRITE_THREE[_WRITE_2]: False,
+                 _WRITE_THREE[_WRITE_3]: None}
+
+
+def _three_writes(body, names):
+    if (len(body) != len(_WRITE_THREE) or body[:5] != _WRITE_THREE[:5]
+            or body[6:_WRITE_2] != _WRITE_THREE[6:_WRITE_2]
+            or body[_WRITE_2 + 1:_WRITE_3] != _WRITE_THREE[_WRITE_2 + 1:_WRITE_3]
+            or body[_WRITE_3 + 1:] != _WRITE_THREE[_WRITE_3 + 1:]):
+        return None
+    a, b, c = body[5], body[_WRITE_2], body[_WRITE_3]
+    if a in _WRITE_VALUES and b in _WRITE_VALUES and c in _WRITE_VALUES:
+        return "write_fields", ((names[0], _WRITE_VALUES[a]), (names[1], _WRITE_VALUES[b]),
+                                (names[2], _WRITE_VALUES[c])), True
+    return None
 
 
 def _receiver(op):
@@ -205,6 +232,10 @@ def lower_frame(code):
             return None
         if (len(names) == 3 and code.co_flags & 1
                 and not (code.co_flags & _UNSUPPORTED_CODE_FLAGS or code.co_exceptiontable)):
+            if first == opmap["LOAD_COMMON_CONSTANT"]:
+                write_plan = _three_writes(body, names)
+                if write_plan is not None:
+                    return write_plan
             flags = _TRIPLE_FLAGS.get(body)
             if flags is not None:
                 return "read_fields", tuple(zip(names, flags)), None
