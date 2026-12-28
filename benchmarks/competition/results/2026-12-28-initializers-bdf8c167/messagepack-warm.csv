@@ -1,0 +1,17 @@
+workload,metric,rank,engine,samples,median,mad,p95,paired_speedup,reference_wins
+list-16 / protocol None,dumps_seconds,1,msgspec MessagePack,3,2.6775000113351177e-07,1.7864654940543661e-09,2.85286461121359e-07,1.0,0
+list-16 / protocol None,loads_seconds,1,msgspec MessagePack,3,3.675781243828169e-07,9.973959436138102e-09,3.77552083818955e-07,1.0,0
+list-32 / protocol None,dumps_seconds,1,msgspec MessagePack,3,4.008541670449025e-07,9.203124780773007e-09,4.2035416451350705e-07,1.0,0
+list-32 / protocol None,loads_seconds,1,msgspec MessagePack,3,5.965625007320341e-07,1.484375881470209e-09,5.980468766135043e-07,1.0,0
+list-8 / protocol None,dumps_seconds,1,msgspec MessagePack,3,2.3219270891180108e-07,6.5833347662191954e-09,2.537343751403872e-07,1.0,0
+list-8 / protocol None,loads_seconds,1,msgspec MessagePack,3,2.713906231595805e-07,1.2875005950263585e-08,2.842656291098441e-07,1.0,0
+list-999 / protocol None,dumps_seconds,1,msgspec MessagePack,3,8.200010417643473e-06,3.0667187426539766e-07,8.72625520761024e-06,1.0,0
+list-999 / protocol None,loads_seconds,1,msgspec MessagePack,3,1.6619723955576166e-05,7.209375022891246e-08,1.7116916666282123e-05,1.0,0
+record / protocol None,dumps_seconds,1,msgspec MessagePack,3,2.8735937481390767e-07,9.02603858321532e-09,2.96385413397123e-07,1.0,0
+record / protocol None,loads_seconds,1,msgspec MessagePack,3,3.081510442370927e-07,7.81770855458791e-09,3.2116666659476323e-07,1.0,0
+records / protocol None,dumps_seconds,1,msgspec MessagePack,3,2.618385413673726e-06,1.4330207420698613e-07,3.0689687520180087e-06,1.0,0
+records / protocol None,loads_seconds,1,msgspec MessagePack,3,4.361911460174875e-06,2.2893749473951175e-07,4.590848954914387e-06,1.0,0
+single-float / protocol None,dumps_seconds,1,msgspec MessagePack,3,2.2636458159771183e-07,8.723958444534192e-09,2.3533333148861857e-07,1.0,0
+single-float / protocol None,loads_seconds,1,msgspec MessagePack,3,2.1532291801425646e-07,4.687502534276661e-09,2.3508332939551715e-07,1.0,0
+single-integer / protocol None,dumps_seconds,1,msgspec MessagePack,3,2.2452604279502947e-07,2.6250006612826837e-09,2.3112500002753222e-07,1.0,0
+single-integer / protocol None,loads_seconds,1,msgspec MessagePack,3,2.042500000243308e-07,4.5364553595088055e-09,2.0891145879886608e-07,1.0,0
