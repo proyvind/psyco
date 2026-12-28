@@ -53,11 +53,14 @@ _TRIPLE_FLAGS = {
     _runnable.__code__.co_code: (_RETURN_FALSE, _RETURN_FALSE, _NEGATE),
 }
 _GUARDED_INDEX_CODE = _guarded_index.__code__.co_code
-# Compare the canonical store sequence and receiver return in full, allowing
-# only the three LOAD_COMMON_CONSTANT operands to vary.
+# Compare the canonical stores and return in full, allowing only the three
+# LOAD_COMMON_CONSTANT operands to vary.
 _WRITE_THREE = _write_three.__code__.co_code
 _STORE_UNIT = 2 * (3 + _inline_cache_entries["STORE_ATTR"])
 _WRITE_2, _WRITE_3 = 5 + _STORE_UNIT, 5 + 2 * _STORE_UNIT
+_WRITE_END = 4 + 3 * _STORE_UNIT
+_WRITE_RETURNS = {_WRITE_THREE[_WRITE_END:]: True,
+                  (lambda: None).__code__.co_code[4:]: False}
 _WRITE_VALUES = {_WRITE_THREE[5]: True, _WRITE_THREE[_WRITE_2]: False,
                  _WRITE_THREE[_WRITE_3]: None}
 
@@ -66,12 +69,15 @@ def _three_writes(body, names):
     if (len(body) != len(_WRITE_THREE) or body[:5] != _WRITE_THREE[:5]
             or body[6:_WRITE_2] != _WRITE_THREE[6:_WRITE_2]
             or body[_WRITE_2 + 1:_WRITE_3] != _WRITE_THREE[_WRITE_2 + 1:_WRITE_3]
-            or body[_WRITE_3 + 1:] != _WRITE_THREE[_WRITE_3 + 1:]):
+            or body[_WRITE_3 + 1:_WRITE_END] != _WRITE_THREE[_WRITE_3 + 1:_WRITE_END]):
+        return None
+    return_self = _WRITE_RETURNS.get(body[_WRITE_END:])
+    if return_self is None:
         return None
     a, b, c = body[5], body[_WRITE_2], body[_WRITE_3]
     if a in _WRITE_VALUES and b in _WRITE_VALUES and c in _WRITE_VALUES:
         return "write_fields", ((names[0], _WRITE_VALUES[a]), (names[1], _WRITE_VALUES[b]),
-                                (names[2], _WRITE_VALUES[c])), True
+                                (names[2], _WRITE_VALUES[c])), return_self
     return None
 
 
