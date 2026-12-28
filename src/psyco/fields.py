@@ -58,6 +58,7 @@ _GUARDED_INDEX_CODE = _guarded_index.__code__.co_code
 _WRITE_THREE = _write_three.__code__.co_code
 _STORE_UNIT = 2 * (3 + _inline_cache_entries["STORE_ATTR"])
 _WRITE_1_END = 4 + _STORE_UNIT
+_WRITE_2_END = 4 + 2 * _STORE_UNIT
 _WRITE_2, _WRITE_3 = 5 + _STORE_UNIT, 5 + 2 * _STORE_UNIT
 _WRITE_END = 4 + 3 * _STORE_UNIT
 _WRITE_RETURNS = {_WRITE_THREE[_WRITE_END:]: True,
@@ -74,6 +75,20 @@ def _one_write(body, name):
     if return_self is None:
         return None
     return "write_fields", ((name, _WRITE_VALUES[body[5]]),), return_self
+
+
+def _two_writes(body, names):
+    if (body[:5] != _WRITE_THREE[:5]
+            or body[6:_WRITE_2] != _WRITE_THREE[6:_WRITE_2]
+            or body[_WRITE_2 + 1:_WRITE_2_END] != _WRITE_THREE[_WRITE_2 + 1:_WRITE_2_END]):
+        return None
+    return_self = _WRITE_RETURNS.get(body[_WRITE_2_END:])
+    if return_self is None:
+        return None
+    a, b = body[5], body[_WRITE_2]
+    if a in _WRITE_VALUES and b in _WRITE_VALUES:
+        return "write_fields", ((names[0], _WRITE_VALUES[a]), (names[1], _WRITE_VALUES[b])), return_self
+    return None
 
 
 def _three_writes(body, names):
@@ -247,11 +262,15 @@ def lower_frame(code):
                 return "read_fields", ((names[body[7] >> 1], 0),), None
         elif first not in (opmap["LOAD_COMMON_CONSTANT"], opmap["LOAD_GLOBAL"], opmap["EXTENDED_ARG"], opmap["NOP"], opmap["NOT_TAKEN"]):
             return None
-        if (len(names) in (1, 3) and code.co_flags & 1
+        if (len(names) <= 3 and code.co_flags & 1
                 and not (code.co_flags & _UNSUPPORTED_CODE_FLAGS or code.co_exceptiontable)):
             if first == opmap["LOAD_COMMON_CONSTANT"]:
-                write_plan = (_one_write(body, names[0]) if len(names) == 1
-                              else _three_writes(body, names))
+                if len(names) == 1:
+                    write_plan = _one_write(body, names[0])
+                elif len(names) == 2:
+                    write_plan = _two_writes(body, names)
+                else:
+                    write_plan = _three_writes(body, names)
                 if write_plan is not None:
                     return write_plan
             if len(names) == 3:
