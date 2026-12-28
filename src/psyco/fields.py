@@ -53,16 +53,27 @@ _TRIPLE_FLAGS = {
     _runnable.__code__.co_code: (_RETURN_FALSE, _RETURN_FALSE, _NEGATE),
 }
 _GUARDED_INDEX_CODE = _guarded_index.__code__.co_code
-# Compare the canonical stores and return in full, allowing only the three
+# Compare the canonical stores and return in full, allowing only the
 # LOAD_COMMON_CONSTANT operands to vary.
 _WRITE_THREE = _write_three.__code__.co_code
 _STORE_UNIT = 2 * (3 + _inline_cache_entries["STORE_ATTR"])
+_WRITE_1_END = 4 + _STORE_UNIT
 _WRITE_2, _WRITE_3 = 5 + _STORE_UNIT, 5 + 2 * _STORE_UNIT
 _WRITE_END = 4 + 3 * _STORE_UNIT
 _WRITE_RETURNS = {_WRITE_THREE[_WRITE_END:]: True,
                   (lambda: None).__code__.co_code[4:]: False}
 _WRITE_VALUES = {_WRITE_THREE[5]: True, _WRITE_THREE[_WRITE_2]: False,
                  _WRITE_THREE[_WRITE_3]: None}
+
+
+def _one_write(body, name):
+    if (body[:5] != _WRITE_THREE[:5] or body[5] not in _WRITE_VALUES
+            or body[6:_WRITE_1_END] != _WRITE_THREE[6:_WRITE_1_END]):
+        return None
+    return_self = _WRITE_RETURNS.get(body[_WRITE_1_END:])
+    if return_self is None:
+        return None
+    return "write_fields", ((name, _WRITE_VALUES[body[5]]),), return_self
 
 
 def _three_writes(body, names):
@@ -236,19 +247,21 @@ def lower_frame(code):
                 return "read_fields", ((names[body[7] >> 1], 0),), None
         elif first not in (opmap["LOAD_COMMON_CONSTANT"], opmap["LOAD_GLOBAL"], opmap["EXTENDED_ARG"], opmap["NOP"], opmap["NOT_TAKEN"]):
             return None
-        if (len(names) == 3 and code.co_flags & 1
+        if (len(names) in (1, 3) and code.co_flags & 1
                 and not (code.co_flags & _UNSUPPORTED_CODE_FLAGS or code.co_exceptiontable)):
             if first == opmap["LOAD_COMMON_CONSTANT"]:
-                write_plan = _three_writes(body, names)
+                write_plan = (_one_write(body, names[0]) if len(names) == 1
+                              else _three_writes(body, names))
                 if write_plan is not None:
                     return write_plan
-            flags = _TRIPLE_FLAGS.get(body)
-            if flags is not None:
-                return "read_fields", tuple(zip(names, flags)), None
-            # A None result replays the original frame, including its error branch.
-            if (body == _GUARDED_INDEX_CODE
-                    and code.co_argcount + code.co_kwonlyargcount >= 2):
-                return "index_field", ((names[1], 0),), (names[0], 1, True)
+            if len(names) == 3:
+                flags = _TRIPLE_FLAGS.get(body)
+                if flags is not None:
+                    return "read_fields", tuple(zip(names, flags)), None
+                # A None result replays the original frame, including its error branch.
+                if (body == _GUARDED_INDEX_CODE
+                        and code.co_argcount + code.co_kwonlyargcount >= 2):
+                    return "index_field", ((names[1], 0),), (names[0], 1, True)
     import dis
     from .compiler import _REJECT, lower
     plan = lower(code) if numeric else None

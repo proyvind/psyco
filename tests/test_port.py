@@ -32,6 +32,59 @@ if hasattr(psyco._psyco, "_set_compiler"):
         psyco.stop()
 
     @verify
+    def test_cold_single_field_writes():
+        from psyco.fields import lower_frame
+
+        def initialize(obj):
+            obj.pending = None
+
+        def resume(obj):
+            obj.pending = True
+            return obj
+
+        def suspend(obj):
+            obj.pending = False
+            return obj
+
+        class State:
+            pass
+
+        error = ValueError("pending")
+
+        class Watched(State):
+            def __init__(self):
+                self.events = []
+
+            def __setattr__(self, name, value):
+                if name == "pending":
+                    self.events.append(value)
+                    raise error
+                super().__setattr__(name, value)
+
+        cases = ((initialize, None, False), (resume, True, True), (suspend, False, True))
+        dis_before = "dis" in sys.modules
+        for func, value, return_self in cases:
+            assert lower_frame(func.__code__) == (
+                "write_fields", (("pending", value),), return_self)
+        assert ("dis" in sys.modules) == dis_before
+
+        for func, value, return_self in cases:
+            fast = psyco.proxy(func)
+            state = State()
+            state.pending = object()
+            assert fast(state) is (state if return_self else None)
+            assert state.pending is value
+            watched = Watched()
+            try:
+                fast(watched)
+            except ValueError as raised:
+                assert raised is error
+                error.__traceback__ = None
+            else:
+                raise AssertionError("expected the setter to fail")
+            assert len(watched.events) == 1 and watched.events[0] is value
+
+    @verify
     def test_cold_three_field_initializer():
         from psyco.fields import lower_frame
 
