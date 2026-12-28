@@ -26,6 +26,9 @@ typedef struct CodeState {
     FieldPlan *fields;
     MethodSite *method;
     ObjectPlan *objects, *stream;
+    /* Code extras own both ends. Unlink before either extra is freed. */
+    struct CodeState *aliases, *next_alias;
+    struct CodeState **alias_link;
 } CodeState;
 typedef struct {
     int active;
@@ -56,9 +59,32 @@ static inline int selected_for_call(State *s, CodeState *cs, PyObject *globals)
     return s->threshold && (!s->profile_globals || s->profile_globals == globals);
 }
 
+static void unlink_alias(CodeState *code)
+{
+    if (!code->alias_link)
+        return;
+    *code->alias_link = code->next_alias;
+    if (code->next_alias)
+        code->next_alias->alias_link = code->alias_link;
+    code->alias_link = NULL;
+    code->next_alias = NULL;
+}
+
+static void link_alias(CodeState *source, CodeState *alias)
+{
+    alias->next_alias = source->aliases;
+    alias->alias_link = &source->aliases;
+    if (alias->next_alias)
+        alias->next_alias->alias_link = &alias->next_alias;
+    source->aliases = alias;
+}
+
 static void free_code(void *ptr)
 {
     CodeState *cached = ptr;
+    unlink_alias(cached);
+    while (cached->aliases)
+        unlink_alias(cached->aliases);
     free_program(cached->program);
     free_fields(cached->fields);
     PyMem_Free(cached->method);
@@ -584,12 +610,13 @@ static PyObject *select_code(PyObject *m, PyObject *args)
         return NULL;
     }
     State *s = PyModule_GetState(m);
-    CodeState *c = NULL;
-    if (source && flag == 1) {
-        CodeState *parent = NULL;
+    CodeState *c = NULL, *parent = NULL;
+    if (source && source != code && flag == 1) {
         if (PyUnstable_Code_GetExtra((PyObject *)source, s->index, (void **)&parent) < 0)
             return NULL;
-        if (parent && parent->selected < 0)
+        if (!parent && !(parent = new_code(s, source)))
+            return NULL;
+        if (parent->selected < 0)
             flag = -1;
     }
     if (flag == 1 && install_hook() < 0)
@@ -598,8 +625,29 @@ static PyObject *select_code(PyObject *m, PyObject *args)
         return NULL;
     if (!c && !(c = new_code(s, code)))
         return NULL;
-    if (c->selected >= 0)
+    if (flag < 0) {
+        c->selected = -1;
+        unlink_alias(c);
+        /* Disabling the original reaches live copies. Warm callers
+         * continue to use their own selected flag. */
+        while (c->aliases) {
+            CodeState *alias = c->aliases;
+            alias->selected = -1;
+            unlink_alias(alias);
+            /* Use the source's list as a worklist for nested copies.
+             * No allocation or C recursion is needed on exclusion. */
+            while (alias->aliases) {
+                CodeState *child = alias->aliases;
+                unlink_alias(child);
+                link_alias(c, child);
+            }
+        }
+    } else if (c->selected >= 0) {
         c->selected = flag;
+        unlink_alias(c);
+        if (flag == 1 && parent)
+            link_alias(parent, c);
+    }
     Py_RETURN_NONE;
 }
 
