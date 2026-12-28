@@ -494,13 +494,18 @@ static inline PyObject *graph_value(unsigned char kind,
  * one-character singletons, but never share longer keys between loads. */
 static inline PyObject *graph_key(PyObject *key)
 {
-    Py_ssize_t len = PyUnicode_GET_LENGTH(key);
-    if (len < 2)
-        return PyUnicode_FromStringAndSize((const char *)PyUnicode_1BYTE_DATA(key), len);
+    const PyASCIIObject *ascii = (const PyASCIIObject *)key;
+    Py_ssize_t len = ascii->length;
+    /* Learned keys and PyUnicode_New(..., 127) use the compact ASCII
+     * layout: the character data immediately follows PyASCIIObject. */
+    const unsigned char *src = (const unsigned char *)(ascii + 1);
+    if (len == 1)
+        return PyUnicode_FromOrdinal(src[0]);
+    if (len == 0)
+        return PyUnicode_FromStringAndSize("", 0);
     PyObject *copy = PyUnicode_New(len, 127);
     if (copy) {
-        const unsigned char *src = PyUnicode_1BYTE_DATA(key);
-        unsigned char *dst = PyUnicode_1BYTE_DATA(copy);
+        unsigned char *dst = (unsigned char *)((PyASCIIObject *)copy + 1);
         /* Copy both ends of a short key. The overlapping bytes agree. */
         if (len < 4) {
             memcpy(dst, src, 2);
@@ -514,7 +519,7 @@ static inline PyObject *graph_key(PyObject *key)
         /* Same-interpreter exact compact ASCII, identical bytes. Transfer
          * only the cached hash to the unpublished, freshly allocated copy.
          * An unset hash (-1) still takes the normal dict hashing path. */
-        ((PyASCIIObject *)copy)->hash = ((PyASCIIObject *)key)->hash;
+        ((PyASCIIObject *)copy)->hash = ascii->hash;
     }
     return copy;
 }
