@@ -86,14 +86,17 @@ def main():
     if args.processes < 1:
         parser.error("expected a positive process count")
     os.sched_setaffinity(0, {args.cpu})
+    initial_order = {name: i for i, name in enumerate(args.bench)}
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp, "worker.json")
         for rep in range(args.processes):
             names = list(args.bench)
             random.Random(73 + rep).shuffle(names)
-            for i, name in enumerate(names):
-                order = (rep + i) % len(args.engine)
-                for engine in args.engine[order:] + args.engine[:order]:
+            for name in names:
+                # Rotate each workload independently of its shuffled position.
+                order = (rep + initial_order[name]) % len(args.engine)
+                engines = args.engine[order:] + args.engine[:order]
+                for position, engine in enumerate(engines):
                     env = dict(os.environ, PYTHON_JIT="0", PYTHONHASHSEED="1")
                     # Optional isolated installations for a revision comparison.
                     path = env.get("BENCH_" + engine.upper())
@@ -106,7 +109,7 @@ def main():
                     subprocess.run(cmd, env=env, check=True, stdout=subprocess.DEVNULL)
                     run = json.loads(output.read_text())["benchmarks"][0]["runs"][-1]
                     output.unlink()
-                    record = dict(workload=name, process=rep, engine=engine,
+                    record = dict(workload=name, process=rep, engine=engine, engine_position=position,
                                   samples=run["values"], median=statistics.median(run["values"]))
                     if diagnostic.exists():
                         record["diagnostics"] = json.loads(diagnostic.read_text())
