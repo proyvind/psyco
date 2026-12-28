@@ -1,0 +1,212 @@
+{
+  "merge": {
+    "number": 67,
+    "head": "98a02337af96f5f477cd9fe1e07418e1cabf6574",
+    "base": "2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e",
+    "tree": "29601af24e2938c755413f9f9b06583203ad875d",
+    "branch": "codex/psyco3-pickle-single-field-2c9d5c4a",
+    "url": "https://github.com/proyvind/psyco/pull/67",
+    "review": 6525826330,
+    "ci": 52221793642,
+    "devel": "1dd0f7e1448a21e75278aaf6a1985d0575d58312",
+    "mergedAt": "2026-12-28T04:10:05Z"
+  },
+  "tests": {
+    "codec": 34,
+    "free_threaded_codec": 34,
+    "port": 77,
+    "mixed_arithmetic_comparisons": 245760,
+    "pickle_differential": 20000,
+    "predicate_comparisons": 1372,
+    "cpython_pickle_executed": 1310,
+    "cpython_pickle_skipped": 60,
+    "subinterpreters": 16,
+    "subinterpreter_origin_checks": 19200,
+    "subinterpreter_nested_alias_checks": 4096,
+    "published_linux_x86_64_smokes": 8
+  },
+  "benchmark_verified_at": "2026-12-28T04:14:13.019171+00:00",
+  "published_version": "1.7.0a9",
+  "release": {
+    "version": "1.7.0a9",
+    "head_sha": "1dd0f7e1448a21e75278aaf6a1985d0575d58312",
+    "conclusion": "success",
+    "actions_id": 52222890529,
+    "actions_url": "https://github.com/proyvind/psyco/actions/runs/52222890529",
+    "github_release": "https://github.com/proyvind/psyco/releases/tag/v1.7.0a9",
+    "github_published_at": "2026-12-28T04:16:16Z",
+    "workflow_updated_at": "2026-12-28T04:19:00Z",
+    "pypi": "https://pypi.org/project/psyco3/1.7.0a9/"
+  },
+  "release_wheel_smokes": [
+    "3.10.22 standard Psyco3 1.7.0a9 GIL=True smoke OK",
+    "3.11.18 standard Psyco3 1.7.0a9 GIL=True smoke OK",
+    "3.12.16 standard Psyco3 1.7.0a9 GIL=True smoke OK",
+    "3.13.18 standard Psyco3 1.7.0a9 GIL=True smoke OK",
+    "3.14.11 standard Psyco3 1.7.0a9 GIL=True smoke OK",
+    "3.14.11 free-threaded Psyco3 1.7.0a9 GIL=False smoke OK",
+    "3.15.3 standard Psyco3 1.7.0a9 GIL=True smoke OK",
+    "3.15.3 free-threaded Psyco3 1.7.0a9 GIL=False smoke OK"
+  ],
+  "release_matrix": "Source and native Linux x86-64/AArch64 CI; clean PyPI installations on eight x86-64 CPython ABIs.",
+  "suite": {
+    "supported_planned": 97,
+    "observed_workloads": 97,
+    "records": 291,
+    "successful_records": 291,
+    "summary": {
+      "Tested PGO": {
+        "workloads": 97,
+        "geomean": 1.0
+      },
+      "CPython 3.15": {
+        "workloads": 97,
+        "geomean": 0.9792287811772626
+      },
+      "Integrated devel PGO": {
+        "workloads": 97,
+        "geomean": 0.9828574802025165
+      }
+    },
+    "rechecked_with_shared_dependencies": [
+      "mako",
+      "sqlalchemy_imperative"
+    ],
+    "failed": []
+  },
+  "codec-pair": {
+    "matched": {
+      "PyPI 1.7.0a8": {
+        "workloads": 32,
+        "geomean": 1.9864973692157604
+      },
+      "baseline": {
+        "workloads": 32,
+        "geomean": 1.9897739686326694
+      },
+      "candidate": {
+        "workloads": 32,
+        "geomean": 1.0
+      },
+      "CPython 3.15.3 _pickle": {
+        "workloads": 32,
+        "geomean": 3.144978919785365
+      }
+    },
+    "cpu_time_unit": "ns"
+  },
+  "integrated-pair": {
+    "matched": {
+      "baseline": {
+        "workloads": 32,
+        "geomean": 2.5723874175142494
+      },
+      "candidate": {
+        "workloads": 32,
+        "geomean": 1.0
+      },
+      "PyPI 1.7.0a8": {
+        "workloads": 32,
+        "geomean": 2.6207932870564448
+      },
+      "CPython 3.15.3 _pickle": {
+        "workloads": 32,
+        "geomean": 4.553327934710221
+      }
+    },
+    "cpu_time_unit": "ns"
+  },
+  "integrated_crossings": 12,
+  "runtime": {
+    "records": 42,
+    "success": 42,
+    "engines": [
+      "CPython 3.14",
+      "CPython 3.15",
+      "CPython 3.15 JIT",
+      "CinderX",
+      "Cython",
+      "GraalPy Oracle Native 25.6.5.1",
+      "Integrated devel PGO",
+      "Jython 2.7.5",
+      "Nuitka",
+      "Numba",
+      "Previous integrated PGO",
+      "Psyco3 PyPI 3.15",
+      "PyPy 8.1.1",
+      "Tested PGO"
+    ],
+    "recorded": "2026-12-28T04:14:14.479099+00:00"
+  },
+  "warm_pickle": {
+    "records": 42,
+    "success": 42,
+    "engines": [
+      "CPython 3.15",
+      "CPython 3.15 JIT",
+      "CPython pure",
+      "Candidate",
+      "CinderX",
+      "GraalPy Oracle Native 25.6.5.1",
+      "Integrated devel",
+      "Jython 2.7.5",
+      "Previous integrated",
+      "Psyco3 PyPI 3.15",
+      "PyPy 8.1.1",
+      "cloudpickle 3.1.3",
+      "dill 0.4.1",
+      "msgspec MessagePack"
+    ],
+    "recorded": "2026-12-28T04:11:29.263208+00:00"
+  },
+  "startup": {
+    "records": 108,
+    "success": 108,
+    "engines": [
+      "CPython 3.15.3 _pickle",
+      "PyPI 1.7.0a8",
+      "baseline",
+      "candidate"
+    ],
+    "recorded": "2026-12-28T04:10:49.329190+00:00"
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+  "jdk": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+  "missing": {
+    "Cinex": "No verified runnable project in this environment",
+    "Jython": "Python 3-specific workloads and pickle protocols 4 and 5 unsupported",
+    "specialized_compilers": "Existing artifacts reused for the portable matrix; compile times were not remeasured",
+    "full_suite_competitors": "The 97-workload screen covers two Psyco builds and CPython 3.15.3. Other configurations were measured over the portable subsets logged in the runtime and warmed CSVs.",
+    "allocation_counts": "Allocation counts were not measured in this round. Package sizes and sampled peak RSS are recorded separately."
+  },
+  "package_sizes": {
+    "before": {
+      "recorded_installation_bytes": 912039,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 691736,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 139720
+      },
+      "core_text_bytes": 85846,
+      "core_text_sha256": "3139a12406dff4dff13863d863822def363d35c3efa9f40784538230ba09025d"
+    },
+    "after": {
+      "recorded_installation_bytes": 913028,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 691736,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 140712
+      },
+      "core_text_bytes": 85846,
+      "core_text_sha256": "3139a12406dff4dff13863d863822def363d35c3efa9f40784538230ba09025d"
+    },
+    "published": {
+      "recorded_installation_bytes": 1119859,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 869736,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 169624
+      },
+      "core_text_bytes": 84470,
+      "core_text_sha256": "47ad59244ae31c529232319e711eada9aac28eb4b7206490e0f9c8b066222d69"
+    }
+  }
+}

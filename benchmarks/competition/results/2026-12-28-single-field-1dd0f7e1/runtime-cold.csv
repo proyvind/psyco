@@ -1,0 +1,17 @@
+workload,metric,rank,engine,pairs,median_ns,mad_ns,p95_ns,paired_speedup,wins
+single-field/p5,first_load_cpu_ns,1,CPython 3.15.3 _pickle,27,7381,344,10964,0.8948379659280133,6
+single-field/p5,first_load_cpu_ns,2,PyPI 1.7.0a8,27,7984,803,13374,0.9207006746360517,11
+single-field/p5,first_load_cpu_ns,3,baseline,27,8396,422,13308,0.9458150275994143,10
+single-field/p5,first_load_cpu_ns,4,candidate,27,8877,1010,36785,1.0,0
+single-field/p5,import_cpu_ns,1,CPython 3.15.3 _pickle,27,14247808,1475218,20163881,0.7286693742677647,3
+single-field/p5,import_cpu_ns,2,candidate,27,20455836,2760681,24649177,1.0,0
+single-field/p5,import_cpu_ns,3,baseline,27,21034547,2474709,25383502,1.0592725369477827,17
+single-field/p5,import_cpu_ns,4,PyPI 1.7.0a8,27,24343978,1266168,30054814,1.1826339341339847,23
+single-field/p5,process_wall_ns,1,CPython 3.15.3 _pickle,27,48227007,4726985,75198472,0.7943097751067146,4
+single-field/p5,process_wall_ns,2,baseline,27,55322219,3682713,74769119,0.9735221114175419,12
+single-field/p5,process_wall_ns,3,candidate,27,61392802,4409714,73425526,1.0,0
+single-field/p5,process_wall_ns,4,PyPI 1.7.0a8,27,63504682,3684305,80306691,1.0582781402880344,20
+single-field/p5,training_31_cpu_ns,1,CPython 3.15.3 _pickle,27,16668,347,37412,0.9598867390278433,8
+single-field/p5,training_31_cpu_ns,2,candidate,27,16954,723,21036,1.0,0
+single-field/p5,training_31_cpu_ns,3,baseline,27,19649,796,54485,1.142112914950327,24
+single-field/p5,training_31_cpu_ns,4,PyPI 1.7.0a8,27,21904,830,25733,1.2762003412137461,26
