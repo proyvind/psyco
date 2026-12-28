@@ -64,6 +64,10 @@ static int put_list(Writer *w, PyObject *x, unsigned depth) {
                 if (!PyList_CheckExact(v)) return 0;
                 continue;
             }
+#if PY_VERSION_HEX >= 0x030c0000
+            /* Compact CPython integers already fit the BININT range. */
+            if (n <= 64 && PyUnstable_Long_IsCompact((PyLongObject *)v)) continue;
+#endif
             uint32_t u;
             if (!list_int32(v, &u)) return 0;
         }
