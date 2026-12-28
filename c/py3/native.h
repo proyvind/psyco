@@ -40,7 +40,7 @@ typedef struct Program {
 #endif
 #if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
     int (*scalar)(int64_t, const Slot *, int64_t *);
-    int (*shift_pair)(int64_t, int64_t, int64_t *);
+    int (*binary_pair)(int64_t, int64_t, int64_t *);
 #endif
     void *page;
     size_t bytes;
@@ -568,7 +568,7 @@ static int emit_program(Program *p, Instruction *ins, int count, size_t bytes, i
     if (leaf) {
         memcpy(base + leaf_offset, scalar, leaf);
         if (pair)
-            p->shift_pair = (int (*)(int64_t, int64_t, int64_t *))(base + leaf_offset);
+            p->binary_pair = (int (*)(int64_t, int64_t, int64_t *))(base + leaf_offset);
         else
             p->scalar = (int (*)(int64_t, const Slot *, int64_t *))(base + leaf_offset);
     }

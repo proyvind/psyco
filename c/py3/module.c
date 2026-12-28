@@ -523,10 +523,10 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
             s->entered++;
         return result;
     }
-    if (p->shift_pair && nargs == 2) {
-        int64_t value, shift, out;
-        if (!word_argument(args[0], &value) || !word_argument(args[1], &shift) ||
-            !p->shift_pair(value, shift, &out))
+    if (p->binary_pair && nargs == 2) {
+        int64_t left, right, out;
+        if (!word_argument(args[0], &left) || !word_argument(args[1], &right) ||
+            !p->binary_pair(left, right, &out))
             goto fallback;
         result = PyLong_FromLongLong(out);
         if (result)
