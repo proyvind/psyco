@@ -1,0 +1,13 @@
+batch,workload,engine,error
+general,runtime matrix,Cython,"Traceback (most recent call last):
+  File ""<WORKSPACE>/run-2c9d-pickle/replay-drivers/worker.py"", line 27, in <module>
+    raise RuntimeError(""compiled kernels unavailable"")
+RuntimeError: compiled kernels unavailable
+"
+general,runtime matrix,Jython 2.7.5,timeout
+general,runtime matrix,Nuitka,"Traceback (most recent call last):
+  File ""<WORKSPACE>/run-2c9d-pickle/replay-drivers/worker.py"", line 27, in <module>
+    raise RuntimeError(""compiled kernels unavailable"")
+RuntimeError: compiled kernels unavailable
+"
+general,runtime matrix,Jython 2.7.5,timeout
