@@ -10,6 +10,7 @@
 #define KEYS 16
 #define SLOTS 256
 #define FRAME 4096
+#define SCALAR_WRITE_SLOTS 8
 typedef void (*Transfer)(const void *, void *);
 typedef struct {
     int list, collection, count, unique, fields, slots, size, protocol;
@@ -20,7 +21,7 @@ typedef struct {
     Transfer write;
     void *page;
     size_t length;
-    int nullable, write_failed;
+    int nullable, write_failed, scalar_write;
 } Graph;
 typedef struct {
     /* Keep the previous successful plan per root type. Alternating
@@ -244,6 +245,7 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data, int writ
         graph_free(g);
         return;
     }
+    g->scalar_write = !writing && g->slots <= SCALAR_WRITE_SLOTS;
     g->nullable = 0;
     memset(g->mask, 0xff, size);
     for (int i = 0; i < g->slots; ++i) {
@@ -270,7 +272,7 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data, int writ
     Graph *displaced = cache->previous[list];
     int retain = displaced && !displaced->collection;
     Graph *old = retain ? cache->records[cache->next] : displaced;
-    if (old && old->write && !g->collection && !old->collection &&
+    if (!g->scalar_write && old && old->write && !g->collection && !old->collection &&
         old->slots == g->slots &&
         !memcmp(old->kind, g->kind, g->slots) &&
         !memcmp(old->offset, g->offset, g->slots * sizeof(g->offset[0]))) {
@@ -292,6 +294,38 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data, int writ
     cache->previous[list] = cache->plans[list];
     cache->plans[list] = g;
     ++cache->compiled;
+}
+
+/* Small read-trained plans can fill a frame from the validated slots
+ * without generating machine code or owning an executable mapping. */
+#ifdef __GNUC__
+__attribute__((noinline))
+#endif
+static PyObject *graph_scalar_write(const Graph *g, const uint64_t *values)
+{
+    PyObject *out = PyBytes_FromStringAndSize((const char *)g->bytes, g->size);
+    if (!out) return NULL;
+    unsigned char *data = (unsigned char *)PyBytes_AS_STRING(out);
+    for (int i = 0; i < g->slots; ++i) {
+        unsigned char *payload = data + g->offset[i];
+        switch (g->kind[i]) {
+        case 'N':
+            break;
+        case 'G': {
+            uint64_t bits = __builtin_bswap64(values[i]);
+            memcpy(payload, &bits, sizeof(bits));
+            break;
+        }
+        case 'M': {
+            uint16_t word = (uint16_t)values[i];
+            memcpy(payload, &word, sizeof(word));
+            break;
+        }
+        default:
+            *payload = (unsigned char)values[i];
+        }
+    }
+    return out;
 }
 
 /* Specialize the two loops once per call, outside the row walk. */
@@ -363,10 +397,10 @@ static inline PyObject *graph_encode_rows(Graph *g, PyObject *x,
             }
         }
     }
-    /* Readers need only the frame mask. Compile after the first matching
-     * dump has checked all inputs. A failed executable allocation leaves
-     * the read plan usable and sends later dumps down the fallback path. */
+    /* Both writers consume the same validated slots. Allocation failure
+     * leaves the read plan usable and subsequent dumps fall back. */
     if (!g->write) {
+        if (g->scalar_write) return graph_scalar_write(g, values);
         if (g->write_failed) return NULL;
         if (!graph_compile(g)) {
             g->write_failed = 1;

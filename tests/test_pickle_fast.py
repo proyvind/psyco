@@ -235,6 +235,47 @@ assert pickle.dumps is pickle._dumps
                     after = native._graph_stats()
                     self.assertEqual((after[1]-before[1], after[2]-before[2]), (8, 8))
 
+    def test_first_dump_after_read_training(self):
+        import psyco._pickle_fast as native
+
+        for proto in (4, 5):
+            row = {"cold-id": 99, "cold-word": 65535, "cold-float": -0.0,
+                   "cold-bool": False, "cold-none": None}
+            for shared in (False, True):
+                # A shared collection has two distinct rows. Keep it at
+                # eight slots to exercise the scalar cutoff as well.
+                if shared:
+                    row = {k: v for k, v in row.items() if k != "cold-none"}
+                source = [row, row.copy(), row] if shared else row
+                wire = _pickle.dumps(source, proto)
+                initial = native._graph_stats()
+                for _ in range(48):
+                    loaded = fast.loads(wire)
+                    # Collections still require the key objects from the
+                    # load that trained the plan.
+                    if initial and native._graph_stats()[0] > initial[0]:
+                        break
+                if initial:
+                    self.assertGreater(native._graph_stats()[0], initial[0])
+                if shared:
+                    self.assertIs(loaded[0], loaded[2])
+                # Rejected shapes stay on the ordinary serializer. The
+                # small writes still use the validated reader's frame.
+                rejected = dict(row, **{"cold-word": 65536})
+                rejected = [rejected, rejected.copy(), rejected] if shared else rejected
+                self.assertEqual(fast.dumps(rejected, proto), _pickle.dumps(rejected, proto))
+                before = native._graph_stats()
+                updated = loaded[0] if shared else loaded
+                updated["cold-id"] = 0
+                updated["cold-word"] = 256
+                updated["cold-float"] = float.fromhex("0x0.0000000000001p-1022")
+                updated["cold-bool"] = True
+                expected = _pickle.dumps(loaded, proto)
+                for _ in range(2):
+                    self.assertEqual(fast.dumps(loaded, proto), expected)
+                if before[0]:
+                    self.assertEqual(native._graph_stats()[1] - before[1], 2)
+
     def test_alternating_record_plans(self):
         import psyco._pickle_fast as native
         for proto in (4, 5):
