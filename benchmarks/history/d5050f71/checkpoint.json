@@ -1,0 +1,23 @@
+{
+  "job": "PSY-A0-CORE-BINARY-820c089b",
+  "sha": "d5050f7109ff6b4af329f119af0a6d0203e72242",
+  "pr": 80,
+  "ci": 52321099522,
+  "review": 6532196755,
+  "queue_ids": [],
+  "workers": 0,
+  "actual_model": null,
+  "speed": null,
+  "offer": null,
+  "tests": {
+    "port": 83,
+    "mixed": 245760,
+    "stress": 150000,
+    "predicates": 1372,
+    "pickle": 37,
+    "diff": 20000,
+    "cpython_pickle_pass": 1250,
+    "skip": 60
+  },
+  "notes": "See binary820.json for configuration and row format. integrated.raw substitutes merged PGO for candidate. binary2.rich is 15-round premerge repeat. No new crossover against CPython. #79 separate, needs reassessment against new devel."
+}
