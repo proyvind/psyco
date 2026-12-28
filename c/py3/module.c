@@ -452,9 +452,13 @@ static inline int word_argument(PyObject *arg, int64_t *out)
         *out = two_digit_value(n);
         return 1;
     }
+#if PyLong_SHIFT == 30
+    return wide_argument(n, out);
+#else
     int overflow;
     *out = PyLong_AsLongLongAndOverflow(arg, &overflow);
     return !overflow;
+#endif
 }
 #endif
 

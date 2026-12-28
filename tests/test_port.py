@@ -3592,4 +3592,28 @@ if hasattr(psyco._psyco, "_set_compiler"):
             assert fast(6) == 9
 
 
+@verify
+def test_wide_vectorcall_boundaries():
+    def increment(x):
+        return x + 1
+
+    def combine(x, y):
+        return x + y
+
+    values = [sign * ((1 << bits) + delta)
+              for bits in (30, 60, 63, 64, 90, 128)
+              for sign in (-1, 1) for delta in (-1, 0, 1)]
+    expected = [x + 1 for x in values]
+    for fn in (increment, combine):
+        psyco.bind(fn)
+        try:
+            for _ in range(3):
+                if fn is increment:
+                    assert list(map(fn, values)) == expected
+                else:
+                    assert list(map(fn, values, [1] * len(values))) == expected
+        finally:
+            psyco.unbind(fn)
+
+
 print(sys.version.split()[0], psyco._psyco.PROCESSOR, psyco._psyco.native_stats())

@@ -412,6 +412,26 @@ static inline int64_t two_digit_value(const PyLongObject *n)
     int64_t magnitude = ((int64_t)d[1] << PyLong_SHIFT) | d[0];
     return _PyLong_IsNegative(n) ? -magnitude : magnitude;
 }
+
+#if PyLong_SHIFT == 30
+/* Noncompact arguments after the two-digit path. Only -2**63 fits
+ * when the high limb is 8. Never negate INT64_MIN. */
+static inline int wide_argument(const PyLongObject *n, int64_t *out)
+{
+    if (_PyLong_DigitCount(n) != 3)
+        return 0;
+    const digit *d = n->long_value.ob_digit;
+    if (d[2] >= 8) {
+        if (d[2] != 8 || d[1] || d[0] || !_PyLong_IsNegative(n))
+            return 0;
+        *out = INT64_MIN;
+        return 1;
+    }
+    int64_t magnitude = ((int64_t)d[2] << 60) | ((int64_t)d[1] << 30) | d[0];
+    *out = _PyLong_IsNegative(n) ? -magnitude : magnitude;
+    return 1;
+}
+#endif
 #endif
 
 /* Return 1 for a native value, 0 for an unsupported type, -1 on conversion error. */
@@ -443,16 +463,11 @@ static int read_slot(int floating, PyObject *o, Slot *slot, int argument)
     }
 #if PyLong_SHIFT == 30
     if (argument) {
-        /* Only a three-digit value can still fit. Keep the asymmetric
-         * INT64_MIN boundary on the checked CPython conversion path. */
-        if (ndigits != 3)
+        int64_t value;
+        if (!wide_argument(num, &value))
             return 0;
-        const digit *d = num->long_value.ob_digit;
-        if (d[2] < 8) {
-            int64_t v = ((int64_t)d[2] << 60) | ((int64_t)d[1] << 30) | d[0];
-            *slot = (Slot){_PyLong_IsNegative(num) ? -v : v, (uintptr_t)o};
-            return 1;
-        }
+        *slot = (Slot){value, (uintptr_t)o};
+        return 1;
     }
 #endif
 #endif
