@@ -1,0 +1,400 @@
+{
+  "devel": "2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e",
+  "pr32": {
+    "open": true,
+    "head": "2322366a2a40344c161b1bccca2a9478d4c6e02b"
+  },
+  "active_actions": 0,
+  "queued_actions": 0,
+  "release": "1.7.0a8",
+  "verified_at_utc": "2026-12-28 03:22:35 UTC",
+  "merge": {
+    "number": 66,
+    "sha": "72e2855c3182b2b4d9e3e440cda07f86ff88418f",
+    "tree": "f87d1dbbd38a4f1fde0bf0ff5e76438279f7eec8",
+    "branch": "codex/psyco3-defer-frame-mode-bff95f28",
+    "base": "bff95f28f7acd4160b000a17aec0bef180dc22d0",
+    "url": "https://github.com/proyvind/psyco/pull/66",
+    "review": 6525523819,
+    "ci": 52214898045,
+    "devel": "2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e",
+    "mergedAt": "2026-12-28T03:13:35Z"
+  },
+  "test_status": {
+    "port_checks": 77,
+    "pickle_tests": 33,
+    "mixed_arithmetic_outcomes": 245760,
+    "pickle_differential": 20000,
+    "predicates": 1372,
+    "upstream_pickle_ran": 1310,
+    "upstream_pickle_skips": 60,
+    "free_threaded_port_checks": 42,
+    "free_threaded_pickle_tests": 33,
+    "subinterpreters": 16,
+    "origin_checks": 19200,
+    "alias_checks": 4096,
+    "api_import_orders": 3
+  },
+  "priority": "A0",
+  "qualification": {
+    "compiler": "GCC PGO for CPython 3.15.3 with GIL",
+    "guard_candidate": "not integrated",
+    "short_mask_candidate": "not integrated",
+    "release_decision": "no independently reproduced new external competitive crossing",
+    "included_account_first_percent": 82,
+    "included_account_mid_percent": 81,
+    "paid_fallback": false,
+    "free_1_5x_status": null
+  },
+  "cold_import": {
+    "candidate": [
+      {
+        "engine": "candidate",
+        "pairs": "43",
+        "median_ns": "758818",
+        "mad_ns": "274180",
+        "paired_speedup": "1.0",
+        "wins": "0"
+      },
+      {
+        "engine": "baseline",
+        "pairs": "43",
+        "median_ns": "1186054",
+        "mad_ns": "468380",
+        "paired_speedup": "1.4405493703935004",
+        "wins": "30"
+      },
+      {
+        "engine": "PyPI 1.7.0a8",
+        "pairs": "43",
+        "median_ns": "1428208",
+        "mad_ns": "694914",
+        "paired_speedup": "1.4701954179488592",
+        "wins": "32"
+      },
+      {
+        "engine": "baseline-control",
+        "pairs": "43",
+        "median_ns": "1741420",
+        "mad_ns": "989234",
+        "paired_speedup": "1.5158154316784667",
+        "wins": "32"
+      }
+    ],
+    "integrated_primary": [
+      {
+        "engine": "candidate",
+        "pairs": "43",
+        "median_ns": "2446153",
+        "mad_ns": "1660755",
+        "paired_speedup": "1.0",
+        "wins": "0"
+      },
+      {
+        "engine": "PyPI 1.7.0a8",
+        "pairs": "43",
+        "median_ns": "3844287",
+        "mad_ns": "1882889",
+        "paired_speedup": "1.5548919146725608",
+        "wins": "28"
+      },
+      {
+        "engine": "baseline-control",
+        "pairs": "43",
+        "median_ns": "3988760",
+        "mad_ns": "1097248",
+        "paired_speedup": "1.4057110221187679",
+        "wins": "26"
+      },
+      {
+        "engine": "baseline",
+        "pairs": "43",
+        "median_ns": "3999182",
+        "mad_ns": "1633524",
+        "paired_speedup": "1.4350384676785088",
+        "wins": "31"
+      }
+    ],
+    "integrated_repeat": [
+      {
+        "engine": "candidate",
+        "pairs": "51",
+        "median_ns": "2417884",
+        "mad_ns": "1540036",
+        "paired_speedup": "1.0",
+        "wins": "0"
+      },
+      {
+        "engine": "baseline-control",
+        "pairs": "51",
+        "median_ns": "3339341",
+        "mad_ns": "1390503",
+        "paired_speedup": "1.5680545770025875",
+        "wins": "34"
+      },
+      {
+        "engine": "baseline",
+        "pairs": "51",
+        "median_ns": "3616025",
+        "mad_ns": "1755186",
+        "paired_speedup": "1.4928722081983827",
+        "wins": "35"
+      },
+      {
+        "engine": "PyPI 1.7.0a8",
+        "pairs": "51",
+        "median_ns": "3731753",
+        "mad_ns": "1237823",
+        "paired_speedup": "1.6535519790115114",
+        "wins": "38"
+      }
+    ]
+  },
+  "recorded_at_utc": "2026-12-28T03:23:17.681759+00:00",
+  "python": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+  "abi": "x86_64",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "reference_release": "1.7.0a8",
+  "exact_candidate_tree": "f87d1dbbd38a4f1fde0bf0ff5e76438279f7eec8",
+  "pyperformance": {
+    "planned_workloads": 97,
+    "workloads": 97,
+    "records": 291,
+    "cpu2_quiet_retests_used": [
+      "extended-2.jsonl",
+      "mako-2.jsonl",
+      "vendor-2.jsonl"
+    ],
+    "successful_records": 291,
+    "geomean": {
+      "CPython 3.15": 0.9490803514685295,
+      "Integrated devel PGO": 0.9884815938417839,
+      "Tested PGO": 1.0
+    }
+  },
+  "prefix_general": {
+    "success": 42,
+    "records": 42,
+    "engines": [
+      "CPython 3.14",
+      "CPython 3.15",
+      "CPython 3.15 JIT",
+      "CinderX",
+      "Cython",
+      "GraalPy Oracle Native 25.6.5.1",
+      "Integrated devel PGO",
+      "Jython 2.7.5",
+      "Nuitka",
+      "Numba",
+      "Previous integrated PGO",
+      "Psyco3 PyPI 3.15",
+      "PyPy 8.1.1",
+      "Tested PGO"
+    ]
+  },
+  "final_general": {
+    "success": 42,
+    "records": 42,
+    "engines": [
+      "CPython 3.14",
+      "CPython 3.15",
+      "CPython 3.15 JIT",
+      "CinderX",
+      "Cython",
+      "GraalPy Oracle Native 25.6.5.1",
+      "Integrated devel PGO",
+      "Jython 2.7.5",
+      "Nuitka",
+      "Numba",
+      "Previous integrated PGO",
+      "Psyco3 PyPI 3.15",
+      "PyPy 8.1.1",
+      "Tested PGO"
+    ]
+  },
+  "archives": {
+    "cold-and-richards.zip": [
+      "compiler-matrix-summary.py",
+      "exact-import-engines.json",
+      "exact-import.jsonl",
+      "exact-richards-engines.json",
+      "exact-warm.jsonl",
+      "import-engines.json",
+      "import-modes.jsonl",
+      "import_modes.py",
+      "integrated-import-engines.json",
+      "integrated-import.jsonl",
+      "integrated-recheck.jsonl",
+      "lazy-control-engines.json",
+      "lazy-control.jsonl",
+      "lazy-richards-engines.json",
+      "lazy-richards.jsonl",
+      "paired.py",
+      "richards-diagnostics.jsonl",
+      "richards-engines.json",
+      "richards-first.jsonl",
+      "richards-pair.json",
+      "richards_first.py",
+      "startup/engines.json",
+      "startup/startup.jsonl",
+      "startup_matrix.py"
+    ],
+    "integration-tests.zip": [
+      "after-2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e/compat.log",
+      "after-2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e/ft.log",
+      "after-2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e/subinterpreters.log",
+      "after-2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e/tests/arithmetic.log",
+      "after-2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e/tests/codec.log",
+      "after-2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e/tests/port.log",
+      "after-2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e/tests/predicates.log",
+      "after-2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e/tests/random.log",
+      "after-2c9d5c4a93e2490f17aa031f2bf8c08a22aee42e/tests/upstream.log",
+      "arithmetic-base.log",
+      "baseline-worker.log",
+      "candidate-worker.log",
+      "compat_import.py",
+      "integrated-worker.log",
+      "lazy-startup.patch",
+      "rejected-global-prefix.patch",
+      "start-compat-import.log",
+      "start-exact-subinterpreters.log",
+      "start-exact-tests/arithmetic.log",
+      "start-exact-tests/codec.log",
+      "start-exact-tests/port.log",
+      "start-exact-tests/predicates.log",
+      "start-exact-tests/random.log",
+      "start-exact-tests/upstream.log",
+      "start-exact-worker.log",
+      "start-tree",
+      "tests/arithmetic.log",
+      "tests/codec.log",
+      "tests/port.log",
+      "tests/predicates.log",
+      "tests/random.log",
+      "tests/upstream.log",
+      "worker_oracles.py"
+    ],
+    "pyperformance.zip": [
+      "full-prefight/post-probe-suite/engines.json",
+      "full-prefight/post-probe-suite/extended-0.jsonl",
+      "full-prefight/post-probe-suite/extended-0.log",
+      "full-prefight/post-probe-suite/extended-1.jsonl",
+      "full-prefight/post-probe-suite/extended-1.log",
+      "full-prefight/post-probe-suite/extended-2.jsonl",
+      "full-prefight/post-probe-suite/extended-2.log",
+      "full-prefight/post-probe-suite/extended-3.jsonl",
+      "full-prefight/post-probe-suite/extended-3.log",
+      "full-prefight/post-probe-suite/extended-4.jsonl",
+      "full-prefight/post-probe-suite/extended-4.log",
+      "full-prefight/post-probe-suite/extended-5.jsonl",
+      "full-prefight/post-probe-suite/extended-5.log",
+      "full-prefight/post-probe-suite/extended-8.jsonl",
+      "full-prefight/post-probe-suite/extended-8.log",
+      "full-prefight/post-probe-suite/extended.json",
+      "full-prefight/post-probe-suite/http-1.jsonl",
+      "full-prefight/post-probe-suite/http-1.log",
+      "full-prefight/post-probe-suite/http.json",
+      "full-prefight/post-probe-suite/mako-2.jsonl",
+      "full-prefight/post-probe-suite/mako-2.log",
+      "full-prefight/post-probe-suite/mako.json",
+      "full-prefight/post-probe-suite/network-5.jsonl",
+      "full-prefight/post-probe-suite/network-5.log",
+      "full-prefight/post-probe-suite/network.json",
+      "full-prefight/post-probe-suite/priority-checks-0.jsonl",
+      "full-prefight/post-probe-suite/priority-checks-0.log",
+      "full-prefight/post-probe-suite/priority-extended-1.jsonl",
+      "full-prefight/post-probe-suite/priority-extended-1.log",
+      "full-prefight/post-probe-suite/schedule.json",
+      "full-prefight/post-probe-suite/sql-0.jsonl",
+      "full-prefight/post-probe-suite/sql-0.log",
+      "full-prefight/post-probe-suite/sql.json",
+      "full-prefight/post-probe-suite/vendor-2.jsonl",
+      "full-prefight/post-probe-suite/vendor-2.log",
+      "full-prefight/post-probe-suite/vendor.json",
+      "full-premerge.log",
+      "full-suite-driver.py",
+      "matched-cpu2/extended-2.jsonl",
+      "matched-cpu2/extended.cases",
+      "matched-cpu2/extended.log",
+      "matched-cpu2/mako-2.jsonl",
+      "matched-cpu2/mako.cases",
+      "matched-cpu2/mako.log",
+      "matched-cpu2/vendor-2.jsonl",
+      "matched-cpu2/vendor.cases",
+      "matched-cpu2/vendor.log",
+      "recheck_table.py",
+      "regression-rechecks/json-and-unpickle.jsonl",
+      "regression-rechecks/json-and-unpickle.log",
+      "regression-rechecks/network.jsonl",
+      "regression-rechecks/network.log",
+      "replay-drivers/cold.py",
+      "replay-drivers/kernels.py",
+      "replay-drivers/run.py",
+      "replay-drivers/run_warmed.py",
+      "replay-drivers/suite.py",
+      "replay-drivers/thread_queue.py",
+      "replay-drivers/tight_summary.py",
+      "replay-drivers/warmed.py",
+      "replay-drivers/worker.py"
+    ],
+    "pickle-mask.zip": [
+      "list_bench.py",
+      "list_same_process.py",
+      "mask-bench.jsonl",
+      "mask-tests/arithmetic.log",
+      "mask-tests/codec.log",
+      "mask-tests/port.log",
+      "mask-tests/predicates.log",
+      "mask-tests/random.log",
+      "mask-tests/upstream.log",
+      "mask_bench.py",
+      "rejected-short-mask.patch"
+    ],
+    "general.zip": [
+      "general/engines.json",
+      "general/log",
+      "general/matrix-results.jsonl"
+    ],
+    "lazy-general.zip": [
+      "lazy-general/engines.json",
+      "lazy-general/log",
+      "lazy-general/matrix-results.jsonl"
+    ],
+    "lazy-competition-start.zip": [
+      "lazy-competition-start/engines.json",
+      "lazy-competition-start/log",
+      "lazy-competition-start/startup.jsonl"
+    ]
+  },
+  "builds": {
+    "before": {
+      "recorded_installation_bytes": 911875,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 691728,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 139720
+      },
+      "core_text_bytes": 85814,
+      "core_text_sha256": "c42ee83f69411150445fceb45d3ae1fd0fa77c18847fd758772140343c03a868"
+    },
+    "after": {
+      "recorded_installation_bytes": 912039,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 691736,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 139720
+      },
+      "core_text_bytes": 85846,
+      "core_text_sha256": "3139a12406dff4dff13863d863822def363d35c3efa9f40784538230ba09025d"
+    },
+    "published": {
+      "recorded_installation_bytes": 1119843,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 869736,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 169624
+      },
+      "core_text_bytes": 84470,
+      "core_text_sha256": "47ad59244ae31c529232319e711eada9aac28eb4b7206490e0f9c8b066222d69"
+    }
+  },
+  "jdk": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)"
+}
