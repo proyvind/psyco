@@ -54,7 +54,7 @@ _TRIPLE_FLAGS = {
 }
 _GUARDED_INDEX_CODE = _guarded_index.__code__.co_code
 # Compare the canonical stores and return in full, allowing only the
-# LOAD_COMMON_CONSTANT operands to vary.
+# Supported constant loads to vary for two-field plans.
 _WRITE_THREE = _write_three.__code__.co_code
 _STORE_UNIT = 2 * (3 + _inline_cache_entries["STORE_ATTR"])
 _WRITE_1_END = 4 + _STORE_UNIT
@@ -65,6 +65,8 @@ _WRITE_RETURNS = {_WRITE_THREE[_WRITE_END:]: True,
                   (lambda: None).__code__.co_code[4:]: False}
 _WRITE_VALUES = {_WRITE_THREE[5]: True, _WRITE_THREE[_WRITE_2]: False,
                  _WRITE_THREE[_WRITE_3]: None}
+_NO_WRITE = object()
+_WRITE_INT_OPS = (opmap["LOAD_SMALL_INT"], opmap["LOAD_CONST"])
 
 
 def _one_write(body, name):
@@ -77,17 +79,28 @@ def _one_write(body, name):
     return "write_fields", ((name, _WRITE_VALUES[body[5]]),), return_self
 
 
-def _two_writes(body, names):
-    if (body[:5] != _WRITE_THREE[:5]
-            or body[6:_WRITE_2] != _WRITE_THREE[6:_WRITE_2]
+def _write_value(op, arg, consts):
+    if op == opmap["LOAD_COMMON_CONSTANT"]:
+        return _WRITE_VALUES.get(arg, _NO_WRITE)
+    if op == opmap["LOAD_SMALL_INT"]:
+        return arg
+    if op == opmap["LOAD_CONST"] and arg < len(consts) and type(consts[arg]) is int:
+        return consts[arg]
+    return _NO_WRITE
+
+
+def _two_writes(body, names, consts):
+    if (body[:4] != _WRITE_THREE[:4]
+            or body[6:_WRITE_2 - 1] != _WRITE_THREE[6:_WRITE_2 - 1]
             or body[_WRITE_2 + 1:_WRITE_2_END] != _WRITE_THREE[_WRITE_2 + 1:_WRITE_2_END]):
         return None
     return_self = _WRITE_RETURNS.get(body[_WRITE_2_END:])
     if return_self is None:
         return None
-    a, b = body[5], body[_WRITE_2]
-    if a in _WRITE_VALUES and b in _WRITE_VALUES:
-        return "write_fields", ((names[0], _WRITE_VALUES[a]), (names[1], _WRITE_VALUES[b])), return_self
+    a = _write_value(body[4], body[5], consts)
+    b = _write_value(body[_WRITE_2 - 1], body[_WRITE_2], consts)
+    if a is not _NO_WRITE and b is not _NO_WRITE:
+        return "write_fields", ((names[0], a), (names[1], b)), return_self
     return None
 
 
@@ -260,6 +273,11 @@ def lower_frame(code):
                     and not code.co_exceptiontable and len(body) == _AFTER_ATTR + 2
                     and body[_AFTER_ATTR] == opmap["RETURN_VALUE"] and body[7] >> 1 < len(names)):
                 return "read_fields", ((names[body[7] >> 1], 0),), None
+        elif first in _WRITE_INT_OPS:
+            if (len(names) == 2 and code.co_flags & 1
+                    and not (code.co_flags & _UNSUPPORTED_CODE_FLAGS or code.co_exceptiontable)):
+                return _two_writes(body, names, code.co_consts)
+            return None
         elif first not in (opmap["LOAD_COMMON_CONSTANT"], opmap["LOAD_GLOBAL"], opmap["EXTENDED_ARG"], opmap["NOP"], opmap["NOT_TAKEN"]):
             return None
         if (len(names) <= 3 and code.co_flags & 1
@@ -268,7 +286,7 @@ def lower_frame(code):
                 if len(names) == 1:
                     write_plan = _one_write(body, names[0])
                 elif len(names) == 2:
-                    write_plan = _two_writes(body, names)
+                    write_plan = _two_writes(body, names, code.co_consts)
                 else:
                     write_plan = _three_writes(body, names)
                 if write_plan is not None:
