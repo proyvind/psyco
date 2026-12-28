@@ -452,6 +452,11 @@ static inline int word_argument(PyObject *arg, int64_t *out)
         *out = two_digit_value(n);
         return 1;
     }
+    /* Four normalized base-2^30 digits cannot fit a signed machine word. */
+#if PyLong_SHIFT == 30
+    if (_PyLong_DigitCount(n) > 3)
+        return 0;
+#endif
     int overflow;
     *out = PyLong_AsLongLongAndOverflow(arg, &overflow);
     return !overflow;
