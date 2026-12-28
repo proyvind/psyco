@@ -1,0 +1,490 @@
+{
+  "timestamp": "2026-12-28T05:19:22.143574+00:00",
+  "benchmark_integration": {
+    "number": 68,
+    "url": "https://github.com/proyvind/psyco/pull/68",
+    "review": 6526177256,
+    "ci": 52228743806,
+    "head": "ff3af426539a92342bfb63a94adbfc3d946ce3af",
+    "base": "1dd0f7e1448a21e75278aaf6a1985d0575d58312",
+    "branch": "codex/psyco3-benchmark-order-1dd0f7e1",
+    "tree": "335d532a5bda9a643cf4316778c29e000b5e3444",
+    "devel": "541e7cdf80890feeb55e6a2c63da7a758a00a894",
+    "mergedAt": "2026-12-28T05:07:43Z",
+    "tests": {
+      "port": 77,
+      "pickle": 34,
+      "pickle_differential": 20000,
+      "arithmetic_comparisons": 245760,
+      "predicates": 1372,
+      "worker_oracle_comparisons": 304,
+      "benchmark_order_records": 16
+    }
+  },
+  "setter_candidate": {
+    "number": 69,
+    "url": "https://github.com/proyvind/psyco/pull/69",
+    "review": 6526208571,
+    "ci": 52229424614,
+    "head": "ff8c2043322da7ba510070a3315871b2954480d9",
+    "base": "541e7cdf80890feeb55e6a2c63da7a758a00a894",
+    "branch": "codex/psyco3-cold-field-writes-541e7cdf",
+    "tree": "2b0d6cb7df3ca2d2c40728b184f288ff74d447f6",
+    "changed": [
+      {
+        "path": "src/psyco/fields.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c258632422b04a03a220dda5d22819e048e1d819"
+      },
+      {
+        "path": "tests/test_port.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3dc697096e2d41fe6995312c8d876881393cd53b"
+      }
+    ]
+  },
+  "setter_integration": {
+    "number": 69,
+    "url": "https://github.com/proyvind/psyco/pull/69",
+    "review": 6526208571,
+    "ci": 52229424614,
+    "head": "ff8c2043322da7ba510070a3315871b2954480d9",
+    "base": "541e7cdf80890feeb55e6a2c63da7a758a00a894",
+    "branch": "codex/psyco3-cold-field-writes-541e7cdf",
+    "tree": "2b0d6cb7df3ca2d2c40728b184f288ff74d447f6",
+    "devel": "268ca90408ce3a8696c7e141a373c7738caf06ae",
+    "mergedAt": "2026-12-28T05:18:41Z",
+    "tests": {
+      "native_port": 78,
+      "pickle": 34,
+      "free_threaded_pickle": 34,
+      "free_threaded_port": 42,
+      "constant_layouts": 27,
+      "ordered_fallback_comparisons": 648,
+      "port": 78,
+      "pickle_differential": 20000,
+      "arithmetic_comparisons": 245760,
+      "predicates": 1372,
+      "worker_oracle_comparisons": 304
+    }
+  },
+  "setter_tests": {
+    "native_port": 78,
+    "pickle": 34,
+    "free_threaded_pickle": 34,
+    "free_threaded_port": 42,
+    "constant_layouts": 27,
+    "ordered_fallback_comparisons": 648,
+    "port": 78,
+    "pickle_differential": 20000,
+    "arithmetic_comparisons": 245760,
+    "predicates": 1372,
+    "worker_oracle_comparisons": 304
+  },
+  "setter_retest": "after-268ca90408ce3a8696c7e141a373c7738caf06ae/setter-pairs.jsonl",
+  "cold_result": {
+    "setter": {
+      "first_ns": {
+        "base": {
+          "pairs": 31,
+          "baseline_ns": 2450066,
+          "tested_ns": 711371,
+          "paired_speedup": 3.2918517443657107,
+          "wins": 29
+        },
+        "PyPI": {
+          "pairs": 31,
+          "baseline_ns": 2407481,
+          "tested_ns": 711371,
+          "paired_speedup": 3.322905635240302,
+          "wins": 30
+        },
+        "CPython": {
+          "pairs": 31,
+          "baseline_ns": 791,
+          "tested_ns": 711371,
+          "paired_speedup": 0.0010922794559275017,
+          "wins": 0
+        }
+      },
+      "total_ns": {
+        "base": {
+          "pairs": 31,
+          "baseline_ns": 3203734,
+          "tested_ns": 1434784,
+          "paired_speedup": 2.139910669474765,
+          "wins": 29
+        },
+        "PyPI": {
+          "pairs": 31,
+          "baseline_ns": 3197082,
+          "tested_ns": 1434784,
+          "paired_speedup": 2.1578524491377085,
+          "wins": 29
+        },
+        "CPython": {
+          "pairs": 31,
+          "baseline_ns": 2435,
+          "tested_ns": 1434784,
+          "paired_speedup": 0.0016232408501906908,
+          "wins": 0
+        }
+      }
+    },
+    "richards": {
+      "first_ns": {
+        "base": {
+          "pairs": 31,
+          "baseline_ns": 28040829,
+          "tested_ns": 28166607,
+          "paired_speedup": 0.982836599160425,
+          "wins": 14
+        },
+        "PyPI": {
+          "pairs": 31,
+          "baseline_ns": 28499552,
+          "tested_ns": 28166607,
+          "paired_speedup": 1.0050834554098238,
+          "wins": 16
+        },
+        "CPython": {
+          "pairs": 31,
+          "baseline_ns": 33575929,
+          "tested_ns": 28166607,
+          "paired_speedup": 1.1954998184193588,
+          "wins": 28
+        }
+      },
+      "total_ns": {
+        "base": {
+          "pairs": 31,
+          "baseline_ns": 28768867,
+          "tested_ns": 28981715,
+          "paired_speedup": 0.9917662094781796,
+          "wins": 13
+        },
+        "PyPI": {
+          "pairs": 31,
+          "baseline_ns": 29494708,
+          "tested_ns": 28981715,
+          "paired_speedup": 1.002432953857479,
+          "wins": 16
+        },
+        "CPython": {
+          "pairs": 31,
+          "baseline_ns": 33580850,
+          "tested_ns": 28981715,
+          "paired_speedup": 1.1690476173103963,
+          "wins": 28
+        }
+      }
+    }
+  },
+  "regression_gate": {
+    "full_suite_records": 291,
+    "full_suite_workloads": 97,
+    "full_suite_geomean": 1.0177835246076357,
+    "repeat": {
+      "richards": [
+        9,
+        0.9781032014243675,
+        3
+      ],
+      "base64": [
+        9,
+        1.0282737854284512,
+        7
+      ],
+      "richards_super": [
+        9,
+        1.016119638693586,
+        6
+      ],
+      "logging": [
+        9,
+        1.0019589331550873,
+        6
+      ],
+      "generators": [
+        9,
+        1.0225522476906443,
+        7
+      ],
+      "xdsl": [
+        9,
+        0.9956697960151559,
+        4
+      ],
+      "networkx_connected_components": [
+        5,
+        0.9821167816641393,
+        2
+      ],
+      "networkx": [
+        5,
+        1.0557239034194614,
+        3
+      ],
+      "sphinx": [
+        5,
+        1.0072919336890074,
+        3
+      ],
+      "mdp": [
+        5,
+        1.0107392329133493,
+        3
+      ],
+      "asyncio_tcp_ssl": [
+        5,
+        0.9952982544790613,
+        1
+      ],
+      "asyncio_websockets": [
+        5,
+        0.9824828035022976,
+        1
+      ],
+      "concurrent_imap": [
+        5,
+        1.0200447863987185,
+        3
+      ],
+      "sqlglot_v2_parse": [
+        21,
+        0.9973312929133414,
+        10
+      ]
+    },
+    "richards_cpu": [
+      15,
+      1.0218860662215843,
+      8
+    ]
+  },
+  "pending_pr": null,
+  "current_pypi": "1.7.0a9",
+  "new_release": false,
+  "release_decision": "Cold gain versus previous Psyco builds verified. No newly verified crossover against another implementation.",
+  "quota_recheck_percent": 78,
+  "benchmarks": {
+    "full": {
+      "cases": 97,
+      "records": 291,
+      "missing": [],
+      "ratios": {
+        "CPython 3.15": {
+          "count": 97,
+          "geomean": 0.9382158784798145
+        },
+        "Tested PGO": {
+          "count": 97,
+          "geomean": 1.0
+        },
+        "Integrated devel PGO": {
+          "count": 97,
+          "geomean": 0.9933755677734573
+        }
+      }
+    },
+    "setter-full": {
+      "cases": 97,
+      "records": 291,
+      "missing": [],
+      "ratios": {
+        "Tested PGO": {
+          "count": 97,
+          "geomean": 1.0
+        },
+        "CPython 3.15": {
+          "count": 97,
+          "geomean": 0.9473599015411375
+        },
+        "Integrated devel PGO": {
+          "count": 97,
+          "geomean": 1.0177835246076357
+        }
+      }
+    },
+    "regression-confirm": {
+      "cases": 15,
+      "records": 238,
+      "missing": [],
+      "ratios": {
+        "Integrated devel PGO": {
+          "count": 15,
+          "geomean": 0.9986604501730507
+        },
+        "Tested PGO": {
+          "count": 15,
+          "geomean": 1.0
+        }
+      }
+    },
+    "richards-confirm": {
+      "records": 30
+    },
+    "cold-discovery": {
+      "records": 124,
+      "engines": [
+        "base",
+        "trial"
+      ]
+    },
+    "cold-candidate": {
+      "records": 248,
+      "engines": [
+        "CPython",
+        "PyPI",
+        "base",
+        "trial"
+      ]
+    },
+    "cold-integrated": {
+      "records": 248,
+      "engines": [
+        "CPython",
+        "PyPI",
+        "base",
+        "trial"
+      ]
+    },
+    "general": {
+      "records": 42,
+      "successes": 42,
+      "engines": [
+        "CPython 3.14",
+        "CPython 3.15",
+        "CPython 3.15 JIT",
+        "CinderX",
+        "Cython",
+        "GraalPy Oracle Native 25.6.5.1",
+        "Integrated devel PGO",
+        "Jython 2.7.5",
+        "Nuitka",
+        "Numba",
+        "Previous integrated PGO",
+        "Psyco3 PyPI 3.15",
+        "PyPy 8.1.1",
+        "Tested PGO"
+      ]
+    },
+    "setter-general": {
+      "records": 42,
+      "successes": 42,
+      "engines": [
+        "CPython 3.14",
+        "CPython 3.15",
+        "CPython 3.15 JIT",
+        "CinderX",
+        "Cython",
+        "GraalPy Oracle Native 25.6.5.1",
+        "Integrated devel PGO",
+        "Jython 2.7.5",
+        "Nuitka",
+        "Numba",
+        "Previous integrated PGO",
+        "Psyco3 PyPI 3.15",
+        "PyPy 8.1.1",
+        "Tested PGO"
+      ]
+    },
+    "portable-setter": {
+      "records": 66,
+      "engines": [
+        "CPython 3.14",
+        "CPython 3.15",
+        "CPython 3.15 JIT",
+        "CinderX",
+        "GraalPy Oracle Native 25.6.5.1",
+        "Integrated devel PGO",
+        "Jython 2.7.5",
+        "Previous integrated PGO",
+        "Psyco3 PyPI 3.15",
+        "PyPy 8.1.1",
+        "Tested PGO"
+      ],
+      "failures": []
+    },
+    "python-allocations": {
+      "records": 30,
+      "method": "tracemalloc live blocks and peak traced bytes"
+    }
+  },
+  "python": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jvm": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+  "package_sizes": {
+    "before": {
+      "recorded_installation_bytes": 913040,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 691736,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 140720
+      },
+      "core_text_bytes": 85846,
+      "core_text_sha256": "3139a12406dff4dff13863d863822def363d35c3efa9f40784538230ba09025d"
+    },
+    "after": {
+      "recorded_installation_bytes": 914275,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 691696,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 140680
+      },
+      "core_text_bytes": 85846,
+      "core_text_sha256": "24b6154074df3d5dba9ba5d18bb23901538c5095e65dbb3ecf4f069ee4be125f"
+    },
+    "published": {
+      "recorded_installation_bytes": 1139231,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 879544,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 179032
+      },
+      "core_text_bytes": 85398,
+      "core_text_sha256": "b3d599d39f302fefe4649c212cfb16d9ae192bb401ae808b348f8ed43b0eae0e"
+    }
+  },
+  "dependency_versions": {
+    "p315": {
+      "pyperformance": "1.14.0",
+      "pyperf": "2.11.0"
+    },
+    "cinder": {
+      "cinderx": "2026.12.21.0"
+    },
+    "compilers": {
+      "llvmlite": "0.50.0",
+      "Cython": "3.3.2",
+      "numpy": "2.5.5",
+      "numba": "0.68.1",
+      "Nuitka": "4.4.4"
+    }
+  },
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "build_env": {
+    "CC": "gcc",
+    "PSYCO_PGO": "1",
+    "PYTHON_JIT": "0"
+  },
+  "processor": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "pins": {
+    "portable_runtime": 1,
+    "portable_setter": 6,
+    "cold_pair": 6,
+    "allocation_probe": 0,
+    "repeat_priority": 6,
+    "repeat_extended": 4,
+    "repeat_network": 2,
+    "richards_cpu": 7
+  },
+  "limitations": [
+    "Each complete pyperformance screen comprises three engines and one repetition per workload with three values.",
+    "Full-set results for competitors other than CPython use separate portable workloads.",
+    "Cinex was unavailable as a verified executable competitor.",
+    "Jython 2.7.5 can run only Python 2/3 portable workloads.",
+    "The repeated setter uses the same object, so JIT store elimination can affect steady-state ranks.",
+    "Existing specialized compiler binaries were used without new compile-time measurements.",
+    "Allocation probes count live Python-traced blocks and peak traced bytes. They do not measure cumulative allocations or native code mappings."
+  ]
+}
