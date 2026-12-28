@@ -57,10 +57,13 @@ FRAG(rshift, SHIFT_INPUT "asr x10,x10,x9\n" INTEGER);
 FRAG(lshift, SHIFT_INPUT "lsl x11,x10,x9\nasr x12,x11,x9\ncmp x12,x10\n" GUARD("eq") "mov x10,x11\n" INTEGER);
 #endif
 #ifdef PSYCO_SCALAR_ENTRY
-/* Two-argument vectorcall leaves take (value, shift, output). */
+/* Two-argument vectorcall leaves take (left, right, output). */
 #ifdef __x86_64__
 #define PAIR_INPUT "endbr64\ncmp $64,%rsi\n" GUARD("jb")
 #define PAIR_RESULT "mov %rax,(%rdx)\nmov $1,%eax\nret"
+FRAG(pair_add, LEAF_INPUT "add %rsi,%rax\n" GUARD("jno") PAIR_RESULT);
+FRAG(pair_sub, LEAF_INPUT "sub %rsi,%rax\n" GUARD("jno") PAIR_RESULT);
+FRAG(pair_mul, LEAF_INPUT "imul %rsi,%rax\n" GUARD("jno") PAIR_RESULT);
 FRAG(pair_rshift, PAIR_INPUT "mov %rdi,%rax\nmov %esi,%ecx\nsar %cl,%rax\n" PAIR_RESULT);
 FRAG(pair_lshift, PAIR_INPUT "mov %rdi,%rax\nmov %esi,%ecx\nshl %cl,%rax\nmov %rax,%r8\n"
                   "sar %cl,%r8\ncmp %rdi,%r8\n" GUARD("je") PAIR_RESULT);
@@ -69,6 +72,9 @@ FRAG(pair_shlx, PAIR_INPUT "shlx %rsi,%rdi,%rax\nsarx %rsi,%rax,%r8\ncmp %rdi,%r
 #else
 #define PAIR_INPUT "hint #34\ncmp x1,#64\n" GUARD("lo")
 #define PAIR_RESULT "str x9,[x2]\nmov w0,#1\nret"
+FRAG(pair_add, "hint #34\nadds x9,x0,x1\n" GUARD("vc") PAIR_RESULT);
+FRAG(pair_sub, "hint #34\nsubs x9,x0,x1\n" GUARD("vc") PAIR_RESULT);
+FRAG(pair_mul, "hint #34\nmul x9,x0,x1\nsmulh x10,x0,x1\ncmp x10,x9,asr #63\n" GUARD("eq") PAIR_RESULT);
 FRAG(pair_rshift, PAIR_INPUT "asr x9,x0,x1\n" PAIR_RESULT);
 FRAG(pair_lshift, PAIR_INPUT "lsl x9,x0,x1\nasr x10,x9,x1\ncmp x10,x0\n" GUARD("eq") PAIR_RESULT);
 #endif

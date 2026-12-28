@@ -3592,4 +3592,29 @@ if hasattr(psyco._psyco, "_set_compiler"):
             assert fast(6) == 9
 
 
+@verify
+def test_binary_vectorcall_overflow_and_types():
+    import operator
+
+    class Reflected:
+        def __rsub__(self, other):
+            return ("reflected", other)
+
+    values = [2, -3, 0, True, 1.5, 2**31, -(2**63), 2**63 - 1, 2**90, -1]
+    for fn, op in ((lambda x, y: x + y, operator.add),
+                   (lambda x, y: x - y, operator.sub),
+                   (lambda x, y: x * y, operator.mul)):
+        psyco.bind(fn)
+        try:
+            for x in values:
+                actual = list(map(fn, [x] * len(values), values))
+                expected = [op(x, y) for y in values]
+                assert actual == expected
+                assert list(map(type, actual)) == list(map(type, expected))
+            if op is operator.sub:
+                assert list(map(fn, [7], [Reflected()])) == [("reflected", 7)]
+        finally:
+            psyco.unbind(fn)
+
+
 print(sys.version.split()[0], psyco._psyco.PROCESSOR, psyco._psyco.native_stats())

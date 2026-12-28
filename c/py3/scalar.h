@@ -37,6 +37,9 @@ static size_t scalar_code(unsigned char *buf, const Instruction *ins, int count,
     if (!floating && count == 4 && ins[0].op->begin == vm_load_start && ins[0].arg == 0 &&
         ins[1].op->begin == vm_load_start && ins[1].arg == 1 && ins[3].op->begin == vm_ret_start) {
         *pair = 1;
+        COPY_LEAF(2, add, pair_add)
+        COPY_LEAF(2, sub, pair_sub)
+        COPY_LEAF(2, mul, pair_mul)
         COPY_LEAF(2, rshift, pair_rshift)
         COPY_LEAF(2, lshift, pair_lshift)
 #ifdef __x86_64__
