@@ -1,0 +1,427 @@
+{
+  "measured_at": "2026-12-28T11:10:52.649131+00:00",
+  "baseline": "f347dc48462d25e048c24750e964ca9657f93c08",
+  "guard": {
+    "pr": 77,
+    "head": "540f829747c23fee65091bc9e2abbd822c8b686f",
+    "base": "f347dc48462d25e048c24750e964ca9657f93c08",
+    "tree": "1e5911f4795d875b4ecf7842cd7f614487c7597a",
+    "branch": "codex/psyco3-pickle-compact-key-f347dc48",
+    "files": [
+      {
+        "type": "blob",
+        "mode": "100644",
+        "path": "c/py3/pickle-graph.h",
+        "sha": "108f7b008c3c073ce5ed33e201d96dcb69429b09"
+      },
+      {
+        "type": "blob",
+        "mode": "100644",
+        "path": "tests/test_pickle_fast.py",
+        "sha": "c9be5e0175753fca99c27c0d90ee946e874408f8"
+      }
+    ],
+    "url": "https://github.com/proyvind/psyco/pull/77",
+    "review": 6529432119,
+    "workflow": 52281269643
+  },
+  "devel_at_report": "897fe7fc9235fe54afbcf57dc5679e2a0e150fc4",
+  "published": "1.7.0a9",
+  "python": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "isa": "x86_64",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "jvm": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+  "affinity": {
+    "general": 6,
+    "fixed_suite": "full/schedule.json",
+    "priority_repeat": 6,
+    "priority_control": 7,
+    "pickle_pair": 2,
+    "pickle_pair_repeat": 7,
+    "pickle_runtime": 1,
+    "cold_pickle_candidate": 1,
+    "pickle_pair_integrated": 6,
+    "cold_pickle_integrated": 1,
+    "priority_integrated": 7,
+    "dict_integrated": 2,
+    "priority_integrated_aa": 7
+  },
+  "flags": {
+    "PYTHON_JIT": "0 for Psyco3, per-runtime override in configs",
+    "PSYCO_PGO": "1 for frame builds",
+    "CC": "gcc",
+    "GC": "runtime default",
+    "cold_bytecode": "shared empty prefix, writes disabled"
+  },
+  "versions": {
+    "deps": {
+      "pyperformance": "1.14.0",
+      "pyperf": "2.11.0",
+      "psutil": "7.2.2",
+      "packaging": "26.4"
+    },
+    "extras": {
+      "imagesize": "2.0.2",
+      "fsspec": "2026.9.0",
+      "opentelemetry-api": "1.46.2",
+      "dask": "2026.11.0",
+      "SQLAlchemy": "2.1.10",
+      "sympy": "1.14.0",
+      "zict": "3.0.0",
+      "Chameleon": "4.6.1",
+      "Pygments": "2.21.1",
+      "websockets": "17.4",
+      "sphinxcontrib-applehelp": "2.0.0",
+      "dulwich": "1.2.22",
+      "coverage": "7.18.1",
+      "httpx": "0.29.0",
+      "tornado": "6.6.2",
+      "urllib3": "2.8.1",
+      "mpmath": "1.3.0",
+      "alabaster": "1.0.0",
+      "socksio": "1.0.0",
+      "sphinxcontrib-qthelp": "2.0.0",
+      "charset-normalizer": "3.5.3",
+      "partd": "1.4.2",
+      "sqlglot": "30.41.0",
+      "MarkupSafe": "3.0.4",
+      "Sphinx": "9.2.0",
+      "httpcore": "1.0.9",
+      "cloudpickle": "3.1.3",
+      "locket": "1.0.0",
+      "docutils": "0.23.2",
+      "xdsl": "0.81.0",
+      "fastapi": "0.169.1",
+      "click": "8.5.1",
+      "Django": "6.1.4",
+      "immutabledict": "4.3.1",
+      "anyio": "4.16.0",
+      "pydantic": "2.14.4",
+      "snowballstemmer": "3.2.1",
+      "roman-numerals": "4.1.0",
+      "asgiref": "3.14.0",
+      "sphinxcontrib-htmlhelp": "2.1.0",
+      "sortedcontainers": "2.4.0",
+      "sphinxcontrib-jsmath": "2.0.0",
+      "html5lib": "1.1",
+      "tblib": "3.2.2",
+      "msgpack": "1.2.4",
+      "psutil": "7.2.2",
+      "starlette": "1.11.2",
+      "h11": "0.16.0",
+      "distributed": "2026.11.0",
+      "Mako": "1.3.12",
+      "annotated-types": "0.9.0",
+      "webencodings": "0.6.1",
+      "requests": "2.34.2",
+      "certifi": "2026.11.20",
+      "sphinxcontrib-devhelp": "2.0.0",
+      "pyaes": "1.6.1",
+      "sqlparse": "0.6.1",
+      "typing_extensions": "4.16.0",
+      "uvicorn": "0.58.0",
+      "packaging": "26.4",
+      "PyYAML": "6.0.5",
+      "sphinxcontrib-serializinghtml": "2.0.0",
+      "annotated-doc": "0.0.7",
+      "Genshi": "0.7.12",
+      "six": "1.17.0",
+      "toolz": "1.2.0",
+      "babel": "2.19.0",
+      "idna": "3.22",
+      "Jinja2": "3.1.6",
+      "pydantic_core": "2.50.5",
+      "typing-inspection": "0.4.5",
+      "networkx": "3.7",
+      "ordered-set": "4.1.0",
+      "tomli": "2.5.0"
+    },
+    "cinder": {
+      "cinderx": "2026.12.21.0"
+    },
+    "compilers": {
+      "llvmlite": "0.50.0",
+      "Cython": "3.3.2",
+      "numpy": "2.5.5",
+      "numba": "0.68.1",
+      "Nuitka": "4.4.4"
+    },
+    "codecs": {
+      "msgspec": "0.23.0",
+      "cloudpickle": "3.1.3",
+      "msgpack": "1.2.4",
+      "dill": "0.4.1",
+      "orjson": "3.13.0"
+    },
+    "sql14": {
+      "greenlet": "3.5.6",
+      "SQLAlchemy": "1.4.54"
+    },
+    "mako116": {
+      "MarkupSafe": "3.0.4",
+      "Mako": "1.1.6"
+    }
+  },
+  "runtime_builds": {
+    "CinderX": {
+      "version": "3.14.11 (main, Dec 11 2026, 14:43:08) [Clang 23.1.3 ]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "Numba": {
+      "version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "small-ratio"
+      ]
+    },
+    "Tested PGO": {
+      "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "Psyco3 PyPI 3.15": {
+      "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "GraalPy Oracle Native 25.6.5.1": {
+      "version": "3.13.14 (Thu Nov 19 17:52:44 UTC 2026)\n[Graal, Oracle GraalVM, Java 25.0.5.1 (amd64)]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "Previous integrated PGO": {
+      "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "CPython 3.15": {
+      "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "Cython": {
+      "version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "PyPy 8.1.1": {
+      "version": "3.12.15 (332f95ac5277, Dec 03 2026, 09:59:46)\n[PyPy 8.1.1 with GCC 14.2.1 20250110 (Red Hat 14.2.1-11)]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "Jython 2.7.5": {
+      "version": "2.7.5 (tags/v2.7.5:bdf480dca, Nov 30 2026, 10:36:59)\n[OpenJDK 64-Bit Server VM (Debian)]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "CPython 3.15 JIT": {
+      "version": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "Nuitka": {
+      "version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "CPython 3.14": {
+      "version": "3.14.11 (main, Dec 11 2026, 14:43:08) [Clang 23.1.3 ]",
+      "workloads": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    }
+  },
+  "packages": {
+    "previous": {
+      "installed_bytes": 924840,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 695896,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 142672
+      }
+    },
+    "candidate": {
+      "installed_bytes": 921001,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 695848,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 138928
+      }
+    },
+    "integrated": {
+      "installed_bytes": 921124,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 695888,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 138968
+      }
+    },
+    "published": {
+      "installed_bytes": 1141181,
+      "extensions": {
+        "_psyco.cpython-315-x86_64-linux-gnu.so": 879544,
+        "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 179032
+      }
+    }
+  },
+  "protocols": {
+    "Jython": "only protocol 2. Python 3-only pyperformance unsupported.",
+    "MessagePack": "Different wire format. Aliasing workloads omitted.",
+    "Cython, Nuitka, Numba": "Retained same-host pinned compiler artifacts and compatible workload adaptations. Compilation timing was not repeated.",
+    "Cinex": "No verified runnable implementation."
+  },
+  "limits": [
+    "97 provisioned fixed-loop pyperformance tasks use the first declared worker task.",
+    "Native allocation counters and AArch64 benchmark timing were not collected.",
+    "Single-process RSS sampled; package sizes refer to installed files.",
+    "Direct codec comparisons use thread CPU time; portable runtime and pyperf series use seconds.",
+    "Jython JVM command flags are available in the raw engine configs."
+  ]
+}
