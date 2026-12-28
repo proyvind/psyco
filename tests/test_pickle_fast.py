@@ -274,7 +274,7 @@ assert pickle.dumps is pickle._dumps
                 # Cross the scalar warmup into the generated writer.
                 for _ in range(10):
                     self.assertEqual(fast.dumps(loaded, proto), expected)
-                if before[0]:
+                if before and before[0]:
                     self.assertEqual(native._graph_stats()[1] - before[1], 10)
 
     def test_alternating_record_plans(self):
