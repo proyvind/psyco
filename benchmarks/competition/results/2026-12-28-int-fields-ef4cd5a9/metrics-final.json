@@ -1,0 +1,401 @@
+{
+  "coverage": {
+    "full_suite_case_counts": {
+      "CPython 3.15": 97,
+      "Integrated devel PGO": 97,
+      "Tested PGO": 97
+    },
+    "full_suite_scope": "Provisioned 97 workloads, fixed-loop CPython 3.15 series. Does not establish full upstream suite coverage for each engine.",
+    "portable_runtime_coverage": {
+      "CinderX": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "Numba": [
+        "average-1000",
+        "bitmix",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "small-ratio"
+      ],
+      "Tested PGO": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "Psyco3 PyPI 3.15": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "GraalPy Oracle Native 25.6.5.1": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "Previous integrated PGO": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "CPython 3.15": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "Cython": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "PyPy 8.1.1": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "Jython 2.7.5": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "CPython 3.15 JIT": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "Nuitka": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ],
+      "CPython 3.14": [
+        "average-1000",
+        "bitmix",
+        "collections",
+        "float-literals",
+        "float-locals",
+        "float-loop",
+        "objects",
+        "recursion",
+        "richards",
+        "small-ratio",
+        "text",
+        "wide-ratio"
+      ]
+    },
+    "missing_cinex": "No runnable implementation determined",
+    "unmeasured": [
+      "AArch64 timing",
+      "native allocation counts",
+      "all upstream tasks on all interpreters",
+      "new AOT compilation timings"
+    ]
+  },
+  "richards_initializer": {
+    "same": {
+      "reference_median": 42.571044921875,
+      "baseline_median": 48.861572265625,
+      "pairs": 25,
+      "wins": 22,
+      "paired_speedup": 1.1472785118518731,
+      "rank": 3,
+      "engines": 5,
+      "units": "steady_ns",
+      "reference": "trial",
+      "baseline": "base"
+    },
+    "changed": {
+      "reference_median": 54.249267578125,
+      "baseline_median": 60.819091796875,
+      "pairs": 25,
+      "wins": 22,
+      "paired_speedup": 1.1205250983864163,
+      "rank": 3,
+      "engines": 5,
+      "units": "steady_ns",
+      "reference": "trial",
+      "baseline": "base"
+    },
+    "fresh": {
+      "reference_median": 123.3369140625,
+      "baseline_median": 131.123779296875,
+      "pairs": 25,
+      "wins": 18,
+      "paired_speedup": 1.0690073425013185,
+      "rank": 3,
+      "engines": 5,
+      "units": "steady_ns",
+      "reference": "trial",
+      "baseline": "base"
+    }
+  },
+  "same_initializer_vs_cpython": {
+    "reference_median": 42.571044921875,
+    "baseline_median": 30.264404296875,
+    "pairs": 25,
+    "wins": 1,
+    "paired_speedup": 0.720485028514416,
+    "rank": 3,
+    "engines": 5,
+    "units": "steady_ns",
+    "reference": "trial",
+    "baseline": "CPython"
+  },
+  "same_initializer_vs_cpython_jit": {
+    "reference_median": 42.571044921875,
+    "baseline_median": 18.228271484375,
+    "pairs": 25,
+    "wins": 0,
+    "paired_speedup": 0.4297033647435082,
+    "rank": 3,
+    "engines": 5,
+    "units": "steady_ns",
+    "reference": "trial",
+    "baseline": "CPython JIT"
+  },
+  "cold_integer_loop": {
+    "reference_median": 40015621.0,
+    "baseline_median": 40247906.0,
+    "pairs": 35,
+    "wins": 16,
+    "paired_speedup": 0.9908874567991481,
+    "rank": 1,
+    "engines": 3,
+    "units": "total_ns",
+    "reference": "trial",
+    "baseline": "base"
+  },
+  "integrated_priority": {
+    "richards": {
+      "reference_median": 0.025353548500334,
+      "baseline_median": 0.025504428999738593,
+      "pairs": 7,
+      "wins": 4,
+      "paired_speedup": 1.0059510604364752,
+      "rank": 1,
+      "engines": 3,
+      "units": "median_seconds",
+      "reference": "Tested PGO",
+      "baseline": "Integrated devel PGO"
+    },
+    "richards_super": {
+      "reference_median": 0.03790429899981973,
+      "baseline_median": 0.0377646680003636,
+      "pairs": 7,
+      "wins": 5,
+      "paired_speedup": 1.0420799285080722,
+      "rank": 2,
+      "engines": 3,
+      "units": "median_seconds",
+      "reference": "Tested PGO",
+      "baseline": "Integrated devel PGO"
+    },
+    "python_startup": {
+      "reference_median": 0.013137658499999816,
+      "baseline_median": 0.013244638000287523,
+      "pairs": 7,
+      "wins": 5,
+      "paired_speedup": 1.032808468990372,
+      "rank": 2,
+      "engines": 3,
+      "units": "median_seconds",
+      "reference": "Tested PGO",
+      "baseline": "Integrated devel PGO"
+    },
+    "pickle_dict": {
+      "reference_median": 2.2338199960358908e-05,
+      "baseline_median": 2.283059993715142e-05,
+      "pairs": 7,
+      "wins": 4,
+      "paired_speedup": 1.021910289221685,
+      "rank": 1,
+      "engines": 3,
+      "units": "median_seconds",
+      "reference": "Tested PGO",
+      "baseline": "Integrated devel PGO"
+    },
+    "pickle_list": {
+      "reference_median": 4.886499937128974e-07,
+      "baseline_median": 4.925499979435699e-07,
+      "pairs": 7,
+      "wins": 6,
+      "paired_speedup": 1.0152996496242053,
+      "rank": 1,
+      "engines": 3,
+      "units": "median_seconds",
+      "reference": "Tested PGO",
+      "baseline": "Integrated devel PGO"
+    },
+    "unpickle_list": {
+      "reference_median": 1.3566000234277453e-06,
+      "baseline_median": 1.3374999980442226e-06,
+      "pairs": 7,
+      "wins": 3,
+      "paired_speedup": 0.9917251135720915,
+      "rank": 2,
+      "engines": 3,
+      "units": "median_seconds",
+      "reference": "Tested PGO",
+      "baseline": "Integrated devel PGO"
+    }
+  },
+  "pickle_bulk_prototype": {
+    "status": "held",
+    "base": "ef4cd5a994c6248001a386b58fca1f5f1eb14b4e",
+    "tree": "7b68f3fafcc2fafd1cacb9a23677af9daeb2deb9",
+    "description": "CPython 3.15 x86-64 one-entry record construction with _PyDict_FromItems under existing key identity and full frame guard.",
+    "single_short_p5": [
+      {
+        "reference_median": 67.8195,
+        "baseline_median": 70.04249999999999,
+        "pairs": 23,
+        "wins": 19,
+        "paired_speedup": 1.0245691722941808,
+        "rank": 3,
+        "engines": 5,
+        "units": "cpu_ns",
+        "reference": "candidate",
+        "baseline": "baseline"
+      },
+      {
+        "reference_median": 125.8305,
+        "baseline_median": 123.4185,
+        "pairs": 17,
+        "wins": 8,
+        "paired_speedup": 0.9829831304981437,
+        "rank": 4,
+        "engines": 5,
+        "units": "cpu_ns",
+        "reference": "candidate",
+        "baseline": "baseline"
+      }
+    ],
+    "against_msgspec_separate_wire": [
+      {
+        "reference_median": 67.8195,
+        "baseline_median": 60.105000000000004,
+        "pairs": 23,
+        "wins": 2,
+        "paired_speedup": 0.8833085289914627,
+        "rank": 3,
+        "engines": 5,
+        "units": "cpu_ns",
+        "reference": "candidate",
+        "baseline": "msgspec MessagePack"
+      },
+      {
+        "reference_median": 125.8305,
+        "baseline_median": 120.045,
+        "pairs": 17,
+        "wins": 6,
+        "paired_speedup": 0.9519200896631731,
+        "rank": 4,
+        "engines": 5,
+        "units": "cpu_ns",
+        "reference": "candidate",
+        "baseline": "msgspec MessagePack"
+      }
+    ]
+  }
+}

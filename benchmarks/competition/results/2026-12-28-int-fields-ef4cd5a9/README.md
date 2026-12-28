@@ -1,0 +1,3 @@
+# Psyco3 integer field initialization experiment
+
+The baseline, candidate, dependency versions, pinned CPU affinity, JVM and raw units are in metadata.json. The CSVs report medians, median absolute deviations, p95, ranks, matched ratios and coverage. A ratio above one favors the candidate or integrated reference for that batch. The v2 build is the exact candidate tree. The integrated tree was also freshly built and tested. Rows for the first prototype and the post-merge pickle experiment are retained separately. The portable matrix includes Jython 2.7 and GraalPy. Compiler-only comparisons use the separate workload matrix. Machine-local paths have placeholders.
