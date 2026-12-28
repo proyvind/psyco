@@ -85,6 +85,58 @@ if hasattr(psyco._psyco, "_set_compiler"):
             assert len(watched.events) == 1 and watched.events[0] is value
 
     @verify
+    def test_cold_two_field_writes():
+        from psyco.fields import lower_frame
+
+        def initialize(obj):
+            obj.work_in = None
+            obj.device_in = None
+
+        def reset(obj):
+            obj.work_in = True
+            obj.device_in = False
+            return obj
+
+        class State:
+            pass
+
+        error = LookupError("device_in")
+
+        class Watched(State):
+            def __init__(self):
+                self.writes = []
+
+            def __setattr__(self, name, value):
+                if name != "writes":
+                    self.writes.append((name, value))
+                    if name == "device_in":
+                        raise error
+                super().__setattr__(name, value)
+
+        cases = ((initialize, None, None, False), (reset, True, False, True))
+        dis_before = "dis" in sys.modules
+        for func, first, second, return_self in cases:
+            assert lower_frame(func.__code__) == (
+                "write_fields", (("work_in", first), ("device_in", second)), return_self)
+        assert ("dis" in sys.modules) == dis_before
+
+        for func, first, second, return_self in cases:
+            fast = psyco.proxy(func)
+            state = State()
+            assert fast(state) is (state if return_self else None)
+            assert state.work_in is first and state.device_in is second
+            watched = Watched()
+            try:
+                fast(watched)
+            except LookupError as raised:
+                assert raised is error
+                error.__traceback__ = None
+            else:
+                raise AssertionError("expected the second setter to fail")
+            assert watched.writes == [("work_in", first), ("device_in", second)]
+            assert watched.work_in is first and not hasattr(watched, "device_in")
+
+    @verify
     def test_cold_three_field_initializer():
         from psyco.fields import lower_frame
 
