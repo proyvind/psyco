@@ -32,6 +32,52 @@ if hasattr(psyco._psyco, "_set_compiler"):
         psyco.stop()
 
     @verify
+    def test_cold_three_field_initializer():
+        from psyco.fields import lower_frame
+
+        def initialize(obj):
+            obj.ready = False
+            obj.pending = None
+            obj.active = True
+
+        dis_before = "dis" in sys.modules
+        assert lower_frame(initialize.__code__) == (
+            "write_fields", (("ready", False), ("pending", None), ("active", True)), False)
+        assert ("dis" in sys.modules) == dis_before
+
+        class State:
+            pass
+
+        error = ValueError("pending")
+
+        class Watched(State):
+            def __init__(self):
+                self.events = []
+
+            def __setattr__(self, name, value):
+                if name == "events":
+                    return super().__setattr__(name, value)
+                self.events.append((name, value))
+                if name == "pending":
+                    raise error
+                super().__setattr__(name, value)
+
+        fast = psyco.proxy(initialize)
+        plain = State()
+        assert fast(plain) is None
+        assert vars(plain) == {"ready": False, "pending": None, "active": True}
+        watched = Watched()
+        try:
+            fast(watched)
+        except ValueError as raised:
+            assert raised is error
+            error.__traceback__ = None
+        else:
+            raise AssertionError("expected the second setter to fail")
+        assert watched.events == [("ready", False), ("pending", None)]
+        assert watched.ready is False and not hasattr(watched, "active")
+
+    @verify
     def test_cold_binary_plans():
         loaded = "dis" in sys.modules
         from psyco.fields import lower_frame
