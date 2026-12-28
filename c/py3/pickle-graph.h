@@ -20,7 +20,7 @@ typedef struct {
     Transfer write;
     void *page;
     size_t length;
-    int nullable;
+    int nullable, write_failed;
 } Graph;
 typedef struct {
     /* Keep the previous successful plan per root type. Alternating
@@ -77,10 +77,7 @@ static int graph_compile(Graph *g)
     unsigned char *page = mmap(NULL, size, PROT_READ | PROT_WRITE,
                               MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (page == MAP_FAILED) return 0;
-    g->page = page;
-    g->length = size;
     unsigned char *p = page;
-    g->write = (Transfer)p;
     p = emit_part(p, PART(enter));
     for (int i = 0; i < g->slots; ++i) {
         /* NONE is a fixed opcode with no payload. */
@@ -95,7 +92,14 @@ static int graph_compile(Graph *g)
     }
     p = emit_part(p, PART(exit));
     __builtin___clear_cache((char *)page, (char *)p);
-    return mprotect(page, size, PROT_READ | PROT_EXEC) == 0;
+    if (mprotect(page, size, PROT_READ | PROT_EXEC) != 0) {
+        munmap(page, size);
+        return 0;
+    }
+    g->page = page;
+    g->length = size;
+    g->write = (Transfer)page;
+    return 1;
 }
 #undef PART
 
@@ -216,7 +220,7 @@ static inline uint16_t record_hint(const unsigned char *key, unsigned len)
     return (uint16_t)((len << 8) | (len ? key[len - 1] : 0));
 }
 
-static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
+static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data, int writing)
 {
     if (!PyBytes_CheckExact(data) || !graph_candidate(x)) return;
     Py_ssize_t size = PyBytes_GET_SIZE(data);
@@ -234,6 +238,8 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
     memset(g->outer, 0, sizeof(g->outer));
     memset(g->keys, 0, sizeof(g->keys));
     g->page = NULL;
+    g->write = NULL;
+    g->write_failed = 0;
     if (!graph_shape(g, x, b[1]) || g->size != size || memcmp(g->bytes, b, size)) {
         graph_free(g);
         return;
@@ -264,7 +270,7 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
     Graph *displaced = cache->previous[list];
     int retain = displaced && !displaced->collection;
     Graph *old = retain ? cache->records[cache->next] : displaced;
-    if (old && !g->collection && !old->collection &&
+    if (old && old->write && !g->collection && !old->collection &&
         old->slots == g->slots &&
         !memcmp(old->kind, g->kind, g->slots) &&
         !memcmp(old->offset, g->offset, g->slots * sizeof(g->offset[0]))) {
@@ -272,9 +278,8 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data)
         g->length = old->length;
         g->write = old->write;
         old->page = NULL;
-    } else if (!graph_compile(g)) {
-        graph_free(g);
-        return;
+    } else if (writing && !graph_compile(g)) {
+        g->write_failed = 1;
     }
     graph_free(old);
     if (retain) {
@@ -356,6 +361,16 @@ static inline PyObject *graph_encode_rows(Graph *g, PyObject *x,
                 if (!PyBool_Check(v)) return NULL;
                 values[n] = v == Py_True ? 0x88 : 0x89;
             }
+        }
+    }
+    /* Readers need only the frame mask. Compile after the first matching
+     * dump has checked all inputs. A failed executable allocation leaves
+     * the read plan usable and sends later dumps down the fallback path. */
+    if (!g->write) {
+        if (g->write_failed) return NULL;
+        if (!graph_compile(g)) {
+            g->write_failed = 1;
+            return NULL;
         }
     }
     PyObject *out = PyBytes_FromStringAndSize((const char *)g->bytes, g->size);

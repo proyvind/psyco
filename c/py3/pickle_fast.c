@@ -268,7 +268,7 @@ static PyObject *dumps(PyObject *mod, PyObject *const *args,
             if (r) ++cache->written;
             if (r || PyErr_Occurred()) return r;
             r = PyObject_Vectorcall(s->dumps, args, n, kw);
-            if (r) graph_learn(cache, args[0], r);
+            if (r) graph_learn(cache, args[0], r, 1);
             return r;
         }
     }
@@ -314,7 +314,7 @@ static PyObject *loads(PyObject *mod, PyObject *const *args,
             if (r) ++cache->read;
             if (r || PyErr_Occurred()) return r;
             r = PyObject_Vectorcall(s->loads, args, n, kw);
-            if (r) graph_learn(cache, r, args[0]);
+            if (r) graph_learn(cache, r, args[0], 0);
             return r;
         }
 #endif
