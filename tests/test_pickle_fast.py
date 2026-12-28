@@ -483,6 +483,25 @@ assert pickle.dumps is pickle._dumps
                     a.clear()
                     self.assertEqual(b, row)
 
+    def test_single_record_key_identity(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            for key in ("", "x", "\x00", "id", "i\x00d", "z" * 63, "ø", "📦"):
+                data = _pickle.dumps({key: True}, proto)
+                for _ in range(32):
+                    self.assertEqual(fast.loads(data), {key: True})
+                before = native._graph_stats()
+                a, b = fast.loads(data), fast.loads(data)
+                ka, kb = next(iter(a)), next(iter(b))
+                ref_a = next(iter(_pickle.loads(data)))
+                ref_b = next(iter(_pickle.loads(data)))
+                self.assertEqual(ka, key)
+                self.assertEqual(a.pop(ref_a), True)
+                self.assertEqual(b.pop(ref_b), True)
+                self.assertEqual(ka is kb, ref_a is ref_b)
+                if before and before[0] and key.isascii():
+                    self.assertEqual(native._graph_stats()[2] - before[2], 2)
+
     def test_key_hash_and_lookup_after_unpack(self):
         for proto in (4, 5):
             for size in (2, 7, 8, 9, 15, 16, 17, 31, 32, 63):
