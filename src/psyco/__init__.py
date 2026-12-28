@@ -30,21 +30,24 @@ def _check_depth(rec):
 
 
 if hasattr(_psyco, "_set_compiler"):
-    from ._frame_mode import error, full, profile, stop
-
     _binding_api = ("bind", "unbind", "proxy", "unproxy", "cannotcompile")
+    _mode_api = ("full", "profile", "stop", "error")
 
     def __getattr__(name):
         if name in _binding_api:
             from . import frame
             globals().update({key: getattr(frame, key) for key in _binding_api})
-            return globals()[name]
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+        elif name in _mode_api:
+            from . import _frame_mode
+            globals().update({key: getattr(_frame_mode, key) for key in _mode_api})
+        else:
+            raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+        return globals()[name]
 
     def __dir__():
-        return sorted(set(globals()).union(_binding_api))
+        return sorted(set(globals()).union(_binding_api, _mode_api))
 
-    __all__ = [*_binding_api, "full", "profile", "stop", "error", "cpu_features"]
+    __all__ = [*_binding_api, *_mode_api, "cpu_features"]
 else:
     from .portable_api import (
         bind,

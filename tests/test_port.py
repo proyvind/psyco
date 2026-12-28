@@ -19,6 +19,19 @@ def verify(test):
 if hasattr(psyco._psyco, "_set_compiler"):
 
     @verify
+    def test_lazy_mode_frontend():
+        assert "psyco._frame_mode" not in sys.modules
+        assert "psyco._loops" not in sys.modules
+        assert set(psyco.__all__) <= set(dir(psyco))
+        profile = psyco.profile
+        assert profile is psyco.profile
+        assert "psyco._frame_mode" in sys.modules
+        assert "psyco._loops" in sys.modules
+        assert "psyco.frame" not in sys.modules
+        profile(module={})
+        psyco.stop()
+
+    @verify
     def test_cold_binary_plans():
         loaded = "dis" in sys.modules
         from psyco.fields import lower_frame
