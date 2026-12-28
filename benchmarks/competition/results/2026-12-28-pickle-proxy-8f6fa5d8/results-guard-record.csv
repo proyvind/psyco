@@ -1,0 +1,9 @@
+case,op,comparator,metric,pairs,base_median,candidate_median,speedup,faster
+record,dumps,Integrated devel PGO,cpu_ns,101,281.3971875,225.70968749999997,0.9880332203718294,50
+record,dumps,CPython _pickle,cpu_ns,101,2765.821875,225.70968749999997,8.718203771475373,96
+record,dumps,Integrated devel PGO,wall_ns,101,334.71875,327.0178125,1.025887953416788,53
+record,dumps,CPython _pickle,wall_ns,101,7480.149062500001,327.0178125,16.619974820776513,95
+record,loads,Integrated devel PGO,cpu_ns,101,950.3196875,1239.5759375,0.8751936226362506,45
+record,loads,CPython _pickle,cpu_ns,101,2965.9453125,1239.5759375,2.6028535312349583,88
+record,loads,Integrated devel PGO,wall_ns,101,1021.2696875,1297.0771875,0.8736086609751148,45
+record,loads,CPython _pickle,wall_ns,101,3243.9075000000003,1297.0771875,2.9917319659962542,87

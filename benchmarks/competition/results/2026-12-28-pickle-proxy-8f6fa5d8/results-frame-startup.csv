@@ -1,0 +1,34 @@
+phase,metric,engine,n,median,mad
+first,internal_seconds,CPython 3.15,5,4.5935e-05,2.022000000000002e-06
+first,internal_seconds,Integrated devel PGO,5,0.051042807,0.012940406999999994
+first,internal_seconds,Previous integrated PGO,5,0.034778467,0.0011683430000000022
+first,internal_seconds,Psyco3 PyPI 3.15,5,0.032251223,0.002777410000000001
+first,internal_seconds,Tested PGO,5,0.038427532,0.006771052999999999
+first,wall_seconds,CPython 3.15,5,0.09920104499906301,0.0020161739957984537
+first,wall_seconds,Integrated devel PGO,5,0.22520193299715174,0.020465149005758576
+first,wall_seconds,Previous integrated PGO,5,0.13349417399876984,0.014895211003022268
+first,wall_seconds,Psyco3 PyPI 3.15,5,0.14424542299821042,0.010729984001955017
+first,wall_seconds,Tested PGO,5,0.13738131399441045,0.004691685004218016
+import,internal_seconds,Integrated devel PGO,5,0.000981404,4.1860999999999917e-05
+import,internal_seconds,Previous integrated PGO,5,0.000936613,4.355699999999995e-05
+import,internal_seconds,Psyco3 PyPI 3.15,5,0.003872203,0.002962828
+import,internal_seconds,Tested PGO,5,0.003965133,0.002556167
+import,wall_seconds,Integrated devel PGO,5,0.09779367799637839,0.005669572994520422
+import,wall_seconds,Previous integrated PGO,5,0.09768656699452549,0.009160522000456695
+import,wall_seconds,Psyco3 PyPI 3.15,5,0.09691805100010242,0.009138886001892388
+import,wall_seconds,Tested PGO,5,0.09353926600306295,0.0025717960015754215
+startup,wall_seconds,CPython 3.15,5,0.09019882099528331,0.011300809994281735
+startup,wall_seconds,Integrated devel PGO,5,0.08401301500271074,0.009466751995205414
+startup,wall_seconds,Previous integrated PGO,5,0.07676666400220711,0.010567404991888907
+startup,wall_seconds,Psyco3 PyPI 3.15,5,0.08472554400213994,0.0029093310004100204
+startup,wall_seconds,Tested PGO,5,0.09516329700272763,0.020542749000014737
+stdlib,internal_seconds,CPython 3.15,5,0.041050512,0.004207792000000002
+stdlib,internal_seconds,Integrated devel PGO,5,0.044113539,0.007235762
+stdlib,internal_seconds,Previous integrated PGO,5,0.035752534,0.0035926990000000047
+stdlib,internal_seconds,Psyco3 PyPI 3.15,5,0.042344736,0.009364511999999998
+stdlib,internal_seconds,Tested PGO,5,0.038368084,0.004546821999999999
+stdlib,wall_seconds,CPython 3.15,5,0.1568572239993955,0.02217326899699401
+stdlib,wall_seconds,Integrated devel PGO,5,0.13462867500493303,0.004646018009225372
+stdlib,wall_seconds,Previous integrated PGO,5,0.13614233000407694,0.002643643005285412
+stdlib,wall_seconds,Psyco3 PyPI 3.15,5,0.14810575799492653,0.02242479400592856
+stdlib,wall_seconds,Tested PGO,5,0.14287611300096614,0.007571218004159164

@@ -1,0 +1,105 @@
+group,metric,comparator,count,candidate_speedup
+compiler,first_seconds,Cython,12,0.08601025298375861
+compiler,first_seconds,Nuitka,12,0.17289863584141896
+compiler,first_seconds,Numba,7,855.6086948269843
+compiler,first_seconds,Tested PGO,12,1.0
+compiler,p95_seconds,Cython,12,1.0132328159194381
+compiler,p95_seconds,Nuitka,12,1.6360006082062393
+compiler,p95_seconds,Numba,7,0.16161333097011865
+compiler,p95_seconds,Tested PGO,12,1.0
+compiler,steady_seconds,Cython,12,0.7555705778104913
+compiler,steady_seconds,Nuitka,12,1.456652049469615
+compiler,steady_seconds,Numba,7,0.16303440730931573
+compiler,steady_seconds,Tested PGO,12,1.0
+compiler,warmup_seconds,Cython,12,0.973669413858728
+compiler,warmup_seconds,Nuitka,12,1.3085544518442074
+compiler,warmup_seconds,Numba,7,0.4093783562787083
+compiler,warmup_seconds,Tested PGO,12,1.0
+general,first_seconds,CPython 3.14,12,0.14285294953491467
+general,first_seconds,CPython 3.15,12,0.09229565702008143
+general,first_seconds,CPython 3.15 JIT,12,0.11609749098625655
+general,first_seconds,CinderX,12,0.20870952895657574
+general,first_seconds,GraalPy Oracle Native 25.6.5.1,12,1.771862940592878
+general,first_seconds,Integrated devel PGO,12,1.0014256187710517
+general,first_seconds,Jython 2.7.5,12,8.358643881786525
+general,first_seconds,Previous integrated PGO,12,1.190423477110232
+general,first_seconds,Psyco3 PyPI 3.15,12,1.17019585770654
+general,first_seconds,PyPy 8.1.1,12,0.2872657191124074
+general,first_seconds,Tested PGO,12,1.0
+general,p95_seconds,CPython 3.14,12,1.0601295238852955
+general,p95_seconds,CPython 3.15,12,1.0108833849389351
+general,p95_seconds,CPython 3.15 JIT,12,0.8578781607508055
+general,p95_seconds,CinderX,12,0.7372777639160523
+general,p95_seconds,GraalPy Oracle Native 25.6.5.1,12,5.0748356362162745
+general,p95_seconds,Integrated devel PGO,12,0.8128250942236465
+general,p95_seconds,Jython 2.7.5,12,7.3409694723039784
+general,p95_seconds,Previous integrated PGO,12,1.2926892200532163
+general,p95_seconds,Psyco3 PyPI 3.15,12,0.9330317351433957
+general,p95_seconds,PyPy 8.1.1,12,0.05313379876529096
+general,p95_seconds,Tested PGO,12,1.0
+general,steady_seconds,CPython 3.14,12,1.0762576576864158
+general,steady_seconds,CPython 3.15,12,0.8991531805491296
+general,steady_seconds,CPython 3.15 JIT,12,0.8913808545749513
+general,steady_seconds,CinderX,12,0.5621119857312702
+general,steady_seconds,GraalPy Oracle Native 25.6.5.1,12,3.9278519352396364
+general,steady_seconds,Integrated devel PGO,12,0.892460397231639
+general,steady_seconds,Jython 2.7.5,12,7.943408172850009
+general,steady_seconds,Previous integrated PGO,12,1.1315792597632213
+general,steady_seconds,Psyco3 PyPI 3.15,12,0.8787572713608132
+general,steady_seconds,PyPy 8.1.1,12,0.03392020834034641
+general,steady_seconds,Tested PGO,12,1.0
+general,warmup_seconds,CPython 3.14,12,1.0833604487252486
+general,warmup_seconds,CPython 3.15,12,1.0397355459081288
+general,warmup_seconds,CPython 3.15 JIT,12,1.0052463073160838
+general,warmup_seconds,CinderX,12,0.9207173215333955
+general,warmup_seconds,GraalPy Oracle Native 25.6.5.1,12,3.817088760731401
+general,warmup_seconds,Integrated devel PGO,12,0.9868747178784972
+general,warmup_seconds,Jython 2.7.5,12,5.872927352885995
+general,warmup_seconds,Previous integrated PGO,12,1.1186333904299102
+general,warmup_seconds,Psyco3 PyPI 3.15,12,1.012281397276095
+general,warmup_seconds,PyPy 8.1.1,12,0.35619295862553146
+general,warmup_seconds,Tested PGO,12,1.0
+thread,first_seconds,CPython 3.14,1,0.3164374411951616
+thread,first_seconds,CPython 3.15,1,0.2903885930076248
+thread,first_seconds,CPython 3.15 JIT,1,0.30290195343582244
+thread,first_seconds,CinderX,1,5.395085727308409
+thread,first_seconds,GraalPy Oracle Native 25.6.5.1,1,3.964064110750775
+thread,first_seconds,Integrated devel PGO,1,1.2688666050094692
+thread,first_seconds,Jython 2.7.5,1,12.046775848374162
+thread,first_seconds,Previous integrated PGO,1,1.0076178086407819
+thread,first_seconds,Psyco3 PyPI 3.15,1,0.9650027069808162
+thread,first_seconds,PyPy 8.1.1,1,3.9016371520257227
+thread,first_seconds,Tested PGO,1,1.0
+thread,p95_seconds,CPython 3.14,1,0.7741259450361524
+thread,p95_seconds,CPython 3.15,1,0.8643650454659723
+thread,p95_seconds,CPython 3.15 JIT,1,0.6372644985337788
+thread,p95_seconds,CinderX,1,1.052462595089826
+thread,p95_seconds,GraalPy Oracle Native 25.6.5.1,1,13.018125871479242
+thread,p95_seconds,Integrated devel PGO,1,1.2948562917086757
+thread,p95_seconds,Jython 2.7.5,1,9.499600819300145
+thread,p95_seconds,Previous integrated PGO,1,1.2699936776538563
+thread,p95_seconds,Psyco3 PyPI 3.15,1,0.9727547614080545
+thread,p95_seconds,PyPy 8.1.1,1,6.437803066642528
+thread,p95_seconds,Tested PGO,1,1.0
+thread,steady_seconds,CPython 3.14,1,0.6020353219899468
+thread,steady_seconds,CPython 3.15,1,0.5372338403410861
+thread,steady_seconds,CPython 3.15 JIT,1,0.5457887058076341
+thread,steady_seconds,CinderX,1,0.7987276440754992
+thread,steady_seconds,GraalPy Oracle Native 25.6.5.1,1,4.966993636723655
+thread,steady_seconds,Integrated devel PGO,1,0.8308554117846259
+thread,steady_seconds,Jython 2.7.5,1,8.452649263900074
+thread,steady_seconds,Previous integrated PGO,1,0.7916810385826811
+thread,steady_seconds,Psyco3 PyPI 3.15,1,0.8984723917810359
+thread,steady_seconds,PyPy 8.1.1,1,2.4627428098921564
+thread,steady_seconds,Tested PGO,1,1.0
+thread,warmup_seconds,CPython 3.14,1,0.6385641725654736
+thread,warmup_seconds,CPython 3.15,1,0.48579981549946416
+thread,warmup_seconds,CPython 3.15 JIT,1,0.5414160966630718
+thread,warmup_seconds,CinderX,1,1.5695802667644438
+thread,warmup_seconds,GraalPy Oracle Native 25.6.5.1,1,6.89067429038221
+thread,warmup_seconds,Integrated devel PGO,1,0.7707931728768963
+thread,warmup_seconds,Jython 2.7.5,1,12.605218604598338
+thread,warmup_seconds,Previous integrated PGO,1,0.7649868659772823
+thread,warmup_seconds,Psyco3 PyPI 3.15,1,0.7020091260278032
+thread,warmup_seconds,PyPy 8.1.1,1,2.3990072066138537
+thread,warmup_seconds,Tested PGO,1,1.0

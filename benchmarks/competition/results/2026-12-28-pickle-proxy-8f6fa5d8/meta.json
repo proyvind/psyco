@@ -1,0 +1,553 @@
+{
+  "utc": "2026-12-28T00:48:02.763251+00:00",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "isa": "x86_64",
+  "processor": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "jvm": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+  "pyperformance": "pyperformance-1.14.0.dist-info",
+  "msgspec": "msgspec-0.23.0.dist-info",
+  "extension_file_bytes": {
+    "/opt/psyco/history/a58/psite-integrated": {
+      "_psyco.cpython-315-x86_64-linux-gnu.so": 689672,
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 132320
+    },
+    "tested": {
+      "_psyco.cpython-315-x86_64-linux-gnu.so": 689664,
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 132968
+    },
+    "after-8f6fa5d8502b11b0e76a68065334d3e59e2e6604/site": {
+      "_psyco.cpython-315-x86_64-linux-gnu.so": 691712,
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 133008
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/site": {
+      "_psyco.cpython-315-x86_64-linux-gnu.so": 689704,
+      "_pickle_fast.cpython-315-x86_64-linux-gnu.so": 133008
+    }
+  },
+  "installed_package_bytes": {
+    "/opt/psyco/history/a58/psite-integrated": {
+      "recorded_files": 24,
+      "bytes": 902373
+    },
+    "/opt/psyco/history/rel-a8/env-315/lib/python3.15/site-packages": {
+      "recorded_files": 23,
+      "bytes": 1119843
+    },
+    "after-8f6fa5d8502b11b0e76a68065334d3e59e2e6604/site": {
+      "recorded_files": 24,
+      "bytes": 905133
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/site": {
+      "recorded_files": 24,
+      "bytes": 903125
+    },
+    "after-8f6fa5d8502b11b0e76a68065334d3e59e2e6604/site-315t": {
+      "recorded_files": 24,
+      "bytes": 336174
+    }
+  },
+  "published_wheels_bytes": {
+    "psyco3-1.7.0a8-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": 136888,
+    "psyco3-1.7.0a8-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": 180357,
+    "psyco3-1.7.0a8-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": 138648,
+    "psyco3-1.7.0a8-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": 185549,
+    "psyco3-1.7.0a8-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": 142816,
+    "psyco3-1.7.0a8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": 190768,
+    "psyco3-1.7.0a8-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": 143035,
+    "psyco3-1.7.0a8-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": 190880,
+    "psyco3-1.7.0a8-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": 142957,
+    "psyco3-1.7.0a8-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": 190408,
+    "psyco3-1.7.0a8-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": 127327,
+    "psyco3-1.7.0a8-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": 139713,
+    "psyco3-1.7.0a8-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": 357234,
+    "psyco3-1.7.0a8-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": 399510,
+    "psyco3-1.7.0a8-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": 126990,
+    "psyco3-1.7.0a8-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": 139845
+  },
+  "installed_competitor_distributions": [
+    "cinderx-2026.12.21.0",
+    "cython-3.3.2",
+    "nuitka-4.4.4",
+    "numba-0.68.1"
+  ],
+  "python": "Python 3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+  "configuration": {
+    "PSYCO_PGO": "1 (core)",
+    "CC": "gcc",
+    "benchmarks_CPythons_JIT": "see per-engine manifests",
+    "cold_affinity": 7,
+    "matrix_affinity": 6,
+    "profile_adapter_integrated_affinity": 1,
+    "free_threaded_verification": {
+      "python": "3.15.3t",
+      "PYTHON_GIL": 0,
+      "PYTHON_JIT": 0,
+      "PSYCO_PGO": 0
+    },
+    "suite_affinity": "see suite/schedule.json",
+    "matrix_rounds": 3
+  },
+  "candidate": "b7641c63a5773af24381f6ced6afcf52aab85d17",
+  "base": "b528bc132081b0dc0a79e830f27c23a48f4a0b2f",
+  "previous": "03efa05ed1e15d9ee5d55a1db261924124012f1b",
+  "pypi": {
+    "version": "1.7.0a8",
+    "sha": "f170744c9cec9a768e0c43ea3923003a01270ce7"
+  },
+  "native_text_hashes": {
+    "candidate-pickle": "3960a47a8f636f66fbe808de2f27df08bb7d0b0266de6cd03038bb01e39f313e",
+    "old-pickle": "3960a47a8f636f66fbe808de2f27df08bb7d0b0266de6cd03038bb01e39f313e",
+    "tested": "bdd92e7ca30b801ba0da504d14dd9b94350012d1d338b8f560a008e9fc24ddf6",
+    "base": "bdd92e7ca30b801ba0da504d14dd9b94350012d1d338b8f560a008e9fc24ddf6"
+  },
+  "model": {
+    "provider": "OpenAI",
+    "role": "coordinator",
+    "model_id": "gpt-6.2-sol",
+    "effort": null,
+    "speed": null,
+    "paid_fallback": false,
+    "verified_free_1_5x": null,
+    "logical_slots": 64,
+    "assigned_at_close": 0,
+    "worker_calls": 4,
+    "peak_assigned_worker_slots": 1,
+    "peak_concurrent_worker_inferences": 1,
+    "confirmed_unique_concurrent_worker_model_ids": 0,
+    "worker_model_requested": "gpt-6.3-astra",
+    "worker_effort_requested": "low",
+    "worker_models_verified": false
+  },
+  "absolute_path_mapping": "Published paths are normalized. Replace /opt/psyco/work, /opt/psyco/runtimes and /opt/psyco/history with equivalent checkouts on your runner.",
+  "integrated": "ecf909bd76775ca78bc9afc996d7f09431773aa7",
+  "ledgers": {
+    "results/aa/fixed-19.jsonl": {
+      "closed_utc": "2026-12-28T00:13:53.868094+00:00",
+      "records": 2
+    },
+    "results/aa/fixed-23.jsonl": {
+      "closed_utc": "2026-12-28T00:13:59.255828+00:00",
+      "records": 2
+    },
+    "results/aa/fixed-29.jsonl": {
+      "closed_utc": "2026-12-28T00:14:03.095640+00:00",
+      "records": 2
+    },
+    "results/aa/fixed-31.jsonl": {
+      "closed_utc": "2026-12-28T00:14:07.495423+00:00",
+      "records": 2
+    },
+    "results/aa/fixed-37.jsonl": {
+      "closed_utc": "2026-12-28T00:14:11.459227+00:00",
+      "records": 2
+    },
+    "results/aa/fixed-41.jsonl": {
+      "closed_utc": "2026-12-28T00:14:15.239044+00:00",
+      "records": 2
+    },
+    "results/aa/fixed-43.jsonl": {
+      "closed_utc": "2026-12-28T00:14:19.026863+00:00",
+      "records": 2
+    },
+    "results/aa/fixed-47.jsonl": {
+      "closed_utc": "2026-12-28T00:14:22.730681+00:00",
+      "records": 2
+    },
+    "results/cold-final.jsonl": {
+      "closed_utc": "2026-12-28T00:02:29.217910+00:00",
+      "records": 248
+    },
+    "results/cold.jsonl": {
+      "closed_utc": "2026-12-28T00:00:19.708297+00:00",
+      "records": 248
+    },
+    "results/frame-bench-repeat.jsonl": {
+      "closed_utc": "2026-12-28T00:26:27.054914+00:00",
+      "records": 332
+    },
+    "results/frame-bench.jsonl": {
+      "closed_utc": "2026-12-28T00:25:50.232739+00:00",
+      "records": 124
+    },
+    "results/general.jsonl": {
+      "closed_utc": "2026-12-28T00:09:33.247740+00:00",
+      "records": 42
+    },
+    "results/guard-record.jsonl": {
+      "closed_utc": "2026-12-28T00:09:57.419759+00:00",
+      "records": 202
+    },
+    "results/guard-repeat.jsonl": {
+      "closed_utc": "2026-12-28T00:09:21.029557+00:00",
+      "records": 210
+    },
+    "results/guard.jsonl": {
+      "closed_utc": "2026-12-28T00:08:43.815397+00:00",
+      "records": 310
+    },
+    "results/hot-107.jsonl": {
+      "closed_utc": "2026-12-28T00:02:52.376766+00:00",
+      "records": 2
+    },
+    "results/hot-151.jsonl": {
+      "closed_utc": "2026-12-28T00:02:57.872496+00:00",
+      "records": 2
+    },
+    "results/hot-167.jsonl": {
+      "closed_utc": "2026-12-28T00:03:03.640212+00:00",
+      "records": 2
+    },
+    "results/hot-179.jsonl": {
+      "closed_utc": "2026-12-28T00:03:09.091944+00:00",
+      "records": 2
+    },
+    "results/hot-181.jsonl": {
+      "closed_utc": "2026-12-28T00:03:15.391634+00:00",
+      "records": 2
+    },
+    "results/hot-73.jsonl": {
+      "closed_utc": "2026-12-28T00:02:35.241612+00:00",
+      "records": 2
+    },
+    "results/hot-89.jsonl": {
+      "closed_utc": "2026-12-28T00:02:40.835717+00:00",
+      "records": 2
+    },
+    "results/hot-97.jsonl": {
+      "closed_utc": "2026-12-28T00:02:46.545054+00:00",
+      "records": 2
+    },
+    "results/hot-repeat/hot-107.jsonl": {
+      "closed_utc": "2026-12-28T00:12:51.048098+00:00",
+      "records": 2
+    },
+    "results/hot-repeat/hot-151.jsonl": {
+      "closed_utc": "2026-12-28T00:12:56.236409+00:00",
+      "records": 2
+    },
+    "results/hot-repeat/hot-167.jsonl": {
+      "closed_utc": "2026-12-28T00:13:01.332359+00:00",
+      "records": 2
+    },
+    "results/hot-repeat/hot-179.jsonl": {
+      "closed_utc": "2026-12-28T00:13:05.966458+00:00",
+      "records": 2
+    },
+    "results/hot-repeat/hot-181.jsonl": {
+      "closed_utc": "2026-12-28T00:13:10.543379+00:00",
+      "records": 2
+    },
+    "results/hot-repeat/hot-73.jsonl": {
+      "closed_utc": "2026-12-28T00:12:37.847846+00:00",
+      "records": 2
+    },
+    "results/hot-repeat/hot-89.jsonl": {
+      "closed_utc": "2026-12-28T00:12:41.699656+00:00",
+      "records": 2
+    },
+    "results/hot-repeat/hot-97.jsonl": {
+      "closed_utc": "2026-12-28T00:12:46.288737+00:00",
+      "records": 2
+    },
+    "results/poly.jsonl": {
+      "closed_utc": "2026-12-28T00:10:58.180386+00:00",
+      "records": 10
+    },
+    "results/recheck.jsonl": {
+      "closed_utc": "2026-12-28T00:07:16.347726+00:00",
+      "records": 70
+    },
+    "results/rich-controls.jsonl": {
+      "closed_utc": "2026-12-28T00:12:18.156819+00:00",
+      "records": 62
+    },
+    "results/startup-retry.jsonl": {
+      "closed_utc": "2026-12-28T00:21:39.449075+00:00",
+      "records": 28
+    },
+    "results/startup.jsonl": {
+      "closed_utc": "2026-12-28T00:19:40.830755+00:00",
+      "records": 217
+    },
+    "results/suite/checks-0.jsonl": {
+      "closed_utc": "2026-12-28T00:03:38.022519+00:00",
+      "records": 135
+    },
+    "results/suite/extended-0.jsonl": {
+      "closed_utc": "2026-12-28T00:11:54.849969+00:00",
+      "records": 54
+    },
+    "results/suite/extended-1.jsonl": {
+      "closed_utc": "2026-12-28T00:08:35.867789+00:00",
+      "records": 174
+    },
+    "results/suite/extended-2.jsonl": {
+      "closed_utc": "2026-12-28T00:15:39.434924+00:00",
+      "records": 36
+    },
+    "results/suite/extended-3.jsonl": {
+      "closed_utc": "2026-12-28T00:20:17.901152+00:00",
+      "records": 54
+    },
+    "results/suite/extended-4.jsonl": {
+      "closed_utc": "2026-12-28T00:20:53.623323+00:00",
+      "records": 66
+    },
+    "results/suite/extended-5.jsonl": {
+      "closed_utc": "2026-12-28T00:10:31.778062+00:00",
+      "records": 12
+    },
+    "results/suite/extended-8.jsonl": {
+      "closed_utc": "2026-12-28T00:17:12.425657+00:00",
+      "records": 66
+    },
+    "results/suite/http-1.jsonl": {
+      "closed_utc": "2026-12-28T00:10:24.474423+00:00",
+      "records": 6
+    },
+    "results/suite/mako-2.jsonl": {
+      "closed_utc": "2026-12-28T00:16:22.168820+00:00",
+      "records": 6
+    },
+    "results/suite/network-5.jsonl": {
+      "closed_utc": "2026-12-28T00:22:03.371900+00:00",
+      "records": 42
+    },
+    "results/suite/retry-bpe_tokeniser-2.jsonl": {
+      "closed_utc": "2026-12-28T00:25:59.100300+00:00",
+      "records": 6
+    },
+    "results/suite/retry-docutils-2.jsonl": {
+      "closed_utc": "2026-12-28T00:22:41.894018+00:00",
+      "records": 6
+    },
+    "results/suite/retry-mako-2.jsonl": {
+      "closed_utc": "2026-12-28T00:17:32.337303+00:00",
+      "records": 6
+    },
+    "results/suite/retry-networkx_connected_components-2.jsonl": {
+      "closed_utc": "2026-12-28T00:24:59.429204+00:00",
+      "records": 6
+    },
+    "results/suite/retry-networkx_k_core-2.jsonl": {
+      "closed_utc": "2026-12-28T00:25:18.658295+00:00",
+      "records": 6
+    },
+    "results/suite/retry-sqlalchemy_imperative-2.jsonl": {
+      "closed_utc": "2026-12-28T00:17:51.628397+00:00",
+      "records": 6
+    },
+    "results/suite/sql-0.jsonl": {
+      "closed_utc": "2026-12-28T00:12:06.197411+00:00",
+      "records": 6
+    },
+    "results/suite/vendor-2.jsonl": {
+      "closed_utc": "2026-12-28T00:16:16.125118+00:00",
+      "records": 6
+    },
+    "results/thread.jsonl": {
+      "closed_utc": "2026-12-28T00:11:13.344005+00:00",
+      "records": 33
+    },
+    "results-frame/frame-bench-repeat.jsonl": {
+      "closed_utc": "2026-12-28T00:30:00.216378+00:00",
+      "records": 332
+    },
+    "results-frame/general.jsonl": {
+      "closed_utc": "2026-12-28T00:40:59.495847+00:00",
+      "records": 42
+    },
+    "results-frame/matrix/matrix-results.jsonl": {
+      "closed_utc": "2026-12-28T00:40:59.271858+00:00",
+      "records": 42
+    },
+    "results-frame/pickle-profile-control.jsonl": {
+      "closed_utc": "2026-12-28T00:37:25.306391+00:00",
+      "records": 93
+    },
+    "results-frame/recheck.jsonl": {
+      "closed_utc": "2026-12-28T00:36:52.979984+00:00",
+      "records": 79
+    },
+    "results-frame/rich-controls.jsonl": {
+      "closed_utc": "2026-12-28T00:31:27.556064+00:00",
+      "records": 62
+    },
+    "results-frame/startup-pair.jsonl": {
+      "closed_utc": "2026-12-28T00:32:43.228323+00:00",
+      "records": 120
+    },
+    "results-frame/startup.jsonl": {
+      "closed_utc": "2026-12-28T00:31:56.782620+00:00",
+      "records": 95
+    },
+    "results-frame/suite/extended-0.jsonl": {
+      "closed_utc": "2026-12-28T00:41:32.214219+00:00",
+      "records": 54
+    },
+    "results-frame/suite/extended-1.jsonl": {
+      "closed_utc": "2026-12-28T00:38:10.056183+00:00",
+      "records": 48
+    },
+    "results-frame/suite/extended-2.jsonl": {
+      "closed_utc": "2026-12-28T00:44:50.036448+00:00",
+      "records": 36
+    },
+    "results-frame/suite/extended-3.jsonl": {
+      "closed_utc": "2026-12-28T00:46:25.859707+00:00",
+      "records": 54
+    },
+    "results-frame/suite/extended-4.jsonl": {
+      "closed_utc": "2026-12-28T00:46:21.783909+00:00",
+      "records": 66
+    },
+    "results-frame/suite/extended-5.jsonl": {
+      "closed_utc": "2026-12-28T00:39:17.776843+00:00",
+      "records": 12
+    },
+    "results-frame/suite/extended-8.jsonl": {
+      "closed_utc": "2026-12-28T00:44:07.198566+00:00",
+      "records": 66
+    },
+    "results-frame/suite/http-1.jsonl": {
+      "closed_utc": "2026-12-28T00:33:39.525537+00:00",
+      "records": 6
+    },
+    "results-frame/suite/mako-2.jsonl": {
+      "closed_utc": "2026-12-28T00:45:21.042914+00:00",
+      "records": 6
+    },
+    "results-frame/suite/network-5.jsonl": {
+      "closed_utc": "2026-12-28T00:47:54.595329+00:00",
+      "records": 42
+    },
+    "results-frame/suite/priority-checks-0.jsonl": {
+      "closed_utc": "2026-12-28T00:32:31.288914+00:00",
+      "records": 135
+    },
+    "results-frame/suite/priority-extended-1.jsonl": {
+      "closed_utc": "2026-12-28T00:32:16.729633+00:00",
+      "records": 126
+    },
+    "results-frame/suite/sql-0.jsonl": {
+      "closed_utc": "2026-12-28T00:41:43.669653+00:00",
+      "records": 6
+    },
+    "results-frame/suite/vendor-2.jsonl": {
+      "closed_utc": "2026-12-28T00:45:16.375145+00:00",
+      "records": 6
+    },
+    "results-frame/thread.jsonl": {
+      "closed_utc": "2026-12-28T00:43:13.261234+00:00",
+      "records": 33
+    },
+    "after-8f6fa5d8502b11b0e76a68065334d3e59e2e6604/cold-final.jsonl": {
+      "closed_utc": "2026-12-28T00:42:38.265348+00:00",
+      "records": 248
+    },
+    "after-8f6fa5d8502b11b0e76a68065334d3e59e2e6604/frame-bench-repeat.jsonl": {
+      "closed_utc": "2026-12-28T00:41:46.009537+00:00",
+      "records": 332
+    },
+    "after-8f6fa5d8502b11b0e76a68065334d3e59e2e6604/frame-origin-aa.jsonl": {
+      "closed_utc": "2026-12-28T00:43:24.992656+00:00",
+      "records": 61
+    },
+    "after-8f6fa5d8502b11b0e76a68065334d3e59e2e6604/frame-origin-repeat.jsonl": {
+      "closed_utc": "2026-12-28T00:43:12.305281+00:00",
+      "records": 61
+    },
+    "after-8f6fa5d8502b11b0e76a68065334d3e59e2e6604/pickle-profile-control.jsonl": {
+      "closed_utc": "2026-12-28T00:43:18.496976+00:00",
+      "records": 93
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/cold-final.jsonl": {
+      "closed_utc": "2026-12-28T00:17:33.733235+00:00",
+      "records": 248
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/hot-107.jsonl": {
+      "closed_utc": "2026-12-28T00:17:45.584692+00:00",
+      "records": 2
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/hot-151.jsonl": {
+      "closed_utc": "2026-12-28T00:17:48.400555+00:00",
+      "records": 2
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/hot-167.jsonl": {
+      "closed_utc": "2026-12-28T00:17:50.696443+00:00",
+      "records": 2
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/hot-179.jsonl": {
+      "closed_utc": "2026-12-28T00:17:53.584298+00:00",
+      "records": 2
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/hot-181.jsonl": {
+      "closed_utc": "2026-12-28T00:17:57.012128+00:00",
+      "records": 2
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/hot-73.jsonl": {
+      "closed_utc": "2026-12-28T00:17:36.797121+00:00",
+      "records": 2
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/hot-89.jsonl": {
+      "closed_utc": "2026-12-28T00:17:39.920969+00:00",
+      "records": 2
+    },
+    "after-ecf909bd76775ca78bc9afc996d7f09431773aa7/hot-97.jsonl": {
+      "closed_utc": "2026-12-28T00:17:42.792828+00:00",
+      "records": 2
+    }
+  },
+  "historical_engine_labels": {
+    "results/broad-engines.json: Previous integrated PGO": "f170744c",
+    "results/hot.csv: Previous integrated 03efa05e": "03efa05e",
+    "results-frame/broad-engines.json: Previous integrated PGO": "b528bc13"
+  },
+  "frame": {
+    "branch": "codex/psyco3-frame-origin-disable-ecf909bd",
+    "sha": "afbc94757b74bc4c29bd9cd1f3ee630af6de2847",
+    "base": "ecf909bd76775ca78bc9afc996d7f09431773aa7",
+    "tree": "296293e09e882781e25589226c4771987a1d0202",
+    "previous_head": "64eb53169107b7a3d5f308bfd5b7c278d42d0313",
+    "integrated": "8f6fa5d8502b11b0e76a68065334d3e59e2e6604",
+    "review_id": 6524694209,
+    "run_id": 52195285115,
+    "integrated_checks": {
+      "port": 76,
+      "codec": 31,
+      "arithmetic": 245760,
+      "pickle_differential": 20000,
+      "predicates": 1372,
+      "upstream": 1310,
+      "upstream_skips": 60,
+      "cp315t_port": 42,
+      "cp315t_codec": 31,
+      "subinterpreters": 16,
+      "subinterpreter_origin": 19200,
+      "subinterpreter_aliases": 4096
+    },
+    "checks": {
+      "port": 76,
+      "codec": 31,
+      "arithmetic": 245760,
+      "pickle_differential": 20000,
+      "predicates": 1372,
+      "upstream": 1310,
+      "upstream_skips": 60,
+      "sanitized_origin_cases": 1200,
+      "sanitized_chain_depth": 256,
+      "cp315t_port": 42,
+      "cp315t_codec": 31,
+      "subinterpreters": 16,
+      "subinterpreter_origin": 19200,
+      "subinterpreter_aliases": 4096
+    },
+    "benchmarks": {
+      "Matched pyperformance cases vs Integrated devel PGO": "97 of 97 and a paired geometric mean of 1.0123\u00d7",
+      "Matched pyperformance cases vs CPython 3.15": "97 of 97 and a paired geometric mean of 0.9642\u00d7",
+      "Runtime configurations": "14 engines and 42 observations",
+      "Thread configurations": "11 engines and 33 observations"
+    }
+  }
+}

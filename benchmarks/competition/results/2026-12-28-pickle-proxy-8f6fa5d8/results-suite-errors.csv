@@ -1,0 +1,353 @@
+ledger,case,engine,round,error,timed_out
+extended-2.jsonl,networkx_k_core,Integrated devel PGO,1,worker produced no data,True
+extended-2.jsonl,networkx_k_core,Tested PGO,1,worker produced no data,True
+extended-2.jsonl,networkx_k_core,CPython 3.15,1,worker produced no data,True
+extended-2.jsonl,networkx_k_core,Integrated devel PGO,2,worker produced no data,True
+extended-3.jsonl,bpe_tokeniser,Tested PGO,1,worker produced no data,True
+extended-3.jsonl,bpe_tokeniser,Integrated devel PGO,1,worker produced no data,True
+extended-4.jsonl,networkx_connected_components,Tested PGO,1,worker produced no data,True
+extended-4.jsonl,networkx_connected_components,Integrated devel PGO,1,worker produced no data,True
+extended-4.jsonl,networkx_connected_components,CPython 3.15,1,worker produced no data,True
+extended-8.jsonl,docutils,Tested PGO,1,worker produced no data,True
+mako-2.jsonl,mako,Tested PGO,1,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_mako/run_benchmark.py"", line 19, in <module>
+    from mako.template import Template   # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/extras/mako/template.py"", line 25, in <module>
+    from mako import codegen
+  File ""/opt/psyco/runtimes/deps/extras/mako/codegen.py"", line 16, in <module>
+    from mako import filters
+  File ""/opt/psyco/runtimes/deps/extras/mako/filters.py"", line 14, in <module>
+    import markupsafe
+ModuleNotFoundError: import of markupsafe halted; None in sys.modules. Did you mean: '_markupbase'?
+",False
+mako-2.jsonl,mako,Integrated devel PGO,1,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_mako/run_benchmark.py"", line 19, in <module>
+    from mako.template import Template   # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/extras/mako/template.py"", line 25, in <module>
+    from mako import codegen
+  File ""/opt/psyco/runtimes/deps/extras/mako/codegen.py"", line 16, in <module>
+    from mako import filters
+  File ""/opt/psyco/runtimes/deps/extras/mako/filters.py"", line 14, in <module>
+    import markupsafe
+ModuleNotFoundError: import of markupsafe halted; None in sys.modules. Did you mean: '_markupbase'?
+",False
+mako-2.jsonl,mako,CPython 3.15,1,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_mako/run_benchmark.py"", line 19, in <module>
+    from mako.template import Template   # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/extras/mako/template.py"", line 25, in <module>
+    from mako import codegen
+  File ""/opt/psyco/runtimes/deps/extras/mako/codegen.py"", line 16, in <module>
+    from mako import filters
+  File ""/opt/psyco/runtimes/deps/extras/mako/filters.py"", line 14, in <module>
+    import markupsafe
+ModuleNotFoundError: import of markupsafe halted; None in sys.modules. Did you mean: '_markupbase'?
+",False
+mako-2.jsonl,mako,Integrated devel PGO,2,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_mako/run_benchmark.py"", line 19, in <module>
+    from mako.template import Template   # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/extras/mako/template.py"", line 25, in <module>
+    from mako import codegen
+  File ""/opt/psyco/runtimes/deps/extras/mako/codegen.py"", line 16, in <module>
+    from mako import filters
+  File ""/opt/psyco/runtimes/deps/extras/mako/filters.py"", line 14, in <module>
+    import markupsafe
+ModuleNotFoundError: import of markupsafe halted; None in sys.modules. Did you mean: '_markupbase'?
+",False
+mako-2.jsonl,mako,CPython 3.15,2,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_mako/run_benchmark.py"", line 19, in <module>
+    from mako.template import Template   # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/extras/mako/template.py"", line 25, in <module>
+    from mako import codegen
+  File ""/opt/psyco/runtimes/deps/extras/mako/codegen.py"", line 16, in <module>
+    from mako import filters
+  File ""/opt/psyco/runtimes/deps/extras/mako/filters.py"", line 14, in <module>
+    import markupsafe
+ModuleNotFoundError: import of markupsafe halted; None in sys.modules. Did you mean: '_markupbase'?
+",False
+mako-2.jsonl,mako,Tested PGO,2,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_mako/run_benchmark.py"", line 19, in <module>
+    from mako.template import Template   # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/extras/mako/template.py"", line 25, in <module>
+    from mako import codegen
+  File ""/opt/psyco/runtimes/deps/extras/mako/codegen.py"", line 16, in <module>
+    from mako import filters
+  File ""/opt/psyco/runtimes/deps/extras/mako/filters.py"", line 14, in <module>
+    import markupsafe
+ModuleNotFoundError: import of markupsafe halted; None in sys.modules. Did you mean: '_markupbase'?
+",False
+sql-0.jsonl,sqlalchemy_imperative,Tested PGO,1,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 91, in <module>
+    runner.bench_time_func('sqlalchemy_imperative',
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                           bench_sqlalchemy, args.rows)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 519, in bench_time_func
+    result = self._main(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 478, in _main
+    bench = self._worker(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 452, in _worker
+    run = task.create_run()
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 301, in create_run
+    self.compute()
+    ~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 365, in compute
+    WorkerTask.compute(self)
+    ~~~~~~~~~~~~~~~~~~^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 290, in compute
+    self.compute_warmups_values()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 268, in compute_warmups_values
+    self._compute_values(self.warmups, args.warmups, is_warmup=True)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 80, in _compute_values
+    raw_value = task_func(self, self.loops)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 514, in task_func
+    return time_func(loops, *args)
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 52, in bench_sqlalchemy
+    cur.execute()
+    ^^^^^^^^^^^
+AttributeError: 'Delete' object has no attribute 'execute'
+",False
+sql-0.jsonl,sqlalchemy_imperative,Integrated devel PGO,1,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 91, in <module>
+    runner.bench_time_func('sqlalchemy_imperative',
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                           bench_sqlalchemy, args.rows)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 519, in bench_time_func
+    result = self._main(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 478, in _main
+    bench = self._worker(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 452, in _worker
+    run = task.create_run()
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 301, in create_run
+    self.compute()
+    ~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 365, in compute
+    WorkerTask.compute(self)
+    ~~~~~~~~~~~~~~~~~~^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 290, in compute
+    self.compute_warmups_values()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 268, in compute_warmups_values
+    self._compute_values(self.warmups, args.warmups, is_warmup=True)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 80, in _compute_values
+    raw_value = task_func(self, self.loops)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 514, in task_func
+    return time_func(loops, *args)
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 52, in bench_sqlalchemy
+    cur.execute()
+    ^^^^^^^^^^^
+AttributeError: 'Delete' object has no attribute 'execute'
+",False
+sql-0.jsonl,sqlalchemy_imperative,CPython 3.15,1,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 91, in <module>
+    runner.bench_time_func('sqlalchemy_imperative',
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                           bench_sqlalchemy, args.rows)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 519, in bench_time_func
+    result = self._main(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 478, in _main
+    bench = self._worker(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 452, in _worker
+    run = task.create_run()
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 301, in create_run
+    self.compute()
+    ~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 365, in compute
+    WorkerTask.compute(self)
+    ~~~~~~~~~~~~~~~~~~^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 290, in compute
+    self.compute_warmups_values()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 268, in compute_warmups_values
+    self._compute_values(self.warmups, args.warmups, is_warmup=True)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 80, in _compute_values
+    raw_value = task_func(self, self.loops)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 514, in task_func
+    return time_func(loops, *args)
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 52, in bench_sqlalchemy
+    cur.execute()
+    ^^^^^^^^^^^
+AttributeError: 'Delete' object has no attribute 'execute'
+",False
+sql-0.jsonl,sqlalchemy_imperative,Integrated devel PGO,2,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 91, in <module>
+    runner.bench_time_func('sqlalchemy_imperative',
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                           bench_sqlalchemy, args.rows)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 519, in bench_time_func
+    result = self._main(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 478, in _main
+    bench = self._worker(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 452, in _worker
+    run = task.create_run()
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 301, in create_run
+    self.compute()
+    ~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 365, in compute
+    WorkerTask.compute(self)
+    ~~~~~~~~~~~~~~~~~~^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 290, in compute
+    self.compute_warmups_values()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 268, in compute_warmups_values
+    self._compute_values(self.warmups, args.warmups, is_warmup=True)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 80, in _compute_values
+    raw_value = task_func(self, self.loops)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 514, in task_func
+    return time_func(loops, *args)
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 52, in bench_sqlalchemy
+    cur.execute()
+    ^^^^^^^^^^^
+AttributeError: 'Delete' object has no attribute 'execute'
+",False
+sql-0.jsonl,sqlalchemy_imperative,CPython 3.15,2,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 91, in <module>
+    runner.bench_time_func('sqlalchemy_imperative',
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                           bench_sqlalchemy, args.rows)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 519, in bench_time_func
+    result = self._main(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 478, in _main
+    bench = self._worker(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 452, in _worker
+    run = task.create_run()
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 301, in create_run
+    self.compute()
+    ~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 365, in compute
+    WorkerTask.compute(self)
+    ~~~~~~~~~~~~~~~~~~^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 290, in compute
+    self.compute_warmups_values()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 268, in compute_warmups_values
+    self._compute_values(self.warmups, args.warmups, is_warmup=True)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 80, in _compute_values
+    raw_value = task_func(self, self.loops)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 514, in task_func
+    return time_func(loops, *args)
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 52, in bench_sqlalchemy
+    cur.execute()
+    ^^^^^^^^^^^
+AttributeError: 'Delete' object has no attribute 'execute'
+",False
+sql-0.jsonl,sqlalchemy_imperative,Tested PGO,2,"Traceback (most recent call last):
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 136, in <module>
+    worker(*sys.argv[2:5], *map(int, sys.argv[5:7]), *sys.argv[7:])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/history/next/archive/benchmarks/competition/suite.py"", line 59, in worker
+    exec(compile(source.read_bytes(), str(source), ""exec""), vars(main))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 91, in <module>
+    runner.bench_time_func('sqlalchemy_imperative',
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                           bench_sqlalchemy, args.rows)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 519, in bench_time_func
+    result = self._main(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 478, in _main
+    bench = self._worker(task)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 452, in _worker
+    run = task.create_run()
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 301, in create_run
+    self.compute()
+    ~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 365, in compute
+    WorkerTask.compute(self)
+    ~~~~~~~~~~~~~~~~~~^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 290, in compute
+    self.compute_warmups_values()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 268, in compute_warmups_values
+    self._compute_values(self.warmups, args.warmups, is_warmup=True)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_worker.py"", line 80, in _compute_values
+    raw_value = task_func(self, self.loops)
+  File ""/opt/psyco/runtimes/deps/p315/pyperf/_runner.py"", line 514, in task_func
+    return time_func(loops, *args)
+  File ""/opt/psyco/runtimes/deps/p315/pyperformance/data-files/benchmarks/bm_sqlalchemy_imperative/run_benchmark.py"", line 52, in bench_sqlalchemy
+    cur.execute()
+    ^^^^^^^^^^^
+AttributeError: 'Delete' object has no attribute 'execute'
+",False
