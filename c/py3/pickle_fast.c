@@ -109,6 +109,49 @@ static int put_list(Writer *w, PyObject *x, unsigned depth) {
     return 1;
 }
 
+static PyObject *finish_list_frame(unsigned char *bytes, size_t pos, int protocol)
+{
+    bytes[0] = 0x80;
+    bytes[1] = (unsigned char)protocol;
+    bytes[2] = 0x95;
+    bytes[pos++] = '.';
+    uint64_t size = pos - 11;
+    for (int i = 0; i < 8; ++i)
+        bytes[3 + i] = (unsigned char)(size >> (8 * i));
+    return PyBytes_FromStringAndSize((const char *)bytes, pos);
+}
+
+enum { SHORT_FLAT_LIMIT = 16 };
+
+/* Short exact integer lists need no list-identity table. The complete
+ * worst-case frame fits on the stack, including APPENDS and STOP. */
+static PyObject *encode_short_flat(PyObject *x, Py_ssize_t n, int protocol)
+{
+    uint32_t values[SHORT_FLAT_LIMIT];
+    /* Check the tail first so a late mixed item does not duplicate writes
+     * before falling back to the list writer with memo tracking. */
+    for (Py_ssize_t i = n; i-- > 0;) {
+        PyObject *v = PyList_GET_ITEM(x, i);
+        if (!PyLong_CheckExact(v)) return NULL;
+#if PY_VERSION_HEX >= 0x030c0000
+        if (PyUnstable_Long_IsCompact((PyLongObject *)v)) {
+            values[i] = (uint32_t)PyUnstable_Long_CompactValue((PyLongObject *)v);
+            continue;
+        }
+#endif
+        if (!list_int32(v, &values[i])) return NULL;
+    }
+    unsigned char bytes[11 + 3 + 5 * SHORT_FLAT_LIMIT + 2];
+    unsigned char *p = bytes + 11;
+    *p++ = ']';
+    *p++ = 0x94;
+    *p++ = '(';
+    for (Py_ssize_t i = 0; i < n; ++i)
+        p = put_int32(p, values[i]);
+    *p++ = 'e';
+    return finish_list_frame(bytes, (size_t)(p - bytes), protocol);
+}
+
 static PyObject *encode(PyObject *x, int protocol)
 {
     Writer w;
@@ -118,14 +161,7 @@ static PyObject *encode(PyObject *x, int protocol)
      * or let the original pickler handle the entire object. */
     if (!put_list(&w, x, 0) || w.pos >= sizeof(w.bytes))
         return NULL;
-    w.bytes[0] = 0x80;
-    w.bytes[1] = (unsigned char)protocol;
-    w.bytes[2] = 0x95;
-    w.bytes[w.pos++] = '.';
-    uint64_t size = w.pos - 11;
-    for (int i = 0; i < 8; ++i)
-        w.bytes[3 + i] = (unsigned char)(size >> (8 * i));
-    return PyBytes_FromStringAndSize((const char *)w.bytes, w.pos);
+    return finish_list_frame(w.bytes, w.pos, protocol);
 }
 
 /* Only accept one complete 4/5 frame of EMPTY_LIST MEMOIZE MARK
@@ -276,6 +312,13 @@ static PyObject *dumps(PyObject *mod, PyObject *const *args,
     if (n && PyList_CheckExact(args[0])) {
         int protocol = protocol_number(args, n, kw);
         if (protocol) {
+            Py_ssize_t size = PyList_GET_SIZE(args[0]);
+            if (size >= 2 && size <= SHORT_FLAT_LIMIT &&
+                PyLong_CheckExact(PyList_GET_ITEM(args[0], 0))) {
+                PyObject *result = encode_short_flat(args[0], size, protocol);
+                if (result || PyErr_Occurred())
+                    return result;
+            }
             PyObject *result = encode(args[0], protocol);
             if (result || PyErr_Occurred())
                 return result;
