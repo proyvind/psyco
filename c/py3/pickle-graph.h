@@ -538,6 +538,16 @@ static PyObject *graph_record(Graph *g, const unsigned char *data)
     return row;
 }
 
+static inline __m128i graph_compare_block(const Graph *g, const unsigned char *data,
+                                          int at)
+{
+    __m128i word, mask, pattern;
+    memcpy(&word, data + at, 16);
+    memcpy(&mask, g->mask + at, 16);
+    memcpy(&pattern, g->bytes + at, 16);
+    return _mm_cmpeq_epi8(_mm_and_si128(word, mask), pattern);
+}
+
 /* Validate every fixed byte, including the memo indices, before allocating.
  * Key strings are created anew once per stream, as in CPython. */
 static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t size)
@@ -547,15 +557,20 @@ static PyObject *graph_decode(Graph *g, const unsigned char *data, Py_ssize_t si
      * block at its end, overlapping the previous block when necessary.
      * This covers all bytes without reading past either buffer. */
     int last = g->size - 16;
-    for (int at = 0; ; at += 16) {
-        if (at > last) at = last;
-        __m128i word, mask, pattern;
-        memcpy(&word, data + at, 16);
-        memcpy(&mask, g->mask + at, 16);
-        memcpy(&pattern, g->bytes + at, 16);
-        __m128i equal = _mm_cmpeq_epi8(_mm_and_si128(word, mask), pattern);
-        if (_mm_movemask_epi8(equal) != 0xffff) return NULL;
-        if (at == last) break;
+    if (last <= 16) {
+        /* Two overlapping blocks cover a short frame. A single mask
+         * reduction checks both, including all bytes in the overlap. */
+        __m128i first = graph_compare_block(g, data, 0);
+        __m128i tail = graph_compare_block(g, data, last);
+        if (_mm_movemask_epi8(_mm_and_si128(first, tail)) != 0xffff)
+            return NULL;
+    } else {
+        for (int at = 0; ; at += 16) {
+            if (at > last) at = last;
+            if (_mm_movemask_epi8(graph_compare_block(g, data, at)) != 0xffff)
+                return NULL;
+            if (at == last) break;
+        }
     }
     if (!g->collection) return graph_record(g, data);
     PyObject *keys[KEYS] = {NULL}, *rows[ROWS] = {NULL}, *result = NULL, *direct = NULL;

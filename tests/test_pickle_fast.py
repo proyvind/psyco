@@ -736,6 +736,27 @@ assert pickle.dumps is pickle._dumps
                     fast.loads(wire[:-1] + b"!")
             self.assertEqual(tails, set(range(16)))
 
+    def test_short_record_guard_boundary(self):
+        import psyco._pickle_fast as native
+        for proto in (4, 5):
+            for size in (31, 32, 33):
+                key = "x" * (size - 19)
+                wire = _pickle.dumps({key: False}, proto)
+                self.assertEqual(len(wire), size)
+                for _ in range(32):
+                    self.assertEqual(fast.loads(wire), {key: False})
+                prior = native._graph_stats()
+                toggled = _pickle.dumps({key: True}, proto)
+                self.assertIs(fast.loads(toggled)[key], True)
+                if prior and prior[0]:
+                    self.assertEqual(native._graph_stats()[2], prior[2] + 1)
+                for at in range(len(key)):
+                    different = key[:at] + "y" + key[at + 1:]
+                    changed = _pickle.dumps({different: False}, proto)
+                    self.assertEqual(fast.loads(changed), _pickle.loads(changed))
+                with self.assertRaises(_pickle.UnpicklingError):
+                    fast.loads(wire[:-1] + b"!")
+
     def test_graph_boundaries(self):
         for n in (1, 2, 16, 17):
             keys = ["k" + str(i) for i in range(n)]
