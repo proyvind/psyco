@@ -51,6 +51,9 @@ def picklers(proto):
         return [('MessagePack '+msgpack.__version__, msgpack.packb, msgpack.unpackb),
                 ('msgspec '+msgspec.__version__, msgspec.msgpack.encode, msgspec.msgpack.decode),
                 ('orjson '+orjson.__version__, orjson.dumps, orjson.loads),
+                ('msgspec.json '+msgspec.__version__, msgspec.json.encode, msgspec.json.decode),
+                ('json', json.dumps, json.loads),
+                ('json.compact UTF8', lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':')).encode('utf-8'), json.loads),
                 ('marshal', marshal.dumps, marshal.loads)]
     if mode == 'array':
         import numpy as np
@@ -92,7 +95,7 @@ def run(protocol, workload, obj):
             assert b == _pickle.dumps(*params)
             assert _pickle.loads(b) == obj
         row = dict(engine=name, version=sys.version, workload=workload,
-                   protocol=protocol, size=len(b), gc=gc.isenabled(),
+                   protocol=protocol, size=len(b.encode('utf-8') if isinstance(b, type(u'')) else b), gc=gc.isenabled(),
                    dumps=[], loads=[])
         for key, func, arg in [('dumps', dump, params),('loads', load, (b,))]:
             def batch(count, f=func, args=arg):
