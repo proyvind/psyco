@@ -1758,13 +1758,14 @@ def test_disable_proxy_source_code_identity():
 
     source = marker.__code__
     old = psyco.proxy(marker)
+    nested = psyco.proxy(old)
     marker.__code__ = source.replace()
     new = psyco.proxy(marker)
     assert source == marker.__code__
     assert source is not marker.__code__
-    assert old() is True and new() is True
+    assert old() is True and nested() is True and new() is True
     psyco.cannotcompile(source)
-    assert old() is False and new() is True
+    assert old() is False and nested() is False and new() is True
     assert psyco.unproxy(old) is marker
 
 

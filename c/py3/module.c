@@ -634,6 +634,13 @@ static PyObject *select_code(PyObject *m, PyObject *args)
             CodeState *alias = c->aliases;
             alias->selected = -1;
             unlink_alias(alias);
+            /* Use the source's list as a worklist for nested copies.
+             * No allocation or C recursion is needed on exclusion. */
+            while (alias->aliases) {
+                CodeState *child = alias->aliases;
+                unlink_alias(child);
+                link_alias(c, child);
+            }
         }
     } else if (c->selected >= 0) {
         c->selected = flag;
