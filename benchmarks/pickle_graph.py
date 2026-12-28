@@ -18,6 +18,9 @@ engines = {
     "psyco.pickle": (fast.dumps, fast.loads),
     "msgspec.msgpack": (msgspec.msgpack.encode, msgspec.msgpack.decode),
     "orjson": (orjson.dumps, orjson.loads),
+    "msgspec.json": (msgspec.json.encode, msgspec.json.decode),
+    "json": (json.dumps, json.loads),
+    "json.compact": (lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), json.loads),
 }
 row = {"id": 7, "price": 2.25, "ok": True}
 cases = {
@@ -30,6 +33,9 @@ cases = {
     "mixed_alias": [row, dict(row)] * 16,
     "records_64": [{"id": i, "price": i/3, "ok": True} for i in range(64)],
     "shared_64": [dict(row) for _ in range(8)] * 8,
+    "ascii": "abc123" * 4096,
+    "unicode": "norsk: æøå 😃" * 1024,
+    "escapes": 'a"b\\c\n' * 2048,
 }
 
 
@@ -42,7 +48,7 @@ def measure(name, obj):
         assert decode(data) == obj
         if engine == "psyco.pickle":
             assert data == _pickle.dumps(*args)
-        sizes[engine] = len(data)
+        sizes[engine] = len(data.encode("utf-8") if isinstance(data, str) else data)
         for op, f, a in [("dumps", encode, args), ("loads", decode, (data,))]:
             timers[engine, op] = timeit.Timer("f(*a)", globals={"f": f, "a": a})
     order = list(timers)
@@ -57,7 +63,7 @@ def measure(name, obj):
             samples[k].append(timers[k].timeit(loops) * 1e6 / loops)
     after = native._graph_stats()
     for (engine, op), times in samples.items():
-        version = {"msgspec.msgpack": msgspec.__version__, "orjson": orjson.__version__}
+        version = {"msgspec.msgpack": msgspec.__version__, "msgspec.json": msgspec.__version__, "orjson": orjson.__version__}
         print(json.dumps(dict(case=name, engine=engine, op=op,
                               python=platform.python_version(), version=version.get(engine),
                               size=sizes[engine], loops=loops, us=times, median=statistics.median(times),
