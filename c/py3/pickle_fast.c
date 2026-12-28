@@ -314,6 +314,7 @@ static PyObject *dumps(PyObject *mod, PyObject *const *args,
         if (protocol) {
             Py_ssize_t size = PyList_GET_SIZE(args[0]);
             if (size >= 2 && size <= SHORT_FLAT_LIMIT &&
+                PyLong_CheckExact(PyList_GET_ITEM(args[0], size - 1)) &&
                 PyLong_CheckExact(PyList_GET_ITEM(args[0], 0))) {
                 PyObject *result = encode_short_flat(args[0], size, protocol);
                 if (result || PyErr_Occurred())
