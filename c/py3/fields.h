@@ -139,7 +139,7 @@ static FieldLayout *resolve_fields(FieldPlan *p, PyTypeObject *type)
         munmap((void *)layout->reader, layout->bytes);
     /* A megamorphic method must not map a fresh executable page on every
      * cache miss. Later layouts use the same checked C field operations. */
-    if (!p->writes && p->count > 1 && p->readers_emitted < FIELD_CACHE_SIZE) {
+    if (!p->writes && p->count > 2 && p->readers_emitted < FIELD_CACHE_SIZE) {
         p->readers_emitted++;
         emit_field_reader(p, &found);
     }
@@ -189,6 +189,23 @@ static inline PyObject *run_resolved_fields(FieldPlan *p, PyObject *obj, PyDictV
         return p->return_self ? obj : Py_None;
     }
 #if INLINE_NATIVE
+    /* Two terms need only one short-circuit decision. Keep the final
+     * unmodified object borrowed, including non-boolean values. */
+    if (p->count == 2) {
+        PyObject *first = values->values[layout->indices[0]];
+        unsigned flags = p->action.flags[0];
+        if (first != Py_True && first != Py_False)
+            return NULL;
+        int truth = (first == Py_True) ^ (flags & FIELD_NEGATE);
+        if (truth ? flags & FIELD_RETURN_TRUE : flags & FIELD_RETURN_FALSE)
+            return truth ? Py_True : Py_False;
+        PyObject *last = values->values[layout->indices[1]];
+        if (!p->action.flags[1])
+            return last;
+        if (last != Py_True && last != Py_False)
+            return NULL;
+        return ((last == Py_True) ^ (p->action.flags[1] & FIELD_NEGATE)) ? Py_True : Py_False;
+    }
     if (layout->reader)
         return layout->reader(values->values, layout->indices, Py_True, Py_False);
 #endif
