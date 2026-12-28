@@ -222,7 +222,9 @@ static int graph_shape(Graph *g, PyObject *x, int proto)
 /* Hint only. The full frame guard must still match every fixed byte. */
 static inline uint16_t record_hint(const unsigned char *key, unsigned len)
 {
-    return (uint16_t)((len << 8) | (len ? key[len - 1] : 0));
+    /* Length uses six bits and the final ASCII byte uses seven.
+     * The remaining bits distinguish common same-suffix keys. */
+    return len ? (uint16_t)((len << 10) | ((key[0] & 7) << 7) | key[len - 1]) : 0;
 }
 
 static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data, int writing)
