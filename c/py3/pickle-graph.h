@@ -120,10 +120,11 @@ static int graph_shape(Graph *g, PyObject *x, int proto)
     g->protocol = proto;
     g->list = PyList_CheckExact(x);
     Py_ssize_t count = g->list ? PyList_GET_SIZE(x) : PyDict_GET_SIZE(x);
-    if (count < 2 || count > (g->list ? ROWS : KEYS)) return 0;
+    if (count < 1 || count > (g->list ? ROWS : KEYS)) return 0;
     PyObject *k, *v, *seen[ROWS];
     Py_ssize_t pos = 0;
     g->collection = g->list || (PyDict_Next(x, &pos, &k, &v) && PyDict_CheckExact(v));
+    if (g->collection && count < 2) return 0;
     g->count = g->collection ? (int)count : 1;
     int memo = 0, key_ids[KEYS], ids[ROWS];
     unsigned char *p = g->bytes;
@@ -161,9 +162,12 @@ static int graph_shape(Graph *g, PyObject *x, int proto)
         ids[r] = memo++;
         seen[g->unique++] = d;
         Py_ssize_t fields = PyDict_GET_SIZE(d);
-        if (fields < 2 || fields > KEYS || (r && fields != g->fields)) return 0;
+        if (fields < (g->collection ? 2 : 1) || fields > KEYS ||
+            (r && fields != g->fields)) return 0;
         g->fields = (int)fields;
-        EMIT('}'); EMIT(0x94); EMIT('(');
+        EMIT('}'); EMIT(0x94);
+        /* A one-entry dict uses SETITEM without a MARK. */
+        if (fields > 1) EMIT('(');
         Py_ssize_t it = 0;
         for (int j = 0; j < g->fields; ++j) {
             if (!PyDict_Next(d, &it, &k, &v)) return 0;
@@ -203,7 +207,7 @@ static int graph_shape(Graph *g, PyObject *x, int proto)
                 EMIT(v == Py_True ? 0x88 : 0x89);
             } else return 0;
         }
-        EMIT('u');
+        EMIT(fields == 1 ? 's' : 'u');
     }
     if (g->collection) EMIT(g->list ? 'e' : 'u');
     EMIT('.');
@@ -215,8 +219,7 @@ static int graph_shape(Graph *g, PyObject *x, int proto)
     return 1;
 }
 
-/* A canonical scalar dictionary begins with the frame header, } memo
- * mark and SHORT_BINUNICODE. Its first key length is at byte 15. */
+/* Hint only. The full frame guard must still match every fixed byte. */
 static inline uint16_t record_hint(const unsigned char *key, unsigned len)
 {
     return (uint16_t)((len << 8) | (len ? key[len - 1] : 0));
@@ -288,7 +291,9 @@ static void graph_learn(GraphCache *cache, PyObject *x, PyObject *data, int writ
     if (retain) {
         unsigned slot = cache->next;
         cache->records[slot] = displaced;
-        cache->hints[slot] = record_hint(displaced->bytes + 16, displaced->bytes[15]);
+        PyObject *first = displaced->keys[0];
+        cache->hints[slot] = record_hint(PyUnicode_1BYTE_DATA(first),
+                                         PyUnicode_GET_LENGTH(first));
         cache->next = (slot + 1) % RECORD_SPILL;
         if (cache->used < RECORD_SPILL) ++cache->used;
     }
@@ -634,8 +639,12 @@ static PyObject *record_encode_miss(GraphCache *cache, PyObject *d, int proto)
 static PyObject *record_decode_miss(GraphCache *cache, const unsigned char *b,
                                     Py_ssize_t len)
 {
-    if (len < 16 || b[15] > 63 || len - 16 < b[15]) return NULL;
-    uint16_t hint = record_hint(b + 16, b[15]);
+    if (len < 16) return NULL;
+    int key_start = b[13] == '(' ? 14 : 13;
+    unsigned length = b[key_start + 1];
+    if (b[key_start] != 0x8c || length > 63 || len - key_start - 2 < length)
+        return NULL;
+    uint16_t hint = record_hint(b + key_start + 2, length);
     for (unsigned i = 0; i < cache->used; ++i) {
         if (cache->hints[i] != hint) continue;
         PyObject *r = graph_decode(cache->records[i], b, len);

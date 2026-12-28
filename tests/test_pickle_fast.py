@@ -554,6 +554,37 @@ assert pickle.dumps is pickle._dumps
                     if before and before[0]:
                         self.assertEqual(native._graph_stats()[2] - before[2], 4)
 
+    def test_single_field_records(self):
+        import psyco._pickle_fast as native
+
+        for protocol in (4, 5):
+            records = [{"": 14}, {"x": -0.0}, {"column_a": 511},
+                       {"column_b": True}, {"column_c": None}, {"x" * 63: 65535}]
+            wires = [_pickle.dumps(record, protocol) for record in records]
+            for record, wire in zip(records, wires):
+                for _ in range(32):
+                    self.assertEqual(fast.dumps(record, protocol), wire)
+            before = native._graph_stats()
+            for record, wire in zip(records, wires):
+                first, second = fast.loads(wire), fast.loads(wire)
+                self.assertEqual(_pickle.dumps(first, protocol), wire)
+                self.assertEqual(fast.dumps(first, protocol), wire)
+                self.assertEqual(second, record)
+                if len(next(iter(record))) > 1:
+                    self.assertIsNot(next(iter(first)), next(iter(second)))
+            if before is not None:
+                self.assertGreaterEqual(native._graph_stats()[2] - before[2],
+                                        2 * len(records))
+            # Retain the standard library path for nested or non-scalar shapes.
+            shared = {"value": 18}
+            for value in ({"wrapper": shared}, [shared, shared], {"object": []}):
+                wire = _pickle.dumps(value, protocol)
+                self.assertEqual(fast.dumps(value, protocol), wire)
+                output = fast.loads(wire)
+                self.assertEqual(output, value)
+                if isinstance(value, list):
+                    self.assertIs(output[0], output[1])
+
     def test_graph_binint2(self):
         import psyco._pickle_fast as native
         for proto in (4, 5):
