@@ -387,8 +387,11 @@ assert pickle.dumps is pickle._dumps
     def test_polymorphic_records(self):
         import psyco._pickle_fast as native
         for proto in (4, 5):
-            # Deliberately collide on both first-key length and final byte.
-            keys = ["", "x", "z" * 63] + ["field%02dx" % i for i in range(13)]
+            # All of these field names share a length and suffix. Prefixes
+            # 'a' and 'i' still collide on the low three bits of the hint.
+            keys = ["", "x", "z" * 63]
+            keys += ["%sield%02dx" % (prefix, i)
+                     for i, prefix in enumerate("aaaaaaaaaibcd")]
             records = [{key: i, "price": -0.0, "enabled": True}
                        for i, key in enumerate(keys)]
             frames = [_pickle.dumps(d, proto) for d in records]
