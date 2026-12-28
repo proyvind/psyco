@@ -1,0 +1,19 @@
+batch,workload,engine,error
+general,runtime matrix,Jython 2.7.5,timeout
+general,runtime matrix,Jython 2.7.5,timeout
+general,runtime matrix,Jython 2.7.5,timeout
+full/http-7.jsonl,fastapi,Tested PGO,"ImportError: Using SOCKS proxy, but the 'socksio' package is not installed. Make sure to install httpx using `pip install httpx[socks]`."
+full/http-7.jsonl,fastapi,Integrated devel PGO,"ImportError: Using SOCKS proxy, but the 'socksio' package is not installed. Make sure to install httpx using `pip install httpx[socks]`."
+full/http-7.jsonl,fastapi,CPython 3.15,"ImportError: Using SOCKS proxy, but the 'socksio' package is not installed. Make sure to install httpx using `pip install httpx[socks]`."
+full/mako-2.jsonl,mako,Tested PGO,ModuleNotFoundError: import of markupsafe halted; None in sys.modules. Did you mean: '_markupbase'?
+full/mako-2.jsonl,mako,Integrated devel PGO,ModuleNotFoundError: import of markupsafe halted; None in sys.modules. Did you mean: '_markupbase'?
+full/mako-2.jsonl,mako,CPython 3.15,ModuleNotFoundError: import of markupsafe halted; None in sys.modules. Did you mean: '_markupbase'?
+full/network-5.jsonl,dask,Integrated devel PGO,"  python -m pip install ""dask[distributed]"" --upgrade    # or pip install"
+full/network-5.jsonl,dask,Tested PGO,"  python -m pip install ""dask[distributed]"" --upgrade    # or pip install"
+full/network-5.jsonl,dask,CPython 3.15,timeout
+full/sql-0.jsonl,sqlalchemy_imperative,Tested PGO,AttributeError: 'Delete' object has no attribute 'execute'
+full/sql-0.jsonl,sqlalchemy_imperative,Integrated devel PGO,AttributeError: 'Delete' object has no attribute 'execute'
+full/sql-0.jsonl,sqlalchemy_imperative,CPython 3.15,AttributeError: 'Delete' object has no attribute 'execute'
+suite-repairs/network.jsonl,dask,Tested PGO,timeout
+suite-repairs/network.jsonl,dask,Integrated devel PGO,timeout
+suite-repairs/network.jsonl,dask,CPython 3.15,timeout
