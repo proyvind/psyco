@@ -45,6 +45,8 @@ typedef struct {
     Py_ssize_t grouped_bytes;
     uint32_t last_numeric_version;
     CodeState *last_numeric;
+    uint32_t previous_numeric_version;
+    CodeState *previous_numeric;
     unsigned long long compiled, entered, deoptimized, method_entries, elided_tuples, inlined_arithmetic;
 } State;
 /* Each interpreter dictionary owns its module under the same immortal key. */
@@ -477,14 +479,22 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
         goto fallback;
     CodeState *cs = s->last_numeric;
     if (!code->co_version || s->last_numeric_version != code->co_version) {
-        if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cs) < 0)
-            return NULL;
-        if (!cs || !nargs ||
-            (!(cs->objects && cs->objects->direct_return) &&
-             (!cs->program || cs->program->batch || cs->program->uses_marker)) ||
-            code->co_flags & (CO_VARARGS | CO_VARKEYWORDS) || code->co_kwonlyargcount ||
-            code->co_nlocals + code->co_stacksize >= 48)
-            goto fallback;
+        /* Alternating call sites can reuse the second plan. Version zero
+         * always requires a lookup. Selection is checked on every call. */
+        if (code->co_version && code->co_version == s->previous_numeric_version) {
+            cs = s->previous_numeric;
+        } else {
+            if (PyUnstable_Code_GetExtra((PyObject *)code, s->index, (void **)&cs) < 0)
+                return NULL;
+            if (!cs || !nargs ||
+                (!(cs->objects && cs->objects->direct_return) &&
+                 (!cs->program || cs->program->batch || cs->program->uses_marker)) ||
+                code->co_flags & (CO_VARARGS | CO_VARKEYWORDS) || code->co_kwonlyargcount ||
+                code->co_nlocals + code->co_stacksize >= 48)
+                goto fallback;
+        }
+        s->previous_numeric = s->last_numeric;
+        s->previous_numeric_version = s->last_numeric_version;
         s->last_numeric = cs;
         s->last_numeric_version = code->co_version;
     }
