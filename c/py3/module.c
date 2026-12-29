@@ -45,6 +45,9 @@ typedef struct {
     Py_ssize_t grouped_bytes;
     uint32_t last_numeric_version;
     CodeState *last_numeric;
+#ifdef PSYCO_TEST_TAIL_GUARD
+    unsigned long long tail_hits;
+#endif
     unsigned long long compiled, entered, deoptimized, method_entries, elided_tuples, inlined_arithmetic;
 } State;
 /* Each interpreter dictionary owns its module under the same immortal key. */
@@ -543,8 +546,12 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
     } else {
         /* A float tail cannot enter an integer-only program. Reject it
            before decoding potentially wide leading integers. */
-        if (nargs == 3 && !p->floating && PyFloat_CheckExact(args[2]))
+        if (nargs == 3 && !p->floating && PyFloat_CheckExact(args[2])) {
+#ifdef PSYCO_TEST_TAIL_GUARD
+            s->tail_hits++;
+#endif
             goto fallback;
+        }
         Slot slots[48];
         for (int i = 0; i < nargs; i++) {
             int ok = unbox(p, args[i], &slots[i]);
@@ -679,6 +686,14 @@ static PyObject *set_mode(PyObject *m, PyObject *args)
     Py_RETURN_NONE;
 }
 
+#ifdef PSYCO_TEST_TAIL_GUARD
+static PyObject *tail_hits(PyObject *m, PyObject *ignored)
+{
+    State *s = PyModule_GetState(m);
+    return PyLong_FromUnsignedLongLong(s->tail_hits);
+}
+#endif
+
 static PyObject *stats(PyObject *m, PyObject *ignored)
 {
     State *s = PyModule_GetState(m);
@@ -775,6 +790,9 @@ static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, 
                                 {"_set_compiler", set_compiler, METH_VARARGS, NULL},
                                 {"_select", select_code, METH_VARARGS, NULL},
                                 {"_mode", set_mode, METH_VARARGS, NULL},
+#ifdef PSYCO_TEST_TAIL_GUARD
+                                {"_tail_hits", tail_hits, METH_NOARGS, NULL},
+#endif
                                 {"native_stats", stats, METH_NOARGS, NULL},
                                 {"cpu_features", simd_info, METH_VARARGS,
                                  "Return usable dispatch features and kernels for an input length."},

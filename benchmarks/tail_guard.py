@@ -20,10 +20,10 @@ def worker():
         expected = kernel(a, b, c)
         for count in (30000, 300000):
             total = 0
-            start = time.perf_counter_ns()
+            start = time.process_time_ns()
             for _ in range(count):
                 total += proxy(a, b, c)
-            elapsed = time.perf_counter_ns() - start
+            elapsed = time.process_time_ns() - start
             if total != count * expected:
                 raise ValueError(name)
         data[name] = elapsed / count
@@ -37,7 +37,7 @@ if __name__ == "__main__":
         core = min(os.sched_getaffinity(0))
         os.sched_setaffinity(0, {core})
         rows = []
-        for i in range(20):
+        for i in range(32):
             pair = {}
             for j in (i % 2, 1 - i % 2):
                 env = dict(os.environ, PYTHONPATH=os.path.abspath(sys.argv[j+1]), PYTHON_JIT="0")
@@ -45,4 +45,4 @@ if __name__ == "__main__":
                     [sys.executable, "-BS", __file__], env=env, timeout=8))
             rows.append([pair[0], pair[1]])
         print(json.dumps(dict(core=core, python=sys.version, platform=platform.platform(),
-                              ns_per_call=rows), indent=2))
+                              cpu_ns_per_call=rows), indent=2))
