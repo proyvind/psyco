@@ -274,7 +274,7 @@ def _discover(frame, event, arg):
     if code.co_flags & (0x20 | 0x80 | 0x200):  # generator, coroutine, async generator
         return
     fn = dict.get(frame.f_globals, code.co_name)
-    if not isinstance(fn, types.FunctionType) or fn.__code__ is not code:
+    if type(fn) is not types.FunctionType or fn.__code__ is not code:
         return
     module = fn.__module__
     if type(module) is str and (module == "psyco" or module.startswith("psyco.")):
