@@ -541,6 +541,10 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
         if (!status)
             goto fallback;
     } else {
+        /* A float tail cannot enter an integer-only program. Reject it
+           before decoding potentially wide leading integers. */
+        if (nargs == 3 && !p->floating && PyFloat_CheckExact(args[2]))
+            goto fallback;
         Slot slots[48];
         for (int i = 0; i < nargs; i++) {
             int ok = unbox(p, args[i], &slots[i]);
