@@ -452,6 +452,19 @@ static inline int word_argument(PyObject *arg, int64_t *out)
         *out = two_digit_value(n);
         return 1;
     }
+#if PyLong_SHIFT == 30
+    /* Keep wide conversion local to vectorcall. A top digit below eight
+     * guarantees that both the magnitude and its negation fit in int64_t.
+     * Leave the asymmetric INT64_MIN boundary to CPython. */
+    if (_PyLong_DigitCount(n) != 3)
+        return 0;
+    const digit *digits = n->long_value.ob_digit;
+    if (digits[2] < 8) {
+        int64_t v = ((int64_t)digits[2] << 60) | ((int64_t)digits[1] << 30) | digits[0];
+        *out = _PyLong_IsNegative(n) ? -v : v;
+        return 1;
+    }
+#endif
     int overflow;
     *out = PyLong_AsLongLongAndOverflow(arg, &overflow);
     return !overflow;
