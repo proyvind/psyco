@@ -1,3 +1,4 @@
+import asyncio
 import sys
 import unittest
 
@@ -12,8 +13,51 @@ def suspended():
         yield -1
 
 
+async def paused(value):
+    await asyncio.sleep(0)
+    return value
+
+
+async def records(events):
+    try:
+        value = yield await paused(1)
+        yield await paused(value)
+    finally:
+        events.append("closed")
+
+
+def ordinary(value):
+    return value + 1
+
+
+@unittest.skipUnless(psyco.profile.__module__ == "psyco.portable_api", "portable only")
 class ResumeProfile(unittest.TestCase):
-    @unittest.skipUnless(psyco.profile.__module__ == "psyco.portable_api", "portable only")
+    def test_async_resume_and_cleanup(self):
+        from psyco import portable_api
+
+        async def exercise():
+            events = []
+            stream = records(events)
+            try:
+                self.assertEqual(await stream.__anext__(), 1)
+                self.assertEqual(await stream.asend(42), 42)
+            finally:
+                await stream.aclose()
+            self.assertEqual(events, ["closed"])
+
+        self.assertIsNone(sys.getprofile())
+        psyco.profile(module=globals(), threshold=2)
+        try:
+            asyncio.run(exercise())
+            self.assertEqual(ordinary(41), 42)
+            self.assertIn(ordinary, portable_api._counts)
+            for fn in (paused, records):
+                with self.subTest(fn=fn.__name__):
+                    self.assertNotIn(fn, portable_api._counts)
+        finally:
+            psyco.stop()
+        self.assertIsNone(sys.getprofile())
+
     def test_resume_skips_discovery(self):
         from psyco import portable_api
         previous = sys.getprofile()

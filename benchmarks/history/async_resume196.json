@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-29",
+  "base": "196c72a37fc1821739e4ff9e98071cf60c5b6e7c",
+  "candidate": "2c6d4b1dfbd3430d0d5763ff250fdb949b7002cb",
+  "environment": "CPython 3.12.16 Linux x86_64 portable GCC, shared host. CPU ns/item including asyncio.run. plain=CPython, suspendbase=base, suspend196/src=candidate. High variance.",
+  "command": "timeout 35 taskset -c 2 python3 -c 'import subprocess,os,statistics as s\ncode=\"\"\"import asyncio,time,sys\nasync def stream(n):\n for i in range(n): yield i\nasync def run(n):\n return sum([i async for i in stream(n)])\nif sys.argv[1]!=\"plain\":\n import psyco\n psyco.profile(module=globals())\nasyncio.run(run(500))\nt=time.process_time_ns()\nassert asyncio.run(run(30000))==449985000\nprint((time.process_time_ns()-t)/30000)\"\"\"\na=[\"plain\",\"suspendbase\",\"suspend196/src\"]\nd={k:[] for k in a}\nfor i in range(12):\n for k in a[i%3:]+a[:i%3]:\n  d[k].append(float(subprocess.check_output([\"python3\",\"-c\",code,k],env=dict(os.environ,PYTHONPATH=k,PYTHONHASHSEED=\"1\"))))\nprint(d)\nprint([s.median(v) for v in d.values()])\nr=[b/n for b,n in zip(*list(d.values())[1:])]\nprint(s.median(r),sum(x>1 for x in r))'",
+  "first_ns_rounded": {
+    "plain": [
+      317,
+      220,
+      280,
+      479,
+      367,
+      242,
+      655,
+      216,
+      247,
+      600,
+      783,
+      181
+    ],
+    "suspendbase": [
+      2223,
+      1506,
+      1599,
+      2246,
+      2083,
+      2062,
+      2943,
+      5892,
+      4425,
+      2700,
+      2448,
+      1854
+    ],
+    "suspend196/src": [
+      455,
+      786,
+      859,
+      1670,
+      997,
+      2613,
+      576,
+      1175,
+      549,
+      754,
+      1332,
+      704
+    ]
+  },
+  "repeat": {
+    "plain": [
+      301.3829333333333,
+      431.76483333333334,
+      412.0957,
+      260.4556666666667,
+      401.15793333333335,
+      247.22493333333333,
+      773.3591666666666,
+      217.89326666666668,
+      210.86276666666666,
+      549.0165,
+      251.1321,
+      874.5173666666667
+    ],
+    "suspendbase": [
+      1706.7767666666666,
+      2056.5922,
+      3398.8625,
+      1546.9156333333333,
+      1445.5798666666667,
+      2077.7575666666667,
+      3430.694266666667,
+      2326.7865333333334,
+      3190.7566666666667,
+      2200.3902333333335,
+      2919.3166666666666,
+      1765.0721
+    ],
+    "suspend196/src": [
+      425.2715,
+      670.4884333333333,
+      784.4875666666667,
+      638.7124333333334,
+      684.1659666666667,
+      1199.3529,
+      829.9848333333333,
+      762.9675333333333,
+      478.20433333333335,
+      770.2912666666666,
+      1904.9304666666667,
+      2590.4277333333334
+    ]
+  }
+}
