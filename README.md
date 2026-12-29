@@ -105,6 +105,14 @@ the adapter sees module-level functions on the thread that enabled profiling.
 Recursive specialization depth, compact object layouts and historical
 profiler tuning options are unavailable in this port.
 
+The portable adapter uses vectorcall and a per-function keyword index for
+complete calls with up to 16 parameters. Larger signatures and omitted
+arguments retain general binding. Defaults are read at call time. On
+free-threaded CPython 3.13, synchronize changes to `__defaults__` and
+`__kwdefaults__` with all calls using the same lock, or update defaults
+before starting worker threads. Replacing defaults during concurrent calls
+can crash even an unwrapped Python function on 3.13t.
+
 On standard CPython 3.15, eligible callers can inline a no-argument method that
 returns two to four fields and unpack its result directly. For example,
 `x, y = point.coords()` can read the fields of `return self.x, self.y`

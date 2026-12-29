@@ -111,6 +111,11 @@ def _dispatcher(original, compiled, owner=None):
     positional_only = code.co_posonlyargcount
     nparams = positional + code.co_kwonlyargcount
     names = code.co_varnames[:nparams]
+    # Private to this dispatcher. Never cache call values or defaults.
+    keyword_index = {names[i]: i for i in range(positional_only, nparams)}
+    # Complete calls need no defaults. Other shapes keep dynamic binding.
+    full_plan = (type(compiled) is getattr(_psyco, "_Compiled", None)
+                 and byte_arg is None and nparams <= 16)
     missing = object()
 
     def invoke(*args, **kwargs):
@@ -161,30 +166,40 @@ def _dispatcher(original, compiled, owner=None):
                 ):
                     # Literal keywords normally share the parameter name object.
                     params = args + (kwargs[names[-1]],)
+                elif full_plan and len(args) + len(kwargs) == nparams:
+                    answer = compiled(*args, **kwargs)
+                    if answer is not NotImplemented:
+                        return answer
+                    return original(*args, **kwargs)
                 else:
-                    values = list(args) + [missing] * (nparams - len(args))
+                    start = len(args)
+                    values = [missing] * nparams
+                    if start:
+                        values[:start] = args
                     for key, value in kwargs.items():
-                        if type(key) is not str or key not in names:
+                        if type(key) is not str:
                             return original(*args, **kwargs)
-                        i = names.index(key)
-                        if i < positional_only or values[i] is not missing:
+                        i = keyword_index.get(key)
+                        if i is None or i < start or values[i] is not missing:
                             return original(*args, **kwargs)
                         values[i] = value
-                    defaults = original.__defaults__
-                    first = (
-                        positional
-                        if defaults is None
-                        else positional - tuple.__len__(defaults)
-                    )
-                    kwdefaults = original.__kwdefaults__
-                    for i in range(len(args), nparams):
-                        if values[i] is missing:
-                            if first <= i < positional:
-                                values[i] = tuple.__getitem__(defaults, i - first)
-                            elif i >= positional and kwdefaults is not None:
-                                values[i] = dict.get(kwdefaults, names[i], missing)
+                    # Every accepted keyword fills a distinct empty slot.
+                    if start + len(kwargs) < nparams:
+                        defaults = original.__defaults__
+                        first = (
+                            positional
+                            if defaults is None
+                            else positional - tuple.__len__(defaults)
+                        )
+                        kwdefaults = original.__kwdefaults__
+                        for i in range(start, nparams):
                             if values[i] is missing:
-                                return original(*args, **kwargs)
+                                if first <= i < positional:
+                                    values[i] = tuple.__getitem__(defaults, i - first)
+                                elif i >= positional and kwdefaults is not None:
+                                    values[i] = dict.get(kwdefaults, names[i], missing)
+                                if values[i] is missing:
+                                    return original(*args, **kwargs)
                     params = values
             answer = compiled(*params)
             if answer is NotImplemented and byte_arg is not None:
