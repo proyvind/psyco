@@ -138,7 +138,17 @@ def _dispatcher(original, compiled, owner=None):
             return original(*args, **kwargs)
         if not _monitored(code) and len(args) <= positional:
             params = args
-            if kwargs or len(args) != nparams:
+            if not kwargs and len(args) == nparams:
+                pass
+            elif (
+                not kwargs and positional == nparams and len(args) + 1 == positional
+            ):
+                # Read a single snapshot even if defaults change on another thread.
+                defaults = original.__defaults__
+                if type(defaults) is not tuple or not defaults:
+                    return original(*args)
+                params = args + (defaults[-1],)
+            else:
                 values = list(args) + [missing] * (nparams - len(args))
                 for key, value in kwargs.items():
                     if type(key) is not str or key not in names:
