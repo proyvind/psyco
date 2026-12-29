@@ -147,6 +147,13 @@ def _dispatcher(original, compiled, owner=None):
                     if type(defaults) is not tuple or not defaults:
                         return original(*args)
                     params = args + (defaults[-1],)
+                elif not kwargs and positional == nparams:
+                    # Positional defaults align with the rightmost parameters.
+                    needed = positional - len(args)
+                    defaults = original.__defaults__
+                    if type(defaults) is not tuple or len(defaults) < needed:
+                        return original(*args)
+                    params = args + defaults[-needed:]
                 else:
                     values = list(args) + [missing] * (nparams - len(args))
                     for key, value in kwargs.items():
