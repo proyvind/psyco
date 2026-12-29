@@ -154,6 +154,13 @@ def _dispatcher(original, compiled, owner=None):
                     if type(defaults) is not tuple or len(defaults) < needed:
                         return original(*args)
                     params = args + defaults[-needed:]
+                elif (
+                    len(kwargs) == 1 and len(args) + 1 == nparams
+                    and positional_only < nparams
+                    and next(iter(kwargs)) is names[-1]
+                ):
+                    # Literal keywords normally share the parameter name object.
+                    params = args + (kwargs[names[-1]],)
                 else:
                     values = list(args) + [missing] * (nparams - len(args))
                     for key, value in kwargs.items():
