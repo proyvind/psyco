@@ -505,15 +505,25 @@ static PyObject *numeric_vectorcall(PyObject *callable, PyObject *const *args, s
     Program *p = variant_for(cs->program, args[0]);
     PyObject *result = NULL;
 #if INLINE_NATIVE
-    if (nargs == 3 && p->add_scale && PyFloat_CheckExact(args[2])) {
+    if (nargs == 3 && p->add_scale) {
         /* Python adds the integers before converting the sum to double.
          * Leave rounding of wider sums to CPython. */
         int64_t a, b, sum;
         const int64_t limit = INT64_C(1) << 53;
         if (!word_argument(args[0], &a) || !word_argument(args[1], &b) ||
-            __builtin_add_overflow(a, b, &sum) || sum < -limit || sum > limit)
+            __builtin_add_overflow(a, b, &sum))
             goto fallback;
-        result = PyFloat_FromDouble((double)sum * PyFloat_AS_DOUBLE(args[2]));
+        if (PyFloat_CheckExact(args[2])) {
+            if (sum < -limit || sum > limit)
+                goto fallback;
+            result = PyFloat_FromDouble((double)sum * PyFloat_AS_DOUBLE(args[2]));
+        } else {
+            int64_t factor, product;
+            if (!word_argument(args[2], &factor) ||
+                __builtin_mul_overflow(sum, factor, &product))
+                goto fallback;
+            result = PyLong_FromLongLong(product);
+        }
         if (result)
             s->entered++;
         return result;
