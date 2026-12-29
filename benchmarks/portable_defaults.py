@@ -16,9 +16,11 @@ def add(a=19, b=23):
     return a + b
 
 
-def measure(fn, omitted):
+def measure(fn, omitted, keyword):
     start = time.process_time_ns()
-    if omitted == 2:
+    if keyword:
+        total = sum(fn(19, b=23) for _ in range(40000))
+    elif omitted == 2:
         total = sum(fn() for _ in range(40000))
     elif omitted == 1:
         total = sum(fn(19) for _ in range(40000))
@@ -38,14 +40,14 @@ def main():
     candidate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(candidate)
     funcs = dict(base=psyco.proxy(add), candidate=candidate.proxy(add), plain=add)
-    for omitted in range(3):
+    for omitted, keyword in ((0, False), (1, False), (2, False), (0, True)):
         samples = {key: [] for key in funcs}
         for i in range(32):
             for key in (funcs if i % 2 else reversed(funcs)):
-                value = measure(funcs[key], omitted)
+                value = measure(funcs[key], omitted, keyword)
                 if i >= 2:
                     samples[key].append(value)
-        print(json.dumps(dict(omitted=omitted, samples=samples)))
+        print(json.dumps(dict(omitted=omitted, keyword=keyword, samples=samples)))
 
 
 if __name__ == "__main__":
