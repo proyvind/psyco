@@ -1,0 +1,71 @@
+"""Pass pyperformance site directory followed by published and candidate site dirs."""
+import importlib.metadata as md
+import json
+import os
+import platform
+import resource
+import runpy
+import statistics
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+
+def worker(name, mode):
+    start = time.perf_counter_ns()
+    if mode in ('published', 'candidate'):
+        import psyco
+    imported = time.perf_counter_ns()
+    path = Path(sys.argv[3]) / 'benchmarks' / ('bm_' + name) / 'run_benchmark.py'
+    run = runpy.run_path(str(path))['Richards']().run
+    if mode in ('published', 'candidate'):
+        psyco.full(module=run.__globals__)
+    samples = []
+    for _ in range(5):
+        cpu = time.process_time_ns()
+        begin = time.perf_counter_ns()
+        ok = run(1)
+        elapsed = time.perf_counter_ns() - begin
+        samples.append([elapsed, time.process_time_ns() - cpu])
+        if ok is not True:
+            raise ValueError(name)
+    print(json.dumps(dict(import_ns=imported-start, samples=samples,
+                          rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                          jit=sys._jit.is_enabled(), suite=md.version('pyperformance'),
+                          psyco=md.version('psyco3') if 'psyco' in sys.modules else None)))
+
+
+def main():
+    core = min(os.sched_getaffinity(0))
+    os.sched_setaffinity(0, {core})
+    modes = ['plain', 'jit', 'published', 'candidate']
+    output = dict(core=core, python=sys.version, platform=platform.platform(),
+                  units='ns wall and CPU, first sample cold, discard second, median last three')
+    for name in ('richards', 'richards_super'):
+        rows = output[name] = []
+        for i in range(8):
+            row = {}
+            for m in modes[i%4:] + modes[:i%4]:
+                paths = [sys.argv[1]]
+                if m in modes[2:]:
+                    paths.append(sys.argv[modes.index(m)])
+                env = dict(os.environ, PYTHONPATH=os.pathsep.join(paths),
+                           PYTHON_JIT=str(int(m == 'jit')), PYTHONHASHSEED='0')
+                start = time.perf_counter_ns()
+                data = json.loads(subprocess.check_output(
+                    [sys.executable, '-BS', __file__, name, m, paths[0]], env=env, timeout=15))
+                data['process_ns'] = time.perf_counter_ns() - start
+                if data['jit'] != (m == 'jit'):
+                    raise RuntimeError(m)
+                data['warm_ns'] = statistics.median(x[0] for x in data['samples'][2:])
+                row[m] = data
+            rows.append(row)
+    print(json.dumps(output, indent=2))
+
+
+if __name__ == '__main__':
+    if sys.argv[1] in ('richards', 'richards_super'):
+        worker(*sys.argv[1:3])
+    else:
+        main()
