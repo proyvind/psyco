@@ -269,6 +269,10 @@ def _discover(frame, event, arg):
     if scope is not None and frame.f_globals is not scope:
         return
     code = frame.f_code
+    # A profile call event also fires on every resume. Suspended code
+    # cannot be bound, so avoid global lookup and the binding lock.
+    if code.co_flags & (0x20 | 0x80 | 0x200):  # generator, coroutine, async generator
+        return
     fn = dict.get(frame.f_globals, code.co_name)
     if not isinstance(fn, types.FunctionType) or fn.__code__ is not code:
         return
