@@ -1,6 +1,5 @@
 """Function-call adapter for CPython builds without the 3.15 frame backend."""
 
-import functools
 import sys
 import types
 import weakref
@@ -55,6 +54,7 @@ def _specialize(fn, plan=None):
         return None
     compiled = _psyco._compile(code, plan)
     if compiled is not None and plan == "grouped_rows":
+        import functools
         return functools.partial(compiled, fn.__globals__, fn.__builtins__)
     if compiled is not None:
         if plan == "filtered_bytes":
@@ -238,6 +238,7 @@ def proxy(fn, rec=None):
     p = copy_function(fn, fn.__code__)
     if compiled is not None:
         p = _dispatcher(p, compiled)
+    import functools
     functools.update_wrapper(p, fn)
     _originals[p] = fn
     return p
