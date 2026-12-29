@@ -27,7 +27,10 @@ _binding_lock = RLock()
 
 
 def _monitored(code):
-    if sys.gettrace() or (sys.getprofile() not in (None, _discover)):
+    if sys.gettrace() is not None:
+        return True
+    profiler = sys.getprofile()
+    if profiler is not None and profiler is not _discover:
         return True
     monitoring = getattr(sys, "monitoring", None)
     if monitoring is not None:
@@ -302,7 +305,8 @@ def profile(*, threshold=8, module=None):
     global _threshold, _scope
     if type(threshold) is not int or threshold < 1:
         raise ValueError("expected a positive threshold")
-    if sys.getprofile() not in (None, _discover):
+    profiler = sys.getprofile()
+    if profiler is not None and profiler is not _discover:
         raise error("another profiler is active")
     scope = _profile_globals(module)
     with _binding_lock:
