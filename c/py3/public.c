@@ -1,6 +1,7 @@
 /* Public-API adapter for CPython 3.10-3.14 and free-threaded 3.15. The native backends and
  * checked control-flow graph are shared with the 3.15 frame evaluator. */
 #include <Python.h>
+#include <stddef.h>
 #if PY_VERSION_HEX < 0x030B0000
 #include <code.h>
 #endif
@@ -8,7 +9,10 @@
 #include "function.h"
 
 typedef struct {
-    PyObject_HEAD Program *program;
+    PyObject_HEAD
+    vectorcallfunc vectorcall;
+    Program *program;
+    PyObject *keyword_index;
     int nargs, locals, maxstack;
 } Compiled;
 static unsigned long long compiled_count, entered_count;
@@ -20,17 +24,50 @@ static unsigned long long compiled_count, entered_count;
 #define COUNT(n) (n)
 #endif
 
-static PyObject *invoke(Compiled *self, PyObject *args, PyObject *kwargs)
+/* Stack storage is per call. Never retain values or borrow from a mutable
+ * caller dictionary. The private plan contains only exact str -> int. */
+#define PLAN_LIMIT 16
+static PyObject *invoke(PyObject *callable, PyObject *const *args,
+                        size_t nargsf, PyObject *kwnames)
 {
-    if (PyTuple_GET_SIZE(args) != self->nargs + (self->program->batch == GROUPED_ROWS ? 2 : 0) || (kwargs && PyDict_Size(kwargs)))
-        return Py_NewRef(Py_NotImplemented);
+    Compiled *self = (Compiled *)callable;
+    Py_ssize_t n = PyVectorcall_NARGS(nargsf);
+    Py_ssize_t nk = kwnames ? PyTuple_GET_SIZE(kwnames) : 0;
+    if (n + nk != self->nargs + (self->program->batch == GROUPED_ROWS ? 2 : 0))
+        Py_RETURN_NOTIMPLEMENTED;
+    PyObject *ordered[PLAN_LIMIT];
+    if (nk) {
+        if (!self->keyword_index || n + nk > PLAN_LIMIT)
+            Py_RETURN_NOTIMPLEMENTED;
+        for (Py_ssize_t i = 0; i < n; i++)
+            ordered[i] = args[i];
+        for (Py_ssize_t i = n; i < n + nk; i++)
+            ordered[i] = NULL;
+        for (Py_ssize_t i = 0; i < nk; i++) {
+            PyObject *key = PyTuple_GET_ITEM(kwnames, i);
+            if (!PyUnicode_CheckExact(key))
+                Py_RETURN_NOTIMPLEMENTED;
+            /* This table is never modified after publication. */
+            PyObject *index = PyDict_GetItemWithError(self->keyword_index, key);
+            if (!index) {
+                if (PyErr_Occurred())
+                    return NULL;
+                Py_RETURN_NOTIMPLEMENTED;
+            }
+            Py_ssize_t slot = PyLong_AsSsize_t(index);
+            if (slot < n || slot >= n + nk || ordered[slot])
+                Py_RETURN_NOTIMPLEMENTED;
+            ordered[slot] = args[n + i];
+        }
+        args = ordered;
+    }
     uintptr_t events = 0;
     /* On releases without direct access to the evaluator's pending-event
      * word, bound speculative work before replaying in CPython. */
     PollState poll = {&events, 65536};
     if (self->program->batch || self->program->reduction) {
         PyObject *result = NULL;
-        PyObject **a = PySequence_Fast_ITEMS(args);
+        PyObject *const *a = args;
         int status;
         if (self->program->batch == GROUPED_ROWS)
             status = group_rows(a[2], a[3], a[0], a[1], &poll, &result);
@@ -53,9 +90,9 @@ static PyObject *invoke(Compiled *self, PyObject *args, PyObject *kwargs)
     if (!slots)
         return PyErr_NoMemory();
     PyObject *result = NULL;
-    Program *p = variant_for(self->program, self->nargs ? PyTuple_GET_ITEM(args, 0) : NULL);
+    Program *p = variant_for(self->program, self->nargs ? args[0] : NULL);
     for (int i = 0; i < self->nargs; i++) {
-        PyObject *o = PyTuple_GET_ITEM(args, i);
+        PyObject *o = args[i];
         int ok = unbox(p, o, &slots[i]);
         if (ok < 0)
             goto done;
@@ -80,13 +117,15 @@ done:
 
 static void destroy(Compiled *self)
 {
+    Py_XDECREF(self->keyword_index);
     free_program(self->program);
     PyObject_Del(self);
 }
 static PyTypeObject CompiledType = {
     PyVarObject_HEAD_INIT(NULL, 0).tp_name = "psyco._psyco.Compiled",
-    .tp_basicsize = sizeof(Compiled), .tp_flags = Py_TPFLAGS_DEFAULT,
-    .tp_dealloc = (destructor)destroy, .tp_call = (ternaryfunc)invoke};
+    .tp_basicsize = sizeof(Compiled), .tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_HAVE_VECTORCALL,
+    .tp_vectorcall_offset = offsetof(Compiled, vectorcall),
+    .tp_dealloc = (destructor)destroy, .tp_call = PyVectorcall_Call};
 static PyObject *compile_plan(PyObject *m, PyObject *args)
 {
     PyCodeObject *code;
@@ -107,10 +146,46 @@ static PyObject *compile_plan(PyObject *m, PyObject *args)
         free_program(program);
         return NULL;
     }
+    c->vectorcall = invoke;
+    c->keyword_index = NULL;
     c->program = program;
     c->nargs = code->co_argcount + code->co_kwonlyargcount;
     c->locals = code->co_nlocals;
     c->maxstack = code->co_stacksize;
+    if (c->nargs <= PLAN_LIMIT && c->nargs > code->co_posonlyargcount &&
+        program->batch != GROUPED_ROWS) {
+#if PY_VERSION_HEX >= 0x030B0000
+        PyObject *names = PyCode_GetVarnames(code);
+#else
+        PyObject *names = Py_NewRef(code->co_varnames);
+#endif
+        c->keyword_index = PyDict_New();
+        if (!names || !c->keyword_index) {
+            Py_XDECREF(names);
+            Py_DECREF(c);
+            return NULL;
+        }
+        for (int i = code->co_posonlyargcount; i < c->nargs; i++) {
+            PyObject *name = PyTuple_GetItem(names, i);
+            if (!name || !PyUnicode_CheckExact(name)) {
+                Py_CLEAR(c->keyword_index);
+                break;
+            }
+            PyObject *index = PyLong_FromLong(i);
+            if (!index || PyDict_SetItem(c->keyword_index, name, index) < 0) {
+                Py_XDECREF(index);
+                Py_DECREF(names);
+                Py_DECREF(c);
+                return NULL;
+            }
+            Py_DECREF(index);
+        }
+        Py_DECREF(names);
+        if (PyErr_Occurred()) {
+            Py_DECREF(c);
+            return NULL;
+        }
+    }
     INCREMENT(compiled_count);
     return (PyObject *)c;
 }
@@ -133,6 +208,10 @@ PyMODINIT_FUNC PyInit__psyco(void)
     PyObject *m = PyModule_Create(&module);
     if (!m)
         return NULL;
+    if (PyModule_AddObjectRef(m, "_Compiled", (PyObject *)&CompiledType) < 0) {
+        Py_DECREF(m);
+        return NULL;
+    }
     if (PyModule_AddStringConstant(m, "PROCESSOR", PSYCO_CPU) < 0) {
         Py_DECREF(m);
         return NULL;

@@ -1,0 +1,102 @@
+from contextlib import nullcontext
+import sys
+import concurrent.futures as cf
+import itertools
+import threading
+import unittest
+import psyco
+
+
+@unittest.skipUnless(psyco.proxy.__module__ == "psyco.portable_api", "portable only")
+class BindingPlan(unittest.TestCase):
+    def test_matrix(self):
+        def f(a, /, b=2, c=3, *, d=4, e=5):
+            return a * b + c - d * e
+
+        from psyco import portable_api
+
+        self.assertIsNotNone(portable_api._specialize(f))
+        p = psyco.proxy(f)
+
+        def result(fn, args, kw):
+            try:
+                return fn(*args, **kw)
+            except TypeError as exc:
+                return str(exc)
+
+        for defaults, kwdefaults in [
+            ((2, 3), dict(d=4, e=5)),
+            (None, None),
+            ((7,), dict(e=9)),
+            ((8, 9, 10), dict(d=None, e=False)),
+        ]:
+            f.__defaults__ = p.__defaults__ = defaults
+            f.__kwdefaults__ = p.__kwdefaults__ = kwdefaults
+            for size in range(5):
+                args = tuple(range(size))
+                for k in range(6):
+                    for keys in itertools.permutations("abcdex", k):
+                        kw = {key: i + 11 for i, key in enumerate(keys)}
+                        self.assertEqual(result(f, args, kw), result(p, args, kw))
+        p.__kwdefaults__["d"] = 37
+        self.assertEqual(p(1, c=8, e=3), f(1, c=8, e=3))
+
+        class Key(str):
+            pass
+
+        self.assertEqual(p(1, **{Key("c"): 8}, b=3, d=4, e=2), 1 * 3 + 8 - 8)
+
+    def test_threads(self):
+        self.run_workers(False)
+
+    @unittest.skipIf(
+        sys.version_info[:2] == (3, 13)
+        and not getattr(sys, "_is_gil_enabled", lambda: True)(),
+        "Concurrent defaults replacement crashes even standalone CPython 3.13t",
+    )
+    def test_concurrent_replacement(self):
+        self.run_workers(True)
+
+    def test_synchronized_replacement(self):
+        self.run_workers(True, synchronized=True)
+
+    def run_workers(self, replace, synchronized=False):
+        guard = threading.RLock() if synchronized else nullcontext()
+
+        def f(a, b=2, c=3, d=4):
+            return a * b + c - d
+
+        p = psyco.proxy(f)
+        barrier = threading.Barrier(8)
+
+        def worker(t):
+            barrier.wait()
+            for i in range(10000):
+                with guard:
+                    if replace and not t:
+                        p.__defaults__ = (2, 3, 4 + i % 2)
+                    elif i % 2:
+                        self.assertEqual(p(t, d=i, b=t, c=3), t * t + 3 - i)
+                    else:
+                        self.assertIn(p(t, c=i), (t * 2 + i - 4, t * 2 + i - 5))
+
+        with cf.ThreadPoolExecutor(8) as pool:
+            list(pool.map(worker, range(8)))
+
+    def test_plan_boundary(self):
+        from psyco import portable_api
+
+        for count in (16, 17):
+            names = ["a%d" % i for i in range(count)]
+            ns = {}
+            exec("def f(" + ",".join(names) + "): return a0 * 3 - " + names[-1], ns)
+            f = ns["f"]
+            p = psyco.proxy(f)
+            args = {name: i for i, name in reversed(list(enumerate(names)))}
+            self.assertIsNotNone(portable_api._specialize(f))
+            self.assertEqual(p(**args), f(**args))
+            with self.assertRaises(TypeError):
+                p(1, **args)
+            args["unknown"] = args.pop("a0")
+            with self.assertRaises(TypeError):
+                p(**args)
