@@ -139,30 +139,39 @@ def _dispatcher(original, compiled, owner=None):
         if not _monitored(code) and len(args) <= positional:
             params = args
             if kwargs or len(args) != nparams:
-                values = list(args) + [missing] * (nparams - len(args))
-                for key, value in kwargs.items():
-                    if type(key) is not str or key not in names:
-                        return original(*args, **kwargs)
-                    i = names.index(key)
-                    if i < positional_only or values[i] is not missing:
-                        return original(*args, **kwargs)
-                    values[i] = value
-                defaults = original.__defaults__
-                first = (
-                    positional
-                    if defaults is None
-                    else positional - tuple.__len__(defaults)
-                )
-                kwdefaults = original.__kwdefaults__
-                for i in range(len(args), nparams):
-                    if values[i] is missing:
-                        if first <= i < positional:
-                            values[i] = tuple.__getitem__(defaults, i - first)
-                        elif i >= positional and kwdefaults is not None:
-                            values[i] = dict.get(kwdefaults, names[i], missing)
-                        if values[i] is missing:
+                if (
+                    not kwargs and positional == nparams and len(args) + 1 == positional
+                ):
+                    # Read a single snapshot even if defaults change on another thread.
+                    defaults = original.__defaults__
+                    if type(defaults) is not tuple or not defaults:
+                        return original(*args)
+                    params = args + (defaults[-1],)
+                else:
+                    values = list(args) + [missing] * (nparams - len(args))
+                    for key, value in kwargs.items():
+                        if type(key) is not str or key not in names:
                             return original(*args, **kwargs)
-                params = values
+                        i = names.index(key)
+                        if i < positional_only or values[i] is not missing:
+                            return original(*args, **kwargs)
+                        values[i] = value
+                    defaults = original.__defaults__
+                    first = (
+                        positional
+                        if defaults is None
+                        else positional - tuple.__len__(defaults)
+                    )
+                    kwdefaults = original.__kwdefaults__
+                    for i in range(len(args), nparams):
+                        if values[i] is missing:
+                            if first <= i < positional:
+                                values[i] = tuple.__getitem__(defaults, i - first)
+                            elif i >= positional and kwdefaults is not None:
+                                values[i] = dict.get(kwdefaults, names[i], missing)
+                            if values[i] is missing:
+                                return original(*args, **kwargs)
+                    params = values
             answer = compiled(*params)
             if answer is NotImplemented and byte_arg is not None:
                 answer = _large_byte_sum(code, compiled, params, byte_arg)
