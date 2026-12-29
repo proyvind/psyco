@@ -40,6 +40,7 @@ typedef struct Program {
 #endif
 #if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
     int (*scalar)(int64_t, const Slot *, int64_t *);
+    int add_scale;
     int (*binary_pair)(int64_t, int64_t, int64_t *);
 #endif
     void *page;
@@ -541,6 +542,12 @@ static void emit_instructions(Program *p, const Instruction *ins, int count)
 static int emit_program(Program *p, Instruction *ins, int count, size_t bytes, int *worklist)
 {
 #if INLINE_NATIVE && defined(PSYCO_SCALAR_ENTRY)
+    p->add_scale = !p->floating && count == 6 &&
+        ins[0].op->begin == vm_load_start && ins[0].arg == 0 &&
+        ins[1].op->begin == vm_load_start && ins[1].arg == 1 &&
+        ins[2].op->begin == vm_add_start &&
+        ins[3].op->begin == vm_load_start && ins[3].arg == 2 &&
+        ins[4].op->begin == vm_mul_start && ins[5].op->begin == vm_ret_start;
     unsigned char scalar[SCALAR_BYTES];
     int pair = 0;
     size_t leaf = scalar_code(scalar, ins, count, p->floating, &pair);
