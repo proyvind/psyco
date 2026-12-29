@@ -1,0 +1,291 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.15.3 (main, Dec 11 2026, 14:16:08) [Clang 23.1.3 ]",
+  "core": 0,
+  "raw": {
+    "plain": [
+      {
+        "wall_ns": 110.892955,
+        "cpu_ns": 111.680035,
+        "rss_kib": 14936
+      },
+      {
+        "wall_ns": 108.83542,
+        "cpu_ns": 108.877565,
+        "rss_kib": 14984
+      },
+      {
+        "wall_ns": 83.839045,
+        "cpu_ns": 83.872735,
+        "rss_kib": 14932
+      },
+      {
+        "wall_ns": 86.214135,
+        "cpu_ns": 86.25922,
+        "rss_kib": 14996
+      },
+      {
+        "wall_ns": 105.857265,
+        "cpu_ns": 105.90471,
+        "rss_kib": 14948
+      },
+      {
+        "wall_ns": 102.31325,
+        "cpu_ns": 102.357975,
+        "rss_kib": 15060
+      },
+      {
+        "wall_ns": 101.19186,
+        "cpu_ns": 101.224235,
+        "rss_kib": 15060
+      },
+      {
+        "wall_ns": 80.603255,
+        "cpu_ns": 80.646905,
+        "rss_kib": 15060
+      },
+      {
+        "wall_ns": 66.778265,
+        "cpu_ns": 66.82269,
+        "rss_kib": 15060
+      },
+      {
+        "wall_ns": 74.716185,
+        "cpu_ns": 74.75711,
+        "rss_kib": 15060
+      },
+      {
+        "wall_ns": 143.32377,
+        "cpu_ns": 143.3772,
+        "rss_kib": 15060
+      },
+      {
+        "wall_ns": 86.550765,
+        "cpu_ns": 86.6015,
+        "rss_kib": 15060
+      }
+    ],
+    "jit": [
+      {
+        "wall_ns": 67.597645,
+        "cpu_ns": 67.65703,
+        "rss_kib": 15780
+      },
+      {
+        "wall_ns": 135.271155,
+        "cpu_ns": 135.481565,
+        "rss_kib": 15904
+      },
+      {
+        "wall_ns": 65.11091,
+        "cpu_ns": 65.16988,
+        "rss_kib": 15772
+      },
+      {
+        "wall_ns": 63.293775,
+        "cpu_ns": 63.334995,
+        "rss_kib": 15764
+      },
+      {
+        "wall_ns": 68.37887,
+        "cpu_ns": 68.424075,
+        "rss_kib": 15880
+      },
+      {
+        "wall_ns": 78.65353,
+        "cpu_ns": 78.691345,
+        "rss_kib": 15836
+      },
+      {
+        "wall_ns": 67.38357,
+        "cpu_ns": 67.438405,
+        "rss_kib": 15760
+      },
+      {
+        "wall_ns": 59.55161,
+        "cpu_ns": 59.52186,
+        "rss_kib": 15764
+      },
+      {
+        "wall_ns": 59.43528,
+        "cpu_ns": 59.487765,
+        "rss_kib": 15716
+      },
+      {
+        "wall_ns": 67.57616,
+        "cpu_ns": 67.617525,
+        "rss_kib": 15768
+      },
+      {
+        "wall_ns": 65.06629,
+        "cpu_ns": 65.11069,
+        "rss_kib": 15900
+      },
+      {
+        "wall_ns": 71.91929,
+        "cpu_ns": 71.9648,
+        "rss_kib": 15880
+      }
+    ],
+    "proxy": [
+      {
+        "wall_ns": 150.385135,
+        "cpu_ns": 150.420095,
+        "rss_kib": 16604
+      },
+      {
+        "wall_ns": 183.697075,
+        "cpu_ns": 183.733965,
+        "rss_kib": 16596
+      },
+      {
+        "wall_ns": 136.21342,
+        "cpu_ns": 136.246855,
+        "rss_kib": 16564
+      },
+      {
+        "wall_ns": 181.50513,
+        "cpu_ns": 181.545305,
+        "rss_kib": 16528
+      },
+      {
+        "wall_ns": 180.15688,
+        "cpu_ns": 180.204485,
+        "rss_kib": 16528
+      },
+      {
+        "wall_ns": 140.55244,
+        "cpu_ns": 140.45317,
+        "rss_kib": 16536
+      },
+      {
+        "wall_ns": 134.340105,
+        "cpu_ns": 134.38598,
+        "rss_kib": 16596
+      },
+      {
+        "wall_ns": 248.414295,
+        "cpu_ns": 253.521075,
+        "rss_kib": 16544
+      },
+      {
+        "wall_ns": 404.65026,
+        "cpu_ns": 374.85043,
+        "rss_kib": 16540
+      },
+      {
+        "wall_ns": 167.621075,
+        "cpu_ns": 167.59563,
+        "rss_kib": 16596
+      },
+      {
+        "wall_ns": 151.17214,
+        "cpu_ns": 151.20784,
+        "rss_kib": 16516
+      },
+      {
+        "wall_ns": 133.71141,
+        "cpu_ns": 133.755095,
+        "rss_kib": 16588
+      }
+    ],
+    "bind": [
+      {
+        "wall_ns": 149.211595,
+        "cpu_ns": 149.25248,
+        "rss_kib": 16388
+      },
+      {
+        "wall_ns": 140.47655,
+        "cpu_ns": 140.427705,
+        "rss_kib": 16408
+      },
+      {
+        "wall_ns": 164.87237,
+        "cpu_ns": 165.03754,
+        "rss_kib": 16444
+      },
+      {
+        "wall_ns": 147.817625,
+        "cpu_ns": 147.792475,
+        "rss_kib": 16408
+      },
+      {
+        "wall_ns": 293.248045,
+        "cpu_ns": 293.82311,
+        "rss_kib": 16388
+      },
+      {
+        "wall_ns": 183.86448,
+        "cpu_ns": 183.923905,
+        "rss_kib": 16468
+      },
+      {
+        "wall_ns": 280.187445,
+        "cpu_ns": 280.222525,
+        "rss_kib": 16472
+      },
+      {
+        "wall_ns": 152.718115,
+        "cpu_ns": 152.7587,
+        "rss_kib": 16400
+      },
+      {
+        "wall_ns": 179.87075,
+        "cpu_ns": 179.901185,
+        "rss_kib": 16444
+      },
+      {
+        "wall_ns": 165.931155,
+        "cpu_ns": 165.985505,
+        "rss_kib": 16404
+      },
+      {
+        "wall_ns": 163.54763,
+        "cpu_ns": 163.58633,
+        "rss_kib": 16444
+      },
+      {
+        "wall_ns": 152.16739,
+        "cpu_ns": 152.204075,
+        "rss_kib": 16408
+      }
+    ]
+  },
+  "summary": {
+    "plain": {
+      "median_ns": 93.8713125,
+      "mad_ns": 12.627004999999997,
+      "speedup": 1.0
+    },
+    "jit": {
+      "median_ns": 67.479865,
+      "mad_ns": 3.299832500000008,
+      "speedup": 1.391101071408486
+    },
+    "proxy": {
+      "median_ns": 159.39660750000002,
+      "mad_ns": 22.645854999999997,
+      "speedup": 0.5889166273504284
+    },
+    "bind": {
+      "median_ns": 164.20999999999998,
+      "mad_ns": 15.3295775,
+      "speedup": 0.5716540557822302
+    }
+  },
+  "base": "e0bc371eac63ee305d417200001c78a9aa42ffd0",
+  "date": "2026-12-29",
+  "cpu": "AMD EPYC 9V74",
+  "psyco3": "1.7.0a9",
+  "benchmark": "mixed_cancellation.py",
+  "gc": false,
+  "warmup": 20000,
+  "iterations": 200000,
+  "scope": "Warm loop including accumulation. CPython JIT enabled only for jit. Other engines and versions outside this baseline.",
+  "tests": {
+    "port": 83,
+    "pickle_fast": 37,
+    "differential": 13182
+  }
+}
