@@ -6,6 +6,22 @@ import psyco
 
 @unittest.skipUnless(psyco.profile.__module__ == "psyco.portable_api", "portable only")
 class ShadowedGlobal(unittest.TestCase):
+    def test_profile_restart_reuses_filter(self):
+        namespace = {}
+        self.assertIsNone(sys.getprofile())
+        try:
+            psyco.profile(module=namespace)
+            hook = sys.getprofile()
+            self.assertIsNotNone(hook)
+            psyco.profile(module=namespace)
+            self.assertIs(sys.getprofile(), hook)
+            psyco.stop()
+            self.assertIsNone(sys.getprofile())
+            psyco.profile(module=namespace)
+            self.assertIs(sys.getprofile(), hook)
+        finally:
+            psyco.stop()
+
     def test_alias_ignores_replacement_class_hook(self):
         class Replacement:
             @property

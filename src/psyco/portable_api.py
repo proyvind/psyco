@@ -410,14 +410,11 @@ def _discover_target(namespace, code, fn):
             _bind(fn, automatic=True)
 
 
-if hasattr(_psyco, "_scoped_filter"):
-    _discover = _psyco._scoped_filter(_discover_target)
-else:
-    _discover = _psyco._profile_filter(_discover_call)
+_discover = None
 
 
 def profile(*, threshold=8, module=None):
-    global _threshold, _scope
+    global _threshold, _scope, _discover
     if type(threshold) is not int or threshold < 1:
         raise ValueError("expected a positive threshold")
     profiler = sys.getprofile()
@@ -425,6 +422,11 @@ def profile(*, threshold=8, module=None):
         raise error("another profiler is active")
     scope = _profile_globals(module)
     with _binding_lock:
+        if _discover is None:
+            if hasattr(_psyco, "_scoped_filter"):
+                _discover = _psyco._scoped_filter(_discover_target)
+            else:
+                _discover = _psyco._profile_filter(_discover_call)
         sys.setprofile(_discover)
         if scope is not _scope:
             _scope = scope
@@ -454,7 +456,7 @@ def stop():
     with _binding_lock:
         _threshold = 0
         _scope = None
-        if sys.getprofile() is _discover:
+        if _discover is not None and sys.getprofile() is _discover:
             sys.setprofile(None)
         for fn in list(_automatic):
             _unbind(fn)
