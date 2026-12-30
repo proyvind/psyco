@@ -318,6 +318,11 @@ def _bind(fn, automatic, plan=None):
     trampoline = _trampoline(invoke)
     fn.__code__ = trampoline
     _bound[fn] = original, trampoline
+    # Keep the attempted marker after explicit unbind. A restored original
+    # must still reach stale binding cleanup while the trampoline is bound.
+    previous = _counts.get(fn)
+    if previous is not None and previous[1] == -2:
+        _counts[fn] = (previous[0], -1)
     if automatic:
         _automatic.add(fn)
 
@@ -377,15 +382,18 @@ def _discover(frame, event, arg):
     with _binding_lock:
         if not _threshold or fn.__code__ is not code or (_scope is not None and fn.__globals__ is not _scope):
             return
+        entry = _counts.get(fn)
+        if entry is not None and entry[1] == -2 and entry[0]() is code:
+            return
         pair = _bound.get(fn)
         if pair:
             if code is pair[1]:
                 return
             _unbind(fn)
             _counts.pop(fn, None)
+            entry = None
         # Both the warmup count and a failed specialization belong to
         # this exact code object. Do not retain replaced code or its constants.
-        entry = _counts.get(fn)
         if entry is None or entry[0]() is not code:
             code_ref, hits = weakref.ref(code), 0
         else:
@@ -399,7 +407,8 @@ def _discover(frame, event, arg):
         if hits < _threshold:
             _counts[fn] = (code_ref, hits)
         else:
-            _counts[fn] = (code_ref, -1)
+            # -2 skips the binding lookup until a successful bind or code change.
+            _counts[fn] = (code_ref, -2)
             _bind(fn, automatic=True)
 
 
