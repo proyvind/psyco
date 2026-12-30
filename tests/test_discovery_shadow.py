@@ -44,3 +44,42 @@ class ShadowedGlobal(unittest.TestCase):
             self.assertIsNot(alias.__code__, code)
         finally:
             psyco.stop()
+
+    def test_replacement_restarts_threshold(self):
+        from psyco import portable_api
+
+        def make(body):
+            ns = {}
+            exec("def target(a, b): return " + body, ns)
+            return ns["target"]
+
+        for hits in (1, 2):
+            fn = make("str(a + b)")
+            replacement = make("a + b").__code__
+            psyco.profile(module=fn.__globals__, threshold=2)
+            try:
+                for _ in range(hits):
+                    self.assertEqual(fn(2, 0.5), "2.5")
+                fn.__code__ = replacement
+                self.assertEqual(fn(2, 0.5), 2.5)
+                self.assertIs(fn.__code__, replacement)
+                self.assertEqual(fn(2, 0.5), 2.5)
+                self.assertIn(fn, portable_api._bound)
+            finally:
+                psyco.stop()
+            self.assertIs(fn.__code__, replacement)
+
+    def test_restored_original_rebinds(self):
+        ns = {}
+        exec("def target(a, b): return a + b", ns)
+        fn = ns["target"]
+        original = fn.__code__
+        psyco.full(module=ns)
+        try:
+            for _ in range(2):
+                fn.__code__ = original
+                self.assertEqual(fn(2, 0.5), 2.5)
+                self.assertIsNot(fn.__code__, original)
+        finally:
+            psyco.stop()
+        self.assertIs(fn.__code__, original)
