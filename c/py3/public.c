@@ -12,8 +12,9 @@ typedef struct {
     PyObject_HEAD
     vectorcallfunc vectorcall;
     Program *program;
-    PyObject *keyword_index, *ordered_names;
+    PyObject *keyword_index;
     int nargs, locals, maxstack;
+    PyObject *ordered_names;
 } Compiled;
 static unsigned long long compiled_count, entered_count;
 #ifdef Py_GIL_DISABLED
@@ -38,19 +39,19 @@ static PyObject *invoke_bound(Compiled *self, PyObject *const *args, Py_ssize_t 
     } else if (n + nk != total)
         Py_RETURN_NOTIMPLEMENTED;
     PyObject *ordered[PLAN_LIMIT];
-    /* A complete ordered suffix already occupies the correct vector slots.
-     * Identity misses still use the equality-based binding plan. */
-    if (nk && !defaults && self->ordered_names) {
-        Py_ssize_t i = 0;
-        while (i < nk && PyTuple_GET_ITEM(kwnames, i) ==
-                         PyTuple_GET_ITEM(self->ordered_names, n + i))
-            i++;
-        if (i == nk)
-            nk = 0;
-    }
     if (nk) {
         if (!self->keyword_index || total > PLAN_LIMIT)
             Py_RETURN_NOTIMPLEMENTED;
+        /* A complete ordered suffix already occupies the correct vector slots.
+         * Identity misses still use the equality-based binding plan. */
+        if (!defaults && self->ordered_names) {
+            Py_ssize_t i = 0;
+            while (i < nk && PyTuple_GET_ITEM(kwnames, i) ==
+                             PyTuple_GET_ITEM(self->ordered_names, n + i))
+                i++;
+            if (i == nk)
+                goto ready;
+        }
         for (Py_ssize_t i = 0; i < n; i++)
             ordered[i] = args[i];
         for (Py_ssize_t i = n; i < total; i++)
@@ -85,6 +86,7 @@ static PyObject *invoke_bound(Compiled *self, PyObject *const *args, Py_ssize_t 
         }
         args = ordered;
     }
+ready: ;
     uintptr_t events = 0;
     /* On releases without direct access to the evaluator's pending-event
      * word, bound speculative work before replaying in CPython. */
