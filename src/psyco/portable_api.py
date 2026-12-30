@@ -367,6 +367,8 @@ def _discover(frame, event, arg):
     if code.co_flags & _UNSUPPORTED_CODE_FLAGS:
         return
     fn = dict.get(namespace, code.co_name)
+    if fn is None:  # Most methods have no matching module global.
+        return
     if type(fn) is not types.FunctionType or fn.__code__ is not code:
         return
     # Code can be shared by functions created in distinct namespaces.
