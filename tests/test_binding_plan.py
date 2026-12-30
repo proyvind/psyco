@@ -192,3 +192,19 @@ class BindingPlan(unittest.TestCase):
             finally:
                 if call is f:
                     psyco.unbind(f)
+
+    def test_ordered_suffix_and_fallback(self):
+        from psyco import portable_api
+
+        def mix(first, second, *, third):
+            return first * second + third
+
+        direct = portable_api._specialize(mix)
+        self.assertEqual(direct(2, second=3, third=4), 10)
+        self.assertEqual(direct(2, third=4, second=3), 10)
+        self.assertEqual(direct(2, **{"".join(["sec", "ond"]): 3, "third": 4}), 10)
+        self.assertIs(direct(2, first=3, third=4), NotImplemented)
+        proxy = psyco.proxy(mix)
+        self.assertEqual(proxy(2, second=3, third=0.5), 6.5)
+        with self.assertRaises(TypeError):
+            proxy(2, first=3, third=4)

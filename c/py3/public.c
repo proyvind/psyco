@@ -12,7 +12,7 @@ typedef struct {
     PyObject_HEAD
     vectorcallfunc vectorcall;
     Program *program;
-    PyObject *keyword_index;
+    PyObject *keyword_index, *ordered_names;
     int nargs, locals, maxstack;
 } Compiled;
 static unsigned long long compiled_count, entered_count;
@@ -38,6 +38,16 @@ static PyObject *invoke_bound(Compiled *self, PyObject *const *args, Py_ssize_t 
     } else if (n + nk != total)
         Py_RETURN_NOTIMPLEMENTED;
     PyObject *ordered[PLAN_LIMIT];
+    /* A complete ordered suffix already occupies the correct vector slots.
+     * Identity misses still use the equality-based binding plan. */
+    if (nk && !defaults && self->ordered_names) {
+        Py_ssize_t i = 0;
+        while (i < nk && PyTuple_GET_ITEM(kwnames, i) ==
+                         PyTuple_GET_ITEM(self->ordered_names, n + i))
+            i++;
+        if (i == nk)
+            nk = 0;
+    }
     if (nk) {
         if (!self->keyword_index || total > PLAN_LIMIT)
             Py_RETURN_NOTIMPLEMENTED;
@@ -152,6 +162,7 @@ static PyMethodDef compiled_methods[] = {
 
 static void destroy(Compiled *self)
 {
+    Py_XDECREF(self->ordered_names);
     Py_XDECREF(self->keyword_index);
     free_program(self->program);
     PyObject_Del(self);
@@ -183,6 +194,7 @@ static PyObject *compile_plan(PyObject *m, PyObject *args)
         return NULL;
     }
     c->vectorcall = invoke;
+    c->ordered_names = NULL;
     c->keyword_index = NULL;
     c->program = program;
     c->nargs = code->co_argcount + code->co_kwonlyargcount;
@@ -216,6 +228,10 @@ static PyObject *compile_plan(PyObject *m, PyObject *args)
             }
             Py_DECREF(index);
         }
+        /* Exclude positional-only slots and duplicate parameter names. */
+        if (!code->co_posonlyargcount && c->keyword_index &&
+            PyDict_Size(c->keyword_index) == c->nargs)
+            c->ordered_names = Py_NewRef(names);
         Py_DECREF(names);
         if (PyErr_Occurred()) {
             Py_DECREF(c);
