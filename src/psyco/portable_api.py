@@ -273,6 +273,8 @@ def _trampoline(dispatch):
     # A literal callable needs no name in the application's globals.
     def template(*args, **kwargs):
         target = "PSYCO_CALL"
+        if not kwargs:
+            return target(*args)
         return target(*args, **kwargs)
 
     code = template.__code__
