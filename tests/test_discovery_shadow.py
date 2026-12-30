@@ -98,3 +98,20 @@ class ShadowedGlobal(unittest.TestCase):
             self.assertIs(fn.__code__, original)
         finally:
             psyco.stop()
+
+    def test_discovery_tracks_late_publication(self):
+        from psyco import _psyco
+        ns = {}
+        exec("def target(x): return x + 1", ns)
+        fn = ns.pop("target")
+        lookup = _psyco._discovery_target
+        self.assertIsNone(lookup(ns, fn.__code__))
+        ns["target"] = fn
+        self.assertIs(lookup(ns, fn.__code__), fn)
+        ns["target"] = object()
+        self.assertIsNone(lookup(ns, fn.__code__))
+        for source in ("def f(*args): pass", "def f(**kw): pass",
+                       "def f(): yield 1", "async def f(): pass",
+                       "async def f(): yield 1"):
+            exec(source, ns)
+            self.assertIsNone(lookup(ns, ns["f"].__code__))

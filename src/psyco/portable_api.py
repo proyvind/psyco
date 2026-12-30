@@ -7,7 +7,7 @@ from _thread import RLock
 
 from . import _check_depth, _profile_globals, _psyco
 from ._loops import loop_plan
-from ._support import _UNSUPPORTED_CODE_FLAGS, copy_function, functions
+from ._support import copy_function, functions
 
 
 class error(Exception):
@@ -367,14 +367,8 @@ def _discover(frame, event, arg):
     if scope is not None and namespace is not scope:
         return
     code = frame.f_code
-    # Neither loop plans nor lowering support variadic or suspended code.
-    # Skip namespace lookup and locking, including on generator resumes.
-    if code.co_flags & _UNSUPPORTED_CODE_FLAGS:
-        return
-    fn = dict.get(namespace, code.co_name)
-    if fn is None:  # Most methods have no matching module global.
-        return
-    if type(fn) is not types.FunctionType or fn.__code__ is not code:
+    fn = _psyco._discovery_target(namespace, code)
+    if fn is None or fn.__code__ is not code:
         return
     # Code can be shared by functions created in distinct namespaces.
     if fn.__globals__ is not namespace:

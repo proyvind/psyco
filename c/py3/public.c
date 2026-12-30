@@ -229,7 +229,37 @@ static PyObject *stats(PyObject *m, PyObject *ignored)
 {
     return Py_BuildValue("(KK)", COUNT(compiled_count), COUNT(entered_count));
 }
-static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, NULL},
+/* Profile callbacks see every method, including those without a global.
+ * Keep the lookup live so a later publication of an alias is visible. */
+static PyObject *discovery_target(PyObject *module, PyObject *const *args,
+                                  Py_ssize_t nargs)
+{
+    if (nargs != 2 || !PyDict_Check(args[0]) || !PyCode_Check(args[1])) {
+        PyErr_SetString(PyExc_TypeError, "expected globals and code");
+        return NULL;
+    }
+    PyCodeObject *code = (PyCodeObject *)args[1];
+    if (code->co_flags & (CO_VARARGS | CO_VARKEYWORDS | CO_GENERATOR |
+                          CO_COROUTINE | CO_ASYNC_GENERATOR))
+        Py_RETURN_NONE;
+    PyObject *fn;
+#if PY_VERSION_HEX >= 0x030D0000
+    if (PyDict_GetItemRef(args[0], code->co_name, &fn) < 0)
+        return NULL;
+#else
+    fn = PyDict_GetItemWithError(args[0], code->co_name);
+    if (!fn && PyErr_Occurred())
+        return NULL;
+    Py_XINCREF(fn);
+#endif
+    if (fn && PyFunction_Check(fn))
+        return fn;
+    Py_XDECREF(fn);
+    Py_RETURN_NONE;
+}
+
+static PyMethodDef methods[] = {{"_discovery_target", (PyCFunction)(void (*)(void))discovery_target, METH_FASTCALL, NULL},
+                                {"_copy_function", copy_function, METH_VARARGS, NULL},
                                 {"_compile", compile_plan, METH_VARARGS, NULL},
                                 {"native_stats", stats, METH_NOARGS, NULL},
                                 {"cpu_features", simd_info, METH_VARARGS,
