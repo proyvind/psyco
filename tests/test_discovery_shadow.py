@@ -6,6 +6,18 @@ import psyco
 
 @unittest.skipUnless(psyco.profile.__module__ == "psyco.portable_api", "portable only")
 class ShadowedGlobal(unittest.TestCase):
+    def test_discovery_rechecks_method_alias(self):
+        from psyco import _psyco
+        ns = {}
+        exec("class C:\n    def step(self, i): return i + 1", ns)
+        fn = ns["C"].step
+        lookup = _psyco._discovery_target
+        for value in (None, fn, 42, fn):
+            ns["step"] = value
+            self.assertIs(lookup(ns, fn.__code__), fn if value is fn else None)
+        with self.assertRaises(TypeError):
+            lookup(None, fn.__code__)
+
     def test_profile_restart_reuses_filter(self):
         namespace = {}
         self.assertIsNone(sys.getprofile())

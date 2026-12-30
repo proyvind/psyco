@@ -237,6 +237,24 @@ static inline int skip_discovery(PyCodeObject *code)
 
 /* Profile callbacks see every method, including those without a global.
  * Keep the lookup live so a later publication of an alias is visible. */
+static inline PyObject *lookup_discovery_function(PyObject *ns, PyCodeObject *code)
+{
+    PyObject *fn;
+#if PY_VERSION_HEX >= 0x030D0000
+    if (PyDict_GetItemRef(ns, code->co_name, &fn) < 0)
+        return NULL;
+#else
+    fn = PyDict_GetItemWithError(ns, code->co_name);
+    if (!fn && PyErr_Occurred())
+        return NULL;
+    Py_XINCREF(fn);
+#endif
+    if (fn && PyFunction_Check(fn))
+        return fn;
+    Py_XDECREF(fn);
+    Py_RETURN_NONE;
+}
+
 static PyObject *discovery_target(PyObject *module, PyObject *const *args,
                                   Py_ssize_t nargs)
 {
@@ -247,20 +265,7 @@ static PyObject *discovery_target(PyObject *module, PyObject *const *args,
     PyCodeObject *code = (PyCodeObject *)args[1];
     if (skip_discovery(code))
         Py_RETURN_NONE;
-    PyObject *fn;
-#if PY_VERSION_HEX >= 0x030D0000
-    if (PyDict_GetItemRef(args[0], code->co_name, &fn) < 0)
-        return NULL;
-#else
-    fn = PyDict_GetItemWithError(args[0], code->co_name);
-    if (!fn && PyErr_Occurred())
-        return NULL;
-    Py_XINCREF(fn);
-#endif
-    if (fn && PyFunction_Check(fn))
-        return fn;
-    Py_XDECREF(fn);
-    Py_RETURN_NONE;
+    return lookup_discovery_function(args[0], code);
 }
 
 /* sys.setprofile also sends returns and C events. Only Python calls
@@ -305,8 +310,9 @@ static PyObject *profile_event(PyObject *callback, PyObject *const *args,
                                                      PyTuple_GET_ITEM(callback, 1));
             PyObject *result = NULL;
             if (scope && (scope == Py_None || scope == ns)) {
-                PyObject *pair[] = {ns, (PyObject *)code};
-                PyObject *target = discovery_target(NULL, pair, 2);
+                /* Frame code and flags were checked above. */
+                PyObject *target = PyDict_Check(ns)
+                    ? lookup_discovery_function(ns, code) : Py_NewRef(Py_None);
                 if (target && target != Py_None) {
                     PyObject *argv[] = {ns, (PyObject *)code, target};
                     result = PyObject_Vectorcall(fn, argv, 3, NULL);
