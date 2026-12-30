@@ -229,6 +229,12 @@ static PyObject *stats(PyObject *m, PyObject *ignored)
 {
     return Py_BuildValue("(KK)", COUNT(compiled_count), COUNT(entered_count));
 }
+static inline int skip_discovery(PyCodeObject *code)
+{
+    return code->co_flags & (CO_VARARGS | CO_VARKEYWORDS | CO_GENERATOR |
+                          CO_COROUTINE | CO_ASYNC_GENERATOR);
+}
+
 /* Profile callbacks see every method, including those without a global.
  * Keep the lookup live so a later publication of an alias is visible. */
 static PyObject *discovery_target(PyObject *module, PyObject *const *args,
@@ -239,8 +245,7 @@ static PyObject *discovery_target(PyObject *module, PyObject *const *args,
         return NULL;
     }
     PyCodeObject *code = (PyCodeObject *)args[1];
-    if (code->co_flags & (CO_VARARGS | CO_VARKEYWORDS | CO_GENERATOR |
-                          CO_COROUTINE | CO_ASYNC_GENERATOR))
+    if (skip_discovery(code))
         Py_RETURN_NONE;
     PyObject *fn;
 #if PY_VERSION_HEX >= 0x030D0000
@@ -270,6 +275,17 @@ static PyObject *profile_event(PyObject *callback, PyObject *const *args,
     if (PyUnicode_GET_LENGTH(args[1]) != 4 ||
         PyUnicode_CompareWithASCIIString(args[1], "call") != 0)
         Py_RETURN_NONE;
+    /* A resume is reported as another call. Avoid entering Python for
+     * code that cannot be specialized. Never cache the frame or code. */
+    if (PyFrame_Check(args[0])) {
+        PyCodeObject *code = PyFrame_GetCode((PyFrameObject *)args[0]);
+        if (!code)
+            return NULL;
+        int skip = skip_discovery(code);
+        Py_DECREF(code);
+        if (skip)
+            Py_RETURN_NONE;
+    }
     return PyObject_CallOneArg(callback, args[0]);
 }
 

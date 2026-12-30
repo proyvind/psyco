@@ -130,3 +130,25 @@ class ShadowedGlobal(unittest.TestCase):
             callback(marker)
         with self.assertRaises(TypeError):
             _psyco._profile_filter(None)
+
+    def test_filter_skips_real_resumes(self):
+        from psyco import _psyco
+
+        def stream():
+            yield 1
+            yield 2
+
+        def method(x):
+            return x + 1
+
+        seen = []
+        callback = _psyco._profile_filter(lambda frame: seen.append(frame.f_code))
+        previous = sys.getprofile()
+        try:
+            sys.setprofile(callback)
+            result = [method(x) for x in stream()]
+        finally:
+            sys.setprofile(previous)
+        self.assertEqual(result, [2, 3])
+        self.assertNotIn(stream.__code__, seen)
+        self.assertEqual(seen.count(method.__code__), 2)

@@ -20,12 +20,28 @@ def calls(n):
     return total
 
 
+class Counter:
+    def step(self, i):
+        return i + 1
+
+
+def methods(n):
+    counter = Counter()
+    total = 0
+    for i in range(n):
+        total += counter.step(i)
+    return total
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "profile":
         import psyco
         psyco.profile(module=globals())
     results = []
-    for operation, sign in ((lambda n: sum(stream(n)), -1), (calls, 1)):
+    operations = [(lambda n: sum(stream(n)), -1), (calls, 1)]
+    if "--methods" in sys.argv:
+        operations.append((methods, 1))
+    for operation, sign in operations:
         for n in (1000, 50000):
             start = time.process_time_ns()
             result = operation(n)
