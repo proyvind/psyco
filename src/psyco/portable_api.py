@@ -118,6 +118,7 @@ def _dispatcher(original, compiled, owner=None):
                  and byte_arg is None and nparams <= 16)
     # Cache the binding shape only. Defaults can change between calls.
     single_kwonly = nparams == positional + 1
+    pair_kwonly = code.co_kwonlyargcount == 2
     partial_plan = (getattr(compiled, "_with_defaults", None)
                     if full_plan and positional == nparams else None)
     missing = object()
@@ -188,6 +189,17 @@ def _dispatcher(original, compiled, owner=None):
                     if value is missing:
                         return original(*args)
                     params = args + (value,)
+                elif pair_kwonly and not kwargs and len(args) == positional:
+                    kwdefaults = original.__kwdefaults__
+                    if kwdefaults is None:
+                        return original(*args)
+                    first_value = dict.get(kwdefaults, names[-2], missing)
+                    if first_value is missing:
+                        return original(*args)
+                    second_value = dict.get(kwdefaults, names[-1], missing)
+                    if second_value is missing:
+                        return original(*args)
+                    params = args + (first_value, second_value)
                 else:
                     start = len(args)
                     values = [missing] * nparams
