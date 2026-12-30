@@ -116,6 +116,10 @@ def _dispatcher(original, compiled, owner=None):
     # Complete calls need no defaults. Other shapes keep dynamic binding.
     full_plan = (type(compiled) is getattr(_psyco, "_Compiled", None)
                  and byte_arg is None and nparams <= 16)
+    # Keyword-only defaults live in a mutable dict. Keep those calls on
+    # the general path and snapshot positional defaults only at call time.
+    partial_plan = (getattr(compiled, "_with_defaults", None)
+                    if full_plan and positional == nparams else None)
     missing = object()
 
     def invoke(*args, **kwargs):
@@ -168,6 +172,11 @@ def _dispatcher(original, compiled, owner=None):
                     params = args + (kwargs[names[-1]],)
                 elif full_plan and len(args) + len(kwargs) == nparams:
                     answer = compiled(*args, **kwargs)
+                    if answer is not NotImplemented:
+                        return answer
+                    return original(*args, **kwargs)
+                elif partial_plan is not None:
+                    answer = partial_plan(original.__defaults__, *args, **kwargs)
                     if answer is not NotImplemented:
                         return answer
                     return original(*args, **kwargs)

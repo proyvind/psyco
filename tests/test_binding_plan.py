@@ -100,3 +100,36 @@ class BindingPlan(unittest.TestCase):
             args["unknown"] = args.pop("a0")
             with self.assertRaises(TypeError):
                 p(**args)
+
+    def test_partial_positional_defaults(self):
+        def f(a, /, b=2, c=3, d=4):
+            return a * b + c - d
+
+        from psyco import portable_api
+
+        native = portable_api._specialize(f)
+        self.assertIsNotNone(native)
+        self.assertEqual(native._with_defaults((2, 3, 4), 5, c=8), 14)
+        self.assertIs(native._with_defaults((), 5, c=8), NotImplemented)
+        self.assertIs(native._with_defaults((2, 3, 4), 5, a=2), NotImplemented)
+        self.assertIs(native._with_defaults(None, 5, b=2), NotImplemented)
+        proxy = psyco.proxy(f)
+
+        def outcome(fn, args, kw):
+            try:
+                return fn(*args, **kw)
+            except TypeError as exc:
+                return str(exc)
+
+        class Defaults(tuple):
+            pass
+
+        for defaults in (None, (), (9,), (8, 9), (2, 3, 4), (5, 6, 7, 8),
+                         Defaults((2, 7, 8)), (2, 3, 0.5)):
+            f.__defaults__ = proxy.__defaults__ = defaults
+            for count in range(5):
+                args = tuple(range(5, 5 + count))
+                for size in range(1, 4):
+                    for keys in itertools.permutations("abcdx", size):
+                        kw = {k: i + 10 for i, k in enumerate(keys)}
+                        self.assertEqual(outcome(f, args, kw), outcome(proxy, args, kw))
