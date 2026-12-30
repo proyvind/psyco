@@ -73,3 +73,33 @@ class ResumeProfile(unittest.TestCase):
         finally:
             psyco.stop()
         self.assertIs(sys.getprofile(), previous)
+
+
+def variadic(x, *args):
+    return x + args[0]
+
+
+def named(x, **kwargs):
+    return x + kwargs["delta"]
+
+
+@unittest.skipUnless(psyco.profile.__module__ == "psyco.portable_api", "portable only")
+class VariadicProfile(unittest.TestCase):
+    def test_skip_unsupported_calls(self):
+        from psyco import portable_api
+
+        self.assertIsNone(sys.getprofile())
+        psyco.profile(module=globals(), threshold=3)
+        try:
+            for _ in range(5):
+                self.assertEqual(variadic(3, 0.5), 3.5)
+                self.assertEqual(named(3, delta=0.5), 3.5)
+            with self.assertRaises(KeyError):
+                named(3)
+            self.assertEqual(ordinary(2), 3)
+            self.assertIn(ordinary, portable_api._counts)
+            for fn in (variadic, named):
+                self.assertNotIn(fn, portable_api._counts)
+                self.assertNotIn(fn, portable_api._bound)
+        finally:
+            psyco.stop()
