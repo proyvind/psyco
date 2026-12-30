@@ -167,3 +167,28 @@ class BindingPlan(unittest.TestCase):
                     for keys in itertools.permutations("abcdx", size):
                         kw = {k: i + 10 for i, k in enumerate(keys)}
                         self.assertEqual(outcome(f, args, kw), outcome(proxy, args, kw))
+
+    def test_two_live_kwonly_defaults(self):
+        from psyco import portable_api
+
+        def f(a, /, *, scale=2, offset=3):
+            return a * scale + offset
+
+        self.assertIsNotNone(portable_api._specialize(f))
+        for call in (psyco.proxy(f), f):
+            if call is f:
+                psyco.bind(f)
+            try:
+                call.__kwdefaults__ = {"offset": 0.5, "scale": 3}
+                self.assertEqual(call(4), 12.5)
+                call.__kwdefaults__["scale"] = -2
+                self.assertEqual(call(4), -7.5)
+                self.assertEqual(call(4, offset=1), -7)
+                for defaults in (None, {}, {"scale": 2}, {"offset": 1}):
+                    call.__kwdefaults__ = defaults
+                    with self.assertRaises(TypeError):
+                        call(4)
+                    self.assertEqual(call(4, offset=3, scale=2), 11)
+            finally:
+                if call is f:
+                    psyco.unbind(f)
