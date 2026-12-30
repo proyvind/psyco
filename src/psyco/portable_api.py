@@ -116,8 +116,8 @@ def _dispatcher(original, compiled, owner=None):
     # Complete calls need no defaults. Other shapes keep dynamic binding.
     full_plan = (type(compiled) is getattr(_psyco, "_Compiled", None)
                  and byte_arg is None and nparams <= 16)
-    # Keyword-only defaults live in a mutable dict. Keep those calls on
-    # the general path and snapshot positional defaults only at call time.
+    # Cache the binding shape only. Defaults can change between calls.
+    single_kwonly = nparams == positional + 1
     partial_plan = (getattr(compiled, "_with_defaults", None)
                     if full_plan and positional == nparams else None)
     missing = object()
@@ -180,6 +180,14 @@ def _dispatcher(original, compiled, owner=None):
                     if answer is not NotImplemented:
                         return answer
                     return original(*args, **kwargs)
+                elif single_kwonly and not kwargs and len(args) == positional:
+                    kwdefaults = original.__kwdefaults__
+                    if kwdefaults is None:
+                        return original(*args)
+                    value = dict.get(kwdefaults, names[-1], missing)
+                    if value is missing:
+                        return original(*args)
+                    params = args + (value,)
                 else:
                     start = len(args)
                     values = [missing] * nparams

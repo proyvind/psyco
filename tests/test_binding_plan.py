@@ -9,6 +9,40 @@ import psyco
 
 @unittest.skipUnless(psyco.proxy.__module__ == "psyco.portable_api", "portable only")
 class BindingPlan(unittest.TestCase):
+    def test_single_kwonly_default(self):
+        from psyco import portable_api
+
+        class Defaults(dict):
+            def get(self, *args):
+                raise AssertionError("CPython bypasses overridden get")
+
+        def f(a, /, b=2, *, c=3):
+            return a * b + c
+
+        self.assertIsNotNone(portable_api._specialize(f))
+        for call in (psyco.proxy(f), f):
+            if call is f:
+                f.__kwdefaults__ = {"c": 3}
+                psyco.bind(f)
+            try:
+                self.assertEqual(call(2, 4), 11)
+                call.__kwdefaults__["c"] = 7
+                self.assertEqual(call(2, 4), 15)
+                call.__kwdefaults__ = Defaults(c=11)
+                self.assertEqual(call(2, 4), 19)
+                self.assertEqual(call(2), 15)
+                self.assertEqual(call(2, 4, c=5), 13)
+                del call.__kwdefaults__["c"]
+                with self.assertRaisesRegex(TypeError, "keyword-only"):
+                    call(2, 4)
+                call.__kwdefaults__ = None
+                with self.assertRaisesRegex(TypeError, "keyword-only"):
+                    call(2, 4)
+            finally:
+                call.__kwdefaults__ = {"c": 3}
+                if call is f:
+                    psyco.unbind(f)
+
     def test_matrix(self):
         def f(a, /, b=2, c=3, *, d=4, e=5):
             return a * b + c - d * e
