@@ -27,21 +27,23 @@ static unsigned long long compiled_count, entered_count;
 /* Stack storage is per call. Never retain values or borrow from a mutable
  * caller dictionary. The private plan contains only exact str -> int. */
 #define PLAN_LIMIT 16
-static PyObject *invoke(PyObject *callable, PyObject *const *args,
-                        size_t nargsf, PyObject *kwnames)
+static PyObject *invoke_bound(Compiled *self, PyObject *const *args, Py_ssize_t n,
+                              PyObject *kwnames, PyObject *defaults)
 {
-    Compiled *self = (Compiled *)callable;
-    Py_ssize_t n = PyVectorcall_NARGS(nargsf);
     Py_ssize_t nk = kwnames ? PyTuple_GET_SIZE(kwnames) : 0;
-    if (n + nk != self->nargs + (self->program->batch == GROUPED_ROWS ? 2 : 0))
+    Py_ssize_t total = self->nargs + (self->program->batch == GROUPED_ROWS ? 2 : 0);
+    if (defaults) {
+        if (!nk || !PyTuple_CheckExact(defaults) || n + nk >= total)
+            Py_RETURN_NOTIMPLEMENTED;
+    } else if (n + nk != total)
         Py_RETURN_NOTIMPLEMENTED;
     PyObject *ordered[PLAN_LIMIT];
     if (nk) {
-        if (!self->keyword_index || n + nk > PLAN_LIMIT)
+        if (!self->keyword_index || total > PLAN_LIMIT)
             Py_RETURN_NOTIMPLEMENTED;
         for (Py_ssize_t i = 0; i < n; i++)
             ordered[i] = args[i];
-        for (Py_ssize_t i = n; i < n + nk; i++)
+        for (Py_ssize_t i = n; i < total; i++)
             ordered[i] = NULL;
         for (Py_ssize_t i = 0; i < nk; i++) {
             PyObject *key = PyTuple_GET_ITEM(kwnames, i);
@@ -55,9 +57,21 @@ static PyObject *invoke(PyObject *callable, PyObject *const *args,
                 Py_RETURN_NOTIMPLEMENTED;
             }
             Py_ssize_t slot = PyLong_AsSsize_t(index);
-            if (slot < n || slot >= n + nk || ordered[slot])
+            if (slot < n || slot >= total || ordered[slot])
                 Py_RETURN_NOTIMPLEMENTED;
             ordered[slot] = args[n + i];
+        }
+        if (defaults) {
+            /* The caller owns this tuple for the entire call. Defaults
+             * align to the right, including after __defaults__ replacement. */
+            Py_ssize_t first = total - PyTuple_GET_SIZE(defaults);
+            for (Py_ssize_t i = n; i < total; i++) {
+                if (!ordered[i]) {
+                    if (i < first)
+                        Py_RETURN_NOTIMPLEMENTED;
+                    ordered[i] = PyTuple_GET_ITEM(defaults, i - first);
+                }
+            }
         }
         args = ordered;
     }
@@ -115,6 +129,27 @@ done:
     return result;
 }
 
+static PyObject *invoke(PyObject *callable, PyObject *const *args,
+                        size_t nargsf, PyObject *kwnames)
+{
+    return invoke_bound((Compiled *)callable, args, PyVectorcall_NARGS(nargsf),
+                        kwnames, NULL);
+}
+
+static PyObject *with_defaults(PyObject *callable, PyObject *const *args,
+                               Py_ssize_t n, PyObject *kwnames)
+{
+    if (n < 1)
+        Py_RETURN_NOTIMPLEMENTED;
+    return invoke_bound((Compiled *)callable, args + 1, n - 1, kwnames, args[0]);
+}
+
+static PyMethodDef compiled_methods[] = {
+    {"_with_defaults", (PyCFunction)(void (*)(void))with_defaults,
+     METH_FASTCALL | METH_KEYWORDS, NULL},
+    {NULL}
+};
+
 static void destroy(Compiled *self)
 {
     Py_XDECREF(self->keyword_index);
@@ -124,6 +159,7 @@ static void destroy(Compiled *self)
 static PyTypeObject CompiledType = {
     PyVarObject_HEAD_INIT(NULL, 0).tp_name = "psyco._psyco.Compiled",
     .tp_basicsize = sizeof(Compiled), .tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_HAVE_VECTORCALL,
+    .tp_methods = compiled_methods,
     .tp_vectorcall_offset = offsetof(Compiled, vectorcall),
     .tp_dealloc = (destructor)destroy, .tp_call = PyVectorcall_Call};
 static PyObject *compile_plan(PyObject *m, PyObject *args)
