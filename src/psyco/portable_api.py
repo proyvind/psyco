@@ -308,15 +308,19 @@ def _discover(frame, event, arg):
     if event != "call" or not _threshold:
         return
     scope = _scope
-    if scope is not None and frame.f_globals is not scope:
+    namespace = frame.f_globals
+    if scope is not None and namespace is not scope:
         return
     code = frame.f_code
     # A profile call event also fires on every resume. Suspended code
     # cannot be bound, so avoid global lookup and the binding lock.
     if code.co_flags & (0x20 | 0x80 | 0x200):  # generator, coroutine, async generator
         return
-    fn = dict.get(frame.f_globals, code.co_name)
+    fn = dict.get(namespace, code.co_name)
     if type(fn) is not types.FunctionType or fn.__code__ is not code:
+        return
+    # Code can be shared by functions created in distinct namespaces.
+    if fn.__globals__ is not namespace:
         return
     module = fn.__module__
     if type(module) is str and (module == "psyco" or module.startswith("psyco.")):
