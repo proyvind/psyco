@@ -167,11 +167,12 @@ def _dispatcher(original, compiled, owner=None):
             or (target is not None and id(target.__code__) in _disabled)
         ):
             return original(*args, **kwargs)
-        if not _monitored(code) and len(args) <= positional:
+        argc = len(args)
+        if argc <= positional and not _monitored(code):
             params = args
-            if kwargs or len(args) != nparams:
+            if kwargs or argc != nparams:
                 if (
-                    not kwargs and positional == nparams and len(args) + 1 == positional
+                    not kwargs and positional == nparams and argc + 1 == positional
                 ):
                     # Read a single snapshot even if defaults change on another thread.
                     defaults = original.__defaults__
@@ -180,19 +181,19 @@ def _dispatcher(original, compiled, owner=None):
                     params = args + (defaults[-1],)
                 elif not kwargs and positional == nparams:
                     # Positional defaults align with the rightmost parameters.
-                    needed = positional - len(args)
+                    needed = positional - argc
                     defaults = original.__defaults__
                     if type(defaults) is not tuple or len(defaults) < needed:
                         return original(*args)
                     params = args + defaults[-needed:]
                 elif (
-                    len(kwargs) == 1 and len(args) + 1 == nparams
+                    len(kwargs) == 1 and argc + 1 == nparams
                     and positional_only < nparams
                     and next(iter(kwargs)) is names[-1]
                 ):
                     # Literal keywords normally share the parameter name object.
                     params = args + (kwargs[names[-1]],)
-                elif full_plan and len(args) + len(kwargs) == nparams:
+                elif full_plan and argc + len(kwargs) == nparams:
                     answer = compiled(*args, **kwargs)
                     if answer is not NotImplemented:
                         return answer
@@ -202,7 +203,7 @@ def _dispatcher(original, compiled, owner=None):
                     if answer is not NotImplemented:
                         return answer
                     return original(*args, **kwargs)
-                elif single_kwonly and not kwargs and len(args) == positional:
+                elif single_kwonly and not kwargs and argc == positional:
                     kwdefaults = original.__kwdefaults__
                     if kwdefaults is None:
                         return original(*args)
@@ -210,7 +211,7 @@ def _dispatcher(original, compiled, owner=None):
                     if value is missing:
                         return original(*args)
                     params = args + (value,)
-                elif pair_kwonly and not kwargs and len(args) == positional:
+                elif pair_kwonly and not kwargs and argc == positional:
                     kwdefaults = original.__kwdefaults__
                     if kwdefaults is None:
                         return original(*args)
@@ -222,19 +223,18 @@ def _dispatcher(original, compiled, owner=None):
                         return original(*args)
                     params = args + (first_value, second_value)
                 else:
-                    start = len(args)
                     values = [missing] * nparams
-                    if start:
-                        values[:start] = args
+                    if argc:
+                        values[:argc] = args
                     for key, value in kwargs.items():
                         if type(key) is not str:
                             return original(*args, **kwargs)
                         i = keyword_index.get(key)
-                        if i is None or i < start or values[i] is not missing:
+                        if i is None or i < argc or values[i] is not missing:
                             return original(*args, **kwargs)
                         values[i] = value
                     # Every accepted keyword fills a distinct empty slot.
-                    if start + len(kwargs) < nparams:
+                    if argc + len(kwargs) < nparams:
                         defaults = original.__defaults__
                         first = (
                             positional
@@ -242,7 +242,7 @@ def _dispatcher(original, compiled, owner=None):
                             else positional - tuple.__len__(defaults)
                         )
                         kwdefaults = original.__kwdefaults__
-                        for i in range(start, nparams):
+                        for i in range(argc, nparams):
                             if values[i] is missing:
                                 if first <= i < positional:
                                     values[i] = tuple.__getitem__(defaults, i - first)
