@@ -208,3 +208,19 @@ class BindingPlan(unittest.TestCase):
         self.assertEqual(proxy(2, second=3, third=0.5), 6.5)
         with self.assertRaises(TypeError):
             proxy(2, first=3, third=4)
+
+    def test_vector_slot_permutations(self):
+        from psyco import portable_api
+
+        def encode(a, b, c, d):
+            return ((a * 10 + b) * 10 + c) * 10 + d
+
+        direct = portable_api._specialize(encode)
+        proxy = psyco.proxy(encode)
+        for n in range(5):
+            args = (1, 2, 3, 4)[:n]
+            for order in itertools.permutations(range(n, 4)):
+                kw = {"abcd"[i]: i + 1 for i in order}
+                with self.subTest(n=n, order=order):
+                    self.assertEqual(direct(*args, **kw), 1234)
+                    self.assertEqual(proxy(*args, **kw), encode(*args, **kw))

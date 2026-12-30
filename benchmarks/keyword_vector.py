@@ -20,6 +20,20 @@ def load(name, root):
     return mod
 
 
+def check_slots(mods):
+    # A sum cannot detect an argument permutation. Check each binding
+    # path with distinct place values outside the timing loop.
+    def encode(a, b, c, d):
+        return ((a * 10 + b) * 10 + c) * 10 + d
+
+    for mod in mods:
+        for fn in (mod.portable_api._specialize(encode), mod.proxy(encode)):
+            results = (fn(a=1, b=2, c=3, d=4), fn(d=4, c=3, b=2, a=1),
+                       fn(1, 2, c=3, d=4), fn(1, 2, 3, 4))
+            if results != (1234,) * 4:
+                raise ValueError(mod.__name__, results)
+
+
 def measure(fn, mode):
     start = time.process_time_ns()
     if mode == 'ordered':
@@ -36,6 +50,7 @@ def measure(fn, mode):
 
 if __name__ == '__main__':
     mods = [load('prior', sys.argv[1]), load('trial', sys.argv[2])]
+    check_slots(mods)
     for kind in ('compiled', 'proxy'):
         funcs = [mix] + [m.portable_api._specialize(mix) if kind == 'compiled'
                          else m.proxy(mix) for m in mods]
