@@ -152,3 +152,22 @@ class ShadowedGlobal(unittest.TestCase):
         self.assertEqual(result, [2, 3])
         self.assertNotIn(stream.__code__, seen)
         self.assertEqual(seen.count(method.__code__), 2)
+
+    def test_method_can_be_published_during_profiling(self):
+        ns = {}
+        exec("class C:\n    def step(self, x): return x + 1", ns)
+        obj = ns["C"]()
+        fn = ns["C"].step
+        from psyco import portable_api
+        psyco.profile(module=ns, threshold=4)
+        try:
+            self.assertEqual(obj.step(2), 3)
+            self.assertNotIn(fn, portable_api._counts)
+            ns["step"] = fn
+            self.assertEqual(obj.step(2.5), 3.5)
+            self.assertEqual(portable_api._counts[fn][1], 1)
+            del ns["step"]
+            self.assertEqual(obj.step(4), 5)
+            self.assertEqual(portable_api._counts[fn][1], 1)
+        finally:
+            psyco.stop()

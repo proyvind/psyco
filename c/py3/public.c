@@ -282,10 +282,43 @@ static PyObject *profile_event(PyObject *callback, PyObject *const *args,
         if (!code)
             return NULL;
         int skip = skip_discovery(code);
+#if PY_VERSION_HEX >= 0x030B0000 && !defined(Py_GIL_DISABLED)
+        /* Only probe the active scope. The GIL protects the borrowed
+         * scope reference until the identity check. Never cache misses. */
+        if (!skip && PyTuple_CheckExact(callback)) {
+            PyObject *fn = PyTuple_GET_ITEM(callback, 0);
+            PyObject *ns = PyFrame_GetGlobals((PyFrameObject *)args[0]);
+            if (!ns) {
+                Py_DECREF(code);
+                return NULL;
+            }
+            PyObject *scope = PyDict_GetItemWithError(PyFunction_GetGlobals(fn),
+                                                     PyTuple_GET_ITEM(callback, 1));
+            PyObject *result = NULL;
+            if (scope && (scope == Py_None || scope == ns)) {
+                PyObject *pair[] = {ns, (PyObject *)code};
+                PyObject *target = discovery_target(NULL, pair, 2);
+                if (target && target != Py_None) {
+                    PyObject *argv[] = {ns, (PyObject *)code, target};
+                    result = PyObject_Vectorcall(fn, argv, 3, NULL);
+                    Py_DECREF(target);
+                } else {
+                    result = target;
+                }
+            } else if (!PyErr_Occurred()) {
+                result = Py_NewRef(Py_None);
+            }
+            Py_DECREF(ns);
+            Py_DECREF(code);
+            return result;
+        }
+#endif
         Py_DECREF(code);
         if (skip)
             Py_RETURN_NONE;
     }
+    if (PyTuple_CheckExact(callback))
+        Py_RETURN_NONE;
     return PyObject_CallOneArg(callback, args[0]);
 }
 
@@ -301,7 +334,30 @@ static PyObject *profile_filter(PyObject *module, PyObject *callback)
     return PyCFunction_New(&method, callback);
 }
 
-static PyMethodDef methods[] = {{"_profile_filter", profile_filter, METH_O, NULL},
+#if PY_VERSION_HEX >= 0x030B0000 && !defined(Py_GIL_DISABLED)
+static PyObject *scoped_filter(PyObject *module, PyObject *fn)
+{
+    static PyMethodDef method = {
+        "_discover", (PyCFunction)(void (*)(void))profile_event, METH_FASTCALL, NULL
+    };
+    if (!PyFunction_Check(fn)) {
+        PyErr_SetString(PyExc_TypeError, "expected function");
+        return NULL;
+    }
+    PyObject *state = Py_BuildValue("(Os)", fn, "_scope");
+    if (!state)
+        return NULL;
+    PyObject *filter = PyCFunction_New(&method, state);
+    Py_DECREF(state);
+    return filter;
+}
+#endif
+
+static PyMethodDef methods[] = {
+#if PY_VERSION_HEX >= 0x030B0000 && !defined(Py_GIL_DISABLED)
+                                {"_scoped_filter", scoped_filter, METH_O, NULL},
+#endif
+                                {"_profile_filter", profile_filter, METH_O, NULL},
                                 {"_discovery_target", (PyCFunction)(void (*)(void))discovery_target, METH_FASTCALL, NULL},
                                 {"_copy_function", copy_function, METH_VARARGS, NULL},
                                 {"_compile", compile_plan, METH_VARARGS, NULL},

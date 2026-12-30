@@ -368,6 +368,10 @@ def _discover_call(frame):
         return
     code = frame.f_code
     fn = _psyco._discovery_target(namespace, code)
+    return _discover_target(namespace, code, fn)
+
+
+def _discover_target(namespace, code, fn):
     if fn is None or fn.__code__ is not code:
         return
     # Code can be shared by functions created in distinct namespaces.
@@ -406,7 +410,10 @@ def _discover_call(frame):
             _bind(fn, automatic=True)
 
 
-_discover = _psyco._profile_filter(_discover_call)
+if hasattr(_psyco, "_scoped_filter"):
+    _discover = _psyco._scoped_filter(_discover_target)
+else:
+    _discover = _psyco._profile_filter(_discover_call)
 
 
 def profile(*, threshold=8, module=None):
