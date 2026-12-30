@@ -83,3 +83,18 @@ class ShadowedGlobal(unittest.TestCase):
         finally:
             psyco.stop()
         self.assertIs(fn.__code__, original)
+
+    def test_explicit_unbind_keeps_attempt_marker(self):
+        ns = {}
+        exec("def target(a, b): return a + b", ns)
+        fn = ns["target"]
+        original = fn.__code__
+        psyco.full(module=ns)
+        try:
+            self.assertEqual(fn(2, 0.5), 2.5)
+            self.assertIsNot(fn.__code__, original)
+            psyco.unbind(fn)
+            self.assertEqual(fn(3, 0.5), 3.5)
+            self.assertIs(fn.__code__, original)
+        finally:
+            psyco.stop()
