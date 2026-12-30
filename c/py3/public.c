@@ -258,7 +258,35 @@ static PyObject *discovery_target(PyObject *module, PyObject *const *args,
     Py_RETURN_NONE;
 }
 
-static PyMethodDef methods[] = {{"_discovery_target", (PyCFunction)(void (*)(void))discovery_target, METH_FASTCALL, NULL},
+/* sys.setprofile also sends returns and C events. Only Python calls
+ * participate in discovery. Keep the callback per module, not global. */
+static PyObject *profile_event(PyObject *callback, PyObject *const *args,
+                               Py_ssize_t nargs)
+{
+    if (nargs != 3 || !PyUnicode_Check(args[1])) {
+        PyErr_SetString(PyExc_TypeError, "expected frame, event and argument");
+        return NULL;
+    }
+    if (PyUnicode_GET_LENGTH(args[1]) != 4 ||
+        PyUnicode_CompareWithASCIIString(args[1], "call") != 0)
+        Py_RETURN_NONE;
+    return PyObject_CallOneArg(callback, args[0]);
+}
+
+static PyObject *profile_filter(PyObject *module, PyObject *callback)
+{
+    static PyMethodDef method = {
+        "_discover", (PyCFunction)(void (*)(void))profile_event, METH_FASTCALL, NULL
+    };
+    if (!PyCallable_Check(callback)) {
+        PyErr_SetString(PyExc_TypeError, "expected callback");
+        return NULL;
+    }
+    return PyCFunction_New(&method, callback);
+}
+
+static PyMethodDef methods[] = {{"_profile_filter", profile_filter, METH_O, NULL},
+                                {"_discovery_target", (PyCFunction)(void (*)(void))discovery_target, METH_FASTCALL, NULL},
                                 {"_copy_function", copy_function, METH_VARARGS, NULL},
                                 {"_compile", compile_plan, METH_VARARGS, NULL},
                                 {"native_stats", stats, METH_NOARGS, NULL},

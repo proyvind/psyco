@@ -359,8 +359,8 @@ def cannotcompile(obj):
             _unbind(fn)
 
 
-def _discover(frame, event, arg):
-    if event != "call" or not _threshold:
+def _discover_call(frame):
+    if not _threshold:
         return
     scope = _scope
     namespace = frame.f_globals
@@ -404,6 +404,9 @@ def _discover(frame, event, arg):
             # -2 skips the binding lookup until a successful bind or code change.
             _counts[fn] = (code_ref, -2)
             _bind(fn, automatic=True)
+
+
+_discover = _psyco._profile_filter(_discover_call)
 
 
 def profile(*, threshold=8, module=None):

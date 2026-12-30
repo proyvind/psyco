@@ -115,3 +115,18 @@ class ShadowedGlobal(unittest.TestCase):
                        "async def f(): yield 1"):
             exec(source, ns)
             self.assertIsNone(lookup(ns, ns["f"].__code__))
+
+    def test_profile_event_filter(self):
+        from psyco import _psyco
+        seen = []
+        callback = _psyco._profile_filter(seen.append)
+        marker = object()
+        for event in ("return", "c_call", "c_return", "c_exception", "line"):
+            callback(marker, event, None)
+        self.assertEqual(seen, [])
+        callback(marker, "call", None)
+        self.assertEqual(seen, [marker])
+        with self.assertRaises(TypeError):
+            callback(marker)
+        with self.assertRaises(TypeError):
+            _psyco._profile_filter(None)
