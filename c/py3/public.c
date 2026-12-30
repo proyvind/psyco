@@ -361,7 +361,53 @@ static PyObject *scoped_filter(PyObject *module, PyObject *fn)
 }
 #endif
 
+#if PY_VERSION_HEX >= 0x030C0000
+/* Observe registration changes on every call, including empty tool names. */
+static PyObject *monitor_active(PyObject *module, PyObject *const *args,
+                                Py_ssize_t nargs)
+{
+    if (nargs != 3 || !PyCode_Check(args[1])) {
+        PyErr_SetString(PyExc_TypeError, "expected monitoring, code and get_tool");
+        return NULL;
+    }
+    PyObject *tool = args[2];
+    int active = 0;
+    for (int i = 0; i < 6; ++i) {
+        PyObject *id = PyLong_FromLong(i);
+        if (!id) {
+            active = -1;
+            break;
+        }
+        PyObject *name = PyObject_CallOneArg(tool, id);
+        Py_DECREF(id);
+        if (!name) {
+            active = -1;
+            break;
+        }
+        if (name == Py_None) {
+            Py_DECREF(name);
+            continue;
+        }
+        Py_DECREF(name);
+        PyObject *events = PyObject_CallMethod(args[0], "get_events", "i", i);
+        active = events ? PyObject_IsTrue(events) : -1;
+        Py_XDECREF(events);
+        if (!active) {
+            events = PyObject_CallMethod(args[0], "get_local_events", "iO", i, args[1]);
+            active = events ? PyObject_IsTrue(events) : -1;
+            Py_XDECREF(events);
+        }
+        if (active)
+            break;
+    }
+    return active < 0 ? NULL : PyBool_FromLong(active);
+}
+#endif
+
 static PyMethodDef methods[] = {
+#if PY_VERSION_HEX >= 0x030C0000
+    {"_monitor_active", (PyCFunction)(void (*)(void))monitor_active, METH_FASTCALL, NULL},
+#endif
 #if PY_VERSION_HEX >= 0x030B0000 && !defined(Py_GIL_DISABLED)
                                 {"_scoped_filter", scoped_filter, METH_O, NULL},
 #endif

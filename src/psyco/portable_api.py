@@ -35,32 +35,7 @@ def _monitored(code):
         return True
     monitoring = getattr(sys, "monitoring", None)
     if monitoring is not None:
-        # Probe all public tool IDs on each call. An empty name is valid.
-        tool = monitoring.get_tool
-        if tool(0) is not None and (
-            monitoring.get_events(0) or monitoring.get_local_events(0, code)
-        ):
-            return True
-        if tool(1) is not None and (
-            monitoring.get_events(1) or monitoring.get_local_events(1, code)
-        ):
-            return True
-        if tool(2) is not None and (
-            monitoring.get_events(2) or monitoring.get_local_events(2, code)
-        ):
-            return True
-        if tool(3) is not None and (
-            monitoring.get_events(3) or monitoring.get_local_events(3, code)
-        ):
-            return True
-        if tool(4) is not None and (
-            monitoring.get_events(4) or monitoring.get_local_events(4, code)
-        ):
-            return True
-        if tool(5) is not None and (
-            monitoring.get_events(5) or monitoring.get_local_events(5, code)
-        ):
-            return True
+        return _psyco._monitor_active(monitoring, code, monitoring.get_tool)
     return False
 
 
