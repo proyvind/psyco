@@ -69,7 +69,7 @@ class ShadowedGlobal(unittest.TestCase):
             exec("def target(a, b): return " + body, ns)
             return ns["target"]
 
-        for hits in (1, 2):
+        for hits in (1, 2, 5):
             fn = make("str(a + b)")
             replacement = make("a + b").__code__
             psyco.profile(module=fn.__globals__, threshold=2)
@@ -84,6 +84,23 @@ class ShadowedGlobal(unittest.TestCase):
             finally:
                 psyco.stop()
             self.assertIs(fn.__code__, replacement)
+
+    def test_missed_target_can_be_collected(self):
+        import gc
+        import weakref
+
+        ns = {}
+        exec("def target(a, b): return str(a + b)", ns)
+        ref = weakref.ref(ns["target"])
+        psyco.profile(module=ns, threshold=1)
+        try:
+            for _ in range(5):
+                self.assertEqual(ns["target"](2, 0.5), "2.5")
+            del ns["target"]
+            gc.collect()
+            self.assertIsNone(ref())
+        finally:
+            psyco.stop()
 
     def test_restored_original_rebinds(self):
         ns = {}

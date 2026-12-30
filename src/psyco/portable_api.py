@@ -17,6 +17,8 @@ class error(Exception):
 _originals = weakref.WeakKeyDictionary()
 _bound = weakref.WeakKeyDictionary()
 _counts = weakref.WeakKeyDictionary()
+# One negative lookup, protected by _binding_lock. Never retain user code.
+_last_miss = None
 # Code objects compare by value. Binding and disabling apply to their identity.
 _disabled = weakref.WeakValueDictionary()
 _automatic = weakref.WeakSet()
@@ -303,6 +305,7 @@ def unproxy(fn):
 
 
 def _bind(fn, automatic, plan=None):
+    global _last_miss
     pair = _bound.get(fn)
     if pair:
         if fn.__code__ is pair[1]:
@@ -317,6 +320,7 @@ def _bind(fn, automatic, plan=None):
     invoke = _dispatcher(original, compiled, weakref.ref(fn))
     trampoline = _trampoline(invoke)
     fn.__code__ = trampoline
+    _last_miss = None
     _bound[fn] = original, trampoline
     # Keep the attempted marker after explicit unbind. A restored original
     # must still reach stale binding cleanup while the trampoline is bound.
@@ -372,6 +376,7 @@ def _discover_call(frame):
 
 
 def _discover_target(namespace, code, fn):
+    global _last_miss
     if fn is None or fn.__code__ is not code:
         return
     # Code can be shared by functions created in distinct namespaces.
@@ -380,8 +385,12 @@ def _discover_target(namespace, code, fn):
     with _binding_lock:
         if not _threshold or fn.__code__ is not code or (_scope is not None and fn.__globals__ is not _scope):
             return
+        miss = _last_miss
+        if miss is not None and miss[0]() is fn and miss[1]() is code:
+            return
         entry = _counts.get(fn)
         if entry is not None and entry[1] == -2 and entry[0]() is code:
+            _last_miss = (weakref.ref(fn), entry[0])
             return
         pair = _bound.get(fn)
         if pair:
@@ -414,6 +423,7 @@ _discover = None
 
 
 def profile(*, threshold=8, module=None):
+    global _last_miss
     global _threshold, _scope, _discover
     if type(threshold) is not int or threshold < 1:
         raise ValueError("expected a positive threshold")
@@ -434,6 +444,7 @@ def profile(*, threshold=8, module=None):
                 for fn in list(_automatic):
                     if fn.__globals__ is not scope:
                         _unbind(fn)
+            _last_miss = None
             _counts.clear()
         _threshold = threshold
         if scope is not None:
@@ -452,6 +463,7 @@ def full(*, module=None):
 
 
 def stop():
+    global _last_miss
     global _threshold, _scope
     with _binding_lock:
         _threshold = 0
@@ -460,4 +472,5 @@ def stop():
             sys.setprofile(None)
         for fn in list(_automatic):
             _unbind(fn)
+        _last_miss = None
         _counts.clear()
