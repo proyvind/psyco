@@ -272,8 +272,14 @@ static PyObject *profile_event(PyObject *callback, PyObject *const *args,
         PyErr_SetString(PyExc_TypeError, "expected frame, event and argument");
         return NULL;
     }
-    if (PyUnicode_GET_LENGTH(args[1]) != 4 ||
-        PyUnicode_CompareWithASCIIString(args[1], "call") != 0)
+#if PY_VERSION_HEX >= 0x030C0000
+    /* Profile event names are short ASCII strings. Check storage and
+     * length before reading the four bytes, without assuming interning. */
+    if (!PyUnicode_IS_ASCII(args[1]) || PyUnicode_GET_LENGTH(args[1]) != 4 ||
+        memcmp(PyUnicode_1BYTE_DATA(args[1]), "call", 4) != 0)
+#else
+    if (PyUnicode_CompareWithASCIIString(args[1], "call") != 0)
+#endif
         Py_RETURN_NONE;
     /* A resume is reported as another call. Avoid entering Python for
      * code that cannot be specialized. Never cache the frame or code. */
@@ -281,11 +287,14 @@ static PyObject *profile_event(PyObject *callback, PyObject *const *args,
         PyCodeObject *code = PyFrame_GetCode((PyFrameObject *)args[0]);
         if (!code)
             return NULL;
-        int skip = skip_discovery(code);
+        if (skip_discovery(code)) {
+            Py_DECREF(code);
+            Py_RETURN_NONE;
+        }
 #if PY_VERSION_HEX >= 0x030B0000 && !defined(Py_GIL_DISABLED)
         /* Only probe the active scope. The GIL protects the borrowed
          * scope reference until the identity check. Never cache misses. */
-        if (!skip && PyTuple_CheckExact(callback)) {
+        if (PyTuple_CheckExact(callback)) {
             PyObject *fn = PyTuple_GET_ITEM(callback, 0);
             PyObject *ns = PyFrame_GetGlobals((PyFrameObject *)args[0]);
             if (!ns) {
@@ -314,8 +323,7 @@ static PyObject *profile_event(PyObject *callback, PyObject *const *args,
         }
 #endif
         Py_DECREF(code);
-        if (skip)
-            Py_RETURN_NONE;
+
     }
     if (PyTuple_CheckExact(callback))
         Py_RETURN_NONE;

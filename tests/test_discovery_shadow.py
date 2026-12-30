@@ -171,3 +171,12 @@ class ShadowedGlobal(unittest.TestCase):
             self.assertEqual(portable_api._counts[fn][1], 1)
         finally:
             psyco.stop()
+
+    def test_event_name_storage(self):
+        from psyco import _psyco
+        seen = []
+        callback = _psyco._profile_filter(seen.append)
+        for name in ("", "cal", "callx", "cal\0", "cáll", "caλl", "ca🐍l"):
+            callback(1, name, None)
+        callback(2, "".join(("ca", "ll")), None)
+        self.assertEqual(seen, [2])
