@@ -372,9 +372,6 @@ def _discover(frame, event, arg):
     # Code can be shared by functions created in distinct namespaces.
     if fn.__globals__ is not namespace:
         return
-    module = fn.__module__
-    if type(module) is str and (module == "psyco" or module.startswith("psyco.")):
-        return
     with _binding_lock:
         if not _threshold or fn.__code__ is not code or (_scope is not None and fn.__globals__ is not _scope):
             return
@@ -384,13 +381,23 @@ def _discover(frame, event, arg):
                 return
             _unbind(fn)
             _counts.pop(fn, None)
-        hits = _counts.get(fn, 0)
-        if hits < 0:
+        # Both the warmup count and a failed specialization belong to
+        # this exact code object. Do not retain replaced code or its constants.
+        entry = _counts.get(fn)
+        if entry is None or entry[0]() is not code:
+            code_ref, hits = weakref.ref(code), 0
+        else:
+            code_ref, hits = entry
+            if hits < 0:
+                return
+        module = fn.__module__
+        if type(module) is str and (module == "psyco" or module.startswith("psyco.")):
             return
         hits += 1
-        _counts[fn] = hits
-        if hits >= _threshold:
-            _counts[fn] = -1
+        if hits < _threshold:
+            _counts[fn] = (code_ref, hits)
+        else:
+            _counts[fn] = (code_ref, -1)
             _bind(fn, automatic=True)
 
 
