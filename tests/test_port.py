@@ -3617,4 +3617,29 @@ def test_binary_vectorcall_overflow_and_types():
             psyco.unbind(fn)
 
 
+@verify
+def test_binary_bitwise_vectorcall():
+    import operator
+
+    class Reflected(int):
+        def __rand__(self, other):
+            return ("reflected", other)
+
+    values = [True, False, 0, -1, 7, -1234, -(2**63), 2**63 - 1, 2**90]
+    for fn, op in ((lambda x, y: x & y, operator.and_),
+                   (lambda x, y: x | y, operator.or_),
+                   (lambda x, y: x ^ y, operator.xor)):
+        psyco.bind(fn)
+        try:
+            for x in values:
+                actual = list(map(fn, [x] * len(values), values))
+                expected = [op(x, y) for y in values]
+                assert actual == expected
+                assert list(map(type, actual)) == list(map(type, expected))
+            if op is operator.and_:
+                assert list(map(fn, [7], [Reflected(3)])) == [("reflected", 7)]
+        finally:
+            psyco.unbind(fn)
+
+
 print(sys.version.split()[0], psyco._psyco.PROCESSOR, psyco._psyco.native_stats())

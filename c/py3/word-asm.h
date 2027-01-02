@@ -64,6 +64,9 @@ FRAG(lshift, SHIFT_INPUT "lsl x11,x10,x9\nasr x12,x11,x9\ncmp x12,x10\n" GUARD("
 FRAG(pair_add, LEAF_INPUT "add %rsi,%rax\n" GUARD("jno") PAIR_RESULT);
 FRAG(pair_sub, LEAF_INPUT "sub %rsi,%rax\n" GUARD("jno") PAIR_RESULT);
 FRAG(pair_mul, LEAF_INPUT "imul %rsi,%rax\n" GUARD("jno") PAIR_RESULT);
+FRAG(pair_bitand, LEAF_INPUT "and %rsi,%rax\n" PAIR_RESULT);
+FRAG(pair_bitor, LEAF_INPUT "or %rsi,%rax\n" PAIR_RESULT);
+FRAG(pair_bitxor, LEAF_INPUT "xor %rsi,%rax\n" PAIR_RESULT);
 FRAG(pair_rshift, PAIR_INPUT "mov %rdi,%rax\nmov %esi,%ecx\nsar %cl,%rax\n" PAIR_RESULT);
 FRAG(pair_lshift, PAIR_INPUT "mov %rdi,%rax\nmov %esi,%ecx\nshl %cl,%rax\nmov %rax,%r8\n"
                   "sar %cl,%r8\ncmp %rdi,%r8\n" GUARD("je") PAIR_RESULT);
@@ -75,6 +78,9 @@ FRAG(pair_shlx, PAIR_INPUT "shlx %rsi,%rdi,%rax\nsarx %rsi,%rax,%r8\ncmp %rdi,%r
 FRAG(pair_add, "hint #34\nadds x9,x0,x1\n" GUARD("vc") PAIR_RESULT);
 FRAG(pair_sub, "hint #34\nsubs x9,x0,x1\n" GUARD("vc") PAIR_RESULT);
 FRAG(pair_mul, "hint #34\nmul x9,x0,x1\nsmulh x10,x0,x1\ncmp x10,x9,asr #63\n" GUARD("eq") PAIR_RESULT);
+FRAG(pair_bitand, "hint #34\nand x9,x0,x1\n" PAIR_RESULT);
+FRAG(pair_bitor, "hint #34\norr x9,x0,x1\n" PAIR_RESULT);
+FRAG(pair_bitxor, "hint #34\neor x9,x0,x1\n" PAIR_RESULT);
 FRAG(pair_rshift, PAIR_INPUT "asr x9,x0,x1\n" PAIR_RESULT);
 FRAG(pair_lshift, PAIR_INPUT "lsl x9,x0,x1\nasr x10,x9,x1\ncmp x10,x0\n" GUARD("eq") PAIR_RESULT);
 #endif
