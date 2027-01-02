@@ -18,7 +18,9 @@ _originals = weakref.WeakKeyDictionary()
 _bound = weakref.WeakKeyDictionary()
 _counts = weakref.WeakKeyDictionary()
 # Code objects compare by value. Binding and disabling apply to their identity.
-_disabled = weakref.WeakValueDictionary()
+# Avoid WeakValueDictionary.__len__ on every call until the first opt-out.
+# Publish once under _binding_lock and keep the weak registry thereafter.
+_disabled = None
 _automatic = weakref.WeakSet()
 _threshold = 0
 _scope = None
@@ -64,7 +66,7 @@ def _monitored(code):
 
 def _specialize(fn, plan=None):
     code = fn.__code__
-    if id(code) in _disabled:
+    if _disabled is not None and id(code) in _disabled:
         return None
     if plan is None:
         plan = loop_plan(code)
@@ -348,7 +350,10 @@ def unbind(obj):
 
 
 def cannotcompile(obj):
+    global _disabled
     with _binding_lock:
+        if _disabled is None:
+            _disabled = weakref.WeakValueDictionary()
         if isinstance(obj, types.CodeType):
             _disabled[id(obj)] = obj
             return
