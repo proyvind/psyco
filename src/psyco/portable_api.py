@@ -83,9 +83,9 @@ def _monitored(code):
     return False
 
 
-# Match this interpreter's leading LOAD_GLOBAL of name zero, including
-# RESUME where present. Do not reject unused names or scan inline caches.
-_GLOBAL_PREFIX = (lambda: __in_psyco__).__code__.co_code[:4 if sys.version_info >= (3, 11) else 2]
+# Match the whole global read except the trailing RETURN_VALUE. Include
+# interpreter-specific caches (notably the RESUME cache on 3.15).
+_GLOBAL_PREFIX = (lambda: __in_psyco__).__code__.co_code[:-2]
 
 
 def _specialize(fn, plan=None):

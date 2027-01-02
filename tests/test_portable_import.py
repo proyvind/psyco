@@ -26,6 +26,19 @@ assert p.__doc__ == add.__doc__ and p.__annotations__ == add.__annotations__
 assert psyco.unproxy(p) is add
 """], check=True, timeout=15)
 
+    def test_prefix_excludes_resume_cache_only_matches(self):
+        from psyco import portable_api
+
+        def bits(data):
+            total = 11
+            for value in data:
+                total += value.bit_count()
+            return total
+
+        self.assertFalse(bits.__code__.co_code.startswith(portable_api._GLOBAL_PREFIX))
+        self.assertIsNotNone(portable_api._specialize(bits))
+        self.assertEqual(psyco.proxy(bits)(b"\x03"), 13)
+
     def test_unsupported_global_does_not_load_compiler(self):
         subprocess.run([sys.executable, "-c", """
 import sys
