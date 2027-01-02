@@ -236,12 +236,16 @@ static PyObject *stats(PyObject *m, PyObject *ignored)
 static PyObject *profile_event(PyObject *state, PyObject *const *args,
                                Py_ssize_t nargs)
 {
-    if (nargs != 3 || !PyFrame_Check(args[0]) || !PyUnicode_Check(args[1])) {
+    if (nargs != 3 || !PyUnicode_Check(args[1])) {
         PyErr_SetString(PyExc_TypeError, "expected frame, event and argument");
         return NULL;
     }
     if (!PyUnicode_IS_ASCII(args[1]) || PyUnicode_GET_LENGTH(args[1]) != 4 ||
         memcmp(PyUnicode_1BYTE_DATA(args[1]), "call", 4) != 0)
+        Py_RETURN_NONE;
+
+    /* sys.setprofile also emits c_call/c_return/c_exception events. */
+    if (!PyFrame_Check(args[0]))
         Py_RETURN_NONE;
 
     PyObject *callback = PyTuple_GET_ITEM(state, 0);
