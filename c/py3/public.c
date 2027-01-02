@@ -229,7 +229,83 @@ static PyObject *stats(PyObject *m, PyObject *ignored)
 {
     return Py_BuildValue("(KK)", COUNT(compiled_count), COUNT(entered_count));
 }
-static PyMethodDef methods[] = {{"_copy_function", copy_function, METH_VARARGS, NULL},
+
+#if PY_VERSION_HEX >= 0x030B0000 && !defined(Py_GIL_DISABLED)
+/* Fast rejection for the portable profiler. Keep the scope live across
+ * profile() calls and never cache a miss: methods can become globals. */
+static PyObject *profile_event(PyObject *state, PyObject *const *args,
+                               Py_ssize_t nargs)
+{
+    if (nargs != 3 || !PyFrame_Check(args[0]) || !PyUnicode_Check(args[1])) {
+        PyErr_SetString(PyExc_TypeError, "expected frame, event and argument");
+        return NULL;
+    }
+    if (!PyUnicode_IS_ASCII(args[1]) || PyUnicode_GET_LENGTH(args[1]) != 4 ||
+        memcmp(PyUnicode_1BYTE_DATA(args[1]), "call", 4) != 0)
+        Py_RETURN_NONE;
+
+    PyObject *callback = PyTuple_GET_ITEM(state, 0);
+    PyObject *ns = PyFrame_GetGlobals((PyFrameObject *)args[0]);
+    if (!ns)
+        return NULL;
+    PyObject *scope = PyDict_GetItemWithError(PyFunction_GetGlobals(callback),
+                                             PyTuple_GET_ITEM(state, 1));
+    if (!scope || (scope != Py_None && scope != ns)) {
+        Py_DECREF(ns);
+        if (PyErr_Occurred())
+            return NULL;
+        Py_RETURN_NONE;
+    }
+
+    PyCodeObject *code = PyFrame_GetCode((PyFrameObject *)args[0]);
+    if (!code) {
+        Py_DECREF(ns);
+        return NULL;
+    }
+    /* Match _support._UNSUPPORTED_CODE_FLAGS, including resumed frames. */
+    PyObject *target = NULL;
+    if (!(code->co_flags & (CO_VARARGS | CO_VARKEYWORDS | CO_GENERATOR |
+                            CO_COROUTINE | CO_ASYNC_GENERATOR)))
+        target = PyDict_GetItemWithError(ns, code->co_name);
+
+    PyObject *result = NULL;
+    if (target && PyFunction_Check(target)) {
+        /* The callback can replace the global or release the GIL. */
+        Py_INCREF(target);
+        PyObject *argv[] = {ns, (PyObject *)code, target};
+        result = PyObject_Vectorcall(callback, argv, 3, NULL);
+        Py_DECREF(target);
+    } else if (!PyErr_Occurred()) {
+        result = Py_NewRef(Py_None);
+    }
+    Py_DECREF(code);
+    Py_DECREF(ns);
+    return result;
+}
+
+static PyObject *scoped_filter(PyObject *module, PyObject *callback)
+{
+    static PyMethodDef method = {
+        "_discover", (PyCFunction)(void (*)(void))profile_event, METH_FASTCALL, NULL
+    };
+    if (!PyFunction_Check(callback)) {
+        PyErr_SetString(PyExc_TypeError, "expected function");
+        return NULL;
+    }
+    PyObject *state = Py_BuildValue("(Os)", callback, "_scope");
+    if (!state)
+        return NULL;
+    PyObject *filter = PyCFunction_New(&method, state);
+    Py_DECREF(state);
+    return filter;
+}
+#endif
+
+static PyMethodDef methods[] = {
+#if PY_VERSION_HEX >= 0x030B0000 && !defined(Py_GIL_DISABLED)
+                                {"_scoped_filter", scoped_filter, METH_O, NULL},
+#endif
+                                {"_copy_function", copy_function, METH_VARARGS, NULL},
                                 {"_compile", compile_plan, METH_VARARGS, NULL},
                                 {"native_stats", stats, METH_NOARGS, NULL},
                                 {"cpu_features", simd_info, METH_VARARGS,
