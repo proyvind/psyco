@@ -83,6 +83,11 @@ def _monitored(code):
     return False
 
 
+# Match the whole global read except the trailing RETURN_VALUE. Include
+# interpreter-specific caches (notably the RESUME cache on 3.15).
+_GLOBAL_PREFIX = (lambda: __in_psyco__).__code__.co_code[:-2]
+
+
 def _specialize(fn, plan=None):
     code = fn.__code__
     if _disabled and _is_disabled(code):
@@ -90,6 +95,11 @@ def _specialize(fn, plan=None):
     if plan is None:
         plan = loop_plan(code)
     if plan is None:
+        # Generic lowering only accepts the marker as a global. Whole-loop
+        # templates above may legitimately use other names.
+        if (code.co_names and code.co_names[0] != "__in_psyco__"
+                and code.co_code.startswith(_GLOBAL_PREFIX)):
+            return None
         from .compiler import lower
         plan = lower(code)
     if plan is None:
