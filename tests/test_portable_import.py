@@ -25,3 +25,42 @@ assert p.__wrapped__ is add and p.marker is add.marker
 assert p.__doc__ == add.__doc__ and p.__annotations__ == add.__annotations__
 assert psyco.unproxy(p) is add
 """], check=True, timeout=15)
+
+    def test_unsupported_global_does_not_load_compiler(self):
+        subprocess.run([sys.executable, "-c", """
+import sys
+import psyco
+
+class State:
+    task = None
+
+state = State()
+def schedule():
+    task = state.task
+    while task is not None:
+        task = task.next
+    return task
+
+def marker():
+    return __in_psyco__
+
+def add(a, b):
+    return a + b
+
+original = schedule.__code__
+psyco.full(module=globals())
+try:
+    assert schedule() is None
+    assert schedule.__code__ is original
+    assert "psyco.compiler" not in sys.modules
+    state.task = type("Task", (), {"next": None})()
+    assert schedule() is None
+    assert marker() is False
+    assert marker() is True
+    schedule.__code__ = add.__code__.replace(co_name="schedule")
+    replacement = schedule.__code__
+    assert schedule(2, .5) == 2.5
+    assert schedule.__code__ is not replacement
+finally:
+    psyco.stop()
+"""], check=True, timeout=15)
