@@ -1,0 +1,2281 @@
+{
+  "job": "PSY-A0-SCOPED-E5457D18",
+  "base": "e5457d180ba70ad5b8d22ef5648e8765ab33d093",
+  "previous": "1a768d319b0ae035a8c2236f4ad3e1153e64c6fb",
+  "measured": "2027-01-02T07:44:21.276474+01:00",
+  "cpu": "AMD EPYC 9V74",
+  "compiler": "Clang 23.1.3 ",
+  "flags": "GIL, default GC, no PGO, hash seed 0, JIT off, -BS",
+  "notes": [
+    "Quick Richards mode, one warm sample per process, six rotated triplets. Each run(1) must return True. Source checkout without unused pyperf import. First result includes interpreter and harness launch.",
+    "Microbenchmark modes old = previous, installed = base. Plain calls the original. CPU and wall ns per 10000 operations. Plain import/setup are timer overhead only.",
+    "Ranks only among measured modes. No full suite, released wheel, alternative VM or specialized compiler available on this runner. Short samples on shared CPU, no tail or sustained JIT claim.",
+    "fixed is the candidate identified by the source hashes. Paired ratios are the median baseline / candidate per round. Win means faster in a single pair and does not imply statistical significance."
+  ],
+  "blobs": {
+    "c/py3/public.c": "d808c5ff3163930a736eb42cd1e51ec43067273a7643a9bf18042457b705cd38",
+    "src/psyco/portable_api.py": "0b47c16b77bd670ca8f40b0d33de4b9da1ce048f2343eaccfa869588fe914b3f",
+    "tests/test_discovery_shadow.py": "a528282dc1d1df1f73929c15ef2586491e2959fcb8ff9c39e17b41f3aa85fc04",
+    "benchmarks/richards_pair.py": "d008325c0db659ca58bedd4a1f2671c6e96cda925b3291a11d36999811c325b9",
+    "benchmarks/profile_scope.py": "41f644122864988354126ba5cf2531bd1bc87f08b90b6788aaa3410931833108"
+  },
+  "results": {
+    "richards_first_result_ns": {
+      "median": {
+        "plain": 332775798.0,
+        "baseline": 984906706.0,
+        "candidate": 469603593.5
+      },
+      "sd": {
+        "plain": 585721390.82,
+        "baseline": 655904068.28,
+        "candidate": 194601132.78
+      },
+      "p95_nearest_rank": {
+        "plain": 1677387085,
+        "baseline": 2161919658,
+        "candidate": 762690349
+      },
+      "paired": 2.87319,
+      "wins": 5,
+      "ratio_vs_plain": 0.70863,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "richards_warm_cpu_ns": {
+      "median": {
+        "plain": 94907579.5,
+        "baseline": 609588757.0,
+        "candidate": 387025791.0
+      },
+      "sd": {
+        "plain": 99725039.57,
+        "baseline": 382808816.97,
+        "candidate": 165189293.57
+      },
+      "p95_nearest_rank": {
+        "plain": 282846354,
+        "baseline": 1289015812,
+        "candidate": 554031495
+      },
+      "paired": 2.17907,
+      "wins": 5,
+      "ratio_vs_plain": 0.24522,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "richards_warm_ns": {
+      "median": {
+        "plain": 96437208.0,
+        "baseline": 620303303.5,
+        "candidate": 424444378.5
+      },
+      "sd": {
+        "plain": 104100825.08,
+        "baseline": 442465681.44,
+        "candidate": 188572061.6
+      },
+      "p95_nearest_rank": {
+        "plain": 288963252,
+        "baseline": 1404252277,
+        "candidate": 578150943
+      },
+      "paired": 2.34813,
+      "wins": 5,
+      "ratio_vs_plain": 0.22721,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "richards_setup_ns": {
+      "median": {
+        "plain": 981.5,
+        "baseline": 218954.5,
+        "candidate": 104346.5
+      },
+      "sd": {
+        "plain": 255.65,
+        "baseline": 120838.3,
+        "candidate": 15260.27
+      },
+      "p95_nearest_rank": {
+        "plain": 1312,
+        "baseline": 347644,
+        "candidate": 137657
+      },
+      "paired": 2.11904,
+      "wins": 5,
+      "ratio_vs_plain": 0.00941,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "richards_process_ns": {
+      "median": {
+        "plain": 618169323.5,
+        "baseline": 2689436834.0,
+        "candidate": 1436371126.5
+      },
+      "sd": {
+        "plain": 581702895.11,
+        "baseline": 1586989039.51,
+        "candidate": 616871554.93
+      },
+      "p95_nearest_rank": {
+        "plain": 1876836082,
+        "baseline": 5256460519,
+        "candidate": 2412891570
+      },
+      "paired": 2.78581,
+      "wins": 5,
+      "ratio_vs_plain": 0.43037,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "richards_rss_kib": {
+      "median": {
+        "plain": 16256.0,
+        "baseline": 16264.0,
+        "candidate": 16268.0
+      },
+      "sd": {
+        "plain": 52.26,
+        "baseline": 0.0,
+        "candidate": 0.0
+      },
+      "p95_nearest_rank": {
+        "plain": 16256,
+        "baseline": 16264,
+        "candidate": 16268
+      },
+      "paired": 0.99975,
+      "wins": 0,
+      "ratio_vs_plain": 0.99926,
+      "rank": [
+        "plain",
+        "baseline",
+        "candidate"
+      ]
+    },
+    "richards_import_ns": {
+      "median": {
+        "plain": 586.0,
+        "baseline": 2533317.5,
+        "candidate": 1269911.0
+      },
+      "sd": {
+        "plain": 182.26,
+        "baseline": 1344058.65,
+        "candidate": 1295933.12
+      },
+      "p95_nearest_rank": {
+        "plain": 851,
+        "baseline": 5137377,
+        "candidate": 4326935
+      },
+      "paired": 2.08979,
+      "wins": 4,
+      "ratio_vs_plain": 0.00046,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "richards_super_first_result_ns": {
+      "median": {
+        "plain": 424462325.5,
+        "baseline": 1417273942.5,
+        "candidate": 334269024.5
+      },
+      "sd": {
+        "plain": 273849577.3,
+        "baseline": 1180238738.97,
+        "candidate": 334259091.11
+      },
+      "p95_nearest_rank": {
+        "plain": 952784656,
+        "baseline": 3633596233,
+        "candidate": 1053881237
+      },
+      "paired": 2.18767,
+      "wins": 6,
+      "ratio_vs_plain": 1.26982,
+      "rank": [
+        "candidate",
+        "plain",
+        "baseline"
+      ]
+    },
+    "richards_super_warm_cpu_ns": {
+      "median": {
+        "plain": 76642469.5,
+        "baseline": 1023966496.5,
+        "candidate": 614032422.0
+      },
+      "sd": {
+        "plain": 114938622.1,
+        "baseline": 413859087.34,
+        "candidate": 468300634.31
+      },
+      "p95_nearest_rank": {
+        "plain": 340395894,
+        "baseline": 1817637254,
+        "candidate": 1477488718
+      },
+      "paired": 2.3529,
+      "wins": 5,
+      "ratio_vs_plain": 0.12482,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "richards_super_warm_ns": {
+      "median": {
+        "plain": 76960462.5,
+        "baseline": 1145584873.0,
+        "candidate": 677286046.5
+      },
+      "sd": {
+        "plain": 125355134.87,
+        "baseline": 447010540.63,
+        "candidate": 503969947.88
+      },
+      "p95_nearest_rank": {
+        "plain": 369083765,
+        "baseline": 1959983817,
+        "candidate": 1580495150
+      },
+      "paired": 2.34828,
+      "wins": 4,
+      "ratio_vs_plain": 0.11363,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "richards_super_setup_ns": {
+      "median": {
+        "plain": 1087.0,
+        "baseline": 575596.5,
+        "candidate": 130880.5
+      },
+      "sd": {
+        "plain": 524.41,
+        "baseline": 2537599.8,
+        "candidate": 1020046.82
+      },
+      "p95_nearest_rank": {
+        "plain": 2113,
+        "baseline": 6709311,
+        "candidate": 2633414
+      },
+      "paired": 3.16524,
+      "wins": 4,
+      "ratio_vs_plain": 0.00831,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "richards_super_process_ns": {
+      "median": {
+        "plain": 888302402.5,
+        "baseline": 4024103887.0,
+        "candidate": 1906834591.0
+      },
+      "sd": {
+        "plain": 281667572.48,
+        "baseline": 2249481991.49,
+        "candidate": 1835171067.17
+      },
+      "p95_nearest_rank": {
+        "plain": 1104323648,
+        "baseline": 8514848034,
+        "candidate": 5582176393
+      },
+      "paired": 2.82414,
+      "wins": 5,
+      "ratio_vs_plain": 0.46585,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "richards_super_rss_kib": {
+      "median": {
+        "plain": 16256.0,
+        "baseline": 16264.0,
+        "candidate": 16268.0
+      },
+      "sd": {
+        "plain": 0.0,
+        "baseline": 0.0,
+        "candidate": 0.0
+      },
+      "p95_nearest_rank": {
+        "plain": 16256,
+        "baseline": 16264,
+        "candidate": 16268
+      },
+      "paired": 0.99975,
+      "wins": 0,
+      "ratio_vs_plain": 0.99926,
+      "rank": [
+        "plain",
+        "baseline",
+        "candidate"
+      ]
+    },
+    "richards_super_import_ns": {
+      "median": {
+        "plain": 736.0,
+        "baseline": 4775646.0,
+        "candidate": 965034.5
+      },
+      "sd": {
+        "plain": 175.77,
+        "baseline": 5066123.89,
+        "candidate": 695242.03
+      },
+      "p95_nearest_rank": {
+        "plain": 921,
+        "baseline": 14865928,
+        "candidate": 2612903
+      },
+      "paired": 3.20406,
+      "wins": 5,
+      "ratio_vs_plain": 0.00076,
+      "rank": [
+        "plain",
+        "candidate",
+        "baseline"
+      ]
+    },
+    "proxy_cpu": {
+      "median": {
+        "plain": 1117817.5,
+        "old": 11281033.0,
+        "installed": 14326440.0,
+        "fixed": 13121996.5
+      },
+      "sd": {
+        "plain": 1216587.52,
+        "old": 9624623.32,
+        "installed": 10736574.21,
+        "fixed": 5055467.08
+      },
+      "p95_nearest_rank": {
+        "plain": 3966039,
+        "old": 40016768,
+        "installed": 45691163,
+        "fixed": 22687483
+      },
+      "paired": 1.06924,
+      "wins": 6,
+      "ratio_vs_plain": 0.08519,
+      "rank": [
+        "plain",
+        "old",
+        "fixed",
+        "installed"
+      ]
+    },
+    "proxy_wall": {
+      "median": {
+        "plain": 1114618.5,
+        "old": 11310975.0,
+        "installed": 14358740.5,
+        "fixed": 13114227.5
+      },
+      "sd": {
+        "plain": 1205532.13,
+        "old": 9618883.75,
+        "installed": 12446666.47,
+        "fixed": 5120442.27
+      },
+      "p95_nearest_rank": {
+        "plain": 3958640,
+        "old": 40007166,
+        "installed": 52779562,
+        "fixed": 22971196
+      },
+      "paired": 1.04661,
+      "wins": 6,
+      "ratio_vs_plain": 0.08499,
+      "rank": [
+        "plain",
+        "old",
+        "fixed",
+        "installed"
+      ]
+    },
+    "profile_method_cpu": {
+      "median": {
+        "plain": 1689072.0,
+        "old": 7496194.0,
+        "installed": 13900443.5,
+        "fixed": 4161174.0
+      },
+      "sd": {
+        "plain": 1889583.21,
+        "old": 8573590.23,
+        "installed": 11952806.14,
+        "fixed": 2175628.7
+      },
+      "p95_nearest_rank": {
+        "plain": 7461227,
+        "old": 34146061,
+        "installed": 49617025,
+        "fixed": 10104077
+      },
+      "paired": 1.92217,
+      "wins": 12,
+      "ratio_vs_plain": 0.40591,
+      "rank": [
+        "plain",
+        "fixed",
+        "old",
+        "installed"
+      ]
+    },
+    "profile_method_wall": {
+      "median": {
+        "plain": 1686663.0,
+        "old": 8091697.0,
+        "installed": 13891683.0,
+        "fixed": 4154778.5
+      },
+      "sd": {
+        "plain": 1891492.69,
+        "old": 8494679.2,
+        "installed": 12236516.79,
+        "fixed": 2185527.27
+      },
+      "p95_nearest_rank": {
+        "plain": 7456718,
+        "old": 34159755,
+        "installed": 50562184,
+        "fixed": 10164106
+      },
+      "paired": 1.97099,
+      "wins": 12,
+      "ratio_vs_plain": 0.40596,
+      "rank": [
+        "plain",
+        "fixed",
+        "old",
+        "installed"
+      ]
+    },
+    "profile_mixed_cpu": {
+      "median": {
+        "plain": 1217744.0,
+        "old": 98852020.5,
+        "installed": 99318798.0,
+        "fixed": 55224739.0
+      },
+      "sd": {
+        "plain": 1467883.64,
+        "old": 49299638.66,
+        "installed": 52927160.39,
+        "fixed": 52309690.94
+      },
+      "p95_nearest_rank": {
+        "plain": 5810272,
+        "old": 219117535,
+        "installed": 214042467,
+        "fixed": 218297283
+      },
+      "paired": 1.61992,
+      "wins": 10,
+      "ratio_vs_plain": 0.02205,
+      "rank": [
+        "plain",
+        "fixed",
+        "old",
+        "installed"
+      ]
+    },
+    "profile_mixed_wall": {
+      "median": {
+        "plain": 1215997.0,
+        "old": 100896593.5,
+        "installed": 99589722.0,
+        "fixed": 55654335.0
+      },
+      "sd": {
+        "plain": 1456424.98,
+        "old": 49783489.42,
+        "installed": 53803436.6,
+        "fixed": 54554369.52
+      },
+      "p95_nearest_rank": {
+        "plain": 5806345,
+        "old": 219641658,
+        "installed": 214219539,
+        "fixed": 224238596
+      },
+      "paired": 1.62058,
+      "wins": 10,
+      "ratio_vs_plain": 0.02185,
+      "rank": [
+        "plain",
+        "fixed",
+        "installed",
+        "old"
+      ]
+    }
+  },
+  "richards_raw": {
+    "core": 1,
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "units": "ns wall and CPU, first sample cold, discard second",
+    "warm_samples": 1,
+    "richards": [
+      {
+        "plain": {
+          "import_ns": 531,
+          "samples": [
+            [
+              55111814,
+              55060261
+            ],
+            [
+              42007893,
+              42013868
+            ],
+            [
+              258388872,
+              245602186
+            ]
+          ],
+          "setup_ns": 931,
+          "rss_kib": 16128,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 624653044,
+          "first_result_ns": 179966687,
+          "warm_ns": 258388872,
+          "warm_cpu_ns": 245602186
+        },
+        "baseline": {
+          "import_ns": 1230021,
+          "samples": [
+            [
+              1001636794,
+              995216474
+            ],
+            [
+              729598333,
+              724758820
+            ],
+            [
+              1348873215,
+              1289015812
+            ]
+          ],
+          "setup_ns": 119389,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 3421707349,
+          "first_result_ns": 1290136817,
+          "warm_ns": 1348873215,
+          "warm_cpu_ns": 1289015812
+        },
+        "candidate": {
+          "import_ns": 1339446,
+          "samples": [
+            [
+              328297682,
+              325472388
+            ],
+            [
+              364046012,
+              359762495
+            ],
+            [
+              326805838,
+              326620780
+            ]
+          ],
+          "setup_ns": 103307,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 1160647779,
+          "first_result_ns": 418098836,
+          "warm_ns": 326805838,
+          "warm_cpu_ns": 326620780
+        }
+      },
+      {
+        "baseline": {
+          "import_ns": 1840689,
+          "samples": [
+            [
+              610115729,
+              609598055
+            ],
+            [
+              670712499,
+              670195418
+            ],
+            [
+              571950848,
+              568138801
+            ]
+          ],
+          "setup_ns": 96517,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 1957166319,
+          "first_result_ns": 679676595,
+          "warm_ns": 571950848,
+          "warm_cpu_ns": 568138801
+        },
+        "candidate": {
+          "import_ns": 1262659,
+          "samples": [
+            [
+              144026484,
+              143826704
+            ],
+            [
+              116127060,
+              116134918
+            ],
+            [
+              177185566,
+              177176967
+            ]
+          ],
+          "setup_ns": 137657,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 617248527,
+          "first_result_ns": 227668941,
+          "warm_ns": 177185566,
+          "warm_cpu_ns": 177176967
+        },
+        "plain": {
+          "import_ns": 641,
+          "samples": [
+            [
+              40397456,
+              40403713
+            ],
+            [
+              103305999,
+              103299072
+            ],
+            [
+              65439173,
+              65446289
+            ]
+          ],
+          "setup_ns": 1141,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 347169725,
+          "first_result_ns": 123468446,
+          "warm_ns": 65439173,
+          "warm_cpu_ns": 65446289
+        }
+      },
+      {
+        "candidate": {
+          "import_ns": 883979,
+          "samples": [
+            [
+              245487039,
+              245386491
+            ],
+            [
+              272533475,
+              272510627
+            ],
+            [
+              563722177,
+              554031495
+            ]
+          ],
+          "setup_ns": 105358,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 1647304293,
+          "first_result_ns": 521108351,
+          "warm_ns": 563722177,
+          "warm_cpu_ns": 554031495
+        },
+        "plain": {
+          "import_ns": 431,
+          "samples": [
+            [
+              68987081,
+              68144221
+            ],
+            [
+              56260806,
+              54096552
+            ],
+            [
+              53892845,
+              53852996
+            ]
+          ],
+          "setup_ns": 772,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 611685603,
+          "first_result_ns": 470623356,
+          "warm_ns": 53892845,
+          "warm_cpu_ns": 53852996
+        },
+        "baseline": {
+          "import_ns": 2467241,
+          "samples": [
+            [
+              1348121635,
+              1267219101
+            ],
+            [
+              1285564199,
+              1236157644
+            ],
+            [
+              1404252277,
+              1195628367
+            ]
+          ],
+          "setup_ns": 325903,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 4328876299,
+          "first_result_ns": 1438783124,
+          "warm_ns": 1404252277,
+          "warm_cpu_ns": 1195628367
+        }
+      },
+      {
+        "plain": {
+          "import_ns": 801,
+          "samples": [
+            [
+              54713778,
+              55326693
+            ],
+            [
+              94223452,
+              94230540
+            ],
+            [
+              71203333,
+              71208529
+            ]
+          ],
+          "setup_ns": 1312,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 1876836082,
+          "first_result_ns": 1677387085,
+          "warm_ns": 71203333,
+          "warm_cpu_ns": 71208529
+        },
+        "baseline": {
+          "import_ns": 3062267,
+          "samples": [
+            [
+              430833443,
+              429442063
+            ],
+            [
+              554212952,
+              540611537
+            ],
+            [
+              389692545,
+              388860325
+            ]
+          ],
+          "setup_ns": 347644,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 1548343509,
+          "first_result_ns": 580245888,
+          "warm_ns": 389692545,
+          "warm_cpu_ns": 388860325
+        },
+        "candidate": {
+          "import_ns": 1125094,
+          "samples": [
+            [
+              266601299,
+              266460159
+            ],
+            [
+              489559082,
+              464747775
+            ],
+            [
+              176713391,
+              176747376
+            ]
+          ],
+          "setup_ns": 93912,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 1225437960,
+          "first_result_ns": 350906836,
+          "warm_ns": 176713391,
+          "warm_cpu_ns": 176747376
+        }
+      },
+      {
+        "baseline": {
+          "import_ns": 5137377,
+          "samples": [
+            [
+              1221931526,
+              1206555449
+            ],
+            [
+              2252654286,
+              1917627993
+            ],
+            [
+              668655759,
+              651038713
+            ]
+          ],
+          "setup_ns": 318520,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 5256460519,
+          "first_result_ns": 2161919658,
+          "warm_ns": 668655759,
+          "warm_cpu_ns": 651038713
+        },
+        "candidate": {
+          "import_ns": 1277163,
+          "samples": [
+            [
+              435926558,
+              389955796
+            ],
+            [
+              548992878,
+              444995329
+            ],
+            [
+              522082919,
+              447430802
+            ]
+          ],
+          "setup_ns": 103335,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 1785623903,
+          "first_result_ns": 634197457,
+          "warm_ns": 522082919,
+          "warm_cpu_ns": 447430802
+        },
+        "plain": {
+          "import_ns": 851,
+          "samples": [
+            [
+              169651629,
+              169662556
+            ],
+            [
+              301459915,
+              284516113
+            ],
+            [
+              288963252,
+              282846354
+            ]
+          ],
+          "setup_ns": 1032,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 1151840837,
+          "first_result_ns": 456065280,
+          "warm_ns": 288963252,
+          "warm_cpu_ns": 282846354
+        }
+      },
+      {
+        "candidate": {
+          "import_ns": 4326935,
+          "samples": [
+            [
+              485670726,
+              477737983
+            ],
+            [
+              1038877486,
+              819378069
+            ],
+            [
+              578150943,
+              512388890
+            ]
+          ],
+          "setup_ns": 115480,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 2412891570,
+          "first_result_ns": 762690349,
+          "warm_ns": 578150943,
+          "warm_cpu_ns": 512388890
+        },
+        "plain": {
+          "import_ns": 430,
+          "samples": [
+            [
+              56086612,
+              56096803
+            ],
+            [
+              62988846,
+              62998378
+            ],
+            [
+              121671083,
+              118606630
+            ]
+          ],
+          "setup_ns": 601,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 417802446,
+          "first_result_ns": 209486316,
+          "warm_ns": 121671083,
+          "warm_cpu_ns": 118606630
+        },
+        "baseline": {
+          "import_ns": 2599394,
+          "samples": [
+            [
+              329597946,
+              329595950
+            ],
+            [
+              429452034,
+              429344367
+            ],
+            [
+              522922747,
+              483058665
+            ]
+          ],
+          "setup_ns": 117873,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 1462925104,
+          "first_result_ns": 447592375,
+          "warm_ns": 522922747,
+          "warm_cpu_ns": 483058665
+        }
+      }
+    ],
+    "richards_super": [
+      {
+        "plain": {
+          "import_ns": 530,
+          "samples": [
+            [
+              158039644,
+              157684586
+            ],
+            [
+              70889104,
+              70896996
+            ],
+            [
+              60037828,
+              60042963
+            ]
+          ],
+          "setup_ns": 991,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 1104323648,
+          "first_result_ns": 952784656,
+          "warm_ns": 60037828,
+          "warm_cpu_ns": 60042963
+        },
+        "baseline": {
+          "import_ns": 1570275,
+          "samples": [
+            [
+              481863072,
+              481836033
+            ],
+            [
+              873950639,
+              873542991
+            ],
+            [
+              1053181827,
+              921590262
+            ]
+          ],
+          "setup_ns": 744001,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 2558453151,
+          "first_result_ns": 587016490,
+          "warm_ns": 1053181827,
+          "warm_cpu_ns": 921590262
+        },
+        "candidate": {
+          "import_ns": 863268,
+          "samples": [
+            [
+              200345081,
+              200280650
+            ],
+            [
+              234616527,
+              234574259
+            ],
+            [
+              207291465,
+              195873936
+            ]
+          ],
+          "setup_ns": 91927,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 816209427,
+          "first_result_ns": 340482222,
+          "warm_ns": 207291465,
+          "warm_cpu_ns": 195873936
+        }
+      },
+      {
+        "baseline": {
+          "import_ns": 3699678,
+          "samples": [
+            [
+              749244543,
+              747193560
+            ],
+            [
+              612229599,
+              577755765
+            ],
+            [
+              771420051,
+              646466749
+            ]
+          ],
+          "setup_ns": 110003,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 2378438695,
+          "first_result_ns": 869762651,
+          "warm_ns": 771420051,
+          "warm_cpu_ns": 646466749
+        },
+        "candidate": {
+          "import_ns": 966681,
+          "samples": [
+            [
+              226449109,
+              226207239
+            ],
+            [
+              376314882,
+              362352818
+            ],
+            [
+              220597538,
+              220593140
+            ]
+          ],
+          "setup_ns": 115551,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 946183020,
+          "first_result_ns": 328055827,
+          "warm_ns": 220597538,
+          "warm_cpu_ns": 220593140
+        },
+        "plain": {
+          "import_ns": 801,
+          "samples": [
+            [
+              81079724,
+              73507167
+            ],
+            [
+              51653114,
+              48069735
+            ],
+            [
+              50043860,
+              50047456
+            ]
+          ],
+          "setup_ns": 1052,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 434940082,
+          "first_result_ns": 216916004,
+          "warm_ns": 50043860,
+          "warm_cpu_ns": 50047456
+        }
+      },
+      {
+        "candidate": {
+          "import_ns": 1000216,
+          "samples": [
+            [
+              364512962,
+              333067769
+            ],
+            [
+              758245838,
+              747783828
+            ],
+            [
+              1580495150,
+              1477488718
+            ]
+          ],
+          "setup_ns": 146210,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 5582176393,
+          "first_result_ns": 796040529,
+          "warm_ns": 1580495150,
+          "warm_cpu_ns": 1477488718
+        },
+        "plain": {
+          "import_ns": 921,
+          "samples": [
+            [
+              258544638,
+              211955492
+            ],
+            [
+              115086966,
+              113630663
+            ],
+            [
+              93454855,
+              92813359
+            ]
+          ],
+          "setup_ns": 1302,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 801042150,
+          "first_result_ns": 451762590,
+          "warm_ns": 93454855,
+          "warm_cpu_ns": 92813359
+        },
+        "baseline": {
+          "import_ns": 990028,
+          "samples": [
+            [
+              799150951,
+              783950957
+            ],
+            [
+              908275006,
+              681611510
+            ],
+            [
+              1501447278,
+              1259339424
+            ]
+          ],
+          "setup_ns": 407192,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 3493172115,
+          "first_result_ns": 1046452997,
+          "warm_ns": 1501447278,
+          "warm_cpu_ns": 1259339424
+        }
+      },
+      {
+        "plain": {
+          "import_ns": 530,
+          "samples": [
+            [
+              81949674,
+              81954391
+            ],
+            [
+              218112876,
+              218069745
+            ],
+            [
+              369083765,
+              340395894
+            ]
+          ],
+          "setup_ns": 521,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 975562655,
+          "first_result_ns": 201918789,
+          "warm_ns": 369083765,
+          "warm_cpu_ns": 340395894
+        },
+        "baseline": {
+          "import_ns": 6743689,
+          "samples": [
+            [
+              948595418,
+              926453884
+            ],
+            [
+              1930627213,
+              1584573828
+            ],
+            [
+              841486056,
+              821077885
+            ]
+          ],
+          "setup_ns": 2108789,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 4636746716,
+          "first_result_ns": 1788094888,
+          "warm_ns": 841486056,
+          "warm_cpu_ns": 821077885
+        },
+        "candidate": {
+          "import_ns": 2612903,
+          "samples": [
+            [
+              704543046,
+              668765291
+            ],
+            [
+              1270529257,
+              1131577688
+            ],
+            [
+              842772677,
+              783230079
+            ]
+          ],
+          "setup_ns": 2633414,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 3226627834,
+          "first_result_ns": 1053881237,
+          "warm_ns": 842772677,
+          "warm_cpu_ns": 783230079
+        }
+      },
+      {
+        "baseline": {
+          "import_ns": 14865928,
+          "samples": [
+            [
+              2878437019,
+              2588311982
+            ],
+            [
+              2633880743,
+              2223608260
+            ],
+            [
+              1959983817,
+              1817637254
+            ]
+          ],
+          "setup_ns": 346530,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 8514848034,
+          "first_result_ns": 3633596233,
+          "warm_ns": 1959983817,
+          "warm_cpu_ns": 1817637254
+        },
+        "candidate": {
+          "import_ns": 804013,
+          "samples": [
+            [
+              143672306,
+              143622292
+            ],
+            [
+              495295096,
+              483321351
+            ],
+            [
+              695424363,
+              593585951
+            ]
+          ],
+          "setup_ns": 97738,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 2585561929,
+          "first_result_ns": 249352898,
+          "warm_ns": 695424363,
+          "warm_cpu_ns": 593585951
+        },
+        "plain": {
+          "import_ns": 671,
+          "samples": [
+            [
+              111539508,
+              111467006
+            ],
+            [
+              51518220,
+              51525214
+            ],
+            [
+              60466070,
+              60471580
+            ]
+          ],
+          "setup_ns": 2113,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 524118296,
+          "first_result_ns": 397162061,
+          "warm_ns": 60466070,
+          "warm_cpu_ns": 60471580
+        }
+      },
+      {
+        "candidate": {
+          "import_ns": 963388,
+          "samples": [
+            [
+              199467601,
+              199333870
+            ],
+            [
+              203364739,
+              203290937
+            ],
+            [
+              659147730,
+              634478893
+            ]
+          ],
+          "setup_ns": 240474,
+          "rss_kib": 16268,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 1228107253,
+          "first_result_ns": 283604056,
+          "warm_ns": 659147730,
+          "warm_cpu_ns": 634478893
+        },
+        "plain": {
+          "import_ns": 902,
+          "samples": [
+            [
+              96664957,
+              96670755
+            ],
+            [
+              247704417,
+              247704593
+            ],
+            [
+              195964331,
+              195949817
+            ]
+          ],
+          "setup_ns": 1122,
+          "rss_kib": 16256,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": null,
+          "process_ns": 1055722812,
+          "first_result_ns": 510577011,
+          "warm_ns": 195964331,
+          "warm_cpu_ns": 195949817
+        },
+        "baseline": {
+          "import_ns": 5851614,
+          "samples": [
+            [
+              2177551803,
+              1881206386
+            ],
+            [
+              603762379,
+              603693302
+            ],
+            [
+              1237987919,
+              1126342731
+            ]
+          ],
+          "setup_ns": 6709311,
+          "rss_kib": 16264,
+          "jit": false,
+          "suite": "git 2e2c188238027bc486654788e7ca0522b200da00",
+          "psyco": "1.7.0a10",
+          "process_ns": 4555035659,
+          "first_result_ns": 2640970402,
+          "warm_ns": 1237987919,
+          "warm_cpu_ns": 1126342731
+        }
+      }
+    ]
+  },
+  "micro_raw": {
+    "cpu": [
+      2
+    ],
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "rows": [
+      {
+        "plain": {
+          "proxy": [
+            2626647,
+            2621920
+          ],
+          "profile_method": [
+            4019708,
+            4016602
+          ],
+          "profile_mixed": [
+            5810272,
+            5806345
+          ],
+          "rss_kib": 8320
+        },
+        "old": {
+          "proxy": [
+            7388799,
+            7382745
+          ],
+          "profile_method": [
+            6129656,
+            6156741
+          ],
+          "profile_mixed": [
+            63571641,
+            63700306
+          ],
+          "rss_kib": 8704
+        },
+        "installed": {
+          "proxy": [
+            11209331,
+            11235076
+          ],
+          "profile_method": [
+            7613413,
+            7606311
+          ],
+          "profile_mixed": [
+            73808406,
+            73937911
+          ],
+          "rss_kib": 8704
+        },
+        "fixed": {
+          "proxy": [
+            17583211,
+            17572773
+          ],
+          "profile_method": [
+            5674179,
+            5703550
+          ],
+          "profile_mixed": [
+            42481649,
+            42520415
+          ],
+          "rss_kib": 8832
+        }
+      },
+      {
+        "old": {
+          "proxy": [
+            10492746,
+            10558829
+          ],
+          "profile_method": [
+            7744548,
+            11733271
+          ],
+          "profile_mixed": [
+            63220154,
+            63371867
+          ],
+          "rss_kib": 8704
+        },
+        "installed": {
+          "proxy": [
+            9693327,
+            9684713
+          ],
+          "profile_method": [
+            6946211,
+            6939508
+          ],
+          "profile_mixed": [
+            75410329,
+            75641281
+          ],
+          "rss_kib": 8704
+        },
+        "fixed": {
+          "proxy": [
+            8115200,
+            8108192
+          ],
+          "profile_method": [
+            3634035,
+            3629655
+          ],
+          "profile_mixed": [
+            40076256,
+            40216260
+          ],
+          "rss_kib": 8832
+        },
+        "plain": {
+          "proxy": [
+            1129820,
+            1126494
+          ],
+          "profile_method": [
+            1418289,
+            1415974
+          ],
+          "profile_mixed": [
+            972756,
+            971555
+          ],
+          "rss_kib": 8320
+        }
+      },
+      {
+        "installed": {
+          "proxy": [
+            13286215,
+            13356662
+          ],
+          "profile_method": [
+            15261678,
+            15251970
+          ],
+          "profile_mixed": [
+            101426393,
+            101652603
+          ],
+          "rss_kib": 8704
+        },
+        "fixed": {
+          "proxy": [
+            9636813,
+            9629555
+          ],
+          "profile_method": [
+            2695379,
+            2691968
+          ],
+          "profile_mixed": [
+            45940073,
+            45994741
+          ],
+          "rss_kib": 8832
+        },
+        "plain": {
+          "proxy": [
+            1129350,
+            1126013
+          ],
+          "profile_method": [
+            1513981,
+            1511769
+          ],
+          "profile_mixed": [
+            1095700,
+            1093868
+          ],
+          "rss_kib": 8320
+        },
+        "old": {
+          "proxy": [
+            9762861,
+            9757055
+          ],
+          "profile_method": [
+            7094372,
+            7088459
+          ],
+          "profile_mixed": [
+            67447485,
+            67600914
+          ],
+          "rss_kib": 8704
+        }
+      },
+      {
+        "fixed": {
+          "proxy": [
+            20895252,
+            21116902
+          ],
+          "profile_method": [
+            4072007,
+            4067335
+          ],
+          "profile_mixed": [
+            61773174,
+            62001813
+          ],
+          "rss_kib": 8832
+        },
+        "plain": {
+          "proxy": [
+            1027979,
+            1024559
+          ],
+          "profile_method": [
+            3925147,
+            3957769
+          ],
+          "profile_mixed": [
+            2500569,
+            2498855
+          ],
+          "rss_kib": 8320
+        },
+        "old": {
+          "proxy": [
+            7244665,
+            7299769
+          ],
+          "profile_method": [
+            7247840,
+            7360764
+          ],
+          "profile_mixed": [
+            92791474,
+            96669718
+          ],
+          "rss_kib": 8704
+        },
+        "installed": {
+          "proxy": [
+            15366665,
+            15360819
+          ],
+          "profile_method": [
+            6858291,
+            6853231
+          ],
+          "profile_mixed": [
+            86391025,
+            86861023
+          ],
+          "rss_kib": 8704
+        }
+      },
+      {
+        "plain": {
+          "proxy": [
+            3966039,
+            3958640
+          ],
+          "profile_method": [
+            1889460,
+            1885645
+          ],
+          "profile_mixed": [
+            1012647,
+            1010519
+          ],
+          "rss_kib": 8320
+        },
+        "old": {
+          "proxy": [
+            26407086,
+            26450524
+          ],
+          "profile_method": [
+            10219830,
+            10215083
+          ],
+          "profile_mixed": [
+            104912567,
+            105123469
+          ],
+          "rss_kib": 8704
+        },
+        "installed": {
+          "proxy": [
+            8480143,
+            8536770
+          ],
+          "profile_method": [
+            6011171,
+            6005186
+          ],
+          "profile_mixed": [
+            69049885,
+            69208445
+          ],
+          "rss_kib": 8704
+        },
+        "fixed": {
+          "proxy": [
+            13143528,
+            13136354
+          ],
+          "profile_method": [
+            3450221,
+            3512168
+          ],
+          "profile_mixed": [
+            59177065,
+            59917265
+          ],
+          "rss_kib": 8832
+        }
+      },
+      {
+        "old": {
+          "proxy": [
+            12069320,
+            12063121
+          ],
+          "profile_method": [
+            8828491,
+            8822630
+          ],
+          "profile_mixed": [
+            87774458,
+            88068024
+          ],
+          "rss_kib": 8704
+        },
+        "installed": {
+          "proxy": [
+            11285235,
+            11345392
+          ],
+          "profile_method": [
+            7134291,
+            7127272
+          ],
+          "profile_mixed": [
+            77032299,
+            77203955
+          ],
+          "rss_kib": 8704
+        },
+        "fixed": {
+          "proxy": [
+            8986325,
+            9012125
+          ],
+          "profile_method": [
+            3830106,
+            3859080
+          ],
+          "profile_mixed": [
+            51272413,
+            51391405
+          ],
+          "rss_kib": 8832
+        },
+        "plain": {
+          "proxy": [
+            3132028,
+            3127851
+          ],
+          "profile_method": [
+            1460893,
+            1457640
+          ],
+          "profile_mixed": [
+            3391003,
+            3429364
+          ],
+          "rss_kib": 8320
+        }
+      },
+      {
+        "installed": {
+          "proxy": [
+            20738945,
+            20858920
+          ],
+          "profile_method": [
+            49617025,
+            50562184
+          ],
+          "profile_mixed": [
+            207847683,
+            214219539
+          ],
+          "rss_kib": 8704
+        },
+        "fixed": {
+          "proxy": [
+            11764597,
+            11755699
+          ],
+          "profile_method": [
+            4467955,
+            4460574
+          ],
+          "profile_mixed": [
+            47466447,
+            47764219
+          ],
+          "rss_kib": 8832
+        },
+        "plain": {
+          "proxy": [
+            874561,
+            870268
+          ],
+          "profile_method": [
+            1068680,
+            1065962
+          ],
+          "profile_mixed": [
+            867310,
+            865501
+          ],
+          "rss_kib": 8320
+        },
+        "old": {
+          "proxy": [
+            16529825,
+            16706589
+          ],
+          "profile_method": [
+            7144427,
+            7171508
+          ],
+          "profile_mixed": [
+            177661478,
+            182636890
+          ],
+          "rss_kib": 8704
+        }
+      },
+      {
+        "fixed": {
+          "proxy": [
+            19867719,
+            19860139
+          ],
+          "profile_method": [
+            10104077,
+            10164106
+          ],
+          "profile_mixed": [
+            108512196,
+            108760290
+          ],
+          "rss_kib": 8832
+        },
+        "plain": {
+          "proxy": [
+            849302,
+            969187
+          ],
+          "profile_method": [
+            1864163,
+            1861557
+          ],
+          "profile_mixed": [
+            1339788,
+            1338126
+          ],
+          "rss_kib": 8448
+        },
+        "old": {
+          "proxy": [
+            8505450,
+            8534406
+          ],
+          "profile_method": [
+            7023406,
+            7162806
+          ],
+          "profile_mixed": [
+            106229104,
+            106665646
+          ],
+          "rss_kib": 8704
+        },
+        "installed": {
+          "proxy": [
+            18755561,
+            17850164
+          ],
+          "profile_method": [
+            19380636,
+            20407021
+          ],
+          "profile_mixed": [
+            97211203,
+            97526841
+          ],
+          "rss_kib": 8704
+        }
+      },
+      {
+        "plain": {
+          "proxy": [
+            867089,
+            864389
+          ],
+          "profile_method": [
+            1031064,
+            1029377
+          ],
+          "profile_mixed": [
+            1077783,
+            1076478
+          ],
+          "rss_kib": 8448
+        },
+        "old": {
+          "proxy": [
+            17249224,
+            17107942
+          ],
+          "profile_method": [
+            9382846,
+            9373598
+          ],
+          "profile_mixed": [
+            83534293,
+            84015714
+          ],
+          "rss_kib": 8704
+        },
+        "installed": {
+          "proxy": [
+            8108009,
+            8579109
+          ],
+          "profile_method": [
+            15694994,
+            15747488
+          ],
+          "profile_mixed": [
+            161497165,
+            161745240
+          ],
+          "rss_kib": 8704
+        },
+        "fixed": {
+          "proxy": [
+            22687483,
+            22971196
+          ],
+          "profile_method": [
+            8148019,
+            8141517
+          ],
+          "profile_mixed": [
+            124099448,
+            133375005
+          ],
+          "rss_kib": 8832
+        }
+      },
+      {
+        "old": {
+          "proxy": [
+            17580788,
+            17574153
+          ],
+          "profile_method": [
+            23092846,
+            23086639
+          ],
+          "profile_mixed": [
+            219117535,
+            219641658
+          ],
+          "rss_kib": 8704
+        },
+        "installed": {
+          "proxy": [
+            28889339,
+            28883082
+          ],
+          "profile_method": [
+            17844250,
+            17837760
+          ],
+          "profile_mixed": [
+            148321775,
+            148317043
+          ],
+          "rss_kib": 8704
+        },
+        "fixed": {
+          "proxy": [
+            11113649,
+            11106974
+          ],
+          "profile_method": [
+            4835672,
+            4800135
+          ],
+          "profile_mixed": [
+            41704858,
+            41699383
+          ],
+          "rss_kib": 8832
+        },
+        "plain": {
+          "proxy": [
+            3743252,
+            3739085
+          ],
+          "profile_method": [
+            7461227,
+            7456718
+          ],
+          "profile_mixed": [
+            1380834,
+            1378261
+          ],
+          "rss_kib": 8448
+        }
+      },
+      {
+        "installed": {
+          "proxy": [
+            45691163,
+            52779562
+          ],
+          "profile_method": [
+            18448819,
+            18440466
+          ],
+          "profile_mixed": [
+            214042467,
+            214040498
+          ],
+          "rss_kib": 8704
+        },
+        "fixed": {
+          "proxy": [
+            13100465,
+            13092101
+          ],
+          "profile_method": [
+            4250341,
+            4242222
+          ],
+          "profile_mixed": [
+            67239325,
+            67234136
+          ],
+          "rss_kib": 8832
+        },
+        "plain": {
+          "proxy": [
+            932568,
+            960872
+          ],
+          "profile_method": [
+            1080787,
+            1079199
+          ],
+          "profile_mixed": [
+            828762,
+            1082964
+          ],
+          "rss_kib": 8448
+        },
+        "old": {
+          "proxy": [
+            9265320,
+            9259970
+          ],
+          "profile_method": [
+            6031350,
+            6026111
+          ],
+          "profile_mixed": [
+            143629631,
+            143635478
+          ],
+          "rss_kib": 8704
+        }
+      },
+      {
+        "fixed": {
+          "proxy": [
+            18686322,
+            18678377
+          ],
+          "profile_method": [
+            3214010,
+            3209293
+          ],
+          "profile_mixed": [
+            218297283,
+            224238596
+          ],
+          "rss_kib": 8832
+        },
+        "plain": {
+          "proxy": [
+            1106285,
+            1103224
+          ],
+          "profile_method": [
+            2841686,
+            2838731
+          ],
+          "profile_mixed": [
+            2165762,
+            2163665
+          ],
+          "rss_kib": 8448
+        },
+        "old": {
+          "proxy": [
+            40016768,
+            40007166
+          ],
+          "profile_method": [
+            34146061,
+            34159755
+          ],
+          "profile_mixed": [
+            149542416,
+            149537465
+          ],
+          "rss_kib": 8704
+        },
+        "installed": {
+          "proxy": [
+            16624926,
+            16619970
+          ],
+          "profile_method": [
+            12539209,
+            12531396
+          ],
+          "profile_mixed": [
+            155103702,
+            155249544
+          ],
+          "rss_kib": 8704
+        }
+      }
+    ],
+    "columns": [
+      "process_cpu_ns_10000",
+      "wall_ns_10000"
+    ],
+    "warmup": 100
+  },
+  "richards_cpu_geomean": 2.2643175137334426,
+  "instructions": [
+    "PSYCO_RICHARDS_QUICK=1 PSYCO_SUITE_REV=\"git 2e2c188238027bc486654788e7ca0522b200da00\" taskset -c 1 python3 benchmarks/richards_pair.py pyperformance/data-files installed fixed",
+    "taskset -c 2 python3 benchmarks/profile_scope.py old installed fixed"
+  ]
+}

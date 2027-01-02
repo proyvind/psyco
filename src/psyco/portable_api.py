@@ -25,7 +25,8 @@ _disabled_lock = RLock()
 
 _automatic = weakref.WeakSet()
 _threshold = 0
-_scope = None
+_INACTIVE = object()  # A saved profile hook must not probe globals after stop().
+_scope = _INACTIVE
 _binding_lock = RLock()
 
 
@@ -390,7 +391,7 @@ def cannotcompile(obj):
             _unbind(fn)
 
 
-def _discover(frame, event, arg):
+def _discover_python(frame, event, arg):
     if event != "call" or not _threshold:
         return
     scope = _scope
@@ -405,7 +406,12 @@ def _discover(frame, event, arg):
     fn = dict.get(namespace, code.co_name)
     if fn is None:  # Most methods have no matching module global.
         return
-    if type(fn) is not types.FunctionType or fn.__code__ is not code:
+    if type(fn) is types.FunctionType:
+        _discover_target(namespace, code, fn)
+
+
+def _discover_target(namespace, code, fn):
+    if fn.__code__ is not code:
         return
     # Code can be shared by functions created in distinct namespaces.
     if fn.__globals__ is not namespace:
@@ -443,8 +449,11 @@ def _discover(frame, event, arg):
             _bind(fn, automatic=True)
 
 
+_discover = None
+
+
 def profile(*, threshold=8, module=None):
-    global _threshold, _scope
+    global _threshold, _scope, _discover
     if type(threshold) is not int or threshold < 1:
         raise ValueError("expected a positive threshold")
     profiler = sys.getprofile()
@@ -452,6 +461,9 @@ def profile(*, threshold=8, module=None):
         raise error("another profiler is active")
     scope = _profile_globals(module)
     with _binding_lock:
+        if _discover is None:
+            factory = getattr(_psyco, "_scoped_filter", None)
+            _discover = factory(_discover_target) if factory else _discover_python
         sys.setprofile(_discover)
         if scope is not _scope:
             _scope = scope
@@ -480,8 +492,8 @@ def stop():
     global _threshold, _scope
     with _binding_lock:
         _threshold = 0
-        _scope = None
-        if sys.getprofile() is _discover:
+        _scope = _INACTIVE
+        if _discover is not None and sys.getprofile() is _discover:
             sys.setprofile(None)
         for fn in list(_automatic):
             _unbind(fn)
