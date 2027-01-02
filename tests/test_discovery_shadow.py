@@ -6,6 +6,19 @@ import psyco
 
 @unittest.skipUnless(psyco.profile.__module__ == "psyco.portable_api", "portable only")
 class ShadowedGlobal(unittest.TestCase):
+    def test_profile_ignores_c_events(self):
+        from psyco import portable_api as api
+
+        if not hasattr(api._psyco, "_scoped_filter"):
+            self.skipTest("native scoped filter unavailable")
+        ns = {}
+        exec("def add(x): return x + 1", ns)
+        psyco.profile(module=ns)
+        try:
+            self.assertEqual(len([1, 2, 3]), 3)
+            self.assertEqual(ns["add"](4), 5)
+        finally:
+            psyco.stop()
     def test_alias_ignores_replacement_class_hook(self):
         class Replacement:
             @property
