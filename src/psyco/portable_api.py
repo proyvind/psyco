@@ -17,14 +17,33 @@ class error(Exception):
 _originals = weakref.WeakKeyDictionary()
 _bound = weakref.WeakKeyDictionary()
 _counts = weakref.WeakKeyDictionary()
-# Code objects compare by value. Binding and disabling apply to their identity.
-# Avoid WeakValueDictionary.__len__ on every call until the first opt-out.
-# Publish once under _binding_lock and keep the weak registry thereafter.
-_disabled = None
+# Code objects compare by value. Index by identity and verify weak hits
+# because a dead code object's address can be reused before cleanup.
+_disabled = {}
+_disabled_lock = RLock()
+
+
 _automatic = weakref.WeakSet()
 _threshold = 0
 _scope = None
 _binding_lock = RLock()
+
+
+def _disable_code(code):
+    key = id(code)
+
+    def discard(ref):
+        with _disabled_lock:
+            if _disabled.get(key) is ref:
+                del _disabled[key]
+
+    with _disabled_lock:
+        _disabled[key] = weakref.ref(code, discard)
+
+
+def _is_disabled(code):
+    ref = _disabled.get(id(code))
+    return ref is not None and ref() is code
 
 
 def _monitored(code):
@@ -66,7 +85,7 @@ def _monitored(code):
 
 def _specialize(fn, plan=None):
     code = fn.__code__
-    if _disabled is not None and id(code) in _disabled:
+    if _disabled and _is_disabled(code):
         return None
     if plan is None:
         plan = loop_plan(code)
@@ -165,8 +184,8 @@ def _dispatcher(original, compiled, owner=None):
             ):
                 return original(*args, **kwargs)
         if _disabled and (
-            id(code) in _disabled
-            or (target is not None and id(target.__code__) in _disabled)
+            _is_disabled(code)
+            or (target is not None and _is_disabled(target.__code__))
         ):
             return original(*args, **kwargs)
         if not _monitored(code) and len(args) <= positional:
@@ -350,17 +369,14 @@ def unbind(obj):
 
 
 def cannotcompile(obj):
-    global _disabled
     with _binding_lock:
-        if _disabled is None:
-            _disabled = weakref.WeakValueDictionary()
         if isinstance(obj, types.CodeType):
-            _disabled[id(obj)] = obj
+            _disable_code(obj)
             return
         for fn in functions(obj):
             pair = _bound.get(fn)
             code = pair[0].__code__ if pair and fn.__code__ is pair[1] else fn.__code__
-            _disabled[id(code)] = code
+            _disable_code(code)
             _unbind(fn)
 
 
